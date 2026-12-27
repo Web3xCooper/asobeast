@@ -10,6 +10,15 @@ export const DELETION_REASON_LABELS: Record<DeletionReason, string> = {
 
 export const UNANSWERED_REASON = "unanswered";
 
+export const DELETION_REASON_MESSAGE_KEYS = {
+  [UNANSWERED_REASON]: "deletionReasonUnanswered",
+  "too-expensive": "deletionReasonTooExpensive",
+  "missing-feature": "deletionReasonMissingFeature",
+  "not-using": "deletionReasonNotUsing",
+  "switched-tool": "deletionReasonSwitchedTool",
+  other: "deletionReasonOther",
+} as const;
+
 export type DeletionReasonChoice = DeletionReason | typeof UNANSWERED_REASON;
 
 export const DELETION_REASON_CHOICES: readonly {

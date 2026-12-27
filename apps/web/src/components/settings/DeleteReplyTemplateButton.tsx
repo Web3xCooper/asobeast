@@ -29,9 +29,9 @@ export function DeleteReplyTemplateButton({
   return (
     <DeleteChannelDialog
       label={name}
-      title={`Delete ${name}?`}
-      description="Replies already written keep their text."
-      cancelLabel="Keep it"
+      title={tFeedback("deleteTemplateNamed", { name })}
+      description={tFeedback("deleteTemplateDescription")}
+      cancelLabel={tFeedback("keepTemplate")}
       pending={removing.isPending}
       onDelete={() => removing.mutateAsync()}
     />

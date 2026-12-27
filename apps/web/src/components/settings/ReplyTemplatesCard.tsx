@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Pencil, Plus } from "lucide-react";
@@ -11,7 +11,7 @@ import {
   InlineQueryError,
 } from "@/components/layout/InlineQueryError";
 import { Button } from "@/components/ui/button";
-import { pluralize, storeLabel } from "@/lib/format";
+import { formatNumber, storeLabel } from "@/lib/format";
 import { replyTemplatesOptions } from "@/lib/queries";
 import { AlertChannelEmpty } from "./alert-channel/AlertChannelCard";
 import { DeleteReplyTemplateButton } from "./DeleteReplyTemplateButton";
@@ -37,6 +37,7 @@ function TemplateRow({
   template: ReviewReplyTemplate;
   onEdit: OpenForm | null;
 }) {
+  const translate = useTranslations("workspace.settings");
   return (
     <li className="flex items-start justify-between gap-3 border-b border-border-subtle px-(--card-spacing) py-3 last:border-b-0">
       <div className="flex min-w-0 flex-col gap-1">
@@ -45,7 +46,9 @@ function TemplateRow({
             {template.name}
           </span>
           <span className="text-caption text-faint-foreground">
-            {template.store ? storeLabel(template.store) : "Both stores"}
+            {template.store
+              ? storeLabel(template.store)
+              : translate("templateBothStores")}
           </span>
         </p>
         <p
@@ -60,7 +63,9 @@ function TemplateRow({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Edit ${template.name}`}
+            aria-label={translate("editTemplateFor", {
+              name: template.name,
+            })}
             onClick={(event) => onEdit(event, template)}
           >
             <Pencil />
@@ -73,10 +78,11 @@ function TemplateRow({
 }
 
 function Examples({ onPick }: { onPick: OpenForm }) {
+  const translate = useTranslations("workspace.settings");
   return (
     <PanelBody className="items-center py-8">
       <p className="text-center text-body text-muted-foreground">
-        Start from an example or write your own.
+        {translate("startTemplateFromExample")}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         {REPLY_TEMPLATE_EXAMPLES.map((example) => (
@@ -84,9 +90,15 @@ function Examples({ onPick }: { onPick: OpenForm }) {
             key={example.name}
             variant="outline"
             size="sm"
-            onClick={(event) => onPick(event, { ...BLANK, ...example })}
+            onClick={(event) =>
+              onPick(event, {
+                ...BLANK,
+                name: translate(example.name),
+                text: translate(example.text),
+              })
+            }
           >
-            {example.name}
+            {translate(example.name)}
           </Button>
         ))}
       </div>
@@ -101,9 +113,13 @@ function TemplateList({
   templates: readonly ReviewReplyTemplate[];
   onOpen: OpenForm | null;
 }) {
+  const translate = useTranslations("workspace.settings");
   if (templates.length > 0) {
     return (
-      <ul aria-label="Reply templates" className="flex flex-col">
+      <ul
+        aria-label={translate("replyTemplatesTitle")}
+        className="flex flex-col"
+      >
         {templates.map((template) => (
           <TemplateRow key={template.id} template={template} onEdit={onOpen} />
         ))}
@@ -113,14 +129,13 @@ function TemplateList({
   return onOpen ? (
     <Examples onPick={onOpen} />
   ) : (
-    <AlertChannelEmpty>
-      No templates yet. The workspace owner can add them.
-    </AlertChannelEmpty>
+    <AlertChannelEmpty>{translate("noReplyTemplates")}</AlertChannelEmpty>
   );
 }
 
 export function ReplyTemplatesCard() {
   const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
   const read = useQuery(replyTemplatesOptions);
   const { user, isLoading } = useAuth();
   const owner = user?.role === "owner";
@@ -156,7 +171,7 @@ export function ReplyTemplatesCard() {
     <>
       <SettingsPanel
         as="h2"
-        title="Reply templates"
+        title={translate("replyTemplatesTitle")}
         action={
           owner ? (
             <Button
@@ -172,7 +187,12 @@ export function ReplyTemplatesCard() {
         }
         footer={
           templates && templates.length > 0 ? (
-            <p className="numeric">{pluralize(templates.length, "template")}</p>
+            <p className="numeric">
+              {translate("templateCount", {
+                count: templates.length,
+                value: formatNumber(templates.length, locale),
+              })}
+            </p>
           ) : null
         }
       >
@@ -184,7 +204,7 @@ export function ReplyTemplatesCard() {
         ) : (
           <PanelBody>
             <InlineQueryError
-              message="Templates could not be loaded."
+              message={translate("replyTemplatesLoadFailed")}
               read={read}
             />
           </PanelBody>

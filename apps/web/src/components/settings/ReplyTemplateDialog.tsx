@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useId, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -39,7 +40,7 @@ import {
   isNotFound,
   updateReplyTemplate,
 } from "@/lib/api";
-import { storeLabel } from "@/lib/format";
+import { formatNumber, storeLabel } from "@/lib/format";
 import { literalOf } from "@/lib/literal";
 import { invalidateReplyTemplates } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
@@ -62,10 +63,11 @@ function StoreField({
   store: Store | null;
   onChange: (store: Store | null) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>Store</Label>
+      <Label htmlFor={id}>{translate("templateStore")}</Label>
       <Select
         value={store ?? BOTH_STORES}
         onValueChange={(next) => onChange(literalOf(STORES, next) ?? null)}
@@ -74,7 +76,9 @@ function StoreField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={BOTH_STORES}>Both stores</SelectItem>
+          <SelectItem value={BOTH_STORES}>
+            {translate("templateBothStores")}
+          </SelectItem>
           {STORES.map((option) => (
             <SelectItem key={option} value={option}>
               {storeLabel(option)}
@@ -97,13 +101,14 @@ function TextField({
   note: string | null;
   onChange: (text: string) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   const id = useId();
   const hintId = useId();
   const counterId = useId();
   const noticeId = useId();
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>Text</Label>
+      <Label htmlFor={id}>{translate("templateText")}</Label>
       <Textarea
         id={id}
         dir="auto"
@@ -127,18 +132,11 @@ function TextField({
         {problem ?? note}
       </p>
       <p id={hintId} className="text-caption text-muted-foreground">
-        {
-          "You can use {author}, {app} and {version}. {version} is the version the review was written on."
-        }
+        {translate("templateVariables")}
       </p>
     </div>
   );
 }
-
-const saveProblem = (error: unknown): string =>
-  isNotFound(error)
-    ? "This template was deleted. Copy the text if you still need it."
-    : apiErrorMessage(error, "Could not save the template");
 
 function ReplyTemplateForm({
   draft,
@@ -147,6 +145,8 @@ function ReplyTemplateForm({
   draft: ReplyTemplateDraft;
   onSaved: () => void;
 }) {
+  const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const nameId = useId();
   const errorId = useId();
@@ -164,7 +164,7 @@ function ReplyTemplateForm({
       return changes && updateReplyTemplate(draft.id, changes);
     },
     onSuccess: (saved) => {
-      if (saved) toast.success("Template saved");
+      if (saved) toast.success(translate("templateSaved"));
     },
     onSettled: () => invalidateReplyTemplates(queryClient),
   });
@@ -175,6 +175,11 @@ function ReplyTemplateForm({
   );
   const saveOnce = useSingleFlight({ mutateAsync: save });
   const nameTaken = isConflict(saving.error);
+  const saveProblem = saving.error
+    ? isNotFound(saving.error)
+      ? translate("templateDeletedWhileOpen")
+      : apiErrorMessage(saving.error, translate("saveTemplateFailed"))
+    : null;
 
   function rename(next: string) {
     setName(next);
@@ -190,7 +195,7 @@ function ReplyTemplateForm({
     <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
       <DialogBody>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={nameId}>Name</Label>
+          <Label htmlFor={nameId}>{translate("templateName")}</Label>
           <Input
             id={nameId}
             dir="auto"
@@ -206,12 +211,16 @@ function ReplyTemplateForm({
         <TextField
           text={text}
           problem={problem}
-          note={playLimitNote(text, store)}
+          note={playLimitNote(text, store, (limit) =>
+            translate("playLimitNote", {
+              limit: formatNumber(limit, locale),
+            }),
+          )}
           onChange={setText}
         />
         {saving.error ? (
           <p id={errorId} role="alert" className="text-dense text-destructive">
-            {saveProblem(saving.error)}
+            {saveProblem}
           </p>
         ) : null}
       </DialogBody>
@@ -222,7 +231,7 @@ function ReplyTemplateForm({
           aria-disabled={saving.isPending || undefined}
         >
           {saving.isPending ? <Loader2 className="animate-spin" /> : null}
-          Save template
+          {translate("saveTemplate")}
         </Button>
       </DialogFooter>
     </form>
@@ -242,15 +251,18 @@ export function ReplyTemplateDialog({
   onSaved: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>
-            {draft.id === null ? "Add template" : "Edit template"}
+            {draft.id === null
+              ? translate("addTemplate")
+              : translate("editTemplate")}
           </DialogTitle>
           <DialogDescription>
-            Everyone in this workspace can reply from it.
+            {translate("templateDescription")}
           </DialogDescription>
         </DialogHeader>
         <ReplyTemplateForm draft={draft} onSaved={onSaved} />

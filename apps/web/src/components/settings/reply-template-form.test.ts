@@ -1,17 +1,30 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
   countChars,
   REVIEW_REPLY_LIMITS,
   unknownReplyVariables,
 } from "@asobeast/shared";
+import workspace from "../../../messages/en/workspace.json";
 import {
   changedFields,
   playLimitNote,
   REPLY_TEMPLATE_EXAMPLES,
 } from "./reply-template-form";
 
+const translate = createTranslator({
+  locale: "en",
+  messages: { workspace },
+  namespace: "workspace.settings",
+});
+
+const examples = REPLY_TEMPLATE_EXAMPLES.map((example) => ({
+  name: translate(example.name),
+  text: translate(example.text),
+}));
+
 describe("REPLY_TEMPLATE_EXAMPLES", () => {
-  it.each(REPLY_TEMPLATE_EXAMPLES)(
+  it.each(examples)(
     "$name can be saved, fits Google Play and asks for no rating",
     ({ text }) => {
       expect(unknownReplyVariables(text)).toEqual([]);
@@ -23,7 +36,7 @@ describe("REPLY_TEMPLATE_EXAMPLES", () => {
   );
 
   it("offers four of them, each with its own name", () => {
-    expect(REPLY_TEMPLATE_EXAMPLES.map(({ name }) => name)).toEqual([
+    expect(examples.map(({ name }) => name)).toEqual([
       "Thanks",
       "Bug noted",
       "Fixed since your version",
@@ -55,15 +68,17 @@ describe("changedFields", () => {
 describe("playLimitNote", () => {
   const note =
     "Google Play shows at most 350 characters. A longer reply cannot be posted there.";
+  const wording = (limit: number) =>
+    translate("playLimitNote", { limit: String(limit) });
 
   it("warns over 350 characters for Google Play and for both stores", () => {
-    expect(playLimitNote("a".repeat(351), "GOOGLE_PLAY")).toBe(note);
-    expect(playLimitNote("a".repeat(351), null)).toBe(note);
+    expect(playLimitNote("a".repeat(351), "GOOGLE_PLAY", wording)).toBe(note);
+    expect(playLimitNote("a".repeat(351), null, wording)).toBe(note);
   });
 
   it("is quiet at 350 and for the App Store", () => {
-    expect(playLimitNote("a".repeat(350), "GOOGLE_PLAY")).toBeNull();
-    expect(playLimitNote("a".repeat(350), null)).toBeNull();
-    expect(playLimitNote("a".repeat(351), "APP_STORE")).toBeNull();
+    expect(playLimitNote("a".repeat(350), "GOOGLE_PLAY", wording)).toBeNull();
+    expect(playLimitNote("a".repeat(350), null, wording)).toBeNull();
+    expect(playLimitNote("a".repeat(351), "APP_STORE", wording)).toBeNull();
   });
 });
