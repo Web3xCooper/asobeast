@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import type { KeywordCoverageRow } from "@asobeast/shared";
 import { BUCKET_LABELS } from "@/components/BucketBadge";
@@ -71,18 +72,19 @@ function MissingKeywords({
   rows: KeywordCoverageRow[];
   unread: KeywordCoverageRow[];
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const hidden = rows.length - MISSING_SHOWN;
   return (
     <div className="flex flex-col gap-1 border-t border-border-subtle px-2 pt-3">
       <h3 id={headingId} className={cn(LIST_HEAD, "flex items-center gap-2")}>
-        <span className="text-foreground">Not in this listing</span>
+        <span className="text-foreground">{translate("notInThisListing")}</span>
         <span className="numeric font-normal">{formatNumber(rows.length)}</span>
       </h3>
       {rows.length === 0 ? (
         unread.length === 0 ? (
           <p className="text-dense text-muted-foreground">
-            Every tracked keyword is in this listing.
+            {translate("everyTrackedKeywordIsInThisListing")}
           </p>
         ) : null
       ) : (
@@ -132,6 +134,7 @@ export function CoverageByField({
   withScreenshotText: boolean;
   className?: string;
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const showUncovered = useShowUncovered();
   const missing = uncoveredRows(rows);
@@ -141,12 +144,12 @@ export function CoverageByField({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Coverage by field</h2>
+            <h2 id={headingId}>{translate("coverageByField")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 px-2">
           <dl
-            aria-label="Tracked keywords found in each field"
+            aria-label={translate("trackedKeywordsFoundInEachField")}
             className="flex flex-col gap-1 px-2"
           >
             {coverageByField(rows).map(({ field, covered }) => (
@@ -159,7 +162,7 @@ export function CoverageByField({
             ))}
             {withScreenshotText ? (
               <FieldRow
-                label="Screenshot text"
+                label={translate("screenshotText")}
                 covered={screenshotTextCovered(rows)}
                 total={rows.length}
                 weak
@@ -179,7 +182,7 @@ export function CoverageByField({
                 "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
               )}
             >
-              <span>Show uncovered</span>
+              <span>{translate("showUncovered")}</span>
             </button>
           ) : null}
         </CardFooter>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { useMarket } from "@/components/app-detail/use-market";
 import { LocalTime } from "@/components/layout/LocalTime";
@@ -14,6 +15,7 @@ export function FieldsNote({
   id: string;
   keywordFields: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const { market, home } = useMarket(id);
   const { data } = useQuery({
     ...appListingOptions(id, queryMarket(market, home)),
@@ -30,7 +32,7 @@ export function FieldsNote({
           <span> · </span>
         </>
       ) : null}
-      <span>A scratch pad: nothing typed here is saved.</span>
+      <span>{translate("aScratchPadNothingTypedHereIsSaved")}</span>
       {keywordFields ? (
         <>
           <span> The keyword field is saved under </span>
@@ -38,7 +40,7 @@ export function FieldsNote({
             href={`#${LOCALIZATIONS_SECTION_ID}`}
             className="text-foreground link-underline"
           >
-            App Store localizations
+            {translate("appStoreLocalizations")}
           </a>
           <span>.</span>
         </>

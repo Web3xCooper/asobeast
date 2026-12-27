@@ -1,9 +1,19 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MetadataFieldCard } from "./MetadataFieldCard";
 
-const render = (indexed: boolean) =>
+const renderEnglish = (children: ReactNode) =>
   renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
+
+const render = (indexed: boolean) =>
+  renderEnglish(
     <MetadataFieldCard
       field="title"
       value="Focus Timer"
@@ -29,7 +39,7 @@ describe("MetadataFieldCard", () => {
   });
 
   it("explains a field the store does not search", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderEnglish(
       <MetadataFieldCard
         field="description"
         value="A calm focus timer."

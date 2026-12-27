@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, Loader2, PencilLine, Sparkles } from "lucide-react";
@@ -57,6 +58,7 @@ function DraftRow({
   draft: MetadataDraft;
   onUse: ((draft: MetadataDraft) => void) | null;
 }) {
+  const translate = useTranslations("metadata");
   const label = METADATA_FIELD_LABELS[draft.field];
   const blocking = draft.issues.find((issue) => issue.severity === "error");
   const blockingId = useId();
@@ -91,7 +93,7 @@ function DraftRow({
               }}
             >
               <PencilLine aria-hidden />
-              <span>Use in draft</span>
+              <span>{translate("useInDraft")}</span>
             </Button>
           ) : null}
           <Button
@@ -101,7 +103,7 @@ function DraftRow({
             onClick={copy}
           >
             <Copy aria-hidden />
-            <span>Copy</span>
+            <span>{translate("copy")}</span>
           </Button>
         </div>
       </div>
@@ -138,6 +140,7 @@ export function MetadataAssistantPanel({
   store: Store;
   canLocalize: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const available = STORE_FIELDS[store];
   const [selected, setSelected] = useState<MetadataField[]>(available);
   const [instructions, setInstructions] = useState("");
@@ -176,7 +179,7 @@ export function MetadataAssistantPanel({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>AI drafts</h2>
+            <h2 id={headingId}>{translate("aiDrafts")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -186,14 +189,18 @@ export function MetadataAssistantPanel({
             </Suspense>
           ) : null}
           <div className="flex flex-col gap-2">
-            <Label htmlFor={instructionsId}>Instructions (optional)</Label>
+            <Label htmlFor={instructionsId}>
+              {translate("instructionsOptional")}
+            </Label>
             <Textarea
               id={instructionsId}
               value={instructions}
               onChange={(event) => setInstructions(event.target.value)}
               maxLength={500}
               rows={2}
-              placeholder="Steer tone or angle, for example: emphasise sleep tracking."
+              placeholder={translate(
+                "steerToneOrAngleForExampleEmphasiseSleepTracking",
+              )}
               className="max-w-[70ch] resize-y"
             />
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ScreenshotThumb } from "@/components/screenshots/ScreenshotThumb";
@@ -33,6 +34,7 @@ export function ScreenshotCaptionsCard({
   market?: string;
   localization?: string;
 }) {
+  const translate = useTranslations("metadata");
   const { data } = useSuspenseQuery(
     screenshotsOptions(id, market, localization),
   );
@@ -56,7 +58,7 @@ export function ScreenshotCaptionsCard({
       <Card className="min-w-0">
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={HEADING_ID}>Screenshot captions</h2>
+            <h2 id={HEADING_ID}>{translate("screenshotCaptions")}</h2>
           </CardTitle>
           {!empty && settled && data.reading === "on" ? (
             <CardAction className={PANEL_COUNT}>
@@ -69,12 +71,12 @@ export function ScreenshotCaptionsCard({
         <CardContent>
           {empty ? (
             <EmptyState
-              title="No screenshots recorded"
+              title={translate("noScreenshotsRecorded")}
               body="Screenshots are recorded with every snapshot. Refresh the app to capture them."
             />
           ) : (
             <ol
-              aria-label="Screenshots in store order"
+              aria-label={translate("screenshotsInStoreOrder")}
               tabIndex={0}
               className="flex list-none gap-4 overflow-x-auto p-0 pb-2"
             >
@@ -107,7 +109,7 @@ export function ScreenshotCaptionsCard({
             <span aria-live="polite">{screenshotSummary(data)}</span>
             {data.capturedAt && !empty ? (
               <span>
-                <span>Captured </span>
+                <span>{translate("captured")}</span>
                 <LocalTime value={data.capturedAt} form="date" />
                 <span>.</span>
               </span>

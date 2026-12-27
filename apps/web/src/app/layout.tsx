@@ -51,7 +51,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const t = await getTranslations("navigation");
-  const { appManagement, common, dashboard, keywords, navigation } =
+  const { appManagement, common, dashboard, keywords, metadata, navigation } =
     await getMessages();
   const cookieStore = await cookies();
   const zone = cookieZone(cookieStore.get(VIEWER_ZONE_COOKIE)?.value);
@@ -70,7 +70,14 @@ export default async function RootLayout({
           {t("skipContent")}
         </a>
         <NextIntlClientProvider
-          messages={{ appManagement, common, dashboard, keywords, navigation }}
+          messages={{
+            appManagement,
+            common,
+            dashboard,
+            keywords,
+            metadata,
+            navigation,
+          }}
         >
           <MessageErrorReporter>
             <ViewerZoneProvider

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueryState } from "nuqs";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import { METADATA_MODES, metadataModeParser } from "@/lib/search-params";
@@ -14,6 +15,7 @@ export function useMetadataMode() {
 }
 
 export function MetadataModeSwitch() {
+  const translate = useTranslations("metadata");
   const [mode, setMode] = useMetadataMode();
 
   return (
@@ -25,7 +27,7 @@ export function MetadataModeSwitch() {
       }}
       className="print:hidden"
     >
-      <TabsList aria-label="Listing mode">
+      <TabsList aria-label={translate("listingMode")}>
         {METADATA_MODES.map((option) => (
           <TabsOption key={option} value={option}>
             {MODE_LABELS[option]}

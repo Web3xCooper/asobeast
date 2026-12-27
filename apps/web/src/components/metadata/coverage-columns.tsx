@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Check, CircleDashed, Minus } from "lucide-react";
 import {
@@ -73,23 +74,32 @@ function NotReadMark({ label }: { label: string }) {
 }
 
 function CoverageVerdict({ row }: { row: KeywordCoverageRow }) {
+  const translate = useTranslations("metadata");
   if (row.uncovered) {
-    return <span className="text-label text-warning">Uncovered</span>;
+    return (
+      <span className="text-label text-warning">{translate("uncovered")}</span>
+    );
   }
   if (row.wordsSplit) {
     return (
-      <span className="text-label text-muted-foreground">Words split</span>
+      <span className="text-label text-muted-foreground">
+        {translate("wordsSplit")}
+      </span>
     );
   }
   return null;
 }
 
 function ScreenshotTextCell({ row }: { row: KeywordCoverageRow }) {
+  const translate = useTranslations("metadata");
   const mark = screenshotTextMark(row);
   return mark === "unread" ? (
-    <NotReadMark label="screenshot text" />
+    <NotReadMark label={translate("screenshotText")} />
   ) : (
-    <CoverageMark covered={mark === "covered"} label="screenshot text" />
+    <CoverageMark
+      covered={mark === "covered"}
+      label={translate("screenshotText")}
+    />
   );
 }
 

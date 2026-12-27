@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useId, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -36,21 +37,24 @@ import { ScreenshotCaptionsSkeleton } from "./skeletons";
 const COVERAGE_HEADING_ID = "keyword-coverage-heading";
 
 function NoKeywords({ id }: { id: string }) {
+  const translate = useTranslations("metadata");
   return (
     <section id={COVERAGE_SECTION_ID} aria-labelledby={COVERAGE_HEADING_ID}>
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={COVERAGE_HEADING_ID}>Keyword coverage</h2>
+            <h2 id={COVERAGE_HEADING_ID}>{translate("keywordCoverage")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <EmptyState
-            title="No keywords tracked yet"
+            title={translate("noKeywordsTrackedYet")}
             body="Track keywords to see how your metadata covers them."
             action={
               <Button asChild variant="outline">
-                <Link href={`/apps/${id}/keywords`}>Open Keywords</Link>
+                <Link href={`/apps/${id}/keywords`}>
+                  {translate("openKeywords")}
+                </Link>
               </Button>
             }
           />
@@ -97,6 +101,7 @@ function LiveListingGroup({
   headed: boolean;
   children: ReactNode;
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   return (
     <section
@@ -108,7 +113,7 @@ function LiveListingGroup({
     >
       {headed ? (
         <h2 id={headingId} className="text-heading">
-          Live listing
+          {translate("liveListing")}
         </h2>
       ) : null}
       {children}
@@ -131,6 +136,7 @@ export function MetadataAuditView({
   keywordFields: boolean;
   ownerWhileLoading: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const [mode] = useMetadataMode();
   const { market, home } = useMarket(id);
   const localization = useLocalization(id).localization ?? undefined;
@@ -179,7 +185,7 @@ export function MetadataAuditView({
             )}
           >
             <section
-              aria-label="Listing fields"
+              aria-label={translate("listingFields")}
               className="grid grid-cols-1 gap-4 @2xl/metadata:grid-cols-2"
             >
               {result.fields.map((field) => (

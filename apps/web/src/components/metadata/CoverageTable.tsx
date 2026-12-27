@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useMemo, type ComponentProps } from "react";
 import { flexRender, useTable } from "@tanstack/react-table";
 import { useQueryStates } from "nuqs";
@@ -109,6 +110,7 @@ function CoverageToolbar({
   onUncovered: (next: boolean) => void;
   onClear: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const chips = [
     q
       ? {
@@ -129,14 +131,18 @@ function CoverageToolbar({
   return (
     <div className="flex flex-col gap-3 border-b border-border px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <SearchInput label="Search keywords" value={q} onSearch={onSearch} />
+        <SearchInput
+          label={translate("searchKeywords")}
+          value={q}
+          onSearch={onSearch}
+        />
         <div className="flex items-center gap-2">
           <Switch
             id="uncovered-only"
             checked={uncovered}
             onCheckedChange={onUncovered}
           />
-          <Label htmlFor="uncovered-only">Uncovered only</Label>
+          <Label htmlFor="uncovered-only">{translate("uncoveredOnly")}</Label>
         </div>
         <RowCount shown={shown} total={total} noun="keyword" />
       </div>
@@ -157,6 +163,7 @@ export function CoverageTable({
   rows: KeywordCoverageRow[];
   withScreenshotText: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const [params, setParams] = useQueryStates(COVERAGE_PARAMS);
   const fields = useMemo(() => presentFields(rows), [rows]);
@@ -203,7 +210,7 @@ export function CoverageTable({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Keyword coverage</h2>
+            <h2 id={headingId}>{translate("keywordCoverage")}</h2>
           </CardTitle>
           <CardAction className={PANEL_COUNT}>
             <span className="numeric">
@@ -253,7 +260,7 @@ export function CoverageTable({
                 <TableRow>
                   <TableCell colSpan={table.getVisibleLeafColumns().length}>
                     <FilteredEmpty
-                      title="No keywords match these filters"
+                      title={translate("noKeywordsMatchTheseFilters")}
                       onClear={clearFilters}
                     />
                   </TableCell>

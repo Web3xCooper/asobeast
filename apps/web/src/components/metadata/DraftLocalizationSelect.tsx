@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useQueryState } from "nuqs";
 import {
@@ -29,6 +30,7 @@ export function focusDraftLocalization(): void {
 }
 
 export function DraftLocalizationSelect({ appId }: { appId: string }) {
+  const translate = useTranslations("metadata");
   const hintId = useId();
   const draftable = draftableLocalizations(useStorefrontRows(appId));
   const [draftLocale, setDraftLocale] = useQueryState(
@@ -43,7 +45,7 @@ export function DraftLocalizationSelect({ appId }: { appId: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={DRAFT_LOCALIZATION_ID}>Localization</Label>
+      <Label htmlFor={DRAFT_LOCALIZATION_ID}>{translate("localization")}</Label>
       <Select
         value={draftLocale ?? PRIMARY_LISTING}
         onValueChange={(next) =>
@@ -58,7 +60,9 @@ export function DraftLocalizationSelect({ appId }: { appId: string }) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={PRIMARY_LISTING}>Primary listing</SelectItem>
+          <SelectItem value={PRIMARY_LISTING}>
+            {translate("primaryListing")}
+          </SelectItem>
           {options.map((localization) => (
             <SelectItem key={localization} value={localization}>
               {APP_STORE_LOCALIZATIONS[localization]}

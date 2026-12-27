@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useLocalization } from "@/components/app-detail/use-localization";
@@ -36,9 +37,11 @@ function ShowUncoveredButton({ children }: { children: ReactNode }) {
 }
 
 function CoveragePart({ status }: { status: MetadataStatus }) {
+  const translate = useTranslations("metadata");
   const [mode] = useMetadataMode();
   const where = mode === "draft" ? " in the live listing" : "";
-  if (status.keywords === 0) return <span>No keywords tracked yet</span>;
+  if (status.keywords === 0)
+    return <span>{translate("noKeywordsTrackedYet")}</span>;
   if (status.unread > 0) {
     const counted = (
       <Part
@@ -55,7 +58,7 @@ function CoveragePart({ status }: { status: MetadataStatus }) {
   if (status.uncovered === 0) {
     return (
       <>
-        {status.keywords > 1 ? <span>All </span> : null}
+        {status.keywords > 1 ? <span>{translate("all")}</span> : null}
         <Part
           figure={pluralize(status.keywords, "keyword")}
           rest={` covered${where}`}
@@ -126,6 +129,7 @@ export function MetadataStatusLine({
   id: string;
   keywordFields: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const { market, home } = useMarket(id);
   const localization = useLocalization(id).localization ?? undefined;
   const { data: result } = useSuspenseQuery(
@@ -142,7 +146,7 @@ export function MetadataStatusLine({
 
   return (
     <ul
-      aria-label="Work left on this listing"
+      aria-label={translate("workLeftOnThisListing")}
       className="flex min-w-0 list-none flex-wrap items-center gap-x-2 p-0 text-body text-muted-foreground"
     >
       {parts.map((part, index) => (
