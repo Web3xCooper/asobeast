@@ -4,6 +4,7 @@ import { eventLabel } from "@/components/settings/alert-event-copy";
 import { isNewSince } from "@/lib/alerts-seen";
 import {
   formatCountry,
+  formatCountryForLocale,
   formatDay,
   formatRelativeDay,
   momentDay,
@@ -58,12 +59,14 @@ export function dayGroups(
 function searchParts(
   event: AlertEventItem,
   label?: (event: AlertEventItem["event"]) => string,
+  locale?: string,
 ): string[] {
   return [
     event.sentence,
     label?.(event.event) ?? eventLabel(event.event),
     event.appName ?? "",
     event.country ? formatCountry(event.country) : "",
+    event.country ? formatCountryForLocale(event.country, locale) : "",
   ];
 }
 
@@ -71,12 +74,14 @@ export function searchEvents(
   events: readonly AlertEventItem[],
   query: string,
   label?: (event: AlertEventItem["event"]) => string,
+  locale?: string,
 ): AlertEventItem[] {
   if (query.trim() === "") return [...events];
   return events.filter(
     (event) =>
-      matchesSearch(searchParts(event), query) ||
-      (label !== undefined && matchesSearch(searchParts(event, label), query)),
+      matchesSearch(searchParts(event, undefined, locale), query) ||
+      (label !== undefined &&
+        matchesSearch(searchParts(event, label, locale), query)),
   );
 }
 

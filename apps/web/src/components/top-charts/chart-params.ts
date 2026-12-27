@@ -17,7 +17,7 @@ import {
   type Store,
 } from "@asobeast/shared";
 import type { ChartPageQuery } from "@/lib/api";
-import { formatCountry } from "@/lib/format";
+import { formatCountryForLocale } from "@/lib/format";
 import type { ChartView } from "@/lib/search-params";
 import type { ChartCategory } from "./chart-follows";
 
@@ -76,17 +76,21 @@ export function chartQueryFrom(
   };
 }
 
-export function categoryTitle(category: ChartCategory): string {
+export function categoryTitle(
+  category: ChartCategory,
+  locale?: string,
+): string {
   return [
     chartGenreName(category.store, category.genre) ?? category.genre,
-    formatCountry(category.country),
+    formatCountryForLocale(category.country, locale),
   ].join(" · ");
 }
 
-export function chartTitle(key: ChartKey): string {
-  return [CHART_COLLECTION_TITLES[key.collection], categoryTitle(key)].join(
-    " · ",
-  );
+export function chartTitle(key: ChartKey, locale?: string): string {
+  return [
+    CHART_COLLECTION_TITLES[key.collection],
+    categoryTitle(key, locale),
+  ].join(" · ");
 }
 
 export function storeChanged(

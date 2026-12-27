@@ -114,10 +114,13 @@ export function AlertFeed() {
   );
   const shown = useMemo(
     () =>
-      searchEvents(events, query, (event) =>
-        translatedAlertEvent(translate, event),
+      searchEvents(
+        events,
+        query,
+        (event) => translatedAlertEvent(translate, event),
+        locale,
       ),
-    [events, query, translate],
+    [events, query, translate, locale],
   );
   const filtered = Object.keys(filters).length > 0 || query.trim() !== "";
   const clearAll = () => {

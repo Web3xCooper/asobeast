@@ -4,7 +4,11 @@ import type {
   ChartEntryItem,
   ChartPage,
 } from "@asobeast/shared";
-import { formatCountry, formatDay, formatDayMonth } from "@/lib/format";
+import {
+  formatCountryForLocale,
+  formatDay,
+  formatDayMonth,
+} from "@/lib/format";
 import { chartCopy, type ChartCopy } from "./chart-copy";
 
 export interface MovementCounts {
@@ -130,7 +134,7 @@ function uncapturedLede(
       text: t("uncapturedCategory", {
         state: dates.length === 0 || !day ? "never" : "missing",
         category: chart.genreName,
-        country: formatCountry(chart.country),
+        country: formatCountryForLocale(chart.country, locale),
         day: day ? formatDay(day, locale) : "",
       }),
     },

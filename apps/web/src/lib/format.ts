@@ -143,7 +143,8 @@ export function formatPlanLimit(value: PlanLimit): string {
   return value === null ? "Unlimited" : numberFormatter.format(value);
 }
 
-export function formatList(values: readonly string[]): string {
+export function formatList(values: readonly string[], locale?: string): string {
+  if (locale === SIMPLIFIED_CHINESE_LOCALE) return values.join("、");
   if (values.length <= 2) return values.join(" and ");
   return `${values.slice(0, -1).join(", ")}, and ${values.at(-1)}`;
 }
@@ -480,7 +481,7 @@ const chineseCountryNames: ReadonlyMap<string, string> = new Map(
   Object.entries(CHINESE_COUNTRY_NAMES),
 );
 
-export function formatCountryForLocale(code: string, locale: string): string {
+export function formatCountryForLocale(code: string, locale?: string): string {
   return locale === SIMPLIFIED_CHINESE_LOCALE
     ? (chineseCountryNames.get(code.toLowerCase()) ?? formatCountry(code))
     : formatCountry(code);

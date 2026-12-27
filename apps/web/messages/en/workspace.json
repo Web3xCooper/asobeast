@@ -346,6 +346,7 @@
     "chartDisplay": "Chart display",
     "searchApps": "Search apps",
     "following": "Following",
+    "followedCategory": "Following {category}; the daily run captures its charts from tomorrow",
     "stopFollowing": "Stop following",
     "followedCharts": "Followed charts",
     "theDailyRunCapturesTheseEveryDay": "The daily run captures these every day.",

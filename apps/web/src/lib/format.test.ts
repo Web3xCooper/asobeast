@@ -585,6 +585,9 @@ describe("formatList", () => {
     expect(formatList(["title", "subtitle"])).toBe("title and subtitle");
     expect(formatList(["a", "b", "c"])).toBe("a, b, and c");
     expect(formatList([])).toBe("");
+    expect(formatList(["免费", "付费"], SIMPLIFIED_CHINESE_LOCALE)).toBe(
+      "免费、付费",
+    );
   });
 });
 describe("formatList whatever the engine", () => {

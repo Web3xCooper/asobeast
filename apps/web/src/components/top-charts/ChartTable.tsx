@@ -281,7 +281,7 @@ export function ChartTable({
               caption={translate("tableCaption", {
                 chart: translate("chartCaptionTitle", {
                   kind: page.chart.collection,
-                  category: categoryTitle(page.chart),
+                  category: categoryTitle(page.chart, locale),
                 }),
                 day: formatDay(page.capture.date, locale),
               })}

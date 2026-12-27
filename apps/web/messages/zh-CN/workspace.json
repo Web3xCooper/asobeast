@@ -346,6 +346,7 @@
     "chartDisplay": "榜单显示方式",
     "searchApps": "搜索应用",
     "following": "已关注",
+    "followedCategory": "已关注 {category}；每日运行将从明天起采集其各类榜单",
     "stopFollowing": "取消关注",
     "followedCharts": "已关注的榜单",
     "theDailyRunCapturesTheseEveryDay": "每日采集会记录这些榜单。",

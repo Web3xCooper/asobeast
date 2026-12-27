@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFocusAfterCommit } from "@/lib/focus-handoff";
-import { storeLabel } from "@/lib/format";
+import { formatList, storeLabel } from "@/lib/format";
 import { accountPlanOptions, chartFollowsOptions } from "@/lib/queries";
 import { formatQuotaUsage } from "@/lib/quota-usage";
 import { useSingleFlight } from "@/lib/single-flight";
@@ -35,14 +35,15 @@ function FollowRow({
   onSettled: (stop: HTMLElement | null) => void;
 }) {
   const t = useTranslations("workspace.topCharts");
+  const locale = useLocale();
   const stop = useRef<HTMLButtonElement>(null);
   const handOff = () => onSettled(stop.current);
   const mutation = useUnfollowChart(handOff, handOff);
   const unfollowOnce = useSingleFlight(mutation);
-  const title = categoryTitle(category);
-  const locale = useLocale();
-  const kinds = new Intl.ListFormat(locale).format(
+  const title = categoryTitle(category, locale);
+  const kinds = formatList(
     category.follows.map((follow) => t(follow.collection)),
+    locale,
   );
 
   return (
