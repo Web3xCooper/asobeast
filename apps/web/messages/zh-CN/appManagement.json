@@ -53,5 +53,13 @@
   "import": "导入",
   "firstRunPositions": "几分钟内查看应用标题和副标题中关键词的排名。",
   "firstRunComparison": "在每个跟踪的关键词上，对比你添加的所有竞品。",
-  "firstRunActions": "每日采集满一周后，查看待优化事项。"
+  "firstRunActions": "每日采集满一周后，查看待优化事项。",
+  "snapshotRefreshed": "已刷新快照",
+  "snapshotRefreshedIn": "已刷新{market}的快照",
+  "snapshotChanged": "{total, plural, other {自上次快照以来有 {count} 个字段发生变化。}}",
+  "snapshotUnchanged": "商店页面自上次快照以来没有变化。",
+  "delistedTitle": "已从 {store} 下架",
+  "delistedHistory": "<text>自 </text><date></date><text> 起，{store} 在{market}未列出应用 {appId}。历史记录会保留，每日采集将继续检查。重新找到应用后，此提示将消失。</text>",
+  "delistedAppHelp": "请打开商店页面核实。如果应用更换了商店 ID，请使用新链接重新导入。如果应用已永久下架，请在仪表盘中将其删除。",
+  "delistedCompetitorHelp": "请打开商店页面核实。如果应用更换了商店 ID，请使用新链接重新导入。如果应用已永久下架，请将其从跟踪它的应用的竞品列表中移除。"
 }

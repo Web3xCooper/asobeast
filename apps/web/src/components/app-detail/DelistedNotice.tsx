@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import type { AppDetail } from "@asobeast/shared";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -12,25 +13,25 @@ export function DelistedNotice({
   since: string;
 }) {
   const store = storeLabel(detail.store);
-  const removal = detail.isCompetitor
-    ? "remove it from the competitors of the app that tracks it."
-    : "delete it from the dashboard.";
+  const t = useTranslations("appManagement");
   return (
     <Alert variant="warning" role="note">
       <TriangleAlert aria-hidden="true" />
-      <AlertTitle>{`No longer listed on ${store}`}</AlertTitle>
+      <AlertTitle>{t("delistedTitle", { store })}</AlertTitle>
       <AlertDescription>
         <p>
-          <span>Since </span>
-          <LocalTime value={since} form="date" />
-          <span>
-            {`, ${store} answers that it has no app ${detail.storeAppId} in ${formatCountry(detail.country)}. The stored history stays, and every daily run checks again, so this notice clears on the first capture that finds the app.`}
-          </span>
+          {t.rich("delistedHistory", {
+            text: (value) => <span>{value}</span>,
+            date: () => <LocalTime value={since} form="date" />,
+            store,
+            appId: detail.storeAppId,
+            market: formatCountry(detail.country),
+          })}
         </p>
         <p>
-          Open the store page to check. If the app moved to a new store id,
-          import it again from its new link.{" "}
-          {`If it is gone for good, ${removal}`}
+          {t(
+            detail.isCompetitor ? "delistedCompetitorHelp" : "delistedAppHelp",
+          )}
         </p>
       </AlertDescription>
     </Alert>

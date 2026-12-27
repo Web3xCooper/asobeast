@@ -53,5 +53,13 @@
   "import": "Import",
   "firstRunPositions": "Positions for the keywords in your title and subtitle, within minutes.",
   "firstRunComparison": "A comparison against every competitor you add, on every keyword you track.",
-  "firstRunActions": "A queue of what to change, once a week of daily captures is in."
+  "firstRunActions": "A queue of what to change, once a week of daily captures is in.",
+  "snapshotRefreshed": "Snapshot refreshed",
+  "snapshotRefreshedIn": "Snapshot refreshed in {market}",
+  "snapshotChanged": "{total, plural, one {{count} field changed since the last snapshot.} other {{count} fields changed since the last snapshot.}}",
+  "snapshotUnchanged": "The store listing is unchanged since the last snapshot.",
+  "delistedTitle": "No longer listed on {store}",
+  "delistedHistory": "<text>Since </text><date></date><text>, {store} answers that it has no app {appId} in {market}. The stored history stays, and every daily run checks again, so this notice clears on the first capture that finds the app.</text>",
+  "delistedAppHelp": "Open the store page to check. If the app moved to a new store id, import it again from its new link. If it is gone for good, delete it from the dashboard.",
+  "delistedCompetitorHelp": "Open the store page to check. If the app moved to a new store id, import it again from its new link. If it is gone for good, remove it from the competitors of the app that tracks it."
 }

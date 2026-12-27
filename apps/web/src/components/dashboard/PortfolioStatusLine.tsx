@@ -1,38 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import type {
-  DailyBudget,
-  PortfolioTotals,
-  RunState,
-  WorkspaceRunStatus,
-} from "@asobeast/shared";
+import type { DailyBudget, WorkspaceRunStatus } from "@asobeast/shared";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { META_LINE } from "@/components/layout/panel-classes";
+import { formatNumber } from "@/lib/format";
 import { Separated } from "@/components/ui/separated";
-import { pluralize } from "@/lib/format";
 import {
   budgetOptions,
   portfolioOptions,
   runStatusOptions,
 } from "@/lib/queries";
-
-const RUN_STATE_TEXT: Record<RunState, string | null> = {
-  idle: null,
-  running: "Daily run in progress",
-  complete: "Daily run complete",
-  delayed: "Daily run delayed",
-};
-
-function inventory(totals: PortfolioTotals): ReactNode[] {
-  return [
-    pluralize(totals.apps, "app"),
-    pluralize(totals.trackedKeywords, "keyword"),
-    pluralize(totals.competitors, "competitor"),
-  ];
-}
 
 function budgetShare(utilization: number): string {
   const percent = Math.round(utilization * 100);
@@ -42,19 +23,22 @@ function budgetShare(utilization: number): string {
 function freshness(
   run: WorkspaceRunStatus,
   budget: DailyBudget | null,
+  t: ReturnType<typeof useTranslations<"dashboard.status">>,
 ): ReactNode[] {
-  const state = RUN_STATE_TEXT[run.state];
+  const state = run.state === "idle" ? null : t(run.state);
   return [
     run.lastCaptureAt ? (
       <span>
-        <span>Collected </span>
-        <LocalTime value={run.lastCaptureAt} form="date" />
+        {t.rich("collectedAt", {
+          text: (value) => <span>{value}</span>,
+          date: () => <LocalTime value={run.lastCaptureAt} form="date" />,
+        })}
       </span>
     ) : null,
     state,
     budget && budget.utilization > 0 ? (
       <Link href="/settings" className="underline-offset-4 hover:underline">
-        {`${budgetShare(budget.utilization)} of the daily request budget`}
+        {t("budgetShare", { share: budgetShare(budget.utilization) })}
       </Link>
     ) : null,
   ].filter((part) => part !== null);
@@ -72,11 +56,21 @@ export function OperatorPortfolioStatusLine() {
 function StatusLine({ budget }: { budget: DailyBudget | null }) {
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const { data: run } = useSuspenseQuery(runStatusOptions);
-  const fresh = freshness(run, budget);
+  const t = useTranslations("dashboard.status");
+  const { apps, trackedKeywords, competitors } = portfolio.totals;
+  const fresh = freshness(run, budget, t);
+  const inventory = [
+    t("apps", { total: apps, count: formatNumber(apps) }),
+    t("keywords", {
+      total: trackedKeywords,
+      count: formatNumber(trackedKeywords),
+    }),
+    t("competitors", { total: competitors, count: formatNumber(competitors) }),
+  ];
 
   return (
     <p data-slot="portfolio-status" className={META_LINE}>
-      <Separated parts={[...inventory(portfolio.totals), ...fresh]} />
+      <Separated parts={[...inventory, ...fresh]} />
     </p>
   );
 }

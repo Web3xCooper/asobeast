@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { returnFocusTo } from "@/lib/focus-handoff";
-import { formatCountry } from "@/lib/format";
+import { formatCountry, formatNumber } from "@/lib/format";
 import {
   Table,
   TableBody,
@@ -49,13 +49,18 @@ export function SnapshotDiffDialog({
         <DialogHeader>
           <DialogTitle>
             {market === null
-              ? "Snapshot refreshed"
-              : `Snapshot refreshed in ${formatCountry(market)}`}
+              ? translate("snapshotRefreshed")
+              : translate("snapshotRefreshedIn", {
+                  market: formatCountry(market),
+                })}
           </DialogTitle>
           <DialogDescription>
             {changes.length > 0
-              ? `${changes.length} field${changes.length === 1 ? "" : "s"} changed since the last snapshot.`
-              : "The store listing is unchanged since the last snapshot."}
+              ? translate("snapshotChanged", {
+                  total: changes.length,
+                  count: formatNumber(changes.length),
+                })
+              : translate("snapshotUnchanged")}
           </DialogDescription>
         </DialogHeader>
 

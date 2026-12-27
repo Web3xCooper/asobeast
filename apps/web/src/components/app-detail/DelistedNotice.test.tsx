@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { AppDetail } from "@asobeast/shared";
@@ -27,7 +29,9 @@ const detail = (over: Partial<AppDetail> = {}): AppDetail => ({
 const text = (app: AppDetail, zone = "UTC") =>
   renderToStaticMarkup(
     <ViewerZoneProvider clock="12h" zone={zone}>
-      <DelistedNotice detail={app} since={SINCE} />
+      <NextIntlClientProvider locale="en" messages={ENGLISH}>
+        <DelistedNotice detail={app} since={SINCE} />
+      </NextIntlClientProvider>
     </ViewerZoneProvider>,
   );
 

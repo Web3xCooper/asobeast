@@ -60,5 +60,15 @@
     "keywordsInTop10": "Keywords in top 10",
     "appsInThisWorkspace": "Apps in this workspace",
     "chartLines": "Chart lines"
+  },
+  "status": {
+    "apps": "{total, plural, one {{count} app} other {{count} apps}}",
+    "keywords": "{total, plural, one {{count} keyword} other {{count} keywords}}",
+    "competitors": "{total, plural, one {{count} competitor} other {{count} competitors}}",
+    "running": "Daily run in progress",
+    "complete": "Daily run complete",
+    "delayed": "Daily run delayed",
+    "collectedAt": "<text>Collected </text><date></date>",
+    "budgetShare": "{share} of the daily request budget"
   }
 }

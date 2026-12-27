@@ -60,5 +60,15 @@
     "keywordsInTop10": "排名前 10 的关键词",
     "appsInThisWorkspace": "此工作区中的应用",
     "chartLines": "图表曲线"
+  },
+  "status": {
+    "apps": "{total, plural, other {{count} 个应用}}",
+    "keywords": "{total, plural, other {{count} 个关键词}}",
+    "competitors": "{total, plural, other {{count} 个竞品}}",
+    "running": "每日采集中",
+    "complete": "每日采集已完成",
+    "delayed": "每日采集已延迟",
+    "collectedAt": "<text>采集日期：</text><date></date>",
+    "budgetShare": "已使用每日请求额度的 {share}"
   }
 }
