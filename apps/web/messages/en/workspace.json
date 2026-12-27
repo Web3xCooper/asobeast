@@ -756,6 +756,16 @@
     "googleSignInFailedHelp": "Could not finish the Google sign in. Try again from store connections.",
     "googleSignInChecking": "Checking the bucket with your Google account."
   },
+  "ai": {
+    "renewal": "Renews <when></when>",
+    "renewalTrial": "Renews <when></when>. The trial allowance applies until the first charge.",
+    "callsLeft": "{remaining} of {limit} AI calls left this month",
+    "callsUsed": "AI calls used up. Renews <when></when>",
+    "noCalls": "This workspace includes no AI calls",
+    "refusal": "This workspace has used the {limit} AI calls its plan includes this month. Renews {when}.",
+    "refusalNoCalls": "This workspace includes no AI calls.",
+    "seePlans": "See plans"
+  },
   "queue": {
     "searchCount": "{matches} of {shown} match the search",
     "partialSearchCount": "{matches} of {shown} match the search · search covers the {shown} loaded of {total} reviews",

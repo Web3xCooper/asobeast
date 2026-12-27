@@ -1,14 +1,4 @@
-import {
-  NO_AI_CALLS_MESSAGE,
-  type AiAllowanceDetail,
-  type AiCallUsage,
-} from "@asobeast/shared";
-import { formatNumber } from "@/lib/format";
-import { momentPart, type Phrase } from "@/lib/moment-phrase";
-
-export function aiRenewalText(resetsAt: string): Phrase {
-  return ["Renews ", momentPart(resetsAt)];
-}
+import type { AiAllowanceDetail, AiCallUsage } from "@asobeast/shared";
 
 export function aiAllowanceSpent(usage: AiCallUsage | undefined): boolean {
   return (
@@ -16,33 +6,48 @@ export function aiAllowanceSpent(usage: AiCallUsage | undefined): boolean {
   );
 }
 
-const TRIAL_ALLOWANCE = "The trial allowance applies until the first charge.";
+export interface AiRenewalCopy {
+  resetsAt: string;
+  trial: boolean;
+}
 
 export function aiUsageNote(
   usage: AiCallUsage,
   trialing = false,
-): Phrase | undefined {
+): AiRenewalCopy | undefined {
   if (usage.limit === 0) return undefined;
-  const renewal = aiRenewalText(usage.resetsAt);
-  return trialing ? [...renewal, `. ${TRIAL_ALLOWANCE}`] : renewal;
+  return { resetsAt: usage.resetsAt, trial: trialing };
 }
 
-export function aiCallsLeftText(usage: AiCallUsage): Phrase | null {
+export type AiCallsLeftCopy =
+  | { kind: "none" }
+  | { kind: "spent"; resetsAt: string }
+  | { kind: "left"; remaining: number; limit: number };
+
+export function aiCallsLeftCopy(usage: AiCallUsage): AiCallsLeftCopy | null {
   if (usage.limit === null) return null;
-  if (usage.limit === 0) return [NO_AI_CALLS_MESSAGE];
+  if (usage.limit === 0) return { kind: "none" };
   if (aiAllowanceSpent(usage)) {
-    return ["AI calls used up. ", ...aiRenewalText(usage.resetsAt)];
+    return { kind: "spent", resetsAt: usage.resetsAt };
   }
-  return [
-    `${formatNumber(usage.limit - usage.used)} of ${formatNumber(usage.limit)} AI calls left this month`,
-  ];
+  return {
+    kind: "left",
+    remaining: usage.limit - usage.used,
+    limit: usage.limit,
+  };
 }
 
-export function aiAllowanceRefusal(detail: AiAllowanceDetail): Phrase {
-  if (detail.limit === 0) return [`${NO_AI_CALLS_MESSAGE}.`];
-  return [
-    `This workspace has used the ${formatNumber(detail.limit)} AI calls its plan includes this month. `,
-    ...aiRenewalText(detail.resetsAt),
-    ".",
-  ];
+export type AiAllowanceRefusalCopy =
+  { kind: "none" } | { kind: "limit"; limit: number; resetsAt: string };
+
+export function aiAllowanceRefusal(
+  detail: AiAllowanceDetail,
+): AiAllowanceRefusalCopy {
+  return detail.limit === 0
+    ? { kind: "none" }
+    : {
+        kind: "limit",
+        limit: detail.limit,
+        resetsAt: detail.resetsAt,
+      };
 }

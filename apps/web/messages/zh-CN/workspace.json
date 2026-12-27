@@ -433,7 +433,7 @@
     "columnTotal": "{count} {total, plural, other {个应用}}",
     "columnCapture": "采集于 <moment></moment>",
     "openTable": "打开表格",
-    "openTableOf": "打开{chart}表格",
+    "openTableOf": "打开表格：{chart}",
     "historyNeedsFourCapturedDays": "至少需要四天的采集数据才能查看历史",
     "historyCapturedSoFar": "目前已采集 {captured} 天。关注此类别后，每日运行会继续采集。",
     "historyOwnLabel": "{title} · 自有应用",
@@ -755,6 +755,16 @@
     "googleSignInIncompleteHelp": "Google 未返回 AsoBeast 所需的授权码。请从商店连接重新登录。",
     "googleSignInFailedHelp": "无法完成 Google 登录。请从商店连接重试。",
     "googleSignInChecking": "正在使用你的 Google 账号检查存储桶。"
+  },
+  "ai": {
+    "renewal": "将于<when></when>重置",
+    "renewalTrial": "将于<when></when>重置。试用额度在首次扣款前有效。",
+    "callsLeft": "本月 {limit} 次 AI 调用中还剩 {remaining} 次",
+    "callsUsed": "本月 AI 调用次数已用完。将于<when></when>重置",
+    "noCalls": "此工作区不包含 AI 调用次数",
+    "refusal": "此工作区已用完其套餐本月包含的 {limit} 次 AI 调用。将于 {when} 重置。",
+    "refusalNoCalls": "此工作区不包含 AI 调用次数。",
+    "seePlans": "查看套餐"
   },
   "queue": {
     "searchCount": "已加载的 {shown} 条评论中有 {matches} 条符合搜索条件",
