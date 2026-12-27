@@ -1,5 +1,8 @@
 {
   "signOut": "Sign out",
+  "close": "Close",
+  "cancel": "Cancel",
+  "retry": "Retry",
   "interfaceLanguage": "Interface language",
   "signIn": "Sign in",
   "createAccount": "Create account",

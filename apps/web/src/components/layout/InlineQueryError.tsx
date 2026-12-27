@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRemovalFocusRecovery } from "@/lib/focus-handoff";
@@ -26,6 +27,7 @@ export function InlineQueryError({
   read: RetryableRead;
   fallbackId?: string;
 }) {
+  const t = useTranslations("common");
   const retrying = read.isFetching;
   const retry = useRemovalFocusRecovery<HTMLButtonElement>(fallbackId);
   return (
@@ -41,7 +43,7 @@ export function InlineQueryError({
         }}
       >
         <RefreshCw className={cn(retrying && "animate-spin")} />
-        Retry
+        {t("retry")}
       </Button>
     </div>
   );

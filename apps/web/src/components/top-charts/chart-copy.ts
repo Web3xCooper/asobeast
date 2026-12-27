@@ -1,6 +1,7 @@
 import { SOURCE_LOCALE } from "@asobeast/shared";
 import { createTranslator, type useTranslations } from "next-intl";
 import workspace from "../../../messages/en/workspace.json";
+import { formatNumber } from "@/lib/format";
 
 export interface ChartCopy {
   t: ReturnType<typeof useTranslations<"workspace.topCharts">>;
@@ -9,7 +10,11 @@ export interface ChartCopy {
 }
 
 export function chartCopyFor(t: ChartCopy["t"], locale: string): ChartCopy {
-  return { t, locale, number: new Intl.NumberFormat(locale).format };
+  return {
+    t,
+    locale,
+    number: (value: number) => formatNumber(value, locale),
+  };
 }
 
 export const chartCopy = chartCopyFor(

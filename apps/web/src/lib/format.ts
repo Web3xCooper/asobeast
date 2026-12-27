@@ -143,7 +143,14 @@ export function formatPlanLimit(value: PlanLimit): string {
   return value === null ? "Unlimited" : numberFormatter.format(value);
 }
 
-export function formatList(values: readonly string[], locale?: string): string {
+export function formatList(
+  values: readonly string[],
+  locale?: string,
+  form: "conjunction" | "plain" = "conjunction",
+): string {
+  if (form === "plain") {
+    return values.join(locale === SIMPLIFIED_CHINESE_LOCALE ? "、" : ", ");
+  }
   if (locale === SIMPLIFIED_CHINESE_LOCALE) return values.join("、");
   if (values.length <= 2) return values.join(" and ");
   return `${values.slice(0, -1).join(", ")}, and ${values.at(-1)}`;

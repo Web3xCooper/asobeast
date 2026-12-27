@@ -1,5 +1,8 @@
 {
   "signOut": "退出登录",
+  "close": "关闭",
+  "cancel": "取消",
+  "retry": "重试",
   "interfaceLanguage": "界面语言",
   "signIn": "登录",
   "createAccount": "创建账号",

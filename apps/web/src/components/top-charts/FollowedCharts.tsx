@@ -43,6 +43,7 @@ function FollowRow({
   const kinds = formatList(
     category.follows.map((follow) => t(follow.collection)),
     locale,
+    "plain",
   );
 
   return (

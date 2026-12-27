@@ -42,6 +42,7 @@ import { MovementBar } from "./MovementBar";
 import { compareLabel } from "./movement";
 import { OWN_ROW_BAR, ROW_REVEAL_GROUP, RowActions } from "./RowActions";
 import { PhraseText } from "@/components/layout/LocalTime";
+import { formatNumber } from "@/lib/format";
 
 const ROW =
   "grid h-10 grid-cols-[1.5rem_1rem_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-md px-2 text-dense transition-colors duration-150 ease-out hover:bg-muted sm:h-9";
@@ -60,7 +61,7 @@ function ChartRow({
   return (
     <li className={cn(ROW_REVEAL_GROUP, ROW, own && OWN_ROW_BAR)}>
       <span className="numeric text-right text-muted-foreground">
-        {new Intl.NumberFormat(locale).format(entry.position)}
+        {formatNumber(entry.position, locale)}
       </span>
       <AppIcon src={entry.iconUrl} size={16} />
       <span className="truncate font-medium" translate="no">
@@ -152,9 +153,12 @@ export function ChartColumn({
           className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2"
         >
           {page.capture ? capture : null}
-          <Link href={tableHref(chart, search)} className={FOOTER_LINK}>
+          <Link
+            href={tableHref(chart, search)}
+            className={FOOTER_LINK}
+            aria-label={translate("openTableOf", { chart: label })}
+          >
             <span>{translate("openTable")}</span>
-            <span className="sr-only">{` of ${label}`}</span>
           </Link>
         </div>
       </CardFooter>

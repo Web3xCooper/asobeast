@@ -340,6 +340,7 @@
     "columnTotal": "{count} {total, plural, one {app} other {apps}}",
     "columnCapture": "Captured <moment></moment>",
     "openTable": "Open table",
+    "openTableOf": "Open table of {chart}",
     "historyNeedsFourCapturedDays": "History needs four captured days",
     "historyCapturedSoFar": "{captured} captured so far. Follow the category so the daily run captures it.",
     "historyOwnLabel": "{title} · yours",

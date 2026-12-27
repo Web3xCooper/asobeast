@@ -340,6 +340,7 @@
     "columnTotal": "{count} {total, plural, other {个应用}}",
     "columnCapture": "采集于 <moment></moment>",
     "openTable": "打开表格",
+    "openTableOf": "打开{chart}表格",
     "historyNeedsFourCapturedDays": "至少需要四天的采集数据才能查看历史",
     "historyCapturedSoFar": "目前已采集 {captured} 天。关注此类别后，每日运行会继续采集。",
     "historyOwnLabel": "{title} · 自有应用",
