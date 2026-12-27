@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -244,18 +245,19 @@ function FunnelBody({ id }: { id: string }) {
 }
 
 export function FunnelCard({ id, store }: { id: string; store: Store }) {
+  const t = useTranslations("appManagement.overview");
   const { country, switchable } = useKeywordScope(id);
   const { data: connections } = useSuspenseQuery(storeConnectionsOptions);
   if (!connections.available) return null;
   const market = switchable
-    ? ` · ${country?.toUpperCase() ?? "All markets"}`
+    ? ` · ${country?.toUpperCase() ?? t("allMarkets")}`
     : "";
 
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className={cn(PANEL_HEADER, "border-b border-border")}>
         <CardTitle asChild>
-          <h2>{`Store funnel${market}`}</h2>
+          <h2>{`${t("funnelTitle")}${market}`}</h2>
         </CardTitle>
         <CardAction className={PANEL_ACTION}>
           <FunnelHelp store={store} />

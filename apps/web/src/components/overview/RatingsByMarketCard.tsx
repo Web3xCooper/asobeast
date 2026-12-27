@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { ListingMarket } from "@asobeast/shared";
@@ -20,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatNumber, formatRating, pluralize } from "@/lib/format";
+import { formatNumber, formatRating } from "@/lib/format";
 import { grade } from "@/lib/grade";
 import { offersMarkets } from "@/lib/market";
 import { marketRatingRows, ratingTotal } from "@/lib/ratings-by-market";
@@ -36,29 +37,28 @@ function RatingsTable({
   markets: readonly ListingMarket[];
   selected: string | undefined;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   const rows = marketRatingRows(markets);
   const total = ratingTotal(rows);
   return (
     <Table
       density="compact"
-      scrollLabel="Market ratings table"
+      scrollLabel={t("ratingsTable")}
       scrollFocus="overflow"
     >
-      <TableCaption>
-        Rating and number of ratings on the newest listing captured in each
-        market
-      </TableCaption>
+      <TableCaption>{t("ratingsCaption")}</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col">Market</TableHead>
+          <TableHead scope="col">{t("market")}</TableHead>
           <TableHead scope="col" className="text-right">
-            Average
+            {t("ratingsAverage")}
           </TableHead>
           <TableHead scope="col" className="text-right">
-            Ratings
+            {t("ratingsCount")}
           </TableHead>
           <TableHead scope="col" className="text-right max-sm:hidden">
-            Captured
+            {t("ratingCaptured")}
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -74,19 +74,22 @@ function RatingsTable({
       {total ? (
         <TableFooter>
           <TableRow>
-            <TableCell>All listed markets</TableCell>
+            <TableCell>{t("listedMarkets")}</TableCell>
             <TableCell className="text-right">
               <GradedNumber
                 value={formatRating(total.average)}
                 grade={grade("rating", total.average)}
-                label="Rating across the listed markets"
+                label={t("listedMarketRating")}
               />
             </TableCell>
             <TableCell className="numeric text-right">
-              {formatNumber(total.count)}
+              {formatNumber(total.count, locale)}
             </TableCell>
             <TableCell className="text-right text-muted-foreground max-sm:hidden">
-              {pluralize(total.markets, "market")}
+              {t("marketCount", {
+                count: total.markets,
+                value: formatNumber(total.markets, locale),
+              })}
             </TableCell>
           </TableRow>
         </TableFooter>
@@ -96,17 +99,16 @@ function RatingsTable({
 }
 
 function SingleMarket({ id, canTrack }: { id: string; canTrack: boolean }) {
+  const t = useTranslations("appManagement.overview");
   return (
     <EmptyState
       className="py-8"
-      title="Only one market so far"
-      body="The App Store keeps a rating for each storefront. Track a keyword in another market and the daily run captures the listing there, so its rating appears next to this one."
+      title={t("singleMarketTitle")}
+      body={t("singleMarketBody")}
       action={
         canTrack ? (
           <Button asChild variant="outline">
-            <Link href={`/apps/${id}/keywords`}>
-              Track keywords in another market
-            </Link>
+            <Link href={`/apps/${id}/keywords`}>{t("trackOtherMarket")}</Link>
           </Button>
         ) : undefined
       }
@@ -138,11 +140,12 @@ export function RatingsByMarketCard({
   canTrack: boolean;
   collapsed: readonly string[];
 }) {
+  const t = useTranslations("appManagement.overview");
   return (
     <CollapsedSectionsProvider initial={collapsed} known={KNOWN_SECTIONS}>
       <CollapsibleCard
         section={OVERVIEW_SECTION.ratingsByMarket}
-        title="Ratings by market"
+        title={t("ratingsTitle")}
         actions={<RatingsByMarketHelp />}
       >
         <Suspense fallback={<RatingsByMarketSkeleton />}>

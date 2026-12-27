@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatNumber } from "@/lib/format";
-import { discoveriesHref, discoveriesLine } from "@/lib/keyword-discoveries";
+import { discoveriesHref } from "@/lib/keyword-discoveries";
 import { appDetailOptions, appSummaryOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -75,7 +75,16 @@ export function CoverageCard({ id }: { id: string }) {
   const { data: everyMarket } = useSuspenseQuery(appSummaryOptions(id));
   const { data: detail } = useSuspenseQuery(appDetailOptions(id));
   const coverage = everyMarket.coverage;
-  const discoveries = discoveriesLine(market.discoveries);
+  const locale = useLocale();
+  const count = market.discoveries;
+  const discoveries =
+    !count || count.open === 0
+      ? null
+      : t(count.ranked > 0 ? "discoveryRankedCount" : "discoveryCount", {
+          count: count.open,
+          value: formatNumber(count.open, locale),
+          ranked: formatNumber(count.ranked, locale),
+        });
 
   const fields = [
     { label: t("title"), found: coverage.inTitle },

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useDeferredValue } from "react";
 import Link from "next/link";
 import type { AppDetail, CategoryRankSeriesItem } from "@asobeast/shared";
@@ -166,6 +167,7 @@ function HeaderStat({
 }
 
 function CategoryRankBody({ id, range }: { id: string; range: RangePreset }) {
+  const t = useTranslations("appManagement.overview");
   const { data } = useSuspenseQuery(
     categoryRanksOptions(id, presetToRange(range)),
   );
@@ -175,8 +177,8 @@ function CategoryRankBody({ id, range }: { id: string; range: RangePreset }) {
     return (
       <ChartNotice
         height={CHART_HEIGHT.tall}
-        title="No category captures yet"
-        body="Chart positions are captured by the daily pipeline."
+        title={t("categoryEmpty")}
+        body={t("categoryEmptyBody")}
       />
     );
   }
@@ -190,7 +192,7 @@ function CategoryRankBody({ id, range }: { id: string; range: RangePreset }) {
         config={chart.config}
         className={`${CHART_HEIGHT.tall} w-full`}
         role="region"
-        aria-label="Category chart position over time"
+        aria-label={t("categoryHistory")}
       >
         <LineChart accessibilityLayer data={chart.rows} margin={CHART_MARGIN}>
           <CartesianGrid {...GRID_PROPS} />
@@ -223,6 +225,7 @@ function CategoryRankBody({ id, range }: { id: string; range: RangePreset }) {
 }
 
 export function CategoryRankCard({ id }: { id: string }) {
+  const t = useTranslations("appManagement.overview");
   const [range, setRange] = useQueryState("categoryRange", rangeParser);
   const shownRange = useDeferredValue(range);
 
@@ -230,7 +233,7 @@ export function CategoryRankCard({ id }: { id: string }) {
     <Card className="h-full">
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Category ranks · Home market</h2>
+          <h2>{t("categoryTitle")}</h2>
         </CardTitle>
         <CardAction className={PANEL_ACTION}>
           <RangePicker
@@ -242,7 +245,7 @@ export function CategoryRankCard({ id }: { id: string }) {
       </CardHeader>
       <CardContent>
         <SectionBoundary
-          title="The category ranks could not be loaded"
+          title={t("categoryLoad")}
           subject={shownRange}
           layout="embedded"
           className={CHART_ERROR_HEIGHT}
