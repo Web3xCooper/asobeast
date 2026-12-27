@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   Area,
@@ -86,6 +87,7 @@ export function AuditHealthChart({
   range: VisibilityRange;
   potential: number | null;
 }) {
+  const translate = useTranslations("audit");
   const fadeId = useFadeId();
   const { data } = useSuspenseQuery(
     auditHistoryOptions(id, presetToRange(range)),
@@ -97,7 +99,7 @@ export function AuditHealthChart({
     return (
       <ChartNotice
         height={HEIGHT}
-        title="No audit snapshots yet"
+        title={translate("noAuditSnapshotsYet")}
         body="The daily audit snapshot builds this trend."
       />
     );
@@ -119,14 +121,14 @@ export function AuditHealthChart({
   return (
     <div className="flex flex-col gap-2">
       <ChartKey
-        label="Score history key"
+        label={translate("scoreHistoryKey")}
         items={keyItems(potential, changes.length > 0)}
       />
       <ChartContainer
         config={chartConfig}
         className={`${HEIGHT} w-full`}
         role="region"
-        aria-label="Score history"
+        aria-label={translate("scoreHistory")}
       >
         <ComposedChart
           accessibilityLayer

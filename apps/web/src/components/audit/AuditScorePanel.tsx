@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useId } from "react";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -53,17 +54,21 @@ function WeekChange({ audit }: { audit: AppAuditResult }) {
 }
 
 function MeasuredLine({ confidence }: { confidence: number | undefined }) {
+  const translate = useTranslations("audit");
   if (confidence === undefined) return null;
   if (!provisional(confidence)) return <p>{measuredLine(confidence)}</p>;
   return (
     <p>
-      <span className="font-medium text-warning">Provisional</span>
+      <span className="font-medium text-warning">
+        {translate("provisional")}
+      </span>
       <span>{` · ${percent(confidence)}% measured`}</span>
     </p>
   );
 }
 
 function ScoreSummary({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const headingId = useId();
   const { overall, grade, confidence, potential } = audit;
 
@@ -82,7 +87,7 @@ function ScoreSummary({ audit }: { audit: AppAuditResult }) {
       </ScoreRing>
       <div className="flex min-w-0 flex-col gap-1.5">
         <h2 id={headingId} className="text-label text-muted-foreground">
-          ASO score
+          {translate("asoScore")}
         </h2>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="numeric text-title">{grade ?? "—"}</span>
@@ -166,6 +171,7 @@ function groupNote(audit: AppAuditResult, group: AuditGroupId): string {
 }
 
 function ScoreFigures({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const { groups = [], confidence } = audit;
   return (
     <div className="@container/score">
@@ -189,7 +195,7 @@ function ScoreFigures({ audit }: { audit: AppAuditResult }) {
           ))}
           {confidence === undefined ? null : (
             <FigureTile
-              label="Measured"
+              label={translate("measured")}
               value={`${percent(confidence)}%`}
               share={confidence}
               tone="neutral"
@@ -203,11 +209,12 @@ function ScoreFigures({ audit }: { audit: AppAuditResult }) {
 }
 
 function Unlocks({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const { unlocks = [] } = audit;
   if (unlocks.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-border px-4 py-2.5 text-caption text-faint-foreground">
-      <span>Score more of the rubric:</span>
+      <span>{translate("scoreMoreOfTheRubric")}</span>
       <ul className="contents">
         {unlocks.map((unlock) => (
           <li key={unlock.kind} className="contents">
@@ -225,6 +232,7 @@ function Unlocks({ audit }: { audit: AppAuditResult }) {
 }
 
 export function AuditScorePanel({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const { range, shownRange, setRange } = useAuditRange();
 
   return (
@@ -236,7 +244,7 @@ export function AuditScorePanel({ audit }: { audit: AppAuditResult }) {
         className="flex flex-col gap-2 border-t border-border pt-3 pb-4"
       >
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 className="text-heading">Score history</h2>
+          <h2 className="text-heading">{translate("scoreHistory")}</h2>
           <RangePicker
             presets={VISIBILITY_RANGES}
             value={range}

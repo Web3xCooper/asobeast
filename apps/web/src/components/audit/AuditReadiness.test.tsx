@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { AppAuditResult } from "@asobeast/shared";
@@ -21,7 +23,11 @@ const audit = (stories: number): AppAuditResult => ({
 });
 
 const text = (stories: number) =>
-  renderToStaticMarkup(<AuditReadiness audit={audit(stories)} />);
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      <AuditReadiness audit={audit(stories)} />
+    </NextIntlClientProvider>,
+  );
 
 describe("AuditReadiness", () => {
   it("pluralizes the featured stories of the editorial line", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Image from "next/image";
 import type { AuditScreenshotObservation } from "@asobeast/shared";
@@ -14,6 +15,7 @@ export function ScreenshotCard({
 }: {
   screenshot: AuditScreenshotObservation;
 }) {
+  const translate = useTranslations("audit");
   const [failed, setFailed] = useState(false);
   const alt = `Screenshot ${screenshot.position}${
     screenshot.captionText ? `: ${screenshot.captionText}` : ""
@@ -30,7 +32,7 @@ export function ScreenshotCard({
             style={{ width: PLACEHOLDER_WIDTH, height: SCREENSHOT_HEIGHT }}
             className="grid place-items-center rounded-lg border bg-muted text-center text-caption text-muted-foreground"
           >
-            Image unavailable
+            {translate("imageUnavailable")}
           </span>
         ) : (
           <Image

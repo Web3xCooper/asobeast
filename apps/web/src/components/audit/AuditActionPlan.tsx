@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type {
   AppAuditResult,
@@ -37,6 +38,7 @@ function BucketPanel({
   recommendations: AuditRecommendations;
   unanswered: number;
 }) {
+  const translate = useTranslations("audit");
   const [expanded, setExpanded] = useState(false);
   const items = recommendations[bucket];
   const shown = expanded ? items : items.slice(0, PLAN_PAGE_SIZE);
@@ -58,11 +60,11 @@ function BucketPanel({
               "hidden h-9 items-center border-b border-border @3xl/plan:grid",
             )}
           >
-            <span>Impact</span>
-            <span>Fix</span>
-            <span>Effort</span>
-            <span>Where</span>
-            <span className="text-right">Lift</span>
+            <span>{translate("impact")}</span>
+            <span>{translate("fix")}</span>
+            <span>{translate("effort")}</span>
+            <span>{translate("where")}</span>
+            <span className="text-right">{translate("lift")}</span>
           </div>
           <ul className="flex list-none flex-col p-0">
             {shown.map((item) => (
@@ -107,6 +109,7 @@ export function AuditActionPlan({
   appId: string;
   audit: AppAuditResult;
 }) {
+  const translate = useTranslations("audit");
   const headingId = useId();
   const unanswered = unansweredCount(audit.unlocks);
 
@@ -116,7 +119,7 @@ export function AuditActionPlan({
         <Card className="@container/plan gap-0 py-0">
           <div className="flex min-h-[47px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-1.5">
             <CardTitle asChild>
-              <h2 id={headingId}>Action plan</h2>
+              <h2 id={headingId}>{translate("actionPlan")}</h2>
             </CardTitle>
             <TabsList scrollable>
               {BUCKETS.map((bucket) => (

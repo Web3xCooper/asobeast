@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import Link from "next/link";
 import type {
@@ -91,6 +92,7 @@ export function AuditTopFixes({
   appId: string;
   recommendations: AuditRecommendations;
 }) {
+  const translate = useTranslations("audit");
   const headingId = useId();
   const fixes = topFixes(recommendations);
   const worth = fixesWorth(fixes);
@@ -101,7 +103,7 @@ export function AuditTopFixes({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Top fixes</h2>
+            <h2 id={headingId}>{translate("topFixes")}</h2>
           </CardTitle>
           {worth === null ? null : (
             <CardAction className={cn(PANEL_COUNT, "numeric")}>
@@ -111,7 +113,7 @@ export function AuditTopFixes({
         </CardHeader>
         {fixes.length === 0 ? (
           <CardContent>
-            <EmptyState title="No change is waiting on you right now." />
+            <EmptyState title={translate("noChangeIsWaitingOnYouRightNow")} />
           </CardContent>
         ) : (
           <>
@@ -128,9 +130,9 @@ export function AuditTopFixes({
               </ol>
             </CardContent>
             <CardFooter className="justify-between">
-              <span>By estimated lift</span>
+              <span>{translate("byEstimatedLift")}</span>
               <Link href="#action-plan" className={FOOTER_LINK}>
-                View the full plan
+                {translate("viewTheFullPlan")}
               </Link>
             </CardFooter>
           </>

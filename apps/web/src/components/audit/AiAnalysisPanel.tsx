@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Sparkles } from "lucide-react";
@@ -41,18 +42,19 @@ import { momentPart } from "@/lib/moment-phrase";
 const STATE_MARK = "inline-flex items-center gap-1.5 text-caption";
 
 function StateMark({ state }: { state: AnalysisState }) {
+  const translate = useTranslations("audit");
   if (state === "current") {
     return (
       <span className={cn(STATE_MARK, "text-muted-foreground")}>
         <span aria-hidden className="size-2 rounded-full bg-foreground" />
-        <span>Up to date</span>
+        <span>{translate("upToDate")}</span>
       </span>
     );
   }
   if (state === "stale") {
     return (
       <span className={cn(STATE_MARK, "font-medium text-warning")}>
-        Outdated
+        {translate("outdated")}
       </span>
     );
   }
@@ -103,6 +105,7 @@ function AnalysisIntro({
   state: AnalysisState;
   audit: AppAuditResult;
 }) {
+  const translate = useTranslations("audit");
   return (
     <div className="flex max-w-[70ch] flex-col gap-1">
       <p className="text-dense text-muted-foreground">
@@ -120,7 +123,7 @@ function AnalysisIntro({
       </p>
       {state === "unconfigured" ? (
         <a href={AI_FEATURES_GUIDE} className={cn(TEXT_LINK, "text-dense")}>
-          Read the AI features guide
+          {translate("readTheAIFeaturesGuide")}
         </a>
       ) : null}
       {sendsCreative(state) ? (
@@ -142,6 +145,7 @@ function AnalysisHeader({
   state: AnalysisState;
   heading: RefObject<HTMLHeadingElement | null>;
 }) {
+  const translate = useTranslations("audit");
   return (
     <CardHeader className={cn(PANEL_HEADER, "border-b border-border pb-3")}>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -152,7 +156,7 @@ function AnalysisHeader({
             tabIndex={-1}
             className="outline-none"
           >
-            AI creative analysis
+            {translate("aiCreativeAnalysis")}
           </h2>
         </CardTitle>
         <StateMark state={state} />
@@ -168,6 +172,7 @@ export function AiAnalysisPanel({
   appId: string;
   audit: AppAuditResult;
 }) {
+  const translate = useTranslations("audit");
   const queryClient = useQueryClient();
   const spent = useAiAllowanceSpent();
   const failAi = useAiFailureToast();
@@ -176,7 +181,7 @@ export function AiAnalysisPanel({
     mutationFn: () => requestAiAuditRun(appId),
     onSuccess: async (result) => {
       if (result.reused) {
-        toast.info("Already up to date", {
+        toast.info(translate("alreadyUpToDate"), {
           description: "Your icon and screenshots have not changed.",
         });
         return;

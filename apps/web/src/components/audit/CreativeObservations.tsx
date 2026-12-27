@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { AuditCreative, AuditIconObservation } from "@asobeast/shared";
 import { AppIconImage } from "@/components/AppIconImage";
 import { screenshotSummary } from "./creative-summary";
@@ -35,9 +36,10 @@ function iconLines(icon: AuditIconObservation): string[] {
 }
 
 function IconObservations({ icon }: { icon: AuditIconObservation }) {
+  const translate = useTranslations("audit");
   return (
     <>
-      <h3 className={SUB_HEADER}>Icon</h3>
+      <h3 className={SUB_HEADER}>{translate("icon")}</h3>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4 border-t border-border-subtle p-4">
         {ICON_SIZES.map((size) => (
           <figure
@@ -75,6 +77,7 @@ export function CreativeObservations({
 }: {
   creative: AuditCreative;
 }) {
+  const translate = useTranslations("audit");
   const { icon, screenshots } = creative;
 
   return (
@@ -88,7 +91,7 @@ export function CreativeObservations({
       {screenshots.length > 0 ? (
         <>
           <div className={SUB_HEADER}>
-            <h3>Screenshots</h3>
+            <h3>{translate("screenshots")}</h3>
             <span className="numeric font-normal text-faint-foreground">
               {screenshots.length}
             </span>
@@ -97,7 +100,7 @@ export function CreativeObservations({
             </span>
           </div>
           <ul
-            aria-label="Screenshots"
+            aria-label={translate("screenshots")}
             tabIndex={0}
             className="flex w-full min-w-0 list-none snap-x gap-4 overflow-x-auto border-t border-border-subtle p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >

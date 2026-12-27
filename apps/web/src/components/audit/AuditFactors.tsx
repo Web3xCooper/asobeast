@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { AppAuditResult } from "@asobeast/shared";
 import {
   LIST_HEAD,
@@ -22,6 +23,7 @@ export function AuditFactors({
   appId: string;
   audit: AppAuditResult;
 }) {
+  const translate = useTranslations("audit");
   return (
     <div className={AUDIT_PAIR}>
       {factorSections(audit.factors).map((section) => (
@@ -49,12 +51,14 @@ export function AuditFactors({
                 "h-9 border-b border-border whitespace-nowrap",
               )}
             >
-              <span>Factor</span>
+              <span>{translate("factor")}</span>
               <span>
-                <span className={FACTOR_WIDE_CELL}>Status</span>
+                <span className={FACTOR_WIDE_CELL}>{translate("status")}</span>
               </span>
-              <span className={cn(FACTOR_WIDE_CELL, "text-right")}>Worth</span>
-              <span className="text-right">Score /10</span>
+              <span className={cn(FACTOR_WIDE_CELL, "text-right")}>
+                {translate("worth")}
+              </span>
+              <span className="text-right">{translate("score10")}</span>
               <span />
             </div>
             {section.factors.map((factor) => (

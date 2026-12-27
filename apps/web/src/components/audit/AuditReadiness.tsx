@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import Link from "next/link";
 import type {
@@ -124,6 +125,7 @@ function editorialLine(readiness: NonNullable<AppAuditResult["readiness"]>) {
 }
 
 export function AuditReadiness({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const headingId = useId();
   const readiness = audit.readiness;
   if (audit.store !== "APP_STORE" || readiness === undefined) {
@@ -138,7 +140,7 @@ export function AuditReadiness({ audit }: { audit: AppAuditResult }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Featuring readiness</h2>
+            <h2 id={headingId}>{translate("featuringReadiness")}</h2>
           </CardTitle>
           <CardAction className={cn(PANEL_COUNT, "numeric")}>
             {`${passes} of ${readiness.items.length} pass`}

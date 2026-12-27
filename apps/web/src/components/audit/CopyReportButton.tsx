@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import type { AppAuditResult } from "@asobeast/shared";
@@ -14,18 +15,19 @@ export function CopyReportButton({
   audit: AppAuditResult;
   app: { name: string | null; country: string };
 }) {
+  const translate = useTranslations("audit");
   const copy = async () => {
     if (await copyText(auditMarkdown(audit, app))) {
-      toast.success("Report copied");
+      toast.success(translate("reportCopied"));
     } else {
-      toast.error("Your browser blocked the clipboard");
+      toast.error(translate("clipboardBlocked"));
     }
   };
 
   return (
     <Button variant="outline" className="w-fit" onClick={() => void copy()}>
       <Copy />
-      Copy report
+      {translate("copyReport")}
     </Button>
   );
 }

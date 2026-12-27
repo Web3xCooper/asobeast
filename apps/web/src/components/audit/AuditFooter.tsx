@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import type { AppAuditResult } from "@asobeast/shared";
 import { PhraseText } from "@/components/layout/LocalTime";
@@ -17,6 +18,7 @@ export function computedLine(
 }
 
 export function AuditFooter({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const limitations = audit.limitations ?? [];
 
   return (
@@ -31,7 +33,7 @@ export function AuditFooter({ audit }: { audit: AppAuditResult }) {
               aria-hidden
               className="size-4 text-muted-foreground transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"
             />
-            <span>What this audit cannot see</span>
+            <span>{translate("whatThisAuditCannotSee")}</span>
           </summary>
           <ul className="mt-2.5 flex max-w-[70ch] list-none flex-col gap-2 p-0 text-dense text-muted-foreground">
             {limitations.map((limitation) => (

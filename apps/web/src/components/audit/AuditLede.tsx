@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { AppAuditResult, AuditRecommendation } from "@asobeast/shared";
@@ -30,8 +31,9 @@ function WeekMove({ audit }: { audit: AppAuditResult }) {
 }
 
 function TopFixesClause({ fixes }: { fixes: AuditRecommendation[] }) {
+  const translate = useTranslations("audit");
   if (fixes.length === 0) {
-    return <span>No change is waiting on you right now.</span>;
+    return <span>{translate("noChangeIsWaitingOnYouRightNow")}</span>;
   }
   const one = fixes.length === 1;
   const subject = one ? "The top fix" : `The top ${fixes.length} fixes`;
@@ -55,13 +57,14 @@ function TopFixesClause({ fixes }: { fixes: AuditRecommendation[] }) {
 }
 
 export function AuditLede({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   if (audit.overall === null) {
-    return <p className={LEDE}>The score is not available yet.</p>;
+    return <p className={LEDE}>{translate("theScoreIsNotAvailableYet")}</p>;
   }
 
   return (
     <p className={LEDE}>
-      <span>Score </span>
+      <span>{translate("score")}</span>
       <span className={FIGURE}>{String(Math.round(audit.overall))}</span>
       <Suspense fallback={null}>
         <WeekMove audit={audit} />

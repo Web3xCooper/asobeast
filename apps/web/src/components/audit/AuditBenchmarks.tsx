@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type {
   AuditBenchmarkRow,
@@ -103,6 +104,7 @@ export function AuditBenchmarks({
   appId: string;
   benchmarks: Benchmarks | null | undefined;
 }) {
+  const translate = useTranslations("audit");
   const competitorsHref = `/apps/${appId}/competitors`;
   const compared = benchmarks && benchmarks.rows.length > 0 ? benchmarks : null;
 
@@ -110,7 +112,7 @@ export function AuditBenchmarks({
     <Card>
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Competitor comparison</h2>
+          <h2>{translate("competitorComparison")}</h2>
         </CardTitle>
         {compared ? (
           <CardAction className={cn(PANEL_COUNT, "numeric")}>
@@ -121,18 +123,23 @@ export function AuditBenchmarks({
       {compared ? (
         <>
           <CardContent className={PANEL_BLEED}>
-            <Table scrollLabel="Competitor comparison" scrollFocus="overflow">
+            <Table
+              scrollLabel={translate("competitorComparison")}
+              scrollFocus="overflow"
+            >
               <TableCaption className="sr-only">
                 {`How your listing compares with ${pluralize(compared.competitors, "competitor")}`}
               </TableCaption>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Metric</TableHead>
-                  <TableHead numeric>You</TableHead>
-                  <TableHead numeric>Competitor median</TableHead>
-                  <TableHead numeric>Best</TableHead>
-                  <TableHead numeric>Against the median</TableHead>
-                  <TableHead className="text-right">Standing</TableHead>
+                  <TableHead>{translate("metric")}</TableHead>
+                  <TableHead numeric>{translate("you")}</TableHead>
+                  <TableHead numeric>{translate("competitorMedian")}</TableHead>
+                  <TableHead numeric>{translate("best")}</TableHead>
+                  <TableHead numeric>{translate("againstTheMedian")}</TableHead>
+                  <TableHead className="text-right">
+                    {translate("standing")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <BenchmarkRows rows={compared.rows} />
@@ -146,18 +153,20 @@ export function AuditBenchmarks({
               href={competitorsHref}
               className={cn(FOOTER_LINK, "shrink-0 whitespace-nowrap")}
             >
-              Open competitors
+              {translate("openCompetitors")}
             </Link>
           </CardFooter>
         </>
       ) : (
         <CardContent>
           <EmptyState
-            title="No competitors to compare with"
+            title={translate("noCompetitorsToCompareWith")}
             body="Track a few rivals and the audit compares your listing with theirs."
             action={
               <Button asChild variant="outline">
-                <Link href={competitorsHref}>Add competitors</Link>
+                <Link href={competitorsHref}>
+                  {translate("addCompetitors")}
+                </Link>
               </Button>
             }
           />

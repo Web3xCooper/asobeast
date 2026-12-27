@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { AuditCheckStatus, AuditFactorResult } from "@asobeast/shared";
 import { PANEL_COUNT, PANEL_HEADER } from "@/components/layout/panel-classes";
 import {
@@ -34,6 +35,7 @@ const countsText = (counts: CheckCounts): string =>
   ).join(", ");
 
 export function AuditChecks({ factors }: { factors: AuditFactorResult[] }) {
+  const translate = useTranslations("audit");
   const { counts, total, factors: factorCount } = checkSummary(factors);
   if (total === 0) return null;
 
@@ -41,7 +43,7 @@ export function AuditChecks({ factors }: { factors: AuditFactorResult[] }) {
     <Card>
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Checks</h2>
+          <h2>{translate("checks")}</h2>
         </CardTitle>
         <CardAction className={cn(PANEL_COUNT, "numeric")}>
           {`${counts.pass} of ${total} pass`}
