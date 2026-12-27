@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   CartesianGrid,
   Line,
@@ -36,6 +37,7 @@ export function ActionTrendChart({
   trend: ActionTrend;
   item: ActionItem;
 }) {
+  const translate = useTranslations("actions");
   const data = trendChartData(trend, item);
   const state = trendState(data.plotted);
   if (state !== "ready") {
@@ -44,7 +46,7 @@ export function ActionTrendChart({
         height={CHART_HEIGHT.compact}
         title={
           state === "empty"
-            ? "No history for this action"
+            ? translate("noActionHistory")
             : "Not enough history yet"
         }
         body={data.summary}

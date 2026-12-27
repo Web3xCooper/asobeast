@@ -52,6 +52,7 @@ export default async function RootLayout({
   const locale = await getLocale();
   const t = await getTranslations("navigation");
   const {
+    actions,
     appManagement,
     audit,
     common,
@@ -79,6 +80,7 @@ export default async function RootLayout({
         </a>
         <NextIntlClientProvider
           messages={{
+            actions,
             appManagement,
             audit,
             common,

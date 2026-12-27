@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -46,6 +47,7 @@ function ExplanationNote({
 }
 
 export function ActionExplain({ item }: { item: ActionItem }) {
+  const translate = useTranslations("actions");
   const queryClient = useQueryClient();
   const { data: status } = useQuery(actionAiStatusOptions);
   const spent = useAiAllowanceSpent();
@@ -77,7 +79,7 @@ export function ActionExplain({ item }: { item: ActionItem }) {
           onClick={() => explainOnce()}
         >
           <Sparkles aria-hidden className="size-4" />
-          {explanation ? "Regenerate summary" : "Explain"}
+          {explanation ? translate("regenerateSummary") : translate("explain")}
         </Button>
         <AiCallsLeft />
         {item.category === "metadata" && (
@@ -85,7 +87,7 @@ export function ActionExplain({ item }: { item: ActionItem }) {
             href={`/apps/${item.scope.appId}/metadata`}
             className="text-dense underline-offset-4 hover:underline"
           >
-            Draft metadata with the assistant
+            {translate("draftMetadataWithTheAssistant")}
           </Link>
         )}
       </div>

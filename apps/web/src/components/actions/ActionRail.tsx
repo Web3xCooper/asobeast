@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { ChartSkeleton } from "@/components/charts/ChartStates";
 import { CHART_HEIGHT } from "@/components/charts/theme";
@@ -28,13 +29,17 @@ export function ActionRail({
   iconOf?: (appId: string) => string | null;
   setView: SetQueueView;
 }) {
+  const translate = useTranslations("actions");
   return (
-    <aside aria-label="Progress and open work" className={RAIL_COLUMN}>
+    <aside
+      aria-label={translate("progressAndOpenWork")}
+      className={RAIL_COLUMN}
+    >
       <section aria-labelledby="progress-heading">
         <Card>
           <CardHeader className={PANEL_HEADER}>
             <CardTitle asChild>
-              <h2 id="progress-heading">Progress</h2>
+              <h2 id="progress-heading">{translate("progress")}</h2>
             </CardTitle>
             <CardAction className={PANEL_ACTION}>
               <Suspense fallback={null}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ export function GenerateNowButton({
   generatedAt: string | null;
   variant?: "default" | "outline";
 }) {
+  const translate = useTranslations("actions");
   const queryClient = useQueryClient();
   const [followed, setFollowed] = useState<FollowedRun | null>(null);
 
@@ -36,7 +38,7 @@ export function GenerateNowButton({
       );
       setFollowed({ since: generatedAt, startedAt: Date.now() });
     },
-    onError: () => toast.error("Could not queue generation"),
+    onError: () => toast.error(translate("couldNotQueueGeneration")),
   });
   const runOnce = useSingleFlight(run);
 
@@ -79,7 +81,7 @@ export function GenerateNowButton({
         if (!busy) runOnce();
       }}
     >
-      {busy ? "Generating…" : "Generate now"}
+      {busy ? translate("generating") : translate("generateNow")}
     </Button>
   );
 }

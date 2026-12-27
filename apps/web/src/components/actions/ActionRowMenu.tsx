@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
@@ -30,6 +31,7 @@ export function ActionRowMenu({
   busy: boolean;
   onUpdate: (body: ActionUpdateRequest) => void;
 }) {
+  const translate = useTranslations("actions");
   const menu = useBusyMenu(busy);
   const requested = useRowMenuRequest(item.id);
   const dismissTrigger = useRef<HTMLDivElement>(null);
@@ -78,7 +80,7 @@ export function ActionRowMenu({
       >
         {item.status === "SNOOZED" ? (
           <DropdownMenuItem onSelect={() => onUpdate({ status: "OPEN" })}>
-            Wake now
+            {translate("wakeNow")}
           </DropdownMenuItem>
         ) : (
           SNOOZE_PRESET_DAYS.map((days) => (
@@ -88,7 +90,8 @@ export function ActionRowMenu({
                 onUpdate({ status: "SNOOZED", snoozedUntil: snoozeUntil(days) })
               }
             >
-              Snooze {days} days
+              {translate("snooze")}
+              {days} days
             </DropdownMenuItem>
           ))
         )}
@@ -98,7 +101,7 @@ export function ActionRowMenu({
         />
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void copyLink()}>
-          Copy link
+          {translate("copyLink")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

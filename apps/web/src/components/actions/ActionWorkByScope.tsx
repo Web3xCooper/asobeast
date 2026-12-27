@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
@@ -134,6 +135,7 @@ function ScopeRows({
   head: string;
   line: (row: WorkScopeRow) => ReactNode;
 }) {
+  const translate = useTranslations("actions");
   if (read.data === undefined) {
     return (
       <div className="px-2 py-2">
@@ -144,7 +146,7 @@ function ScopeRows({
   if (rows.length === 0) {
     return (
       <p className="py-4 text-center text-body text-muted-foreground">
-        Nothing open.
+        {translate("nothingOpen")}
       </p>
     );
   }
@@ -153,7 +155,7 @@ function ScopeRows({
       <div aria-hidden className={cn(SCOPE_COLUMNS, LIST_HEAD)}>
         <span>{head}</span>
         <span />
-        <span className="text-right">Open</span>
+        <span className="text-right">{translate("open")}</span>
       </div>
       <ul className="flex list-none flex-col p-0">
         {rows.map((row) => (
@@ -173,6 +175,7 @@ export function ActionWorkByScope({
   iconOf?: (appId: string) => string | null;
   setView: SetQueueView;
 }) {
+  const translate = useTranslations("actions");
   const pathname = usePathname();
   const [split, setSplit] = useState<Split>("scope");
   const read = useQuery(actionsOptions(queueFilters(), appId));
@@ -196,7 +199,7 @@ export function ActionWorkByScope({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id="where-heading">Where the work is</h2>
+            <h2 id="where-heading">{translate("whereTheWorkIs")}</h2>
           </CardTitle>
           <CardAction className={PANEL_ACTION}>
             <Tabs
@@ -205,9 +208,9 @@ export function ActionWorkByScope({
                 setSplit(next === "type" ? "type" : "scope")
               }
             >
-              <TabsList aria-label="Split the open work by">
+              <TabsList aria-label={translate("splitTheOpenWorkBy")}>
                 <TabsOption value="scope">{scopeLabel}</TabsOption>
-                <TabsOption value="type">Type</TabsOption>
+                <TabsOption value="type">{translate("type")}</TabsOption>
               </TabsList>
             </Tabs>
           </CardAction>

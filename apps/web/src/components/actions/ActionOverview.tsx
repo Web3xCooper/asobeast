@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { MetricStrip, StatTile } from "@/components/ui/stat-tile";
@@ -13,6 +14,7 @@ import { useViewerZone } from "@/lib/use-viewer-zone";
 import { overviewTiles } from "./overview-tiles";
 
 export function ActionOverview({ appId }: { appId?: string }) {
+  const translate = useTranslations("actions");
   const { data: summary } = useSuspenseQuery(actionSummaryFor(appId));
   const { data: activity } = useSuspenseQuery(
     actionActivityOptions(actionActivityScope(appId)),
@@ -21,7 +23,7 @@ export function ActionOverview({ appId }: { appId?: string }) {
   const zone = useViewerZone();
 
   return (
-    <MetricStrip columns={4} label="Queue figures">
+    <MetricStrip columns={4} label={translate("queueFigures")}>
       {overviewTiles(summary, activity, todo?.items ?? [], zone).map((tile) => (
         <StatTile
           key={tile.label}

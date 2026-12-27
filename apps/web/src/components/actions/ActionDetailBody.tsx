@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ActionDetail, ActionItem } from "@asobeast/shared";
@@ -36,18 +37,20 @@ function Section({
 }
 
 function SampleReviews({ item }: { item: ActionItem }) {
+  const translate = useTranslations("actions");
   if (item.evidence?.rule !== "reviews.investigate_theme") return null;
   return (
     <Link
       href={`/apps/${item.scope.appId}/reviews`}
       className="self-start text-dense font-medium underline-offset-4 hover:underline"
     >
-      Read the sample reviews
+      {translate("readTheSampleReviews")}
     </Link>
   );
 }
 
 function TryInWorkbench({ item }: { item: ActionItem }) {
+  const translate = useTranslations("actions");
   const href = workbenchDraftLink(item);
   if (!href) return null;
   return (
@@ -55,7 +58,7 @@ function TryInWorkbench({ item }: { item: ActionItem }) {
       href={href}
       className="self-start text-dense font-medium underline-offset-4 hover:underline"
     >
-      Try it in the workbench
+      {translate("tryItInTheWorkbench")}
     </Link>
   );
 }
@@ -77,12 +80,13 @@ export function ActionDetailBody({
   detail: UseQueryResult<ActionDetail>;
   item: ActionItem | undefined;
 }) {
+  const translate = useTranslations("actions");
   if (isNotFound(detail.error)) return null;
   if (detail.error) {
     return (
       <div className="p-4">
         <Alert variant="destructive">
-          <AlertTitle>The action could not be loaded</AlertTitle>
+          <AlertTitle>{translate("theActionCouldNotBeLoaded")}</AlertTitle>
           <AlertDescription className="flex flex-col items-start gap-2">
             {detail.error.message}
             <Button
@@ -90,7 +94,7 @@ export function ActionDetailBody({
               size="sm"
               onClick={() => void detail.refetch()}
             >
-              Try again
+              {translate("tryAgain")}
             </Button>
           </AlertDescription>
         </Alert>
@@ -103,14 +107,14 @@ export function ActionDetailBody({
   return (
     <div className="@container/sheet flex flex-col gap-6 p-4">
       <ActionImpactMeter impact={shown.impact} />
-      <Section title="Why this">
+      <Section title={translate("whyThis")}>
         <ActionEvidencePanel
           evidence={shown.evidence}
           seenAt={shown.lastSeenAt}
         />
         <SampleReviews item={shown} />
       </Section>
-      <Section title="How to fix">
+      <Section title={translate("howToFix")}>
         <ActionSteps item={shown} />
         <TryInWorkbench item={shown} />
         <p className="text-caption text-muted-foreground">
@@ -118,12 +122,12 @@ export function ActionDetailBody({
         </p>
       </Section>
       {detail.data?.trend ? (
-        <Section title="Trend">
+        <Section title={translate("trend")}>
           <ActionTrendChart trend={detail.data.trend} item={shown} />
         </Section>
       ) : null}
       {detail.data?.outcome ? (
-        <Section title="Outcome">
+        <Section title={translate("outcome")}>
           <ActionOutcome
             outcome={detail.data.outcome}
             depth={detail.data.trend?.depth ?? null}
@@ -131,16 +135,16 @@ export function ActionDetailBody({
         </Section>
       ) : null}
       {detail.data ? (
-        <Section title="History">
+        <Section title={translate("history")}>
           <ActionHistory events={detail.data.events} />
         </Section>
       ) : null}
-      <Section title="Note">
+      <Section title={translate("note")}>
         <ActionNote key={shown.id} item={shown} />
       </Section>
       <ActionExplain item={shown} />
       <p className="text-caption text-muted-foreground">
-        <span>Evidence last confirmed </span>
+        <span>{translate("evidenceLastConfirmed")}</span>
         <LocalTime value={shown.lastSeenAt} form="date" />
         <span>{` · formula ${shown.formulaVersion}`}</span>
       </p>

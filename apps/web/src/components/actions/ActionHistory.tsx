@@ -1,14 +1,16 @@
+import { useTranslations } from "next-intl";
 import type { ActionEventItem } from "@asobeast/shared";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { useViewerZone } from "@/lib/use-viewer-zone";
 import { historyEntries } from "./action-history";
 
 export function ActionHistory({ events }: { events: ActionEventItem[] }) {
+  const translate = useTranslations("actions");
   const zone = useViewerZone();
   if (events.length === 0) {
     return (
       <p className="text-body text-muted-foreground">
-        No history recorded yet.
+        {translate("noHistoryRecordedYet")}
       </p>
     );
   }

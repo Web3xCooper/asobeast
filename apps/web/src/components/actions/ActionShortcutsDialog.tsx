@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -28,11 +29,12 @@ export function ActionShortcutsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const translate = useTranslations("actions");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
+          <DialogTitle>{translate("keyboardShortcuts")}</DialogTitle>
           <DialogDescription>
             Work the queue without the mouse. Shortcuts pause while you type or
             while a menu is open.
@@ -40,12 +42,12 @@ export function ActionShortcutsDialog({
         </DialogHeader>
         <table className="w-full text-body">
           <caption className="sr-only">
-            Action Center keyboard shortcuts
+            {translate("actionCenterKeyboardShortcuts")}
           </caption>
           <thead className="sr-only">
             <tr>
-              <th scope="col">Keys</th>
-              <th scope="col">Action</th>
+              <th scope="col">{translate("keys")}</th>
+              <th scope="col">{translate("action")}</th>
             </tr>
           </thead>
           <tbody>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ACTION_RULES } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -23,11 +24,12 @@ export function ActionEmptyState({
   filtered: boolean;
   onClearFilters: () => void;
 }) {
+  const translate = useTranslations("actions");
   if (generatedAt === null) {
     return (
       <EmptyState
         className="py-8"
-        title="No actions generated yet"
+        title={translate("noActionsGeneratedYet")}
         action={
           <>
             <NumberedSteps
@@ -44,10 +46,10 @@ export function ActionEmptyState({
     return (
       <EmptyState
         className="py-8"
-        title="No actions match these filters"
+        title={translate("noActionsMatchTheseFilters")}
         action={
           <Button variant="outline" onClick={onClearFilters}>
-            Clear filters
+            {translate("clearFilters")}
           </Button>
         }
       />
@@ -57,7 +59,7 @@ export function ActionEmptyState({
   return (
     <EmptyState
       className="py-8"
-      title="Nothing to do right now"
+      title={translate("nothingToDoRightNow")}
       body={
         <PhraseText
           phrase={["Last generated ", momentPart(generatedAt), "."]}

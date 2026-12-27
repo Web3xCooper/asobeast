@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ACTION_PRIORITIES, type ActionPriority } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import { formatNumber, pluralize } from "@/lib/format";
@@ -12,9 +13,10 @@ export function PriorityToggles({
   counts: ReadonlyMap<ActionPriority, number>;
   onChange: (next: ActionPriority[]) => void;
 }) {
+  const translate = useTranslations("actions");
   return (
     <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="sr-only">Filter by priority</legend>
+      <legend className="sr-only">{translate("filterByPriority")}</legend>
       {ACTION_PRIORITIES.map((priority) => {
         const pressed = selected.includes(priority);
         const count = counts.get(priority) ?? 0;

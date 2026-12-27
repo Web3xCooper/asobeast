@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useRef } from "react";
 import {
   ACTION_CATEGORIES,
@@ -137,10 +138,11 @@ function QueueFacets({
   counts: QueueFacetCounts;
   options: FacetOptions;
 }) {
+  const translate = useTranslations("actions");
   return (
     <>
       <FacetFilter
-        title="Rule"
+        title={translate("rule")}
         options={options.rules.map((rule) => ({
           value: rule,
           label: ACTION_RULE_LABEL[rule],
@@ -150,7 +152,7 @@ function QueueFacets({
         onChange={(rule) => void setView({ rule })}
       />
       <FacetFilter
-        title="Category"
+        title={translate("category")}
         options={options.categories.map((category) => ({
           value: category,
           label: ACTION_CATEGORY_LABEL[category],
@@ -161,7 +163,7 @@ function QueueFacets({
       />
       {appId ? null : (
         <FacetFilter
-          title="App"
+          title={translate("app")}
           options={[...options.apps].map(([value, label]) => ({
             value,
             label,
@@ -172,7 +174,7 @@ function QueueFacets({
         />
       )}
       <FacetFilter
-        title="Market"
+        title={translate("market")}
         options={options.markets.map((market) => ({
           value: market,
           label: formatCountry(market),
@@ -183,7 +185,7 @@ function QueueFacets({
       />
       {options.stores.length > 1 ? (
         <FacetFilter
-          title="Store"
+          title={translate("store")}
           options={options.stores.map((store) => ({
             value: store,
             label: storeLabel(store),
@@ -220,6 +222,7 @@ export function ActionToolbar({
   setView: SetQueueView;
   shown: number;
 }) {
+  const translate = useTranslations("actions");
   const counts = facetCounts(items, view);
   const options = useFacetOptions(items, view);
   const groups = appId
@@ -242,7 +245,7 @@ export function ActionToolbar({
     <div data-slot="action-toolbar" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
-          label="Search actions"
+          label={translate("searchActions")}
           value={view.q}
           className="sm:w-auto sm:min-w-48 sm:flex-1"
           onSearch={(q, searchOptions) =>
@@ -264,14 +267,14 @@ export function ActionToolbar({
           </FiltersPopover>
         </div>
         <QueueSelect
-          label="Group by"
+          label={translate("groupBy")}
           prefix="Group"
           value={view.group}
           labels={groups}
           onChange={(group) => void setView({ group })}
         />
         <QueueSelect
-          label="Sort by"
+          label={translate("sortBy")}
           prefix="Sort"
           value={view.sort}
           labels={SORT_LABEL}

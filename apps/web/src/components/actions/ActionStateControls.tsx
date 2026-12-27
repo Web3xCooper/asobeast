@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, RotateCcw } from "lucide-react";
 import type { ActionItem } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ export const isClosed = (item: ActionItem): boolean =>
   isClosedStatus(item.status);
 
 export function ActionStateControls({ item }: { item: ActionItem }) {
+  const translate = useTranslations("actions");
   const { update, isPending } = useActionUpdate(item);
 
   if (isClosed(item)) {
@@ -23,7 +25,7 @@ export function ActionStateControls({ item }: { item: ActionItem }) {
         onClick={() => update({ status: "OPEN" })}
       >
         <RotateCcw aria-hidden className="size-4" />
-        Reopen
+        {translate("reopen")}
       </Button>
     );
   }
@@ -36,7 +38,7 @@ export function ActionStateControls({ item }: { item: ActionItem }) {
         onClick={() => update({ status: "DONE" })}
       >
         <Check aria-hidden className="size-4" />
-        Done
+        {translate("done")}
       </Button>
       <ActionSnoozeMenu
         status={item.status}

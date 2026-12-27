@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Meter } from "@/components/ui/meter";
 import { cn } from "@/lib/utils";
 import { ACTION_IMPACT_CAPTION } from "./action-copy";
@@ -11,11 +12,12 @@ export function ActionImpactMeter({
   className?: string;
   compact?: boolean;
 }) {
+  const translate = useTranslations("actions");
   return (
     <div className="flex items-center gap-2">
       <div
         role="meter"
-        aria-label="Estimated impact"
+        aria-label={translate("estimatedImpact")}
         aria-valuenow={impact}
         aria-valuemin={0}
         aria-valuemax={100}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { FOOTER_LINK } from "@/components/layout/panel-classes";
 import { formatNumber } from "@/lib/format";
@@ -42,10 +43,11 @@ export function QueueFooter({
   total: number;
   onShowShortcuts: () => void;
 }) {
+  const translate = useTranslations("actions");
   return (
     <>
       {loaded === 0 ? (
-        <span>Rules over your stored history</span>
+        <span>{translate("rulesOverYourStoredHistory")}</span>
       ) : (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
@@ -58,7 +60,7 @@ export function QueueFooter({
       )}
       <span className="flex items-center gap-4">
         <button type="button" className={FOOTER_LINK} onClick={onShowShortcuts}>
-          <span>Shortcuts</span>
+          <span>{translate("shortcuts")}</span>
         </button>
         <a
           href={ACTION_CENTER_GUIDE}
@@ -66,7 +68,7 @@ export function QueueFooter({
           rel="noreferrer"
           className={FOOTER_LINK}
         >
-          How the Action Center works
+          {translate("howTheActionCenterWorks")}
         </a>
       </span>
     </>

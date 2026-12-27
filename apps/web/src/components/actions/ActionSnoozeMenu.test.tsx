@@ -1,12 +1,22 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { ActionSnoozeMenu, snoozeUntil } from "./ActionSnoozeMenu";
 
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
+
 const SNOOZED_AT = Date.parse("2026-07-04T00:30:00.000Z");
 
 const wakeButton = (zone: string) =>
-  renderToStaticMarkup(
+  renderEnglish(
     <ViewerZoneProvider clock="12h" zone={zone}>
       <ActionSnoozeMenu
         status="SNOOZED"

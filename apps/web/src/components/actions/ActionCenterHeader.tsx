@@ -15,6 +15,7 @@ export function ActionCenterHeader({
   generatedAt: string | null;
   showGenerate: boolean;
 }) {
+  const translate = useTranslations("actions");
   const t = useTranslations("navigation");
   const generate = showGenerate ? (
     <GenerateNowButton generatedAt={generatedAt} variant="outline" />
@@ -43,7 +44,7 @@ export function ActionCenterHeader({
     );
   }
   return (
-    <PageHeader title="Actions" titleHidden>
+    <PageHeader title={translate("actions")} titleHidden>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col gap-2">
           <p className={LEDE}>{lede}</p>

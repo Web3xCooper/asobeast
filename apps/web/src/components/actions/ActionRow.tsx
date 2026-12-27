@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, RotateCcw, StickyNote } from "lucide-react";
 import { useQueryState } from "nuqs";
 import type { ActionItem } from "@asobeast/shared";
@@ -49,6 +50,7 @@ function RowReason({
   item: ActionItem;
   iconUrl: string | null | undefined;
 }) {
+  const translate = useTranslations("actions");
   const zone = useViewerZone();
   const clock = useClockFormat();
   const snoozeOver = useMomentPassed(
@@ -86,7 +88,7 @@ function RowReason({
       {item.note ? (
         <span className="inline-flex">
           <StickyNote aria-hidden className="size-3.5" />
-          <span className="sr-only">Has a note</span>
+          <span className="sr-only">{translate("hasANote")}</span>
         </span>
       ) : null}
     </div>
@@ -102,6 +104,7 @@ function RowControls({
   headline: string;
   href: string;
 }) {
+  const translate = useTranslations("actions");
   const [queueStatuses] = useQueryState("status", actionStatusParser);
   const { update, isPending: busy } = useActionUpdate(item, { queueStatuses });
   const claim = useFocusClaim(rowControlKey(item.id));
@@ -118,7 +121,7 @@ function RowControls({
         onClick={() => update({ status: "OPEN" })}
       >
         <RotateCcw aria-hidden />
-        Reopen
+        {translate("reopen")}
       </Button>
     );
   }
@@ -131,13 +134,13 @@ function RowControls({
         variant="secondary"
         size="sm"
         aria-disabled={busy || undefined}
-        aria-label="Done"
+        aria-label={translate("done")}
         data-command="done"
         className="size-11 @2xl/queue:h-7 @2xl/queue:w-auto"
         onClick={() => update({ status: "DONE" })}
       >
         <Check aria-hidden />
-        <span className="hidden @2xl/queue:inline">Done</span>
+        <span className="hidden @2xl/queue:inline">{translate("done")}</span>
       </Button>
       <ActionRowMenu
         item={item}

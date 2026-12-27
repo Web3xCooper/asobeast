@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
@@ -37,6 +38,7 @@ function StartControls({
   onOpen: () => void;
   onLeave: () => void;
 }) {
+  const translate = useTranslations("actions");
   const { update: send, isPending: busy } = useActionUpdate(item);
   const update = (body: ActionUpdateRequest) => {
     if (busy) return;
@@ -60,7 +62,7 @@ function StartControls({
         onClick={() => update({ status: "DONE" })}
       >
         <Check aria-hidden />
-        Done
+        {translate("done")}
       </Button>
       <ActionSnoozeMenu
         status={item.status}
@@ -70,7 +72,7 @@ function StartControls({
         onWake={() => update({ status: "OPEN" })}
       />
       <Button variant="ghost" size="sm" onClick={onOpen}>
-        See the evidence
+        {translate("seeTheEvidence")}
       </Button>
     </div>
   );
@@ -87,6 +89,7 @@ export function StartHere({
   iconOf?: (appId: string) => string | null;
   onOpen: (id: string) => void;
 }) {
+  const translate = useTranslations("actions");
   const headline = useRef<HTMLParagraphElement>(null);
   const handOffFocus = useFocusAfterCommit();
   const open = items.filter((item) => item.status === "OPEN");
@@ -101,7 +104,7 @@ export function StartHere({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id="start-heading">Start here</h2>
+            <h2 id="start-heading">{translate("startHere")}</h2>
           </CardTitle>
           {truncated ? null : (
             <CardAction className={PANEL_COUNT}>

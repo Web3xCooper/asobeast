@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { LocalTime } from "@/components/layout/LocalTime";
@@ -14,6 +15,7 @@ const joiner = (index: number, count: number): string => {
 };
 
 export function RunLede({ appId }: { appId?: string }) {
+  const translate = useTranslations("actions");
   const { data: summary } = useSuspenseQuery(actionSummaryFor(appId));
   const { data: activity } = useSuspenseQuery(
     actionActivityOptions(actionActivityScope(appId)),
@@ -29,7 +31,7 @@ export function RunLede({ appId }: { appId?: string }) {
   if (run.changes.length === 0) return <span>{QUIET_RUN_LEDE}</span>;
   return (
     <>
-      <span>On the day of the last run</span>
+      <span>{translate("onTheDayOfTheLastRun")}</span>
       {run.changes.map((change, index) => (
         <Fragment key={change}>
           <span>{joiner(index, run.changes.length)}</span>
@@ -42,6 +44,7 @@ export function RunLede({ appId }: { appId?: string }) {
 }
 
 export function RunFacts({ appId }: { appId?: string }) {
+  const translate = useTranslations("actions");
   const { data: summary } = useSuspenseQuery(actionSummaryFor(appId));
   const withheld =
     appId === undefined && summary.generatedAt !== null
@@ -52,11 +55,11 @@ export function RunFacts({ appId }: { appId?: string }) {
     <span data-slot="action-status">
       {summary.generatedAt ? (
         <span>
-          <span>Generated </span>
+          <span>{translate("generated")}</span>
           <LocalTime value={summary.generatedAt} />
         </span>
       ) : (
-        <span>Not generated yet</span>
+        <span>{translate("notGeneratedYet")}</span>
       )}
       {withheld > 0 ? (
         <>

@@ -1,3 +1,4 @@
+import actions from "../../messages/en/actions.json";
 import audit from "../../messages/en/audit.json";
 import appManagement from "../../messages/en/appManagement.json";
 import common from "../../messages/en/common.json";
@@ -10,6 +11,7 @@ import dashboard from "../../messages/en/dashboard.json";
 import setup from "../../messages/en/setup.json";
 
 export const ENGLISH = {
+  actions,
   appManagement,
   audit,
   common,

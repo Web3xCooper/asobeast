@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ActionItem } from "@asobeast/shared";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatNumber } from "@/lib/format";
@@ -36,6 +37,7 @@ function GroupSelect({
 }
 
 export function QueueColumnHead() {
+  const translate = useTranslations("actions");
   return (
     <div
       aria-hidden
@@ -44,9 +46,9 @@ export function QueueColumnHead() {
         "hidden h-9 items-center border-b border-border px-4 text-label text-faint-foreground @2xl/queue:grid",
       )}
     >
-      <span className="col-start-2">Priority</span>
-      <span>Action</span>
-      <span className="text-right">Impact</span>
+      <span className="col-start-2">{translate("priority")}</span>
+      <span>{translate("action")}</span>
+      <span className="text-right">{translate("impact")}</span>
     </div>
   );
 }

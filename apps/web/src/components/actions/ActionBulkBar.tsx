@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, Clock } from "lucide-react";
 import type { ActionUpdateRequest } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
@@ -30,12 +31,13 @@ export function ActionBulkBar({
   onSelectAll: () => void;
   onClear: () => void;
 }) {
+  const translate = useTranslations("actions");
   if (count === 0) return null;
 
   return (
     <div
       role="toolbar"
-      aria-label="Bulk actions"
+      aria-label={translate("bulkActions")}
       className="sticky bottom-4 z-20 flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 shadow-overlay"
     >
       <span className="text-body font-medium">
@@ -48,7 +50,7 @@ export function ActionBulkBar({
         onClick={() => onUpdate({ status: "DONE" })}
       >
         <Check aria-hidden />
-        Done
+        {translate("done")}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -59,7 +61,7 @@ export function ActionBulkBar({
             disabled={busy}
           >
             <Clock aria-hidden />
-            Snooze
+            {translate("snooze")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -96,7 +98,7 @@ export function ActionBulkBar({
         className={BAR_BUTTON}
         onClick={onClear}
       >
-        Clear selection
+        {translate("clearSelection")}
       </Button>
     </div>
   );

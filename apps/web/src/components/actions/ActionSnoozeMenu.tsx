@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef } from "react";
 import { Clock } from "lucide-react";
 import type { ActionStatus } from "@asobeast/shared";
@@ -57,6 +58,7 @@ export function ActionSnoozeMenu({
   onSnooze: (snoozedUntil: string) => void;
   onWake: () => void;
 }) {
+  const translate = useTranslations("actions");
   const zone = useViewerZone();
   const { arm, claim } = useSwapFocus(busy);
   const menu = useBusyMenu(busy);
@@ -94,7 +96,7 @@ export function ActionSnoozeMenu({
           data-command="snooze"
         >
           <Clock aria-hidden className="size-4" />
-          Snooze
+          {translate("snooze")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
