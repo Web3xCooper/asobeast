@@ -63,15 +63,14 @@ function Following({
         }}
       >
         <AlertDialogHeader>
-          <AlertDialogTitle>Stop following this category?</AlertDialogTitle>
+          <AlertDialogTitle>{translate("stopFollowingTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            The daily run stops capturing its free, paid and grossing charts;
-            stored days stay.
+            {translate("stopFollowingDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={mutation.isPending}>
-            Cancel
+            {translate("cancel")}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
@@ -102,6 +101,7 @@ function Follow({
   buttonRef: RefCallback<HTMLButtonElement>;
   onActivate: () => void;
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const mutation = useFollowCategory(category);
   const followOnce = useSingleFlight(mutation);
 
@@ -120,7 +120,7 @@ function Follow({
       ) : (
         <BellPlus aria-hidden />
       )}
-      Follow category
+      <span>{translate("followCategory")}</span>
     </Button>
   );
 }

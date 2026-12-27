@@ -75,6 +75,7 @@ function QueueHeader({
 }
 
 function AppIdentity({ app }: { app: WorkspaceReviewItem["app"] }) {
+  const translate = useTranslations("navigation");
   return (
     <div className="flex min-w-0 items-center gap-1.5 text-caption">
       <AppIcon src={app.iconUrl} size={16} />
@@ -82,7 +83,7 @@ function AppIdentity({ app }: { app: WorkspaceReviewItem["app"] }) {
         href={`/apps/${app.id}/reviews`}
         className="min-w-0 truncate rounded-sm font-medium text-foreground link-underline"
       >
-        <bdi>{app.name ?? "Untitled app"}</bdi>
+        <bdi>{app.name ?? translate("untitledApp")}</bdi>
       </Link>
       <span className="shrink-0 text-faint-foreground">
         {`${storeLabel(app.store)} · ${app.country.toUpperCase()}`}

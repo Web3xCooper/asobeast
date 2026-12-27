@@ -62,6 +62,7 @@ export function DeltaChip({
   value,
   polarity = "lower-is-better",
   period,
+  accessibleLabel,
   unit = "",
   digits,
   form = "text",
@@ -70,6 +71,7 @@ export function DeltaChip({
   value: number | null;
   polarity?: DeltaPolarity;
   period: string;
+  accessibleLabel?: (direction: "up" | "down", magnitude: string) => string;
   unit?: string;
   digits?: number;
   form?: DeltaForm;
@@ -104,7 +106,10 @@ export function DeltaChip({
     <span
       data-slot={slotOf(form)}
       role="img"
-      aria-label={`${way} ${magnitude}${unit} ${period}`}
+      aria-label={
+        (way === "flat" ? undefined : accessibleLabel?.(way, magnitude)) ??
+        `${way} ${magnitude}${unit} ${period}`
+      }
       className={cn(
         "numeric inline-flex items-center gap-0.5 font-medium",
         TONE[way],

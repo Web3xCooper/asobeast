@@ -27,12 +27,14 @@ interface FacetOption<T extends string> {
 
 export function FacetFilter<T extends string>({
   title,
+  labels,
   options,
   selected,
   counts,
   onChange,
 }: {
   title: string;
+  labels?: { filter: string; selected: string; search: string; empty: string };
   options: ReadonlyArray<FacetOption<T>>;
   selected: readonly T[];
   counts?: ReadonlyMap<unknown, number>;
@@ -53,8 +55,9 @@ export function FacetFilter<T extends string>({
           size="sm"
           aria-label={
             selected.length > 0
-              ? `Filter by ${title.toLowerCase()}, ${selected.length} selected`
-              : `Filter by ${title.toLowerCase()}`
+              ? (labels?.selected ??
+                `Filter by ${title.toLowerCase()}, ${selected.length} selected`)
+              : (labels?.filter ?? `Filter by ${title.toLowerCase()}`)
           }
         >
           {title}
@@ -67,16 +70,16 @@ export function FacetFilter<T extends string>({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label={`Filter by ${title.toLowerCase()}`}
+        aria-label={labels?.filter ?? `Filter by ${title.toLowerCase()}`}
         className="w-60 p-0"
       >
         <Command>
           <CommandInput
             placeholder={title}
-            aria-label={`Search ${title.toLowerCase()}`}
+            aria-label={labels?.search ?? `Search ${title.toLowerCase()}`}
           />
           <CommandList>
-            <CommandEmpty>No matches</CommandEmpty>
+            <CommandEmpty>{labels?.empty ?? "No matches"}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const checked = selected.includes(option.value);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ChevronRight, Loader2, XCircle } from "lucide-react";
@@ -11,12 +11,14 @@ import { LocalTime } from "@/components/layout/LocalTime";
 import { getDeliveries } from "@/lib/api";
 import { deliveryKeys } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { eventLabel } from "./alert-event-copy";
+import { translatedAlertEvent } from "@/components/alerts/alert-feed-copy";
+import { formatNumber } from "@/lib/format";
 
 const delivered = (delivery: AlertDeliveryItem) =>
   delivery.status === "success";
 
 function DeliveryStatus({ delivery }: { delivery: AlertDeliveryItem }) {
+  const t = useTranslations("workspace.settings");
   const Icon = delivered(delivery) ? CheckCircle2 : XCircle;
   return (
     <span className="flex items-center gap-2 font-medium">
@@ -27,20 +29,27 @@ function DeliveryStatus({ delivery }: { delivery: AlertDeliveryItem }) {
           delivered(delivery) ? "text-success" : "text-destructive",
         )}
       />
-      <span>{delivered(delivery) ? "Success" : "Failed"}</span>
+      <span>
+        {t(delivered(delivery) ? "deliverySuccess" : "deliveryFailed")}
+      </span>
     </span>
   );
 }
 
 function DeliveryRow({ delivery }: { delivery: AlertDeliveryItem }) {
+  const alerts = useTranslations("workspace.alerts");
+  const t = useTranslations("workspace.settings");
+  const locale = useLocale();
   return (
     <li className="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-t border-border-subtle py-2 text-dense sm:grid-cols-[max-content_minmax(0,1fr)_max-content]">
       <DeliveryStatus delivery={delivery} />
       <span className="min-w-0 text-muted-foreground wrap-anywhere">
         <Separated
           parts={[
-            eventLabel(delivery.event),
-            `attempt ${delivery.attempt}`,
+            translatedAlertEvent(alerts, delivery.event),
+            t("deliveryAttempt", {
+              count: formatNumber(delivery.attempt, locale),
+            }),
             ...(delivery.detail ? [delivery.detail] : []),
           ]}
         />
@@ -54,11 +63,14 @@ function DeliveryRow({ delivery }: { delivery: AlertDeliveryItem }) {
 }
 
 function DeliverySummary({ deliveries }: { deliveries: AlertDeliveryItem[] }) {
-  const sent = deliveries.filter(delivered).length;
+  const t = useTranslations("workspace.settings");
+  const locale = useLocale();
+  const sent = formatNumber(deliveries.filter(delivered).length, locale);
+  const total = formatNumber(deliveries.length, locale);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2">
       <div className="flex items-center gap-3">
-        <span className="text-label">{`Last ${deliveries.length}`}</span>
+        <span className="text-label">{t("lastDeliveries", { total })}</span>
         <span aria-hidden className="flex h-4 items-center gap-px">
           {deliveries.toReversed().map((delivery) => (
             <span
@@ -72,7 +84,7 @@ function DeliverySummary({ deliveries }: { deliveries: AlertDeliveryItem[] }) {
         </span>
       </div>
       <span className="numeric text-caption text-faint-foreground">
-        {`${sent} of ${deliveries.length} delivered`}
+        {t("deliveredCount", { sent, total })}
       </span>
     </div>
   );

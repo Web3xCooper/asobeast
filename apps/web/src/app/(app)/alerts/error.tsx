@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ErrorState } from "@/components/layout/ErrorState";
 
 export default function AlertsError({
@@ -9,11 +10,6 @@ export default function AlertsError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  return (
-    <ErrorState
-      error={error}
-      retry={retry}
-      title="Alerts could not be loaded"
-    />
-  );
+  const t = useTranslations("workspace.alerts");
+  return <ErrorState error={error} retry={retry} title={t("loadFailed")} />;
 }

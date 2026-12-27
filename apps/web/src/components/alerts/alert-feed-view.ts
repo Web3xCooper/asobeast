@@ -55,10 +55,13 @@ export function dayGroups(
   return groups;
 }
 
-function searchParts(event: AlertEventItem): string[] {
+function searchParts(
+  event: AlertEventItem,
+  label?: (event: AlertEventItem["event"]) => string,
+): string[] {
   return [
     event.sentence,
-    eventLabel(event.event),
+    label?.(event.event) ?? eventLabel(event.event),
     event.appName ?? "",
     event.country ? formatCountry(event.country) : "",
   ];
@@ -67,15 +70,27 @@ function searchParts(event: AlertEventItem): string[] {
 export function searchEvents(
   events: readonly AlertEventItem[],
   query: string,
+  label?: (event: AlertEventItem["event"]) => string,
 ): AlertEventItem[] {
   if (query.trim() === "") return [...events];
-  return events.filter((event) => matchesSearch(searchParts(event), query));
+  return events.filter(
+    (event) =>
+      matchesSearch(searchParts(event), query) ||
+      (label !== undefined && matchesSearch(searchParts(event, label), query)),
+  );
 }
 
-export interface FeedLede {
-  figure: string | null;
-  rest: string;
-}
+export type FeedLede =
+  | { message: "noNew" }
+  | {
+      message:
+        | "windowSingle"
+        | "windowCount"
+        | "windowAtLeast"
+        | "newCount"
+        | "newAtLeast";
+      count: number;
+    };
 
 export function feedLede({
   events,
@@ -86,22 +101,23 @@ export function feedLede({
   seenAt: string | null;
   hasMore: boolean;
 }): FeedLede {
-  const orMore = hasMore ? " or more" : "";
   if (seenAt === null) {
-    const noun = events.length === 1 && !hasMore ? "event" : "events";
+    const count = events.length;
     return {
-      figure: `${events.length}${orMore} ${noun}`,
-      rest: " in the last 30 days",
+      message: hasMore
+        ? "windowAtLeast"
+        : count === 1
+          ? "windowSingle"
+          : "windowCount",
+      count,
     };
   }
-  const fresh = events.filter((event) =>
+  const count = events.filter((event) =>
     isNewSince(event.occurredAt, seenAt),
   ).length;
-  if (fresh === 0) {
-    return { figure: null, rest: "Nothing new since your last visit" };
-  }
+  if (count === 0) return { message: "noNew" };
   return {
-    figure: `${fresh}${fresh === events.length ? orMore : ""} new`,
-    rest: " since your last visit",
+    message: hasMore && count === events.length ? "newAtLeast" : "newCount",
+    count,
   };
 }

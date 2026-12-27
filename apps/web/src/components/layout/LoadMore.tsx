@@ -6,11 +6,17 @@ import { useFocusAfterCommit } from "@/lib/focus-handoff";
 
 export interface LoadMoreFeed {
   hasMore: boolean;
+  label?: string;
   loading: boolean;
   onLoadMore: () => Promise<unknown>;
 }
 
-export function useLoadMore({ hasMore, loading, onLoadMore }: LoadMoreFeed): {
+export function useLoadMore({
+  hasMore,
+  label = "Load more",
+  loading,
+  onLoadMore,
+}: LoadMoreFeed): {
   end: RefObject<HTMLDivElement | null>;
   button: ReactNode;
 } {
@@ -34,7 +40,7 @@ export function useLoadMore({ hasMore, loading, onLoadMore }: LoadMoreFeed): {
         aria-disabled={loading || undefined}
         onClick={loadMore}
       >
-        Load more
+        <span>{label}</span>
       </Button>
     ) : null,
   };

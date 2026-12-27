@@ -36,11 +36,15 @@ import {
   type FeedLede,
 } from "./alert-feed-view";
 
+import { formatNumber } from "@/lib/format";
+import { translatedAlertEvent } from "./alert-feed-copy";
+
 const ALERT_SETTINGS = "/settings#alerts";
 
 function AlertFeedHeader({ lede }: { lede: FeedLede | null }) {
   const translate = useTranslations("workspace.alerts");
   const t = useTranslations("navigation");
+  const locale = useLocale();
   return (
     <PageHeader
       title={t("alerts")}
@@ -50,16 +54,20 @@ function AlertFeedHeader({ lede }: { lede: FeedLede | null }) {
         </Link>
       }
       lede={
-        lede ? (
-          <>
-            {lede.figure ? (
-              <span className="numeric font-medium text-foreground">
-                {lede.figure}
-              </span>
-            ) : null}
-            <span>{lede.rest}</span>
-          </>
-        ) : null
+        lede === null ? null : lede.message === "noNew" ? (
+          <span>{translate(lede.message)}</span>
+        ) : (
+          <span>
+            {translate.rich(lede.message, {
+              count: formatNumber(lede.count, locale),
+              figure: (chunks) => (
+                <span className="numeric font-medium text-foreground">
+                  {chunks}
+                </span>
+              ),
+            })}
+          </span>
+        )
       }
     />
   );
@@ -104,7 +112,13 @@ export function AlertFeed() {
     () => feed.data.pages.flatMap((page) => page.events),
     [feed.data.pages],
   );
-  const shown = useMemo(() => searchEvents(events, query), [events, query]);
+  const shown = useMemo(
+    () =>
+      searchEvents(events, query, (event) =>
+        translatedAlertEvent(translate, event),
+      ),
+    [events, query, translate],
+  );
   const filtered = Object.keys(filters).length > 0 || query.trim() !== "";
   const clearAll = () => {
     void setView(CLEARED_ALERT_FEED);

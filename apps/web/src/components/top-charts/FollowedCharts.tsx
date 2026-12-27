@@ -34,6 +34,7 @@ function FollowRow({
   onNavigate: () => void;
   onSettled: (stop: HTMLElement | null) => void;
 }) {
+  const t = useTranslations("workspace.topCharts");
   const stop = useRef<HTMLButtonElement>(null);
   const handOff = () => onSettled(stop.current);
   const mutation = useUnfollowChart(handOff, handOff);
@@ -59,7 +60,8 @@ function FollowRow({
         ref={stop}
         variant="ghost"
         size="icon-sm"
-        aria-label={`Stop following ${title}`}
+        data-stop-following=""
+        aria-label={t("stopFollowingChart", { title })}
         aria-disabled={mutation.isPending || undefined}
         onClick={() =>
           unfollowOnce(category.follows.map((follow) => follow.id))

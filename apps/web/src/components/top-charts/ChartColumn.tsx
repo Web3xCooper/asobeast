@@ -36,12 +36,7 @@ import {
 } from "./chart-column-rows";
 import { ChartEmpty } from "./ChartEmpty";
 import { ChartNoApps } from "./ChartNoApps";
-import {
-  COLLECTION_LABELS,
-  shownChartKey,
-  tableHref,
-  type ChartSearch,
-} from "./chart-params";
+import { shownChartKey, tableHref, type ChartSearch } from "./chart-params";
 import { MovementBar } from "./MovementBar";
 import { compareLabel } from "./movement";
 import { OWN_ROW_BAR, ROW_REVEAL_GROUP, RowActions } from "./RowActions";
@@ -93,7 +88,7 @@ export function ChartColumn({
     [page.chart, page.apps, apps],
   );
   const chart = shownChartKey(page);
-  const label = COLLECTION_LABELS[chart.collection];
+  const label = translate(chart.collection);
   const period = compareLabel(page.compare, page.comparison);
   const capturable = capturableToday(page);
   const actions = useFocusGroupClaim(captureFocusKey(chart), capturable);

@@ -92,7 +92,12 @@ export function AlertFeedEnd({
   onLoadMore: () => Promise<unknown>;
 }) {
   const t = useTranslations("workspace.alerts");
-  const { end, button } = useLoadMore({ hasMore, loading, onLoadMore });
+  const { end, button } = useLoadMore({
+    hasMore,
+    loading,
+    onLoadMore,
+    label: t("loadMore"),
+  });
 
   return (
     <AlertFeedFooter action={button}>

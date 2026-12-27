@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
@@ -10,9 +10,12 @@ import {
   FilterChips,
   type FilterChip,
 } from "@/components/data-table/FilterChips";
-import { RowCount } from "@/components/data-table/RowCount";
 import { SearchInput } from "@/components/data-table/SearchInput";
-import { EVENT_LABELS } from "@/components/settings/alert-event-copy";
+import { formatNumber } from "@/lib/format";
+import {
+  translatedAlertEvent,
+  type AlertFeedTranslate,
+} from "./alert-feed-copy";
 import { appFacetLabels } from "@/lib/app-facet";
 import { appsOptions } from "@/lib/queries";
 import { alertFeedParsers } from "@/lib/search-params";
@@ -25,15 +28,11 @@ type SetAlertFeedView = ReturnType<typeof useAlertFeedView>[1];
 
 export const CLEARED_ALERT_FEED = { app: null, type: null, q: null } as const;
 
-const TYPE_OPTIONS = ALERT_FEED_EVENTS.map((event) => ({
-  value: event,
-  label: EVENT_LABELS[event],
-}));
-
 function chipsOf(
   view: AlertFeedView,
   labels: ReadonlyMap<string, string>,
   setView: SetAlertFeedView,
+  t: AlertFeedTranslate,
 ): FilterChip[] {
   const app = view.app;
   return [
@@ -42,13 +41,13 @@ function chipsOf(
       : [
           {
             key: "app",
-            label: `App: ${labels.get(app) ?? app}`,
+            label: t("appChip", { label: labels.get(app) ?? app }),
             onRemove: () => void setView({ app: null }),
           },
         ]),
     ...view.type.map((event: AlertFeedEvent) => ({
       key: `type-${event}`,
-      label: `Event: ${EVENT_LABELS[event]}`,
+      label: t("eventChip", { label: translatedAlertEvent(t, event) }),
       onRemove: () =>
         void setView({
           type: view.type.filter((entry) => entry !== event),
@@ -59,7 +58,7 @@ function chipsOf(
       : [
           {
             key: "q",
-            label: `Search: ${view.q}`,
+            label: t("searchChip", { query: view.q }),
             onRemove: () => void setView({ q: null }),
           },
         ]),
@@ -80,11 +79,22 @@ export function AlertFeedToolbar({
   onClearAll: () => void;
 }) {
   const translate = useTranslations("workspace.alerts");
+  const locale = useLocale();
   const [view, setView] = useAlertFeedView();
   const hydrated = useHydrated();
   const { data: apps } = useQuery(appsOptions);
   const selectedApps = view.app === null ? [] : [view.app];
   const labels = appFacetLabels(hydrated ? apps : undefined, selectedApps);
+
+  const facetLabels = (title: string, count: number) => ({
+    filter: translate("filterBy", { title: title.toLowerCase() }),
+    selected: translate("filterSelected", {
+      title: title.toLowerCase(),
+      count: formatNumber(count, locale),
+    }),
+    search: translate("filterSearch", { title: title.toLowerCase() }),
+    empty: translate("filterNoMatches"),
+  });
 
   return (
     <div className="flex flex-col gap-2">
@@ -92,6 +102,7 @@ export function AlertFeedToolbar({
         <div ref={searchBox} className="w-full sm:w-64">
           <SearchInput
             label={translate("searchAlerts")}
+            clearLabel={translate("clearSearch")}
             value={view.q}
             onSearch={(q, options) =>
               void setView({ q: q === "" ? null : q }, options)
@@ -99,7 +110,8 @@ export function AlertFeedToolbar({
           />
         </div>
         <FacetFilter
-          title="App"
+          title={translate("appFilter")}
+          labels={facetLabels(translate("appFilter"), selectedApps.length)}
           options={[...labels].map(([value, label]) => ({ value, label }))}
           selected={selectedApps}
           onChange={(selected) =>
@@ -108,21 +120,43 @@ export function AlertFeedToolbar({
         />
         <FacetFilter
           title={translate("eventType")}
-          options={TYPE_OPTIONS}
+          labels={facetLabels(translate("eventType"), view.type.length)}
+          options={ALERT_FEED_EVENTS.map((event) => ({
+            value: event,
+            label: translatedAlertEvent(translate, event),
+          }))}
           selected={view.type}
           onChange={(type) => void setView({ type })}
         />
         <div className="w-full sm:ml-auto sm:w-auto">
-          <RowCount shown={shown} total={loaded} noun="event" />
+          <p className="text-body text-muted-foreground" aria-live="polite">
+            {translate.rich("rowCount", {
+              total: loaded,
+              shown: formatNumber(shown, locale),
+              loaded: formatNumber(loaded, locale),
+              figure: (chunks) => (
+                <span className="numeric font-medium text-foreground">
+                  {chunks}
+                </span>
+              ),
+            })}
+          </p>
         </div>
       </div>
       <FilterChips
-        chips={chipsOf(view, labels, setView)}
+        chips={chipsOf(view, labels, setView, translate)}
+        labels={{
+          active: translate("activeFilters"),
+          clear: translate("clearAll"),
+          remove: (label) => translate("removeFilter", { label }),
+        }}
         onClearAll={onClearAll}
       />
       {hasMore && view.q !== "" ? (
         <p className="text-caption text-muted-foreground">
-          {`Searching the ${loaded} loaded events. Load more to search further.`}
+          {translate("searchingLoaded", {
+            count: formatNumber(loaded, locale),
+          })}
         </p>
       ) : null}
     </div>

@@ -5,7 +5,7 @@ import { MEASURE_DIGITS } from "@/lib/format";
 export interface AlertEventSize {
   value: number;
   polarity: DeltaPolarity;
-  period: string;
+  period: "position" | "positions" | "stars";
   digits?: number;
 }
 

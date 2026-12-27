@@ -10,13 +10,17 @@ import {
   type StoreReplyAccess,
 } from "./store-reply-access";
 
-export function StoreConnectionsLink() {
+export function StoreConnectionsLink({
+  label = "Open store connections",
+}: {
+  label?: string;
+} = {}) {
   return (
     <Link
       href={STORE_CONNECTIONS_PATH}
       className="font-medium text-foreground link-underline"
     >
-      Open store connections
+      <span>{label}</span>
     </Link>
   );
 }

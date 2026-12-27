@@ -22,9 +22,11 @@ const isShown = (element: HTMLElement): boolean =>
 export function FilterChips({
   chips,
   onClearAll,
+  labels,
 }: {
   chips: readonly FilterChip[];
   onClearAll: () => void;
+  labels?: { active: string; clear: string; remove: (label: string) => string };
 }) {
   const list = useRef<HTMLUListElement>(null);
   const focusAfterCommit = useFocusAfterCommit();
@@ -61,7 +63,7 @@ export function FilterChips({
   return (
     <ul
       ref={list}
-      aria-label="Active filters"
+      aria-label={labels?.active ?? "Active filters"}
       className="flex flex-wrap items-center gap-2"
     >
       {chips.map((chip) => (
@@ -75,7 +77,7 @@ export function FilterChips({
               type="button"
               data-chip-remove
               data-chip-key={chip.key}
-              aria-label={`Remove ${chip.label}`}
+              aria-label={labels?.remove(chip.label) ?? `Remove ${chip.label}`}
               onClick={(event) => remove(chip, event.currentTarget)}
               className="inline-flex size-5 shrink-0 items-center justify-center rounded-full opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -91,7 +93,7 @@ export function FilterChips({
             size="xs"
             onClick={(event) => clearAll(event.currentTarget)}
           >
-            Clear all
+            <span>{labels?.clear ?? "Clear all"}</span>
           </Button>
         </li>
       ) : null}

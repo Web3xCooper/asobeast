@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -16,6 +18,7 @@ import {
 const EXPIRED_STATUS = 410;
 
 export function ConfirmAlertContent() {
+  const t = useTranslations("workspace.alerts");
   const params = useSearchParams();
   const alertId = params.get("alert") ?? "";
   const token = params.get("token") ?? "";
@@ -29,9 +32,9 @@ export function ConfirmAlertContent() {
   if (alertId === "" || token === "") {
     return (
       <AlertLinkCard
-        title="Confirmation link incomplete"
-        description="Open the link from your confirmation email."
-        settingsLink="Manage alerts in Settings"
+        title={t("confirmIncomplete")}
+        description={t("confirmOpenEmail")}
+        settingsLink={t("manageSettings")}
       />
     );
   }
@@ -39,9 +42,9 @@ export function ConfirmAlertContent() {
   if (mutation.isSuccess) {
     return (
       <AlertLinkCard
-        title="Alert emails confirmed"
-        description="This address will now receive the alerts it was added for. Every alert email has an unsubscribe link."
-        settingsLink="Open settings"
+        title={t("confirmed")}
+        description={t("confirmedBody")}
+        settingsLink={t("linkOpenSettings")}
       />
     );
   }
@@ -49,9 +52,9 @@ export function ConfirmAlertContent() {
   if (mutation.isError && hasStatus(mutation.error, INVALID_LINK_STATUSES)) {
     return (
       <AlertLinkCard
-        title="This confirmation link is not valid"
-        description="The alert may have been deleted, moved to another address or sent a newer link. Ask whoever added this address to resend the confirmation."
-        settingsLink="Manage alerts in Settings"
+        title={t("confirmInvalid")}
+        description={t("confirmInvalidBody")}
+        settingsLink={t("manageSettings")}
       />
     );
   }
@@ -59,9 +62,9 @@ export function ConfirmAlertContent() {
   if (mutation.isError && hasStatus(mutation.error, [EXPIRED_STATUS])) {
     return (
       <AlertLinkCard
-        title="This confirmation link has expired"
-        description="Ask whoever added this address to resend the confirmation from Settings."
-        settingsLink="Manage alerts in Settings"
+        title={t("confirmExpired")}
+        description={t("confirmExpiredBody")}
+        settingsLink={t("manageSettings")}
       />
     );
   }
@@ -69,12 +72,8 @@ export function ConfirmAlertContent() {
   return (
     <AlertLinkCard
       key="ask"
-      title={mutation.isError ? "Could not confirm" : "Confirm alert emails?"}
-      description={
-        mutation.isError
-          ? "Try again in a moment."
-          : "AsoBeast will start emailing this address about rank, listing and review changes. Every email has an unsubscribe link."
-      }
+      title={mutation.isError ? t("confirmFailed") : t("confirmPrompt")}
+      description={mutation.isError ? t("linkRetry") : t("confirmPromptBody")}
     >
       <Button
         aria-disabled={mutation.isPending || undefined}
@@ -85,7 +84,7 @@ export function ConfirmAlertContent() {
         }}
       >
         {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-        Confirm email address
+        <span>{t("confirmAction")}</span>
       </Button>
     </AlertLinkCard>
   );

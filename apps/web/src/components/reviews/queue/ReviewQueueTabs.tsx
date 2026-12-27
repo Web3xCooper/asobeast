@@ -1,8 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
-
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Ref } from "react";
 import type { ReviewReplyCounts } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -10,13 +8,6 @@ import { formatNumber } from "@/lib/format";
 import { literalOf } from "@/lib/literal";
 import { REVIEW_QUEUES, type ReviewQueueName } from "@/lib/search-params";
 import { queueCounts } from "./queue-view";
-
-const QUEUE_LABELS: Record<ReviewQueueName, string> = {
-  waiting: "To answer",
-  drafts: "Drafts",
-  replied: "Replied",
-  all: "All",
-};
 
 export function ReviewQueueTabs({
   ref,
@@ -55,7 +46,7 @@ export function ReviewQueueTabs({
             data-queue={name}
             className="max-sm:flex-1 max-sm:px-1.5 max-[22.5rem]:h-7"
           >
-            <span>{QUEUE_LABELS[name]}</span>
+            <span>{translate(`tabs.${name}`)}</span>
             <span className="numeric text-muted-foreground">
               {formatNumber(totals[name], locale)}
             </span>

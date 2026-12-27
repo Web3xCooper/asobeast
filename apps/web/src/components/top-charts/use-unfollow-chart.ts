@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { unfollowChart } from "@/lib/api";
@@ -9,6 +10,7 @@ export function useUnfollowChart(
   onStopped?: () => void,
   onFailed?: () => void,
 ) {
+  const t = useTranslations("workspace.topCharts");
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (ids: readonly string[]) => {
@@ -17,12 +19,12 @@ export function useUnfollowChart(
     onSuccess: (_result, ids) => {
       onStopped?.();
       for (const id of ids) forgetChartFollow(queryClient, id);
-      toast.success("Stopped following");
+      toast.success(t("stoppedFollowing"));
     },
     onError: () => {
       onFailed?.();
       invalidateChartMutation(queryClient);
-      toast.error("Could not stop following the category.");
+      toast.error(t("unfollowError"));
     },
   });
 }

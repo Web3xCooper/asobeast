@@ -246,7 +246,7 @@ export function ChartHistory({
     return (
       <div className={`${CHART_HEIGHT.hero} flex items-center justify-center`}>
         <InlineQueryError
-          message="Could not load the earlier captures."
+          message={translate("historyLoadError")}
           read={{
             data: undefined,
             isError: true,

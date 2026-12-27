@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ErrorState } from "@/components/layout/ErrorState";
 
 export default function ReviewsError({
@@ -9,11 +10,8 @@ export default function ReviewsError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const translate = useTranslations("workspace.queue");
   return (
-    <ErrorState
-      error={error}
-      retry={retry}
-      title="Reviews could not be loaded"
-    />
+    <ErrorState error={error} retry={retry} title={translate("loadFailed")} />
   );
 }

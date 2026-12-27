@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -14,6 +16,7 @@ import {
 } from "./AlertLinkCard";
 
 export function UnsubscribeContent() {
+  const t = useTranslations("workspace.alerts");
   const params = useSearchParams();
   const alertId = params.get("alert") ?? "";
   const token = params.get("token") ?? "";
@@ -27,9 +30,9 @@ export function UnsubscribeContent() {
   if (alertId === "" || token === "") {
     return (
       <AlertLinkCard
-        title="Unsubscribe link incomplete"
-        description="Open the link from your alert email."
-        settingsLink="Manage alerts in Settings"
+        title={t("unsubscribeIncomplete")}
+        description={t("unsubscribeOpenEmail")}
+        settingsLink={t("manageSettings")}
       />
     );
   }
@@ -37,9 +40,9 @@ export function UnsubscribeContent() {
   if (mutation.isSuccess) {
     return (
       <AlertLinkCard
-        title="You are unsubscribed"
-        description="This address will not receive these alerts any more."
-        settingsLink="Open settings"
+        title={t("unsubscribed")}
+        description={t("unsubscribedBody")}
+        settingsLink={t("linkOpenSettings")}
       />
     );
   }
@@ -47,9 +50,9 @@ export function UnsubscribeContent() {
   if (mutation.isError && hasStatus(mutation.error, INVALID_LINK_STATUSES)) {
     return (
       <AlertLinkCard
-        title="This unsubscribe link is not valid"
-        description="The alert may have been deleted or moved to another address."
-        settingsLink="Manage alerts in Settings"
+        title={t("unsubscribeInvalid")}
+        description={t("unsubscribeInvalidBody")}
+        settingsLink={t("manageSettings")}
       />
     );
   }
@@ -57,11 +60,9 @@ export function UnsubscribeContent() {
   return (
     <AlertLinkCard
       key="ask"
-      title={mutation.isError ? "Could not unsubscribe" : "Stop email alerts?"}
+      title={mutation.isError ? t("unsubscribeFailed") : t("unsubscribePrompt")}
       description={
-        mutation.isError
-          ? "Try again in a moment."
-          : "This address will stop receiving this AsoBeast email alert and will not be asked to confirm it again."
+        mutation.isError ? t("linkRetry") : t("unsubscribePromptBody")
       }
     >
       <Button
@@ -73,7 +74,7 @@ export function UnsubscribeContent() {
         }}
       >
         {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-        Unsubscribe
+        <span>{t("unsubscribeAction")}</span>
       </Button>
     </AlertLinkCard>
   );

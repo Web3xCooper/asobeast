@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
@@ -32,6 +33,7 @@ export function AddAsCompetitor({
   title: string;
   apps: readonly AppListItem[];
 }) {
+  const t = useTranslations("workspace.topCharts");
   const queryClient = useQueryClient();
   const mutation = useMutation({
     ...busyRetry,
@@ -40,13 +42,13 @@ export function AddAsCompetitor({
       renewFocusHandoff(competitorFocusKey(storeAppId));
       invalidateCompetitorMutation(queryClient, appId);
       invalidateChartMutation(queryClient);
-      toast.success(`Now tracking ${competitor.name ?? title}`);
+      toast.success(t("nowTracking", { title: competitor.name ?? title }));
     },
     onError: (error) =>
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : `Could not track ${title}`,
+          : t("trackError", { title }),
       ),
   });
   const [open, setOpen] = useState(false);
@@ -68,7 +70,7 @@ export function AddAsCompetitor({
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={`Add ${title} to ${app.name ?? "your app"}`}
+        aria-label={t("addTo", { title, app: app.name ?? t("yourApp") })}
         aria-busy={mutation.isPending}
         aria-disabled={mutation.isPending || undefined}
         onClick={() => add(app.id)}
@@ -86,7 +88,7 @@ export function AddAsCompetitor({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Add ${title} as competitor`}
+          aria-label={t("addCompetitor", { title })}
           aria-busy={mutation.isPending}
           aria-disabled={mutation.isPending || undefined}
         >
@@ -94,7 +96,7 @@ export function AddAsCompetitor({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Add as competitor to</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("addCompetitorTo")}</DropdownMenuLabel>
         {apps.map((app) => (
           <DropdownMenuItem key={app.id} onSelect={() => add(app.id)}>
             {app.name ?? app.id}

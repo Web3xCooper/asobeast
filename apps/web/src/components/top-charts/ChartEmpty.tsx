@@ -29,7 +29,7 @@ export function ChartEmpty({
       title={
         captured
           ? t("noCaptureOn", { day: formatDay(date, locale) })
-          : "This chart has not been captured yet"
+          : t("neverCaptured")
       }
       body={emptyChartBody(captured, limits)}
       action={action}

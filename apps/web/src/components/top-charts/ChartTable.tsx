@@ -57,7 +57,7 @@ import { cn } from "@/lib/utils";
 import { rowContextOf } from "./chart-actions";
 import { chartColumns } from "./chart-columns";
 import { ChartHistory } from "./ChartHistory";
-import { chartTitle, COLLECTION_LABELS } from "./chart-params";
+import { chartTitle } from "./chart-params";
 import { HISTORY_APPS, historyDates, historyReady } from "./chart-summary";
 import { compareLabel } from "./movement";
 import { OWN_ROW_BAR } from "./RowActions";
@@ -210,7 +210,7 @@ export function ChartTable({
     <Card className="gap-3">
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>{COLLECTION_LABELS[page.chart.collection]}</h2>
+          <h2>{translate(page.chart.collection)}</h2>
         </CardTitle>
         <CardAction className={PANEL_ACTION}>
           <Tabs

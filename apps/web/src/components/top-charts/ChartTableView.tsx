@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { AppListItem, ChartPage } from "@asobeast/shared";
 import { useFocusGroupClaim } from "@/lib/focus-handoff";
 import { CaptureTodayButton } from "./CaptureTodayButton";
@@ -40,12 +41,13 @@ export function ChartTableView({
   busy: boolean;
   date: string | null;
 }) {
+  const t = useTranslations("workspace.topCharts");
   if (listsNoApps(page)) return <ChartNoApps page={page} />;
   const { capture } = page;
   return capture ? (
     <div aria-busy={busy} className={CHART_GRID}>
       <ChartTable page={{ ...page, capture }} apps={apps} />
-      <aside aria-label="Trending" className={TRENDING_COLUMN}>
+      <aside aria-label={t("trending")} className={TRENDING_COLUMN}>
         <TrendingPanel pages={[page]} />
       </aside>
     </div>

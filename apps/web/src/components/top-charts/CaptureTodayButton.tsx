@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import { useQueryStates } from "nuqs";
@@ -26,6 +27,7 @@ export function CaptureTodayButton({
 }: {
   chart: ChartKey;
 } & Pick<ComponentProps<typeof Button>, "variant" | "size">) {
+  const t = useTranslations("workspace.topCharts");
   const queryClient = useQueryClient();
   const [, setSearch] = useQueryStates(chartParsers);
   const mutation = useMutation({
@@ -37,9 +39,7 @@ export function CaptureTodayButton({
       }
       seedChartCapture(queryClient, page);
       toast.success(
-        listsNoApps(page)
-          ? noAppsToast(page.chart.store)
-          : "Captured today's chart",
+        listsNoApps(page) ? noAppsToast(page.chart.store) : t("capturedToday"),
       );
       void setSearch({ date: null });
     },
@@ -62,7 +62,7 @@ export function CaptureTodayButton({
       ) : (
         <Download aria-hidden />
       )}
-      Capture today
+      <span>{t("captureToday")}</span>
     </Button>
   );
 }

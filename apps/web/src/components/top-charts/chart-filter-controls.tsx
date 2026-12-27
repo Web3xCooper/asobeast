@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   CATEGORY_COLLECTIONS,
   chartDevicesOf,
@@ -13,18 +14,15 @@ import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import type { ChartView } from "@/lib/search-params";
 import { ChartCountry } from "./ChartCountry";
 import { showsDevice } from "./chart-filters";
-import { COLLECTION_LABELS, type ChartSearchUpdate } from "./chart-params";
+import type { ChartSearchUpdate } from "./chart-params";
 import { ChartViewSwitch } from "./ChartViewSwitch";
 import { GenreSelect } from "./GenreSelect";
 
-const COMPARE_OPTIONS: ReadonlyArray<{
-  value: ChartCompareWindow;
-  label: string;
-}> = [
-  { value: "1d", label: "vs previous day" },
-  { value: "7d", label: "vs 7 days ago" },
-  { value: "30d", label: "vs 30 days ago" },
-];
+const COMPARE_OPTIONS = [
+  { value: "1d", label: "previousDay" },
+  { value: "7d", label: "previousWeek" },
+  { value: "30d", label: "previousMonth" },
+] as const;
 
 const DEVICE_LABELS: Record<ChartDevice, string> = {
   iphone: "iPhone",
@@ -59,6 +57,7 @@ export function ChartGenreFilter({ chart, onChange }: ChartFilterProps) {
 }
 
 export function ChartKindFilter({ chart, view, onChange }: ChartFilterProps) {
+  const t = useTranslations("workspace.topCharts");
   if (view !== "table") return null;
   return (
     <Tabs
@@ -67,10 +66,10 @@ export function ChartKindFilter({ chart, view, onChange }: ChartFilterProps) {
         onChange({ collection: next as CategoryCollection })
       }
     >
-      <TabsList aria-label="Chart">
+      <TabsList aria-label={t("chart")}>
         {CATEGORY_COLLECTIONS.map((collection) => (
           <TabsOption key={collection} value={collection}>
-            {COLLECTION_LABELS[collection]}
+            {t(collection)}
           </TabsOption>
         ))}
       </TabsList>
@@ -79,11 +78,15 @@ export function ChartKindFilter({ chart, view, onChange }: ChartFilterProps) {
 }
 
 export function ChartCompareFilter({ compare, onChange }: ChartFilterProps) {
+  const t = useTranslations("workspace.topCharts");
   return (
     <SelectFilter
-      title="Compare"
+      title={t("compare")}
       value={compare}
-      options={COMPARE_OPTIONS}
+      options={COMPARE_OPTIONS.map(({ value, label }) => ({
+        value,
+        label: t(label),
+      }))}
       onChange={(next) => onChange({ compare: next })}
     />
   );
@@ -99,10 +102,11 @@ export function ChartLayoutFilter({ view, onChange }: ChartFilterProps) {
 }
 
 export function ChartDeviceFilter({ chart, onChange }: ChartFilterProps) {
+  const t = useTranslations("workspace.topCharts");
   if (!showsDevice(chart.store)) return null;
   return (
     <SelectFilter
-      title="Device"
+      title={t("device")}
       value={chart.device}
       options={chartDevicesOf(chart.store).map((device) => ({
         value: device,

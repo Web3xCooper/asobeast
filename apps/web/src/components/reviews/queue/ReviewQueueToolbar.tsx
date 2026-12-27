@@ -34,18 +34,19 @@ function chipsOf(
   labels: ReadonlyMap<string, string>,
   folders: readonly AppFolder[] | undefined,
   setView: SetQueueView,
+  translate: ReturnType<typeof useTranslations<"workspace.queue">>,
 ): FilterChip[] {
   return [
     ...app.map((id) => ({
       key: `app-${id}`,
-      label: `App: ${labels.get(id) ?? id}`,
+      label: translate("appChip", { name: labels.get(id) ?? id }),
       onRemove: () => setView({ app: app.filter((each) => each !== id) }),
     })),
     ...(store
       ? [
           {
             key: "store",
-            label: `Store: ${storeLabel(store)}`,
+            label: translate("storeChip", { name: storeLabel(store) }),
             onRemove: () => setView({ store: null }),
           },
         ]
@@ -54,7 +55,9 @@ function chipsOf(
       ? [
           {
             key: "folder",
-            label: `Folder: ${folderName(folders, folder)}`,
+            label: translate("folderChip", {
+              name: folderName(folders, folder),
+            }),
             onRemove: () => setView({ folder: null }),
           },
         ]
@@ -97,7 +100,7 @@ export function ReviewQueueToolbar({
         />
         {labels.size > 1 ? (
           <FacetFilter
-            title="App"
+            title={translate("app")}
             options={[...labels].map(([value, label]) => ({ value, label }))}
             selected={view.app}
             onChange={(app) => setView({ app })}
@@ -105,7 +108,7 @@ export function ReviewQueueToolbar({
         ) : null}
         {bothStores ? (
           <FacetFilter
-            title="Store"
+            title={translate("store")}
             options={STORE_OPTIONS}
             selected={view.store ? [view.store] : []}
             onChange={(stores) => setView({ store: stores.at(-1) ?? null })}
@@ -124,7 +127,7 @@ export function ReviewQueueToolbar({
         ) : null}
       </div>
       <FilterChips
-        chips={chipsOf(view, labels, folders, setView)}
+        chips={chipsOf(view, labels, folders, setView, translate)}
         onClearAll={() => setView(ANY_APP)}
       />
     </div>

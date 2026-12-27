@@ -28,28 +28,27 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { formatDayMonth } from "@/lib/format";
-import { COLLECTION_LABELS } from "./chart-params";
 import { compareLabel } from "./movement";
 import { EmptyState } from "@/components/ui/empty-state";
 
 type TrendingList = keyof ChartTrending;
 
-const LISTS: ReadonlyArray<{
+const LISTS = [
+  { id: "climbers", label: "climbers", empty: "noClimbers" },
+  { id: "entries", label: "newEntries", empty: "noNewEntries" },
+  { id: "fallers", label: "fallers", empty: "noFallers" },
+  {
+    id: "exits",
+    label: "droppedOut",
+    short: "out",
+    empty: "noDroppedOut",
+  },
+] as const satisfies ReadonlyArray<{
   id: TrendingList;
   label: string;
   short?: string;
   empty: string;
-}> = [
-  { id: "climbers", label: "Climbers", empty: "No climbers" },
-  { id: "entries", label: "New", empty: "No new entries" },
-  { id: "fallers", label: "Fallers", empty: "No fallers" },
-  {
-    id: "exits",
-    label: "Dropped out",
-    short: "Out",
-    empty: "Nothing dropped out",
-  },
-];
+}>;
 
 const BAR_REACH_PERCENT = 60;
 const BAR_FULL_MOVE = 20;
@@ -145,20 +144,22 @@ function TrendingLists({ page }: { page: ChartPage }) {
         aria-label={translate("trendingList")}
         className="mx-2 w-auto self-stretch @xl/trending:self-start"
       >
-        {LISTS.map(({ id, label, short }) => (
-          <TabsTrigger key={id} value={id} className="px-1.5">
-            {short ? (
+        {LISTS.map((list) => (
+          <TabsTrigger key={list.id} value={list.id} className="px-1.5">
+            {"short" in list ? (
               <>
-                <span className="@max-sm/trending:sr-only">{label}</span>
+                <span className="@max-sm/trending:sr-only">
+                  {translate(list.label)}
+                </span>
                 <span aria-hidden className="@sm/trending:hidden">
-                  {short}
+                  {translate(list.short)}
                 </span>
               </>
             ) : (
-              <span>{label}</span>
+              <span>{translate(list.label)}</span>
             )}
             <span className="numeric font-normal text-muted-foreground">
-              {page.trending[id].length}
+              {page.trending[list.id].length}
             </span>
           </TabsTrigger>
         ))}
@@ -169,7 +170,7 @@ function TrendingLists({ page }: { page: ChartPage }) {
             list={id}
             movers={page.trending[id]}
             period={period}
-            empty={empty}
+            empty={translate(empty)}
           />
         </TabsContent>
       ))}
@@ -186,7 +187,6 @@ function firstCompared(pages: readonly ChartPage[]): CategoryCollection {
 export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
   const locale = useLocale();
   const t = useTranslations("workspace.topCharts");
-  const translate = useTranslations("workspace.topCharts");
   const [kind, setKind] = useState(() => firstCompared(pages));
   const page =
     pages.find((candidate) => candidate.chart.collection === kind) ?? pages[0];
@@ -211,10 +211,10 @@ export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
                 if (chosen) setKind(chosen.chart.collection);
               }}
             >
-              <TabsList aria-label={translate("chartKind")}>
+              <TabsList aria-label={t("chartKind")}>
                 {pages.map(({ chart }) => (
                   <TabsOption key={chart.collection} value={chart.collection}>
-                    {COLLECTION_LABELS[chart.collection]}
+                    {t(chart.collection)}
                   </TabsOption>
                 ))}
               </TabsList>
@@ -227,7 +227,9 @@ export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
       </CardContent>
       {page.comparison ? (
         <CardFooter>
-          <span>{`Up to ${CHART_TRENDING_LIMIT} per list, from every captured place.`}</span>
+          <span>
+            {t("trendingLimit", { limit: String(CHART_TRENDING_LIMIT) })}
+          </span>
         </CardFooter>
       ) : null}
     </Card>

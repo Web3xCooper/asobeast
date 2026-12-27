@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   chartGenreName,
   chartGenresOf,
@@ -17,12 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const GROUP_LABELS: Record<ChartGenreGroup, string> = {
-  apps: "Apps",
-  games: "Games",
-  family: "Family",
-};
 
 function groupsOf(store: Store): Array<[ChartGenreGroup, ChartGenre[]]> {
   const groups = new Map<ChartGenreGroup, ChartGenre[]>();
@@ -42,16 +37,17 @@ export function GenreSelect({
   value: string;
   onChange: (genre: string) => void;
 }) {
+  const t = useTranslations("workspace.topCharts");
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label="Category" className="w-[220px]">
+      <SelectTrigger aria-label={t("category")} className="w-[220px]">
         <SelectValue>{chartGenreName(store, value) ?? value}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={OVERALL_GENRE}>Overall</SelectItem>
+        <SelectItem value={OVERALL_GENRE}>{t("overall")}</SelectItem>
         {groupsOf(store).map(([group, genres]) => (
           <SelectGroup key={group}>
-            <SelectLabel>{GROUP_LABELS[group]}</SelectLabel>
+            <SelectLabel>{t(group)}</SelectLabel>
             {genres.map((genre) => (
               <SelectItem key={genre.id} value={genre.id}>
                 {genre.name}

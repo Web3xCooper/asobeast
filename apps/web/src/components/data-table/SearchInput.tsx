@@ -15,11 +15,13 @@ const SEARCH_DEBOUNCE_MS = 200;
 
 export function SearchInput({
   label,
+  clearLabel = "Clear search",
   value,
   onSearch,
   className,
 }: {
   label: string;
+  clearLabel?: string;
   value: string;
   onSearch: (value: string, options: Options) => void;
   className?: string;
@@ -46,7 +48,7 @@ export function SearchInput({
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label="Clear search"
+            aria-label={clearLabel}
             onClick={() => {
               search("");
               input.current?.focus();

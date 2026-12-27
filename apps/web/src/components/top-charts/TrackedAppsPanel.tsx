@@ -34,7 +34,6 @@ import { categoryRanksOptions } from "@/lib/queries";
 import { presetToRange } from "@/lib/ranges";
 import { cn } from "@/lib/utils";
 import { rowLink } from "./chart-actions";
-import { COLLECTION_LABELS } from "./chart-params";
 import {
   trackedRows,
   type TrackedPlace,
@@ -73,6 +72,7 @@ function RankTrend({
   row: TrackedRow;
   genre: string;
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const listed = row.places.find((place) => place.entry);
   const { data, isError } = useQuery(
     categoryRanksOptions(appId, presetToRange(TREND_RANGE)),
@@ -87,7 +87,9 @@ function RankTrend({
   );
   const latest = points[points.length - 1]?.position ?? null;
   if (isError && !data) {
-    return <span className="text-muted-foreground">Unavailable</span>;
+    return (
+      <span className="text-muted-foreground">{translate("unavailable")}</span>
+    );
   }
   if (!listed || ranks.length < 2) {
     return <span className="text-muted-foreground">—</span>;
@@ -96,7 +98,10 @@ function RankTrend({
     <TrendLine
       className="ml-auto"
       values={ranks.map((rank) => -rank)}
-      label={`${row.title} in ${COLLECTION_LABELS[listed.collection]}, last 30 days`}
+      label={translate("rankTrend", {
+        title: row.title,
+        collection: translate(listed.collection),
+      })}
       now={latest === null ? "not listed" : `#${latest}`}
     />
   );
@@ -149,7 +154,7 @@ export function TrackedAppsPanel({
   const home = new Set(
     apps.filter((app) => app.country === chart.country).map((app) => app.id),
   );
-  const title = `Your apps and competitors in ${chart.genreName}`;
+  const title = translate("trackedInCategory", { category: chart.genreName });
 
   return (
     <Card>
@@ -166,10 +171,10 @@ export function TrackedAppsPanel({
           <TableCaption className="sr-only">{title}</TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead>App</TableHead>
+              <TableHead>{translate("app")}</TableHead>
               {pages.map(({ chart: { collection } }) => (
                 <TableHead key={collection} numeric>
-                  {COLLECTION_LABELS[collection]}
+                  {translate(collection)}
                 </TableHead>
               ))}
               <TableHead numeric className={WIDE_ONLY}>
@@ -217,10 +222,7 @@ export function TrackedAppsPanel({
       </CardContent>
       {captured ? (
         <CardFooter>
-          <span>
-            Read from every listed place of each capture, not only the rows
-            shown below.
-          </span>
+          <span>{translate("trackedCoverage")}</span>
         </CardFooter>
       ) : null}
     </Card>

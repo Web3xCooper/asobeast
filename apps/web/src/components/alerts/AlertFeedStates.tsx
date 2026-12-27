@@ -1,4 +1,5 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -107,12 +108,15 @@ export function AlertFeedEmpty({
   action?: React.ReactNode;
 }) {
   const translate = useTranslations("workspace.alerts");
+  const locale = useLocale();
   if (searchedOnly !== null) {
     return (
       <EmptyState
         className={EMPTY_STATE}
         title={translate("noLoadedEventsMatch")}
-        body={`Only the ${searchedOnly} loaded events were searched. Load more to search further back, or clear the filters.`}
+        body={translate("onlyLoaded", {
+          count: formatNumber(searchedOnly, locale),
+        })}
         action={action}
       />
     );
@@ -122,7 +126,7 @@ export function AlertFeedEmpty({
       <EmptyState
         className={EMPTY_STATE}
         title={translate("noEventsMatch")}
-        body="Nothing recorded in the last 30 days matches the current app, event type and search."
+        body={translate("noMatchingBody")}
         action={action}
       />
     );
@@ -131,7 +135,7 @@ export function AlertFeedEmpty({
     <EmptyState
       className={EMPTY_STATE}
       title={translate("nothingRecordedYet")}
-      body="The daily run records what it detects here, whether or not you have set up alerts. Come back after the next run, or set up delivery in Settings."
+      body={translate("noRecordsBody")}
       action={
         <Button asChild variant="outline">
           <Link href="/settings">{translate("openSettings")}</Link>

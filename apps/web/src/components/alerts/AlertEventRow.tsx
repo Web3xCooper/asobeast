@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { AlertEventItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { Badge } from "@/components/ui/badge";
-import { eventLabel } from "@/components/settings/alert-event-copy";
+import { translatedAlertEvent } from "./alert-feed-copy";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { formatCountry, storeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -62,9 +62,12 @@ function Sentence({
   item: AlertEventItem;
   href: string | null;
 }) {
+  const t = useTranslations("workspace.alerts");
   const content = (
     <>
-      <span className="sr-only">{`${eventLabel(item.event)}: `}</span>
+      <span className="sr-only">
+        {t("eventLabelPrefix", { label: translatedAlertEvent(t, item.event) })}
+      </span>
       <span
         dir="ltr"
         className="line-clamp-3 wrap-anywhere @2xl/alerts:line-clamp-2"
