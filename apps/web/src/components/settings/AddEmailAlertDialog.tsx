@@ -25,10 +25,9 @@ import { ConfirmDropsField } from "./ConfirmDropsField";
 import { AlertChannelDialog } from "./alert-channel/AlertChannelDialog";
 import { awaitsConfirmation, recipientToast } from "./email-alert-recipient";
 
-const INVALID_ADDRESS = "Enter a valid email address";
-
 export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
   const translate = useTranslations("workspace.settings");
+  const invalidMessage = translate("validEmail");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -95,15 +94,15 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
     setError(null);
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError(INVALID_ADDRESS);
+      setError(invalidMessage);
       return;
     }
     if (events.length === 0) {
-      setError("Switch on at least one rule");
+      setError(translate("chooseRule"));
       return;
     }
     if (needsAStar(events, stars)) {
-      setError("Pick at least one star");
+      setError(translate("chooseStar"));
       return;
     }
     const thresholdError = rankThresholdError(events, rankText);
@@ -134,7 +133,7 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="alerts@example.com"
-          aria-invalid={error === INVALID_ADDRESS}
+          aria-invalid={error === invalidMessage}
         />
       </div>
 

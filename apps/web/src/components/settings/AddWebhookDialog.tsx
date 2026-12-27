@@ -25,10 +25,9 @@ import { channelHint, deliversToChat } from "./webhook-channel-copy";
 
 const HINT_ID = "webhook-channel-hint";
 
-const INVALID_URL = "Enter a valid http(s) URL";
-
 export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
   const translate = useTranslations("workspace.settings");
+  const invalidMessage = translate("validWebhookUrl");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
@@ -53,7 +52,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       }),
     onSuccess: () => {
       invalidateWebhookMutation(queryClient);
-      toast.success("Webhook added");
+      toast.success(translate("webhookAdded"));
       onOpenChange(false);
     },
     onError: (err) => {
@@ -91,15 +90,15 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
         throw new Error();
       }
     } catch {
-      setError(INVALID_URL);
+      setError(invalidMessage);
       return;
     }
     if (events.length === 0) {
-      setError("Switch on at least one rule");
+      setError(translate("chooseRule"));
       return;
     }
     if (needsAStar(events, stars)) {
-      setError("Pick at least one star");
+      setError(translate("chooseStar"));
       return;
     }
     const thresholdError = rankThresholdError(events, rankText);
@@ -108,7 +107,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       return;
     }
     if (secret.trim() !== "" && secret.length < 8) {
-      setError("Secret must be at least 8 characters");
+      setError(translate("shortSecret"));
       return;
     }
 
@@ -133,7 +132,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
           value={url}
           onChange={(event) => setUrl(event.target.value)}
           placeholder="https://hooks.example.com/asobeast"
-          aria-invalid={error === INVALID_URL}
+          aria-invalid={error === invalidMessage}
           aria-describedby={hint ? HINT_ID : undefined}
         />
         {hint && (

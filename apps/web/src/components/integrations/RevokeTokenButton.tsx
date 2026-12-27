@@ -71,10 +71,9 @@ export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
       </AlertDialogTrigger>
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Revoke this token?</AlertDialogTitle>
+          <AlertDialogTitle>{tFeedback("revokeTokenTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Anything using {name} will stop authenticating immediately. This
-            cannot be undone.
+            {tFeedback("revokeTokenDescription", { name })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter

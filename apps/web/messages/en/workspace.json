@@ -25,7 +25,18 @@
     "ratingDropThreshold": "Rating drop threshold",
     "rankDropPositions": "Rank drop positions",
     "templateDeleted": "Template deleted",
-    "deleteTemplateFailed": "Could not delete the template"
+    "deleteTemplateFailed": "Could not delete the template",
+    "validEmail": "Enter a valid email address",
+    "validWebhookUrl": "Enter a valid http(s) URL",
+    "chooseRule": "Switch on at least one rule",
+    "chooseStar": "Pick at least one star",
+    "shortSecret": "Secret must be at least 8 characters",
+    "webhookAdded": "Webhook added",
+    "inviteFailed": "Could not send the invitation.",
+    "inviteRevoked": "Invitation revoked",
+    "revokeInviteFailed": "Could not revoke the invitation.",
+    "memberRemoved": "Member removed",
+    "removeMemberFailed": "Could not remove the member."
   },
   "alerts": {
     "howAlertsWork": "How alerts work",
@@ -83,7 +94,9 @@
     "tokenRevoked": "Token revoked",
     "revokeTokenFailed": "Could not revoke the token",
     "playConnected": "Google Play Console connected",
-    "appStoreConnected": "App Store Connect connected"
+    "appStoreConnected": "App Store Connect connected",
+    "revokeTokenTitle": "Revoke this token?",
+    "revokeTokenDescription": "Anything using {name} will stop authenticating immediately. This cannot be undone."
   },
   "queue": {
     "loadingReviews": "Loading reviews",

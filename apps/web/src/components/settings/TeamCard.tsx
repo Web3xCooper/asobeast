@@ -86,8 +86,7 @@ function InviteDialog() {
       setEmail("");
       invalidateWorkspaceTeamMutation(queryClient);
     },
-    onError: (err) =>
-      setError(apiErrorMessage(err, "Could not send the invitation.")),
+    onError: (err) => setError(apiErrorMessage(err, translate("inviteFailed"))),
   });
   const inviteOnce = useSingleFlight(mutation);
 
@@ -256,22 +255,22 @@ export function TeamCard() {
   const revoke = useMutation({
     mutationFn: revokeInvite,
     onSuccess: () => {
-      toast.success("Invitation revoked");
+      toast.success(translate("inviteRevoked"));
       invalidateWorkspaceTeamMutation(queryClient);
     },
     onError: (err) =>
-      toast.error(apiErrorMessage(err, "Could not revoke the invitation.")),
+      toast.error(apiErrorMessage(err, translate("revokeInviteFailed"))),
   });
   const revokeOnce = useSingleFlight(revoke);
 
   const remove = useMutation({
     mutationFn: removeMember,
     onSuccess: () => {
-      toast.success("Member removed");
+      toast.success(translate("memberRemoved"));
       invalidateWorkspaceTeamMutation(queryClient);
     },
     onError: (err) =>
-      toast.error(apiErrorMessage(err, "Could not remove the member.")),
+      toast.error(apiErrorMessage(err, translate("removeMemberFailed"))),
   });
   const removeOnce = useSingleFlight(remove);
   const busy = revoke.isPending || remove.isPending;

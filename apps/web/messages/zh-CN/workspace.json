@@ -25,7 +25,18 @@
     "ratingDropThreshold": "评分下降阈值",
     "rankDropPositions": "排名下降位数",
     "templateDeleted": "已删除模板",
-    "deleteTemplateFailed": "无法删除模板"
+    "deleteTemplateFailed": "无法删除模板",
+    "validEmail": "请输入有效的电子邮件地址",
+    "validWebhookUrl": "请输入有效的 HTTP 或 HTTPS 网址",
+    "chooseRule": "请至少启用一条规则",
+    "chooseStar": "请至少选择一个星级",
+    "shortSecret": "密钥必须至少包含 8 个字符",
+    "webhookAdded": "已添加 Webhook",
+    "inviteFailed": "无法发送邀请。",
+    "inviteRevoked": "已撤销邀请",
+    "revokeInviteFailed": "无法撤销邀请。",
+    "memberRemoved": "已移除成员",
+    "removeMemberFailed": "无法移除成员。"
   },
   "alerts": {
     "howAlertsWork": "提醒的工作方式",
@@ -83,7 +94,9 @@
     "tokenRevoked": "已撤销令牌",
     "revokeTokenFailed": "无法撤销令牌",
     "playConnected": "已连接 Google Play Console",
-    "appStoreConnected": "已连接 App Store Connect"
+    "appStoreConnected": "已连接 App Store Connect",
+    "revokeTokenTitle": "撤销此令牌？",
+    "revokeTokenDescription": "所有使用 {name} 的服务将立即无法通过身份验证。此操作无法撤销。"
   },
   "queue": {
     "loadingReviews": "正在加载评论",
