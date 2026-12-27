@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
@@ -127,10 +128,11 @@ export function SuggestedMarkets({
 }
 
 export function MarketCostTip({ store }: { store: Store }) {
+  const translate = useTranslations("setup");
   return (
     <InfoTip
-      label="About market costs"
-      title="What a market costs"
+      label={translate("aboutMarketCosts")}
+      title={translate("whatAMarketCosts")}
       summary={marketCostSummary(store)}
     >
       <a
@@ -139,7 +141,7 @@ export function MarketCostTip({ store }: { store: Store }) {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read what a market costs
+        {translate("readWhatAMarketCosts")}
       </a>
     </InfoTip>
   );
@@ -164,6 +166,7 @@ function SuggestedMarket({
   onPick: (on: boolean) => void;
   onSeed: (on: boolean) => void;
 }) {
+  const translate = useTranslations("setup");
   const id = `setup-suggested-${market.country}`;
   const seedId = `setup-seed-${market.country}`;
   const name = formatCountry(market.country);
@@ -181,7 +184,9 @@ function SuggestedMarket({
         </Label>
         <ReadRoleBadge role={market.role} />
         {market.tracked ? (
-          <span className="text-caption text-faint-foreground">Tracked</span>
+          <span className="text-caption text-faint-foreground">
+            {translate("tracked")}
+          </span>
         ) : null}
         <span className="numeric text-caption text-muted-foreground sm:ml-auto">
           {marketCostText(market)}
@@ -198,7 +203,7 @@ function SuggestedMarket({
             htmlFor={seedId}
             className="text-caption font-normal text-muted-foreground"
           >
-            Seed with its listing
+            {translate("seedWithItsListing")}
             <span className="sr-only"> for {name}</span>
           </Label>
         </div>

@@ -6,6 +6,8 @@ import metadata from "../../messages/en/metadata.json";
 import navigation from "../../messages/en/navigation.json";
 import dashboard from "../../messages/en/dashboard.json";
 
+import setup from "../../messages/en/setup.json";
+
 export const ENGLISH = {
   appManagement,
   common,
@@ -13,6 +15,7 @@ export const ENGLISH = {
   keywords,
   metadata,
   navigation,
+  setup,
 };
 
 export type WebMessages = typeof ENGLISH;

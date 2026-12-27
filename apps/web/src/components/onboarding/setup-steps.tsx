@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -37,10 +38,11 @@ const competitorName = (competitor: CompetitorItem): string =>
 function competitorsLine(
   competitors: CompetitorItem[] | null,
   error: boolean,
+  translate: ReturnType<typeof useTranslations<"setup">>,
 ): string {
-  if (error) return "Competitor count is temporarily unavailable.";
-  if (competitors === null) return "Loading competitors…";
-  if (competitors.length === 0) return "No competitor yet";
+  if (error) return translate("competitorCountUnavailable");
+  if (competitors === null) return translate("loadingCompetitors");
+  if (competitors.length === 0) return translate("noCompetitors");
   return `${competitors.length} tracked: ${formatList(competitors.map(competitorName))}`;
 }
 
@@ -56,15 +58,20 @@ export function CompetitorsStep({
   error: boolean;
   collecting: boolean;
 }) {
+  const translate = useTranslations("setup");
   return (
     <StepPanel
       step="competitors"
-      description="Track at least one app you compete with, so every keyword search compares you against it. Two or three is typical."
+      description={translate(
+        "trackAtLeastOneAppYouCompeteWithSoEveryKeywordSearchComparesYouAgainstItTwoOrThreeIsTypical",
+      )}
       footer={
         <>
-          <span>A new competitor gets positions on the next keyword check</span>
+          <span>
+            {translate("aNewCompetitorGetsPositionsOnTheNextKeywordCheck")}
+          </span>
           <Link href={`/apps/${appId}/competitors`} className={FOOTER_LINK}>
-            Manage competitors
+            {translate("manageCompetitors")}
           </Link>
         </>
       }
@@ -73,7 +80,9 @@ export function CompetitorsStep({
       <Suspense fallback={<Skeleton className="h-9 w-full" />}>
         <AddCompetitorForm id={appId} submitVariant="outline" />
       </Suspense>
-      <p className={COUNT_LINE}>{competitorsLine(competitors, error)}</p>
+      <p className={COUNT_LINE}>
+        {competitorsLine(competitors, error, translate)}
+      </p>
       <DiscoveredApps appId={appId} collecting={collecting} />
     </StepPanel>
   );
@@ -83,9 +92,10 @@ function homeKeywordsLine(
   tracked: TrackedKeywordItem[] | null,
   error: boolean,
   homeMarket: string,
+  translate: ReturnType<typeof useTranslations<"setup">>,
 ): string {
-  if (error) return "Keywords are temporarily unavailable.";
-  if (tracked === null) return "Loading keywords…";
+  if (error) return translate("keywordsUnavailable");
+  if (tracked === null) return translate("loadingKeywords");
   const active = activeKeywordCount(tracked);
   const market = formatCountry(homeMarket);
   return active > SETUP_KEYWORD_TARGET
@@ -107,25 +117,26 @@ export function KeywordsStep({
   tracked: TrackedKeywordItem[] | null;
   error: boolean;
 }) {
+  const translate = useTranslations("setup");
   return (
     <StepPanel
       step="keywords"
       description={keywordsStepDescription(store)}
       footer={
         <>
-          <span>A tracked keyword is checked on every daily run</span>
+          <span>{translate("aTrackedKeywordIsCheckedOnEveryDailyRun")}</span>
           <Link
             href={`/apps/${appId}/keywords?country=${homeMarket}`}
             className={FOOTER_LINK}
           >
-            Review keywords
+            {translate("reviewKeywords")}
           </Link>
         </>
       }
       {...step}
     >
       <p className={COUNT_LINE}>
-        {homeKeywordsLine(tracked, error, homeMarket)}
+        {homeKeywordsLine(tracked, error, homeMarket, translate)}
       </p>
       <FirstDiscoveries id={appId} country={homeMarket} />
       {tracked ? (
@@ -156,6 +167,7 @@ export function CountriesStep({
   onSelect: (market: string, selected: boolean) => void;
   onReviewed: () => void;
 }) {
+  const translate = useTranslations("setup");
   const markets = counts.map((count) => count.market);
   const suggested =
     suggestions !== null && suggestions.suggestions.length > 0
@@ -174,10 +186,12 @@ export function CountriesStep({
   return (
     <StepPanel
       step="countries"
-      description="Your home country is selected. Add the countries you sell in."
+      description={translate(
+        "yourHomeCountryIsSelectedAddTheCountriesYouSellIn",
+      )}
       footer={
         <span className="flex items-center gap-1">
-          <span>Each country adds requests a day to the daily run</span>
+          <span>{translate("eachCountryAddsRequestsADayToTheDailyRun")}</span>
           <MarketCostTip store={store} />
         </span>
       }
@@ -199,7 +213,7 @@ export function CountriesStep({
       />
       <form onSubmit={submit} className="flex flex-col gap-1">
         <Label htmlFor="setup-country">
-          {suggested ? "Add another country" : "Add a country"}
+          {suggested ? translate("addAnotherCountry") : translate("addCountry")}
         </Label>
         <div className="flex flex-wrap items-start gap-2">
           <CountrySelect
@@ -207,17 +221,17 @@ export function CountriesStep({
             store={store}
             value={value}
             onChange={setPicked}
-            ariaLabel="Country to add"
+            ariaLabel={translate("countryToAdd")}
           />
           <Button type="submit" variant="outline" disabled={!addable}>
             <Plus />
-            Add
+            {translate("add")}
           </Button>
         </div>
       </form>
       {step.state === "open" ? (
         <Button variant="outline" className="w-fit" onClick={onReviewed}>
-          Countries reviewed
+          {translate("countriesReviewed")}
         </Button>
       ) : null}
     </StepPanel>

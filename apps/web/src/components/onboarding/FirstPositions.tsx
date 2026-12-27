@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -22,6 +23,7 @@ function FirstPositionsBody({
   country: string;
   headingId: string;
 }) {
+  const translate = useTranslations("setup");
   const keywords = useQuery({
     ...keywordsOptions(id, country),
     refetchOnMount: "always",
@@ -53,7 +55,9 @@ function FirstPositionsBody({
             ))}
           </ul>
           <Button asChild variant="link" className="h-auto w-fit px-0">
-            <Link href={`/apps/${id}/rankings`}>See every position</Link>
+            <Link href={`/apps/${id}/rankings`}>
+              {translate("seeEveryPosition")}
+            </Link>
           </Button>
         </>
       ) : null}
@@ -68,12 +72,13 @@ export function FirstPositions({
   id: string;
   country: string;
 }) {
+  const translate = useTranslations("setup");
   const headingId = useId();
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <h3 id={headingId} className="text-dense font-medium">
-        First positions
+        {translate("firstPositions")}
       </h3>
       <FirstPositionsBody id={id} country={country} headingId={headingId} />
     </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AddEmailAlertDialog } from "@/components/settings/AddEmailAlertDialog";
@@ -50,6 +51,7 @@ function useNudgeDismissal(appId: string) {
 }
 
 export function AlertsNudge({ id }: { id: string }) {
+  const translate = useTranslations("setup");
   const firstRun = useQuery(firstRunOptions(id));
   const [dismissed, dismiss] = useNudgeDismissal(id);
   const enabled = !dismissed && nudgeDue(firstRun.data);
@@ -72,7 +74,7 @@ export function AlertsNudge({ id }: { id: string }) {
     <Card className="print:hidden">
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Get told when a position moves</h2>
+          <h2>{translate("getToldWhenAPositionMoves")}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -83,15 +85,21 @@ export function AlertsNudge({ id }: { id: string }) {
         <div className="flex flex-wrap items-center gap-2">
           {state === "email" ? (
             <AddEmailAlertDialog
-              trigger={<Button variant="outline">Add an email alert</Button>}
+              trigger={
+                <Button variant="outline">
+                  {translate("addAnEmailAlert")}
+                </Button>
+              }
             />
           ) : (
             <AddWebhookDialog
-              trigger={<Button variant="outline">Add a webhook</Button>}
+              trigger={
+                <Button variant="outline">{translate("addAWebhook")}</Button>
+              }
             />
           )}
           <Button variant="ghost" onClick={dismiss}>
-            Not now
+            {translate("notNow")}
           </Button>
         </div>
         {state === "webhook" ? (
@@ -103,7 +111,7 @@ export function AlertsNudge({ id }: { id: string }) {
               rel="noreferrer"
               className="text-foreground link-underline"
             >
-              Set up email delivery
+              {translate("setUpEmailDelivery")}
             </a>
           </p>
         ) : null}

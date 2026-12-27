@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId, useRef, type MouseEvent } from "react";
 import { X } from "lucide-react";
 import Link from "next/link";
@@ -42,6 +43,7 @@ export function SelectedCountries({
   counts: MarketKeywordCount[];
   onRemove: (market: string) => void;
 }) {
+  const translate = useTranslations("setup");
   const headingId = useId();
   const list = useRef<HTMLUListElement>(null);
   const focusAfterCommit = useFocusAfterCommit();
@@ -63,7 +65,7 @@ export function SelectedCountries({
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
       <h4 id={headingId} className="text-dense font-medium">
-        Selected countries
+        {translate("selectedCountries")}
       </h4>
       <ul
         ref={list}
@@ -85,7 +87,7 @@ export function SelectedCountries({
                 </span>
                 {count.market === homeMarket ? (
                   <span className="text-caption text-faint-foreground">
-                    Home
+                    {translate("home")}
                   </span>
                 ) : null}
               </span>

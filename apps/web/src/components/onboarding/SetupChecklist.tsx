@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueries, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -100,6 +101,7 @@ function StatusPanel({
   setup: AppSetupState;
   onStart: () => void;
 }) {
+  const translate = useTranslations("setup");
   if (setup.status === "not_started") {
     return <StartStatus app={app} onStart={onStart} />;
   }
@@ -108,7 +110,7 @@ function StatusPanel({
   }
   return (
     <SetupStatusPanel
-      title="Setup dismissed"
+      title={translate("setupDismissed")}
       sentence="The checklist will not resume automatically. You can restart it whenever you need it."
       actions={
         <>
@@ -131,18 +133,20 @@ function retryAll(reads: RetryableRead[]): RetryableRead {
 }
 
 function RestartButton({ onRestart }: { onRestart: () => void }) {
+  const translate = useTranslations("setup");
   const claimFocus = useFocusClaim(SETUP_VIEW_FOCUS_KEY);
   return (
     <Button ref={claimFocus} onClick={onRestart}>
-      Restart setup
+      {translate("restartSetup")}
     </Button>
   );
 }
 
 function BackToApps() {
+  const translate = useTranslations("setup");
   return (
     <Button asChild variant="outline">
-      <Link href="/">Back to apps</Link>
+      <Link href="/">{translate("backToApps")}</Link>
     </Button>
   );
 }
@@ -271,14 +275,15 @@ function StartStatus({
   app: AppDetail;
   onStart: () => void;
 }) {
+  const translate = useTranslations("setup");
   const { counts } = useSetupCounts(app);
   return (
     <SetupStatusPanel
-      title="Start setup for this app"
+      title={translate("startSetupForThisApp")}
       sentence="Three short steps to a first set of positions. Each one is done once its number is reached, or skipped when it does not apply. Nothing is changed until you add something."
       actions={
         <>
-          <Button onClick={onStart}>Start this setup</Button>
+          <Button onClick={onStart}>{translate("startThisSetup")}</Button>
           <BackToApps />
         </>
       }
@@ -302,6 +307,7 @@ function CompletedStatus({
   setup: AppSetupState;
   onRestart: () => void;
 }) {
+  const translate = useTranslations("setup");
   const claimFocus = useFocusClaim(SETUP_VIEW_FOCUS_KEY);
   const { competitors, homeKeywords, counts } = useSetupCounts(app);
   const countReads = [competitors, homeKeywords];
@@ -311,15 +317,15 @@ function CompletedStatus({
   );
   return (
     <SetupStatusPanel
-      title="Setup complete"
+      title={translate("setupComplete")}
       sentence="Positions, competitors and countries are collected on every daily run."
       actions={
         <>
           <Button ref={claimFocus} asChild>
-            <Link href={`/apps/${app.id}`}>Open the overview</Link>
+            <Link href={`/apps/${app.id}`}>{translate("openTheOverview")}</Link>
           </Button>
           <Button variant="outline" onClick={onRestart}>
-            Restart setup
+            {translate("restartSetup")}
           </Button>
         </>
       }

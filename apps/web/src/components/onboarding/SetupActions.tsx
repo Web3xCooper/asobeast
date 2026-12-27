@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -12,16 +13,6 @@ export interface SetupActionsProps {
   onComplete: () => void;
 }
 
-function statusText({
-  ready,
-  failed,
-  hint,
-}: Pick<SetupActionsProps, "ready" | "failed" | "hint">): string | null {
-  if (failed) return "Some live counts could not be loaded.";
-  if (!ready) return "Finish loading every live count before completing setup.";
-  return hint;
-}
-
 export function SetupActions({
   className,
   onRetry,
@@ -30,7 +21,12 @@ export function SetupActions({
   completable,
   ...status
 }: SetupActionsProps & { className?: string }) {
-  const text = statusText(status);
+  const translate = useTranslations("setup");
+  const text = status.failed
+    ? translate("countsUnavailable")
+    : !status.ready
+      ? translate("waitForCounts")
+      : null;
   return (
     <div
       className={cn(
@@ -43,11 +39,11 @@ export function SetupActions({
         className="@4xl/setup:order-last"
         onClick={onDismiss}
       >
-        Dismiss setup
+        {translate("dismissSetup")}
       </Button>
       <Button disabled={!completable} onClick={onComplete}>
         <CheckCircle2 />
-        Complete setup
+        {translate("completeSetup")}
       </Button>
       {text ? (
         <div
@@ -58,7 +54,7 @@ export function SetupActions({
           {status.failed ? (
             <Button size="sm" variant="outline" onClick={onRetry}>
               <RefreshCw />
-              Retry
+              {translate("retry")}
             </Button>
           ) : null}
         </div>

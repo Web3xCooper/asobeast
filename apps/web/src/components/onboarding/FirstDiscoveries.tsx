@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -22,6 +23,7 @@ export function FirstDiscoveries({
   id: string;
   country: string;
 }) {
+  const translate = useTranslations("setup");
   const headingId = useId();
   const read = useQuery({
     ...keywordDiscoveriesOptions(id, country),
@@ -64,7 +66,7 @@ export function FirstDiscoveries({
             href={discoveriesHref(id, country)}
             className={cn(FOOTER_LINK, "w-fit text-dense")}
           >
-            See all discoveries
+            {translate("seeAllDiscoveries")}
           </Link>
         </>
       ) : (

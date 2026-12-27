@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
@@ -36,10 +37,11 @@ function withoutIds(
 const ICON_SIZE = 24;
 
 function OutcomeLine({ outcome }: { outcome: AddOutcome | undefined }) {
+  const translate = useTranslations("setup");
   if (!outcome) return null;
   return outcome.kind === "added" ? (
     <span role="status" className="text-caption text-muted-foreground">
-      Added
+      {translate("added")}
     </span>
   ) : (
     <span role="status" className="text-caption text-destructive">
@@ -178,12 +180,13 @@ export function DiscoveredApps({
   appId: string;
   collecting: boolean;
 }) {
+  const translate = useTranslations("setup");
   const headingId = useId();
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <h4 id={headingId} className="text-dense font-medium">
-        Suggested competitors
+        {translate("suggestedCompetitors")}
       </h4>
       <SuggestionsBody
         appId={appId}

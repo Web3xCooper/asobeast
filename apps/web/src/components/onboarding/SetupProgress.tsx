@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import { Check, Circle, Minus, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +45,8 @@ function StepGlyph({ state }: { state: SetupStepState }) {
 }
 
 function StepState({ state, next }: { state: SetupStepState; next: boolean }) {
-  if (next) return <Badge variant="brand">Next</Badge>;
+  const translate = useTranslations("setup");
+  if (next) return <Badge variant="brand">{translate("next")}</Badge>;
   const word = STATE_WORDS[state];
   return word ? (
     <span className="text-caption text-faint-foreground">{word}</span>
@@ -123,8 +125,9 @@ export function SetupStepNav({
   next: SetupStep | null;
   className?: string;
 }) {
+  const translate = useTranslations("setup");
   return (
-    <nav aria-label="Setup steps" className={className}>
+    <nav aria-label={translate("setupSteps")} className={className}>
       <SetupStepList states={states} next={next} layout="rail" linked />
     </nav>
   );
@@ -139,6 +142,7 @@ export function SetupProgress({
   progress: SetupStepProgress;
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
+  const translate = useTranslations("setup");
   return (
     <div className="flex flex-col gap-3">
       <h2
@@ -150,7 +154,7 @@ export function SetupProgress({
       </h2>
       <Progress
         value={progressPercent(progress)}
-        aria-label="Setup progress"
+        aria-label={translate("setupProgress")}
         getValueLabel={() => progressValueLabel(progress)}
       />
     </div>
