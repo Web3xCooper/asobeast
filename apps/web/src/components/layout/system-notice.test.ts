@@ -1,3 +1,4 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type {
   StoreHealth,
@@ -6,24 +7,62 @@ import type {
   WorkspaceDeletionStatus,
   WorkspaceRunStatus,
 } from "@asobeast/shared";
-import { formatMoment, formatUtcDateTime } from "@/lib/format";
-import { phraseText } from "@/lib/moment-phrase";
-import { runDelayNotice } from "./run-delay-notice";
+import { formatMoment, formatNumber, formatUtcDateTime } from "@/lib/format";
+import common from "../../../messages/en/common.json";
+import { runDelayNotice, type RunDelayNoticeCopy } from "./run-delay-notice";
 import {
   SCRAPER_BREAKAGE_URL,
   systemNotice,
   WORKSPACE_DELETION_HREF,
+  type SystemNoticeCopy,
 } from "./system-notice";
+
+const translate = createTranslator({
+  locale: "en",
+  messages: { common },
+  namespace: "common.system",
+});
+
+const DELAY_COPY: RunDelayNoticeCopy<string> = {
+  allTitle: translate("delayAllTitle"),
+  storesTitle: (stores) =>
+    translate("delayStoresTitle", { stores: stores.join(" and ") }),
+  emptyDetail: translate("delayEmptyDetail"),
+  progressDetail: (captured, tracked) =>
+    translate("delayProgressDetail", {
+      captured: formatNumber(captured),
+      tracked: formatNumber(tracked),
+    }),
+};
+
+const copyFor = (zone: string): SystemNoticeCopy<string> => ({
+  deletion: (dueAt) => ({
+    title: translate("deletionTitle"),
+    detail: translate.markup("deletionDetail", {
+      due: () => formatMoment(dueAt, zone, "12h"),
+    }),
+    linkLabel: translate("deletionLink"),
+  }),
+  breakage: (stores) => {
+    const storeNames = stores.join(" and ");
+    return {
+      title: translate("breakageTitle", { stores: storeNames }),
+      detail: translate("breakageDetail", { stores: storeNames }),
+      linkLabel: translate("breakageLink"),
+    };
+  },
+  delay: DELAY_COPY,
+});
 
 const noticeIn = ({
   zone,
   ...input
-}: Parameters<typeof systemNotice>[0] & { zone: string }) => {
-  const notice = systemNotice(input);
-  return (
-    notice && { ...notice, detail: phraseText(notice.detail, zone, "12h") }
-  );
-};
+}: {
+  zone: string;
+  stores: StoreHealthReport | undefined;
+  run: WorkspaceRunStatus | undefined;
+  deletion?: WorkspaceDeletionStatus;
+}) => systemNotice(input, copyFor(zone));
 
 function healthOf(
   states: Partial<Record<StoreHealth["store"], StoreHealthState>>,
@@ -104,7 +143,7 @@ describe("systemNotice", () => {
       stores: healthOf({ APP_STORE: "ok", GOOGLE_PLAY: "ok" }),
       run: DELAYED,
     });
-    const delay = runDelayNotice(DELAYED);
+    const delay = runDelayNotice(DELAYED, DELAY_COPY);
 
     expect(notice).toEqual({
       variant: "warning",
@@ -137,84 +176,86 @@ describe("systemNotice", () => {
       }),
     ).toBeNull();
   });
+});
 
-  describe("a scheduled workspace deletion", () => {
-    const SCHEDULED: WorkspaceDeletionStatus = {
-      scheduled: true,
-      requestedAt: "2026-08-28T09:00:00.000Z",
-      requestedBy: "owner@example.com",
-      dueAt: "2026-09-04T09:00:00.000Z",
-      graceDays: 7,
-    };
+describe("a scheduled workspace deletion", () => {
+  const SCHEDULED: WorkspaceDeletionStatus = {
+    scheduled: true,
+    requestedAt: "2026-08-28T09:00:00.000Z",
+    requestedBy: "owner@example.com",
+    dueAt: "2026-09-04T09:00:00.000Z",
+    graceDays: 7,
+  };
 
-    it("names the earliest erasure and links to cancelling it", () => {
-      expect(
-        noticeIn({
-          zone: "UTC",
-          stores: healthOf({ APP_STORE: "ok" }),
-          run: ON_TIME,
-          deletion: SCHEDULED,
-        }),
-      ).toEqual({
-        variant: "destructive",
-        title: "This workspace is scheduled for deletion",
-        detail: `Every app, keyword and history in it is erased on or after ${formatUtcDateTime(SCHEDULED.dueAt ?? "", "12h")}. The owner can cancel it until then.`,
-        href: WORKSPACE_DELETION_HREF,
-        linkLabel: "Cancel deletion",
-      });
-    });
-
-    it("names the erasure in the viewer's zone", () => {
-      expect(
-        noticeIn({
-          zone: "Asia/Tokyo",
-          stores: healthOf({ APP_STORE: "ok" }),
-          run: ON_TIME,
-          deletion: SCHEDULED,
-        })?.detail,
-      ).toContain(formatMoment(SCHEDULED.dueAt ?? "", "Asia/Tokyo", "12h"));
-    });
-
-    it("outranks a broken store and a delayed run", () => {
-      const notice = noticeIn({
+  it("names the earliest erasure and links to cancelling it", () => {
+    expect(
+      noticeIn({
         zone: "UTC",
-        stores: healthOf({ APP_STORE: "broken" }),
-        run: DELAYED,
-        deletion: SCHEDULED,
-      });
-
-      expect(notice?.title).toBe("This workspace is scheduled for deletion");
-    });
-
-    it("changes nothing while deletion is not scheduled", () => {
-      const notice = noticeIn({
-        zone: "UTC",
-        stores: healthOf({ APP_STORE: "broken" }),
+        stores: healthOf({ APP_STORE: "ok" }),
         run: ON_TIME,
-        deletion: {
-          ...SCHEDULED,
-          scheduled: false,
-          requestedAt: null,
-          requestedBy: null,
-          dueAt: null,
-        },
-      });
-
-      expect(notice?.title).toBe("App Store parsing looks broken");
-    });
-
-    it("announces nothing it cannot date", () => {
-      expect(
-        noticeIn({
-          zone: "UTC",
-          stores: healthOf({ APP_STORE: "ok" }),
-          run: ON_TIME,
-          deletion: { ...SCHEDULED, dueAt: null },
-        }),
-      ).toBeNull();
+        deletion: SCHEDULED,
+      }),
+    ).toEqual({
+      variant: "destructive",
+      title: "This workspace is scheduled for deletion",
+      detail: `Every app, keyword and history in it is erased on or after ${formatUtcDateTime(SCHEDULED.dueAt ?? "", "12h")}. The owner can cancel it until then.`,
+      href: WORKSPACE_DELETION_HREF,
+      linkLabel: "Cancel deletion",
     });
   });
 
+  it("names the erasure in the viewer's zone", () => {
+    expect(
+      noticeIn({
+        zone: "Asia/Tokyo",
+        stores: healthOf({ APP_STORE: "ok" }),
+        run: ON_TIME,
+        deletion: SCHEDULED,
+      })?.detail,
+    ).toContain(formatMoment(SCHEDULED.dueAt ?? "", "Asia/Tokyo", "12h"));
+  });
+
+  it("outranks a broken store and a delayed run", () => {
+    const notice = noticeIn({
+      zone: "UTC",
+      stores: healthOf({ APP_STORE: "broken" }),
+      run: DELAYED,
+      deletion: SCHEDULED,
+    });
+
+    expect(notice?.title).toBe("This workspace is scheduled for deletion");
+  });
+
+  it("changes nothing while deletion is not scheduled", () => {
+    const notice = noticeIn({
+      zone: "UTC",
+      stores: healthOf({ APP_STORE: "broken" }),
+      run: ON_TIME,
+      deletion: {
+        ...SCHEDULED,
+        scheduled: false,
+        requestedAt: null,
+        requestedBy: null,
+        dueAt: null,
+      },
+    });
+
+    expect(notice?.title).toBe("App Store parsing looks broken");
+  });
+
+  it("announces nothing it cannot date", () => {
+    expect(
+      noticeIn({
+        zone: "UTC",
+        stores: healthOf({ APP_STORE: "ok" }),
+        run: ON_TIME,
+        deletion: { ...SCHEDULED, dueAt: null },
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("systemNotice pending reads", () => {
   it("says nothing while either query is still in flight", () => {
     expect(
       noticeIn({ zone: "UTC", stores: undefined, run: undefined }),

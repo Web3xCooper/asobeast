@@ -1,14 +1,22 @@
 import type { WorkspaceRunStatus } from "@asobeast/shared";
 import { storeLabel } from "@/lib/format";
 
-export interface RunDelayNotice {
+export interface RunDelayNotice<T> {
   title: string;
-  detail: string;
+  detail: T;
 }
 
-export function runDelayNotice(
+export interface RunDelayNoticeCopy<T> {
+  allTitle: string;
+  storesTitle: (stores: string[]) => string;
+  emptyDetail: T;
+  progressDetail: (captured: number, tracked: number) => T;
+}
+
+export function runDelayNotice<T>(
   status: WorkspaceRunStatus,
-): RunDelayNotice | null {
+  copy: RunDelayNoticeCopy<T>,
+): RunDelayNotice<T> | null {
   if (status.state !== "delayed") {
     return null;
   }
@@ -17,16 +25,14 @@ export function runDelayNotice(
     (store) => store.captured < store.tracked,
   );
   const names = behind.map((store) => storeLabel(store.store));
-  const scope =
-    names.length === 0 || names.length === status.stores.length
-      ? "The daily rankings"
-      : `Rankings for your ${names.join(" and ")} apps`;
+  const everyStore =
+    names.length === 0 || names.length === status.stores.length;
 
   return {
-    title: `${scope} are delayed`,
+    title: everyStore ? copy.allTitle : copy.storesTitle(names),
     detail:
       status.captured === 0
-        ? "The daily run has not captured anything yet. Your stored history is unchanged, and collection resumes on its own."
-        : `The daily run has captured ${status.captured} of ${status.tracked} tracked keywords. Positions you see may be from the previous run until it finishes.`,
+        ? copy.emptyDetail
+        : copy.progressDetail(status.captured, status.tracked),
   };
 }

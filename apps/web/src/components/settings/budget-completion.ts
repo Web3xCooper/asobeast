@@ -1,26 +1,41 @@
 import type { BudgetCompletion } from "@asobeast/shared";
-import { pluralize } from "@/lib/format";
-import { momentPart, type Phrase } from "@/lib/moment-phrase";
 
 const MINUTES_PER_HOUR = 60;
 
-export function budgetCompletionSentence(
+export type BudgetCompletionMessageKey =
+  | "budgetCompletionNothing"
+  | "budgetCompletionStartOnly"
+  | "budgetCompletionWithinMinute"
+  | "budgetCompletionFinishOne"
+  | "budgetCompletionFinishOther";
+
+export interface BudgetCompletionMessage {
+  key: BudgetCompletionMessageKey;
+  startsAt: string;
+  finishAt: string | null;
+  hours: number | null;
+}
+
+export function budgetCompletionMessage(
   { startsAt, completesAt, hours }: BudgetCompletion,
   totalRequests: number,
-): Phrase | null {
+): BudgetCompletionMessage | null {
   if (startsAt === null) return null;
 
-  const starts = ["The next run starts ", momentPart(startsAt)];
-  if (totalRequests === 0)
-    return [...starts, " and has nothing to collect yet."];
-  if (completesAt === null || hours === null) return [...starts, "."];
-  if (hours * MINUTES_PER_HOUR < 1)
-    return [...starts, " and is expected to finish within a minute."];
+  const base = { startsAt, finishAt: completesAt, hours };
+  if (totalRequests === 0) {
+    return { ...base, key: "budgetCompletionNothing" };
+  }
+  if (completesAt === null || hours === null) {
+    return { ...base, key: "budgetCompletionStartOnly" };
+  }
+  if (hours * MINUTES_PER_HOUR < 1) {
+    return { ...base, key: "budgetCompletionWithinMinute" };
+  }
 
-  return [
-    ...starts,
-    " and is expected to finish around ",
-    momentPart(completesAt),
-    `, after about ${pluralize(hours, "hour")} of collection.`,
-  ];
+  return {
+    ...base,
+    key:
+      hours === 1 ? "budgetCompletionFinishOne" : "budgetCompletionFinishOther",
+  };
 }

@@ -1,15 +1,31 @@
 import type { BudgetCompletion } from "@asobeast/shared";
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import { phraseText } from "@/lib/moment-phrase";
-import { budgetCompletionSentence } from "./budget-completion";
+import { formatMoment, formatNumber } from "@/lib/format";
+import workspace from "../../../messages/en/workspace.json";
+import { budgetCompletionMessage } from "./budget-completion";
+
+const translate = createTranslator({
+  locale: "en",
+  messages: { workspace },
+  namespace: "workspace.settings",
+});
 
 const worded = (
   completion: BudgetCompletion,
   totalRequests: number,
   zone: string,
 ): string | null => {
-  const phrase = budgetCompletionSentence(completion, totalRequests);
-  return phrase && phraseText(phrase, zone, "12h");
+  const message = budgetCompletionMessage(completion, totalRequests);
+  if (!message) return null;
+  return translate.markup(message.key, {
+    start: () => formatMoment(message.startsAt, zone, "12h"),
+    finish: () =>
+      message.finishAt === null
+        ? ""
+        : formatMoment(message.finishAt, zone, "12h"),
+    hours: message.hours === null ? "" : formatNumber(message.hours),
+  });
 };
 
 describe("budgetCompletionSentence", () => {
@@ -45,7 +61,9 @@ describe("budgetCompletionSentence", () => {
       "The next run starts Oct 4, 2026, 3:00 AM UTC and is expected to finish around Oct 4, 2026, 3:00 PM UTC, after about 12 hours of collection.",
     );
   });
+});
 
+describe("budgetCompletionMessage finish", () => {
   it("says when a run that starts late finishes after midnight", () => {
     expect(
       worded(

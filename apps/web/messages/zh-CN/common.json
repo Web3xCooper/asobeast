@@ -26,5 +26,17 @@
   "passwordHint": "至少 {min} 个字符。",
   "passwordShort": "请至少输入 {min} 个字符。",
   "passwordLong": "请输入不超过 {max} 个字符。",
-  "passwordSpaces": "请至少输入 {min} 个字符，空格不计入。"
+  "passwordSpaces": "请至少输入 {min} 个字符，空格不计入。",
+  "system": {
+    "deletionTitle": "此工作区已安排删除",
+    "deletionDetail": "其中的每个应用、关键词及历史数据将于 <due></due> 或之后被清除。在此之前，所有者可以取消删除。",
+    "deletionLink": "取消删除",
+    "breakageTitle": "{stores}的解析似乎出现故障",
+    "breakageDetail": "这是我们的问题，不是你的设置问题。你存储的数据保持不变，我们发布修复后会自动恢复采集。在此之前，{stores}的采集将暂停。",
+    "breakageLink": "接下来会发生什么",
+    "delayAllTitle": "每日排名采集已延迟",
+    "delayStoresTitle": "你的{stores}应用的排名采集已延迟",
+    "delayEmptyDetail": "每日运行尚未采集任何内容。你存储的历史数据保持不变，采集会自动恢复。",
+    "delayProgressDetail": "每日运行已采集 {tracked} 个受跟踪关键词中的 {captured} 个。在运行完成前，你看到的排名可能来自上一次运行。"
+  }
 }

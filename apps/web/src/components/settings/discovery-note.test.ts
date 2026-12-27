@@ -1,5 +1,24 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import { discoveryNote } from "./discovery-note";
+import { formatNumber } from "@/lib/format";
+import workspace from "../../../messages/en/workspace.json";
+import { discoveryNote as discoveryNoteMessage } from "./discovery-note";
+
+const translate = createTranslator({
+  locale: "en",
+  messages: { workspace },
+  namespace: "workspace.settings",
+});
+
+const discoveryNote = (discovery: Parameters<typeof discoveryNoteMessage>[0]) =>
+  discoveryNoteMessage(discovery, (checks, requests) =>
+    translate("discoveryNote", {
+      checks,
+      requests,
+      checksValue: formatNumber(checks),
+      requestsValue: formatNumber(requests),
+    }),
+  );
 
 describe("discoveryNote", () => {
   it("says nothing without weekly discovery", () => {

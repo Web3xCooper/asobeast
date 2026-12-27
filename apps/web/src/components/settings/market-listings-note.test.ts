@@ -1,5 +1,33 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import { localizationsNote, marketListingsNote } from "./market-listings-note";
+import { formatNumber } from "@/lib/format";
+import workspace from "../../../messages/en/workspace.json";
+import {
+  localizationsNote as localizationsNoteMessage,
+  marketListingsNote as marketListingsNoteMessage,
+} from "./market-listings-note";
+
+const translate = createTranslator({
+  locale: "en",
+  messages: { workspace },
+  namespace: "workspace.settings",
+});
+
+const marketListingsNote = (count: number | undefined) =>
+  marketListingsNoteMessage(count, (value) =>
+    translate("marketListingsNote", {
+      count: value,
+      value: formatNumber(value),
+    }),
+  );
+
+const localizationsNote = (count: number | undefined) =>
+  localizationsNoteMessage(count, (value) =>
+    translate("localizationsNote", {
+      count: value,
+      value: formatNumber(value),
+    }),
+  );
 
 describe("marketListingsNote", () => {
   it("says nothing when no market listing is refreshed", () => {

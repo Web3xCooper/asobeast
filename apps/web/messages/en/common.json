@@ -26,5 +26,17 @@
   "passwordHint": "At least {min} characters.",
   "passwordShort": "Use at least {min} characters.",
   "passwordLong": "Use {max} characters or fewer.",
-  "passwordSpaces": "Use at least {min} characters, not counting spaces."
+  "passwordSpaces": "Use at least {min} characters, not counting spaces.",
+  "system": {
+    "deletionTitle": "This workspace is scheduled for deletion",
+    "deletionDetail": "Every app, keyword and history in it is erased on or after <due></due>. The owner can cancel it until then.",
+    "deletionLink": "Cancel deletion",
+    "breakageTitle": "{stores} parsing looks broken",
+    "breakageDetail": "This is on us, not your setup. Your stored data is untouched and collection resumes on its own once we ship a fix. Until then, collection is paused for {stores}.",
+    "breakageLink": "What happens next",
+    "delayAllTitle": "The daily rankings are delayed",
+    "delayStoresTitle": "Rankings for your {stores} apps are delayed",
+    "delayEmptyDetail": "The daily run has not captured anything yet. Your stored history is unchanged, and collection resumes on its own.",
+    "delayProgressDetail": "The daily run has captured {captured} of {tracked} tracked keywords. Positions you see may be from the previous run until it finishes."
+  }
 }

@@ -1,6 +1,28 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { WorkspaceRunStatus } from "@asobeast/shared";
-import { runDelayNotice } from "./run-delay-notice";
+import { formatNumber } from "@/lib/format";
+import common from "../../../messages/en/common.json";
+import { runDelayNotice as runDelayNoticeMessage } from "./run-delay-notice";
+
+const translate = createTranslator({
+  locale: "en",
+  messages: { common },
+  namespace: "common.system",
+});
+
+const runDelayNotice = (status: WorkspaceRunStatus) =>
+  runDelayNoticeMessage(status, {
+    allTitle: translate("delayAllTitle"),
+    storesTitle: (stores) =>
+      translate("delayStoresTitle", { stores: stores.join(" and ") }),
+    emptyDetail: translate("delayEmptyDetail"),
+    progressDetail: (captured, tracked) =>
+      translate("delayProgressDetail", {
+        captured: formatNumber(captured),
+        tracked: formatNumber(tracked),
+      }),
+  });
 
 function statusOf(
   overrides: Partial<WorkspaceRunStatus> = {},

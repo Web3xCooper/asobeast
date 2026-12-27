@@ -12,11 +12,30 @@ export function utilizationLevel(utilization: number): UtilizationLevel {
   return "ok";
 }
 
-export function utilizationStatus(utilization: number): string {
-  if (utilization > FULL) return "Over capacity";
+export type UtilizationStatusKey =
+  | "utilizationOverCapacity"
+  | "utilizationNearCapacity"
+  | "utilizationHigh"
+  | "utilizationHealthy";
+
+const STATUS_WORDS: Record<UtilizationStatusKey, string> = {
+  utilizationOverCapacity: "Over capacity",
+  utilizationNearCapacity: "Near capacity",
+  utilizationHigh: "High",
+  utilizationHealthy: "Healthy",
+};
+
+export function utilizationStatusKey(
+  utilization: number,
+): UtilizationStatusKey {
+  if (utilization > FULL) return "utilizationOverCapacity";
   const level = utilizationLevel(utilization);
-  if (level === "danger") return "Near capacity";
-  return level === "warn" ? "High" : "Healthy";
+  if (level === "danger") return "utilizationNearCapacity";
+  return level === "warn" ? "utilizationHigh" : "utilizationHealthy";
+}
+
+export function utilizationStatus(utilization: number): string {
+  return STATUS_WORDS[utilizationStatusKey(utilization)];
 }
 
 export function utilizationPercent(utilization: number): number {

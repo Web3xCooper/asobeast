@@ -4,8 +4,7 @@ import type {
   WorkspaceRunStatus,
 } from "@asobeast/shared";
 import { storeLabel } from "@/lib/format";
-import { momentPart, type Phrase } from "@/lib/moment-phrase";
-import { runDelayNotice } from "./run-delay-notice";
+import { runDelayNotice, type RunDelayNoticeCopy } from "./run-delay-notice";
 
 export const WORKSPACE_DELETION_HREF = "/settings#workspace";
 
@@ -14,65 +13,61 @@ export const SCRAPER_BREAKAGE_URL =
 
 export type SystemNoticeVariant = "destructive" | "warning";
 
-export interface SystemNotice {
+export interface SystemNoticeText<T> {
+  title: string;
+  detail: T;
+  linkLabel: string;
+}
+
+export interface SystemNoticeCopy<T> {
+  deletion: (dueAt: string) => SystemNoticeText<T>;
+  breakage: (stores: string[]) => SystemNoticeText<T>;
+  delay: RunDelayNoticeCopy<T>;
+}
+
+export interface SystemNotice<T> {
   variant: SystemNoticeVariant;
   title: string;
-  detail: Phrase;
+  detail: T;
   href: string | null;
   linkLabel: string | null;
 }
 
-export function systemNotice(input: {
-  stores: StoreHealthReport | undefined;
-  run: WorkspaceRunStatus | undefined;
-  deletion?: WorkspaceDeletionStatus;
-}): SystemNotice | null {
+export function systemNotice<T>(
+  input: {
+    stores: StoreHealthReport | undefined;
+    run: WorkspaceRunStatus | undefined;
+    deletion?: WorkspaceDeletionStatus;
+  },
+  copy: SystemNoticeCopy<T>,
+): SystemNotice<T> | null {
   if (input.deletion?.scheduled && input.deletion.dueAt) {
-    return deletionNotice(input.deletion.dueAt);
+    return {
+      variant: "destructive",
+      href: WORKSPACE_DELETION_HREF,
+      ...copy.deletion(input.deletion.dueAt),
+    };
   }
 
   const broken = (input.stores?.stores ?? []).filter(
     (store) => store.state === "broken",
   );
   if (broken.length > 0) {
-    return breakageNotice(broken.map((store) => storeLabel(store.store)));
+    return {
+      variant: "destructive",
+      href: SCRAPER_BREAKAGE_URL,
+      ...copy.breakage(broken.map((store) => storeLabel(store.store))),
+    };
   }
 
-  const delay = input.run ? runDelayNotice(input.run) : null;
+  const delay = input.run ? runDelayNotice(input.run, copy.delay) : null;
   return delay
     ? {
         variant: "warning",
         title: delay.title,
-        detail: [delay.detail],
+        detail: delay.detail,
         href: null,
         linkLabel: null,
       }
     : null;
-}
-
-function deletionNotice(dueAt: string): SystemNotice {
-  return {
-    variant: "destructive",
-    title: "This workspace is scheduled for deletion",
-    detail: [
-      "Every app, keyword and history in it is erased on or after ",
-      momentPart(dueAt),
-      ". The owner can cancel it until then.",
-    ],
-    href: WORKSPACE_DELETION_HREF,
-    linkLabel: "Cancel deletion",
-  };
-}
-
-function breakageNotice(names: string[]): SystemNotice {
-  const stores = names.join(" and ");
-  return {
-    variant: "destructive",
-    title: `${stores} parsing looks broken`,
-    detail: [
-      `This is on us, not your setup. Your stored data is untouched and collection resumes on its own once we ship a fix. Until then, collection is paused for ${stores}.`,
-    ],
-    href: SCRAPER_BREAKAGE_URL,
-    linkLabel: "What happens next",
-  };
 }
