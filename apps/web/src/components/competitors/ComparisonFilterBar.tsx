@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import type { inferParserType, SetValues } from "nuqs";
 import { ColumnMenu } from "@/components/data-table/ColumnMenu";
@@ -43,6 +44,7 @@ export function ComparisonFilterBar({
   columns: ComponentProps<typeof ColumnMenu>["columns"];
   onExport: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const multiMarket = markets.length > 1;
   const chips = [
     filters.q
@@ -72,7 +74,7 @@ export function ComparisonFilterBar({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
-          label="Search keywords"
+          label={translate("searchKeywords")}
           value={filters.q}
           onSearch={(q, options) => void setFilters({ q }, options)}
         />

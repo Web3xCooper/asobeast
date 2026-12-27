@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ChangeEventItem } from "@asobeast/shared";
 import { CHANGE_FIELD_LABELS } from "@asobeast/shared";
 import {
@@ -43,6 +44,7 @@ export function ChangeValue({
   event: ChangeEventItem;
   dense: boolean;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const { field, before, after } = event;
 
   if (hasScreenshotDetail(event)) {
@@ -54,7 +56,9 @@ export function ChangeValue({
   }
 
   if (field === "icon") {
-    return <span className="text-muted-foreground">Icon updated</span>;
+    return (
+      <span className="text-muted-foreground">{translate("iconUpdated")}</span>
+    );
   }
 
   if (field === "whatsNew") {

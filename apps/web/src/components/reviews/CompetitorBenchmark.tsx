@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import type { RatingsHistory, Store } from "@asobeast/shared";
 import {
@@ -39,10 +40,11 @@ function ReservedLine() {
 }
 
 function BenchmarkHelp() {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <InfoTip
       label="About the competitor benchmark"
-      title="Competitor benchmark"
+      title={translate("competitorBenchmark")}
       summary="The middle value of the new ratings average of up to 10 of your tracked competitors over the same range, the first ones you added that the store still lists. Competitors with too few new ratings are left out, and nothing is compared below three. On the App Store, apps with very many ratings often have no figure over a short range."
     >
       <a

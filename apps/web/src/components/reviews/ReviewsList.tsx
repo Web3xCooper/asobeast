@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, startTransition, useDeferredValue, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { ReviewSort } from "@asobeast/shared";
@@ -73,6 +74,7 @@ function ListFooter({
   expanded: boolean;
   onShowAll: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const partial = total > shown;
   const counted = searching
     ? searchCount(matches, shown, total)
@@ -87,7 +89,7 @@ function ListFooter({
       ) : null}
       {partial && !expanded ? (
         <Button variant="outline" size="sm" onClick={onShowAll}>
-          Show all
+          {translate("showAll")}
         </Button>
       ) : null}
     </div>
@@ -113,6 +115,7 @@ function ReviewCards({
   onClearFilters: () => void;
   onResetSearch: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
   const zone = useViewerZone();
   const viewKey = JSON.stringify(view);
@@ -164,7 +167,7 @@ function ReviewCards({
     ) : (
       <EmptyState
         className={EMPTY_STATE}
-        title="No reviews stored yet"
+        title={translate("noReviewsStoredYet")}
         body="Reviews appear after the next daily sync."
       />
     );
@@ -177,7 +180,7 @@ function ReviewCards({
       {shown.length === 0 ? (
         <EmptyState
           className={EMPTY_STATE}
-          title="No reviews match this search"
+          title={translate("noReviewsMatchThisSearch")}
           body={
             quotedPhrase(query) === null
               ? "Search looks through the titles, texts, authors and replies of the reviews loaded here."
@@ -185,7 +188,7 @@ function ReviewCards({
           }
           action={
             <Button variant="outline" onClick={onResetSearch}>
-              Reset search
+              {translate("resetSearch")}
             </Button>
           }
         />
@@ -244,6 +247,7 @@ function ReviewCards({
 }
 
 export function ReviewsList({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const {
     view,
     query,
@@ -281,7 +285,7 @@ export function ReviewsList({ id }: { id: string }) {
           </Suspense>
           <InfoTip
             label="About reply status"
-            title="Reply status"
+            title={translate("replyStatus")}
             summary="Needs reply: no reply anywhere. Draft: a reply is kept here and not marked. Replied: the store shows a reply, posted from here or in the console, or you marked the review as replied. Updated: the reviewer edited the review after the Google Play reply, so read it again."
           >
             <a

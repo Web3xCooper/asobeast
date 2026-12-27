@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -41,6 +42,7 @@ export function NewRatingsChart({
   id: string;
   range: RatingsRange;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data } = useSuspenseQuery(
     ratingsHistoryOptions(id, presetToRange(range)),
   );
@@ -51,7 +53,7 @@ export function NewRatingsChart({
     return (
       <ChartNotice
         height={HEIGHT}
-        title="No ratings history yet"
+        title={translate("noRatingsHistoryYet")}
         body="The daily pipeline stores the number of ratings with each snapshot."
       />
     );

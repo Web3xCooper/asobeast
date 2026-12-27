@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useId } from "react";
 import { LIST_HEAD, PANEL_HEADER } from "@/components/layout/panel-classes";
 import {
@@ -38,6 +39,7 @@ function Count({ value }: { value: number }) {
 }
 
 function FieldBreakdown({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const headingId = useId();
   const { events, days } = useChangeEvents(id);
   const { filter, setFilter } = useChangeFilter();
@@ -50,14 +52,14 @@ function FieldBreakdown({ id }: { id: string }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>What changed</h2>
+            <h2 id={headingId}>{translate("whatChanged")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1 px-2">
           <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
-            <span>Field</span>
-            <span className="text-right">Yours</span>
-            <span className="text-right">Competitors</span>
+            <span>{translate("field")}</span>
+            <span className="text-right">{translate("yours")}</span>
+            <span className="text-right">{translate("competitors")}</span>
           </div>
           <ul className="flex list-none flex-col p-0">
             {rows.map((row) => {

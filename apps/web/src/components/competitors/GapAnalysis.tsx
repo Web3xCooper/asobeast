@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryState, useQueryStates } from "nuqs";
@@ -172,10 +173,11 @@ function GapAnalysisBody({ id }: { id: string }) {
 }
 
 export function GapAnalysis({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   return (
     <CollapsibleCard
       section={COMPETITOR_SECTION.gaps}
-      title="Where competitors beat you"
+      title={translate("whereCompetitorsBeatYou")}
       actions={<GapHelp />}
     >
       <GapAnalysisBody id={id} />

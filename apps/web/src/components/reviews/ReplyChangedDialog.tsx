@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode, type RefObject } from "react";
 import type { Store } from "@asobeast/shared";
 import { LocalTime } from "@/components/layout/LocalTime";
@@ -60,6 +61,7 @@ export function ReplyChangedDialog({
   onEscape: () => void;
   onReplace: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const [last, setLast] = useState(conflict);
   if (conflict && conflict !== last) setLast(conflict);
   if (!last) return null;
@@ -91,7 +93,7 @@ export function ReplyChangedDialog({
           <AlertDialogTitle>{words.title}</AlertDialogTitle>
           <AlertDialogDescription>{words.description}</AlertDialogDescription>
           {kept && shown.text !== null ? (
-            <ReplyFigure label="Saved" text={shown.text} />
+            <ReplyFigure label={translate("saved")} text={shown.text} />
           ) : null}
           {inStore === null ? null : (
             <ReplyFigure

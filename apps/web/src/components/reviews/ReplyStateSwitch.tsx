@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { REVIEW_REPLY_STATES, type ReviewReplyState } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -23,6 +24,7 @@ export function ReplyStateSwitch({
   view: ReviewView;
   onSelect: (state: ReviewReplyState | null) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data } = useSuspenseQuery(reviewsOptions(id, countsFilters(view)));
   const counts = data.counts;
   if (!counts) return null;
@@ -37,7 +39,7 @@ export function ReplyStateSwitch({
       }
     >
       <TabsList
-        aria-label="Reply status"
+        aria-label={translate("replyStatus")}
         className="max-sm:w-full max-[22.5rem]:h-auto max-[22.5rem]:flex-wrap"
       >
         <TabsOption value={EVERY} className={OPTION}>

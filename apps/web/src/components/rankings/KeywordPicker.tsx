@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { TrackedKeywordItem } from "@asobeast/shared";
 import { Check, ChevronsUpDown } from "lucide-react";
@@ -32,6 +33,7 @@ export function KeywordPicker({
   value: string[];
   onChange: (next: string[]) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const [open, setOpen] = useState(false);
   const label = pickerLabel(tracked);
 
@@ -56,14 +58,14 @@ export function KeywordPicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        aria-label="Choose keywords"
+        aria-label={translate("chooseKeywords")}
         className="w-72 p-0"
         align="end"
       >
         <Command>
-          <CommandInput placeholder="Search keywords…" />
+          <CommandInput placeholder={translate("searchKeywords")} />
           <CommandList>
-            <CommandEmpty>No keywords found.</CommandEmpty>
+            <CommandEmpty>{translate("noKeywordsFound")}</CommandEmpty>
             <CommandGroup>
               {tracked.map((keyword) => (
                 <CommandItem
@@ -92,7 +94,9 @@ export function KeywordPicker({
               >
                 Top {DEFAULT_SELECTION} by opportunity
               </CommandItem>
-              <CommandItem onSelect={() => onChange([])}>Clear</CommandItem>
+              <CommandItem onSelect={() => onChange([])}>
+                {translate("clear")}
+              </CommandItem>
             </CommandGroup>
           </CommandList>
         </Command>

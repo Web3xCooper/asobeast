@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useRemovalFocusRecovery } from "@/lib/focus-handoff";
 import { SELECT_ALL_ROW, SELECT_CELL } from "./layout-classes";
@@ -15,6 +16,7 @@ export function SelectAllReviews({
   shown: number;
   onChange: (selected: boolean) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const recover = useRemovalFocusRecovery<HTMLButtonElement>();
   const all = selected === shown;
   return (
@@ -28,7 +30,7 @@ export function SelectAllReviews({
             onCheckedChange={() => onChange(!all)}
           />
         </span>
-        <span>Select all shown</span>
+        <span>{translate("selectAllShown")}</span>
       </label>
     </div>
   );

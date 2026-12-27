@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -155,6 +156,7 @@ export function SerpMoversSkeleton() {
 }
 
 export function SerpMoversCard({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const [days, setDays] = useQueryState("movers", moverDaysParser);
   const [country] = useQueryState("country", countryParser);
 
@@ -162,7 +164,7 @@ export function SerpMoversCard({ id }: { id: string }) {
     <Card>
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>New in your top 10</h2>
+          <h2>{translate("newInYourTop10")}</h2>
         </CardTitle>
         <CardAction className={PANEL_ACTION}>
           <Tabs
@@ -172,7 +174,10 @@ export function SerpMoversCard({ id }: { id: string }) {
               if (window !== null) void setDays(window);
             }}
           >
-            <TabsList aria-label="SERP movers window" className="print:hidden">
+            <TabsList
+              aria-label={translate("serpMoversWindow")}
+              className="print:hidden"
+            >
               {MOVER_WINDOWS.map((window) => (
                 <TabsOption
                   key={window}

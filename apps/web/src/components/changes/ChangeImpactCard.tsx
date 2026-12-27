@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -48,6 +49,7 @@ interface ImpactScope {
 }
 
 function ColumnHead() {
+  const translate = useTranslations("storeAnalysis.changes");
   return (
     <div
       aria-hidden
@@ -57,7 +59,7 @@ function ColumnHead() {
         LIST_HEAD,
       )}
     >
-      <span className="px-4">Change</span>
+      <span className="px-4">{translate("change")}</span>
       <span className="grid grid-cols-3">
         {CHANGE_IMPACT_WINDOWS.map((days) => (
           <span key={days} className="px-4">
@@ -192,6 +194,7 @@ export function ChangeImpactCard({
   store: Store;
   homeCountry: string;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const days = useChangeWindow();
   const market = useImpactCountry(homeCountry);
 
@@ -199,7 +202,7 @@ export function ChangeImpactCard({
     <Card role="region" aria-label={REGION_NAME}>
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Change impact</h2>
+          <h2>{translate("changeImpact")}</h2>
         </CardTitle>
         <CardAction>
           <VisibilityHelp note="Here visibility covers only this market's keywords checked on both days, each weighted by its popularity on the last check before the change, so only positions move it." />

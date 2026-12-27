@@ -1,3 +1,4 @@
+import storeAnalysis from "../../messages/en/storeAnalysis.json";
 import actions from "../../messages/en/actions.json";
 import audit from "../../messages/en/audit.json";
 import appManagement from "../../messages/en/appManagement.json";
@@ -20,6 +21,7 @@ export const ENGLISH = {
   metadata,
   navigation,
   setup,
+  storeAnalysis,
 };
 
 export type WebMessages = typeof ENGLISH;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useQueryState } from "nuqs";
 import type { KeywordMover } from "@asobeast/shared";
@@ -61,6 +62,7 @@ export function MoversPanel<Mover extends KeywordMover>({
   footer?: ReactNode;
   children?: ReactNode;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const [view, setView] = useQueryState("movers", moverViewParser);
   const shown = {
     all: byMagnitude([...up, ...down]).slice(0, ALL_MOVERS),
@@ -72,7 +74,7 @@ export function MoversPanel<Mover extends KeywordMover>({
     <Card className="h-full">
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Keyword movers</h2>
+          <h2>{translate("keywordMovers")}</h2>
         </CardTitle>
         {quiet && !control ? null : (
           <CardAction
@@ -86,7 +88,10 @@ export function MoversPanel<Mover extends KeywordMover>({
                   void setView(moverViewParser.parse(next))
                 }
               >
-                <TabsList aria-label="Movers shown" className="print:hidden">
+                <TabsList
+                  aria-label={translate("moversShown")}
+                  className="print:hidden"
+                >
                   {MOVER_VIEWS.map((value) => (
                     <TabsOption key={value} value={value}>
                       <span>{MOVER_LABELS[value]}</span>

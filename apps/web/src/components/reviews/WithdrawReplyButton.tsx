@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { ReplyConfirmDialog } from "./ReplyConfirmDialog";
@@ -13,6 +14,7 @@ export function WithdrawReplyButton({
   textRef: RefObject<HTMLTextAreaElement | null>;
   onWithdraw: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <ReplyConfirmDialog
       trigger={
@@ -24,10 +26,10 @@ export function WithdrawReplyButton({
             if (busy) event.preventDefault();
           }}
         >
-          Withdraw from App Store
+          {translate("withdrawFromAppStore")}
         </Button>
       }
-      title="Withdraw this response?"
+      title={translate("withdrawThisResponse")}
       description="Apple removes it within a day. The text stays here."
       cancelLabel="Keep it"
       actionLabel="Withdraw"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RATING_STARS, type RatingCounts } from "@asobeast/shared";
@@ -49,11 +50,12 @@ function DistributionRows({
   counts: RatingCounts;
   total: number;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const largest = Math.max(...STARS_HIGH_TO_LOW.map((star) => counts[star]));
   return (
     <CardContent className="flex flex-col gap-1 px-2">
       <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
-        <span>Stars</span>
+        <span>{translate("stars")}</span>
         <span className="text-right">Ratings</span>
         <span className="text-right">Share</span>
       </div>
@@ -78,6 +80,7 @@ function DistributionRows({
 }
 
 export function RatingsDistribution({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const histogram = useQuery(ratingsHistogramOptions(id));
   const { data } = histogram;
@@ -92,7 +95,7 @@ export function RatingsDistribution({ id }: { id: string }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Ratings distribution</h2>
+            <h2 id={headingId}>{translate("ratingsDistribution")}</h2>
           </CardTitle>
         </CardHeader>
         {counts === null || total === null ? (

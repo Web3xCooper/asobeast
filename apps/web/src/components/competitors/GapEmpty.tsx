@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { GAP_TOP } from "@asobeast/shared";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatCountry } from "@/lib/format";
@@ -29,18 +30,19 @@ export function GapEmpty({
   tab: GapTab;
   country: string;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   if (kind === "noCompetitors") {
     return (
       <EmptyState
         className={SECTION_EMPTY}
-        title="Add a competitor to see gaps"
+        title={translate("addACompetitorToSeeGaps")}
         body="One search serves every app, so this costs no extra store requests."
         action={
           <a
             href="#competitor-search"
             className="text-dense font-medium link-underline"
           >
-            Add a competitor
+            {translate("addACompetitor")}
           </a>
         }
       />
@@ -50,7 +52,7 @@ export function GapEmpty({
     return (
       <EmptyState
         className={SECTION_EMPTY}
-        title="Every competitor you track is delisted"
+        title={translate("everyCompetitorYouTrackIsDelisted")}
         body="There is nothing to compare against until you track one the store still lists."
       />
     );

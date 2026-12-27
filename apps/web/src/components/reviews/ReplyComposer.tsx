@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type RefObject } from "react";
 import { Copy, ExternalLink } from "lucide-react";
 import type { ReviewItem, ReviewReplyVariable, Store } from "@asobeast/shared";
@@ -95,17 +96,18 @@ function DiscardReplyButton({
   textRef: RefObject<HTMLTextAreaElement | null>;
   onDiscard: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <ReplyConfirmDialog
       trigger={
         <Button variant="outline" size="sm" disabled={disabled}>
-          Discard
+          {translate("discard")}
         </Button>
       }
-      title="Discard this reply?"
+      title={translate("discardThisReply")}
       description={`The text and the replied mark kept for this review are removed. ${notice}`}
       cancelLabel="Keep it"
-      actionLabel="Discard"
+      actionLabel={translate("discard")}
       destructive
       textRef={textRef}
       onConfirm={onDiscard}
@@ -138,6 +140,7 @@ function ReplyTextField({
   onChange: (text: string) => void;
   onBlur: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const counterId = useId();
   const unfilledId = useId();
   return (
@@ -145,7 +148,7 @@ function ReplyTextField({
       <Textarea
         ref={textRef}
         autoFocus
-        aria-label="Reply text"
+        aria-label={translate("replyText")}
         dir="auto"
         aria-describedby={`${counterId} ${unfilledId}`}
         aria-invalid={measure.over || undefined}
@@ -182,6 +185,7 @@ export function ReplyComposer({
   onClose,
   onNext,
 }: ReplyComposerProps) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const {
     text,
     setText,
@@ -213,7 +217,10 @@ export function ReplyComposer({
   const { trimmed, over } = measure;
 
   return (
-    <section aria-label="Reply to review" className="flex flex-col gap-3 pt-1">
+    <section
+      aria-label={translate("replyToReview")}
+      className="flex flex-col gap-3 pt-1"
+    >
       <StoreReplyNotice review={review} store={store} />
       <ReplyDraftControls
         review={review}
@@ -263,7 +270,7 @@ export function ReplyComposer({
           onClick={() => void copy()}
         >
           <Copy />
-          Copy
+          {translate("copy")}
         </Button>
         <Button variant="outline" size="sm" asChild>
           <a

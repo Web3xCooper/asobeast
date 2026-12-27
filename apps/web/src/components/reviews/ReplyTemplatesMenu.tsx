@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -84,6 +85,7 @@ export function ReplyTemplatesMenu({
   textRef: RefObject<HTMLTextAreaElement | null>;
   onFill: (text: string) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const read = useQuery(replyTemplatesOptions);
   const owner = useAuth().user?.role === "owner";
   const menu = useBusyMenu(busy);
@@ -158,7 +160,7 @@ export function ReplyTemplatesMenu({
             size="sm"
             aria-disabled={busy || undefined}
           >
-            Templates
+            {translate("templates")}
             <ChevronDown aria-hidden />
           </Button>
         </DropdownMenuTrigger>
@@ -183,7 +185,9 @@ export function ReplyTemplatesMenu({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href={REPLY_TEMPLATES_PATH}>Manage templates</Link>
+                <Link href={REPLY_TEMPLATES_PATH}>
+                  {translate("manageTemplates")}
+                </Link>
               </DropdownMenuItem>
             </>
           ) : null}

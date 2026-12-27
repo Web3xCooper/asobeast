@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -19,17 +20,18 @@ import { ComparisonBodySkeleton } from "./skeletons";
 const EMPTY_LINK = "text-dense font-medium link-underline";
 
 function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const { data } = useSuspenseQuery(comparisonOptions(id, onlyGaps));
   const { data: competitors } = useSuspenseQuery(competitorsOptions(id));
   if (data.competitors.length === 0) {
     return (
       <EmptyState
         className={SECTION_EMPTY}
-        title="Add a competitor to compare positions"
+        title={translate("addACompetitorToComparePositions")}
         body="One search serves every app, so this costs no extra store requests."
         action={
           <a href="#competitor-search" className={EMPTY_LINK}>
-            Add a competitor
+            {translate("addACompetitor")}
           </a>
         }
       />
@@ -39,13 +41,13 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
     return onlyGaps ? (
       <EmptyState
         className={SECTION_EMPTY}
-        title="No gaps"
+        title={translate("noGaps")}
         body="You rank everywhere your competitors do."
       />
     ) : (
       <EmptyState
         className={SECTION_EMPTY}
-        title="No comparison data yet"
+        title={translate("noComparisonDataYet")}
         body="Track keywords and run a daily check to see positions side by side."
         action={
           <Link href={`/apps/${id}/keywords`} className={EMPTY_LINK}>

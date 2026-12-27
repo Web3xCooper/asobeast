@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useId, useRef } from "react";
 import { useQueryState } from "nuqs";
 import type { ChangeEventItem, ChangeOwner } from "@asobeast/shared";
@@ -104,6 +105,7 @@ function DayConversion({ id, days, day, homeCountry }: DayScope) {
 }
 
 function DayEffect({ id, days, day, homeCountry }: DayScope) {
+  const translate = useTranslations("storeAnalysis.changes");
   const impact = useChangeImpact(id, days, homeCountry);
   const item = impact?.items.find((entry) => entry.changedOn === day);
   const effect = item ? changeEffect(item) : null;
@@ -118,7 +120,7 @@ function DayEffect({ id, days, day, homeCountry }: DayScope) {
       href={`#${impactAnchor(day)}`}
       className="inline-flex items-center gap-1 rounded-sm text-foreground link-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span>Visibility</span>
+      <span>{translate("visibility")}</span>
       <DeltaChip
         value={effect.change}
         polarity="higher-is-better"
@@ -169,14 +171,15 @@ function TimelineEmpty({
   onWiden: () => void;
   onClear: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   if (days === null) {
     return (
       <EmptyState
         className="px-4 py-12"
-        title="No changes match this filter"
+        title={translate("noChangesMatchThisFilter")}
         action={
           <Button variant="outline" onClick={onClear}>
-            Clear filter
+            {translate("clearFilter")}
           </Button>
         }
       />
@@ -258,6 +261,7 @@ function Timeline({
   shown: ShownChange | null;
   onShown: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const headingId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const { events, days, listing, homeListing } = useChangeEvents(id);
@@ -323,7 +327,7 @@ function Timeline({
                   setFilter({ owner: changeOwnerParser.parse(value) ?? "all" })
                 }
               >
-                <TabsList aria-label="Changes shown">
+                <TabsList aria-label={translate("changesShown")}>
                   {OWNER_TABS.map((tab) => (
                     <TabsOption key={tab.value} value={tab.value}>
                       <span>{tab.label}</span>
@@ -368,7 +372,7 @@ function Timeline({
             </span>
             {filtered && shown.length > 0 ? (
               <Button variant="outline" size="sm" onClick={act(clearFilter)}>
-                Clear filter
+                {translate("clearFilter")}
               </Button>
             ) : null}
           </CardFooter>

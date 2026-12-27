@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type { AppAnnotationItem } from "@asobeast/shared";
@@ -49,6 +50,7 @@ export function PositionsChart({
   annotations: AppAnnotationItem[];
   chartRef: RefObject<HTMLDivElement | null>;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
   const changesRead = useQuery(
     chartChangesOptions(id, days, country, { owner: "yours" }),
@@ -65,7 +67,7 @@ export function PositionsChart({
   return (
     <CardContent className="flex flex-col gap-2">
       <ChartKey
-        label="Chart marks"
+        label={translate("chartMarks")}
         items={[
           ...markKeyItems(drawn.marks),
           ...(drawn.annotations.length > 0 ? [ANNOTATION_KEY] : []),

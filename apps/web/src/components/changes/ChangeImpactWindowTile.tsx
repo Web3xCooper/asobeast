@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ChangeImpactWindow, Store } from "@asobeast/shared";
 import { DeltaChip } from "@/components/ui/delta-chip";
 import { MEASURE_DIGITS } from "@/lib/format";
@@ -30,6 +31,7 @@ const COLUMN_START: Record<number, string> = {
 };
 
 function MeasuredFacts({ impact }: { impact: ChangeImpactWindow }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const range = visibilityRange(impact);
   if (impact.movement === null || range === null) return null;
   const shift = rankingShiftLine(impact.movement);
@@ -37,7 +39,7 @@ function MeasuredFacts({ impact }: { impact: ChangeImpactWindow }) {
 
   return (
     <dl className={FACTS}>
-      <dt className={FACT_LABEL}>Visibility</dt>
+      <dt className={FACT_LABEL}>{translate("visibility")}</dt>
       <dd className={FACT_VALUE}>
         <span className="numeric">{range}</span>
         <DeltaChip
@@ -48,18 +50,18 @@ function MeasuredFacts({ impact }: { impact: ChangeImpactWindow }) {
           form="pill"
         />
       </dd>
-      <dt className={FACT_LABEL}>Keywords</dt>
+      <dt className={FACT_LABEL}>{translate("keywords")}</dt>
       <dd className={FACT_VALUE}>
         <ImpactMovementBar movement={impact.movement} />
       </dd>
       <dd className="col-span-full -mt-0.5 @max-3xs/window:mt-0">
         {shift ? `${moved} · ${shift}` : moved}
       </dd>
-      <dt className={FACT_LABEL}>Median position</dt>
+      <dt className={FACT_LABEL}>{translate("medianPosition")}</dt>
       <dd className={FACT_VALUE}>
         {impact.medianPositionChange === null ? (
           <span className="text-muted-foreground">
-            No keyword ranked on both days
+            {translate("noKeywordRankedOnBothDays")}
           </span>
         ) : (
           <DeltaChip
@@ -79,6 +81,7 @@ interface WindowProps {
 }
 
 function FunnelFacts({ impact, store }: WindowProps) {
+  const translate = useTranslations("storeAnalysis.changes");
   const ranges = funnelRanges(impact.funnel);
   const note = funnelNote(impact.funnel, impact.days);
   if (!ranges) return note ? <p className={NOTE}>{note}</p> : null;
@@ -98,7 +101,7 @@ function FunnelFacts({ impact, store }: WindowProps) {
           form="pill"
         />
       </dd>
-      <dt className={FACT_LABEL}>Conversion</dt>
+      <dt className={FACT_LABEL}>{translate("conversion")}</dt>
       <dd className={FACT_VALUE}>
         <span className="numeric">{ranges.conversion}</span>
       </dd>

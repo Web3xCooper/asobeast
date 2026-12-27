@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
 import {
   useMutation,
@@ -34,6 +35,7 @@ import { useSingleFlight } from "@/lib/single-flight";
 import { limitCounterText, textLimit } from "@/lib/text-limit";
 
 function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data } = useSuspenseQuery(replyGuidelinesOptions(id));
   const [text, setText] = useState(data.guidelines);
   const limit = textLimit(text, REVIEW_REPLY_GUIDELINES_MAX);
@@ -58,7 +60,7 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
     <>
       <DialogBody className="flex flex-col gap-1">
         <Textarea
-          aria-label="Reply guidelines"
+          aria-label={translate("replyGuidelines")}
           value={text}
           aria-invalid={limit.over > 0 || undefined}
           onChange={(event) => setText(event.target.value)}
@@ -77,13 +79,13 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
       </DialogBody>
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline">Cancel</Button>
+          <Button variant="outline">{translate("cancel")}</Button>
         </DialogClose>
         <Button
           disabled={saving.isPending || limit.over > 0}
           onClick={() => saveOnce()}
         >
-          Save
+          {translate("save")}
         </Button>
       </DialogFooter>
     </>
@@ -91,6 +93,7 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
 }
 
 export function ReplyGuidelinesDialog({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data: status } = useQuery(aiStatusOptions);
   const [open, setOpen] = useState(false);
   if (!status?.configured) return null;
@@ -99,12 +102,12 @@ export function ReplyGuidelinesDialog({ id }: { id: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Reply guidelines
+          {translate("replyGuidelines")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Reply guidelines</DialogTitle>
+          <DialogTitle>{translate("replyGuidelines")}</DialogTitle>
           <DialogDescription>
             Every AI draft for this app follows these lines: who signs, the
             support address, what never to promise.

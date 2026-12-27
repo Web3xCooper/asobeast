@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ComponentProps, Suspense, useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PANEL_HEADER } from "@/components/layout/panel-classes";
@@ -131,6 +132,7 @@ function GoalResult({
 }
 
 function GoalPanel({ id, rating }: { id: string; rating: StoredRating }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const targetHintId = useId();
   const daysHintId = useId();
@@ -148,13 +150,13 @@ function GoalPanel({ id, rating }: { id: string; rating: StoredRating }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Ratings goal</h2>
+            <h2 id={headingId}>{translate("ratingsGoal")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             <GoalField
-              label="Target rating"
+              label={translate("targetRating")}
               value={targetValue}
               hintId={target === null ? targetHintId : undefined}
               onValueChange={setTargetText}

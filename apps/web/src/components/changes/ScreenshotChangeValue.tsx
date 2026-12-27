@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ChangeEventItem, ScreenshotRef } from "@asobeast/shared";
 import { ScreenshotThumb } from "@/components/screenshots/ScreenshotThumb";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,7 @@ export function ScreenshotChangeValue({
   event: ChangeEventItem;
   dense: boolean;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const detail = event.detail;
   const summary = screenshotChangeSummary(event);
 
@@ -86,11 +88,15 @@ export function ScreenshotChangeValue({
     return (
       <span className="flex min-w-0 flex-col gap-1">
         <CaptionList
-          label="Removed"
+          label={translate("removed")}
           captions={detail.removed}
           tone="text-muted-foreground line-through"
         />
-        <CaptionList label="Added" captions={detail.added} tone="font-medium" />
+        <CaptionList
+          label={translate("added")}
+          captions={detail.added}
+          tone="font-medium"
+        />
       </span>
     );
   }
@@ -104,13 +110,13 @@ export function ScreenshotChangeValue({
       <span className="break-words">{summary}</span>
       <span className="flex min-w-0 flex-wrap gap-x-6 gap-y-2">
         <Strip
-          label="Before"
+          label={translate("before")}
           refs={detail.before}
           marked={detail.removed}
           ring="ring-destructive"
         />
         <Strip
-          label="After"
+          label={translate("after")}
           refs={detail.after}
           marked={detail.added}
           ring="ring-success"

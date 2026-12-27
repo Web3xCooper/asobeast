@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Fragment, Suspense, useId } from "react";
 import Link from "next/link";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
@@ -141,9 +142,10 @@ function ActivityTooltip({
 }
 
 function ActivityKey() {
+  const translate = useTranslations("storeAnalysis.changes");
   return (
     <ul
-      aria-label="Chart marks"
+      aria-label={translate("chartMarks")}
       className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-label text-muted-foreground"
     >
       <li className="flex items-center gap-1.5">
@@ -157,7 +159,7 @@ function ActivityKey() {
             strokeWidth="2"
           />
         </svg>
-        <span>Visibility</span>
+        <span>{translate("visibility")}</span>
       </li>
       {CHANGE_KINDS.map((kind) => (
         <li key={kind} className="flex items-center gap-1.5">
@@ -180,6 +182,7 @@ function VisibilityPlot({
   markers: string[];
   effects: ReadonlyMap<string, ChangeEffect>;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const fadeId = useFadeId();
   const state = trendState(
     rows.filter((row) => row.visibility !== null).length,
@@ -214,7 +217,7 @@ function VisibilityPlot({
       config={chartConfig}
       className={cn(CHART_HEIGHT.compact, PLOT_COLUMN, "w-full")}
       role="region"
-      aria-label="Search visibility and the days your listing changed"
+      aria-label={translate("searchVisibilityAndTheDaysYourListingChanged")}
     >
       <ComposedChart accessibilityLayer data={rows} margin={CHART_MARGIN}>
         <SeriesFade id={fadeId} color="var(--color-visibility)" />
@@ -285,12 +288,13 @@ function LaneRow({
   lane: Lane;
   onShowChange: (change: ShownChange) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   return (
     <Fragment>
       <div className="flex h-9 min-w-0 items-center gap-2 mt-1 border-border-subtle text-dense @3xl/activity:mt-0 @3xl/activity:border-t">
         <AppIcon src={lane.iconUrl} size={16} />
         <bdi className="truncate font-medium">{lane.appName}</bdi>
-        {lane.own ? <Badge variant="brand">You</Badge> : null}
+        {lane.own ? <Badge variant="brand">{translate("you")}</Badge> : null}
         <span className="numeric ml-auto text-label text-faint-foreground">
           <span>{lane.count}</span>
           <span className="sr-only">{" changes"}</span>
@@ -332,6 +336,7 @@ function Activity({
   homeCountry: string;
   onShowChange: (change: ShownChange) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const headingId = useId();
   const { events, days, homeListing, today } = useChangeEvents(id);
   const country = useImpactCountry(homeCountry);
@@ -358,7 +363,7 @@ function Activity({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Visibility and listing changes</h2>
+            <h2 id={headingId}>{translate("visibilityAndListingChanges")}</h2>
           </CardTitle>
           <CardAction>
             <VisibilityHelp />
@@ -386,7 +391,7 @@ function Activity({
         <CardFooter className="flex-wrap justify-between gap-x-4 gap-y-2">
           <span>{`Visibility over every keyword tracked in ${formatCountry(country)}. A mark opens that day in the list below.`}</span>
           <Link href={`/apps/${id}/rankings`} className={FOOTER_LINK}>
-            Open rankings
+            {translate("openRankings")}
           </Link>
         </CardFooter>
       </Card>

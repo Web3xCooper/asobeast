@@ -1,8 +1,18 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { KeywordMover } from "@asobeast/shared";
 import { daysPeriod } from "./mover-change";
 import { MoverList } from "./MoverList";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const mover = (over: Partial<KeywordMover>): KeywordMover => ({
   keywordId: "kw-1",
@@ -15,7 +25,7 @@ const mover = (over: Partial<KeywordMover>): KeywordMover => ({
 });
 
 const render = (movers: KeywordMover[]) =>
-  renderToStaticMarkup(
+  renderEnglish(
     <MoverList
       movers={movers}
       period={daysPeriod(7)}
@@ -44,7 +54,7 @@ describe("MoverList", () => {
 
 describe("MoverList with a keyword tracked after the from day", () => {
   const added = { ...mover({ from: null, to: 9 }), fromDepth: null };
-  const markup = renderToStaticMarkup(
+  const markup = renderEnglish(
     <MoverList
       movers={[added]}
       period={daysPeriod(7)}

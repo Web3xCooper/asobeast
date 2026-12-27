@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Sparkles } from "lucide-react";
@@ -70,6 +71,7 @@ export function ReplyDraftControls({
   draft: ReplyDraft;
   text: string;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data: status } = useQuery(aiStatusOptions);
   const spent = useAiAllowanceSpent();
   const [tone, setTone] = useState<ReviewReplyTone>(
@@ -90,7 +92,10 @@ export function ReplyDraftControls({
             if (picked) setTone(picked);
           }}
         >
-          <SelectTrigger className="w-[130px] bg-card" aria-label="Tone">
+          <SelectTrigger
+            className="w-[130px] bg-card"
+            aria-label={translate("tone")}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

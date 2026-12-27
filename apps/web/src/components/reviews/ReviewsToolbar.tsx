@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import {
   useMutation,
@@ -63,6 +64,7 @@ function VersionSelect({
   version: string;
   onChange: (next: string) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data } = useSuspenseQuery(reviewsOptions(id, {}));
 
   return (
@@ -70,11 +72,14 @@ function VersionSelect({
       value={version || ALL}
       onValueChange={(next) => onChange(next === ALL ? "" : next)}
     >
-      <SelectTrigger className={SELECT_WIDTH} aria-label="Filter by version">
-        <SelectValue placeholder="All versions" />
+      <SelectTrigger
+        className={SELECT_WIDTH}
+        aria-label={translate("filterByVersion")}
+      >
+        <SelectValue placeholder={translate("allVersions")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={ALL}>All versions</SelectItem>
+        <SelectItem value={ALL}>{translate("allVersions")}</SelectItem>
         {data.versions.map((item) => (
           <SelectItem key={item} value={item}>
             v{item}
@@ -141,6 +146,7 @@ export function ReviewsToolbar({
   onSort,
   onQuery,
 }: ReviewsToolbarProps) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
       <StarFilter score={view.score} onScore={onScore} />
@@ -149,7 +155,11 @@ export function ReviewsToolbar({
       </Suspense>
       <SinceSelect since={view.since} onChange={onSince} />
       <ReviewSortSelect sort={view.sort} onSort={onSort} />
-      <SearchInput label="Search reviews" value={query} onSearch={onQuery} />
+      <SearchInput
+        label={translate("searchReviews")}
+        value={query}
+        onSearch={onQuery}
+      />
       <div className="ml-auto flex flex-wrap items-center gap-2">
         <ReplyGuidelinesDialog id={id} />
         <ExportReviewsButton id={id} view={view} query={query} />

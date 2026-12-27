@@ -32,6 +32,7 @@ const COUNT = "numeric text-faint-foreground";
 const FIGURE = "numeric font-medium text-foreground";
 
 function MarketSelect({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const [country, setCountry] = useQueryState("country", countryParser);
   const { data: markets } = useQuery(keywordCountriesOptions(id));
   const choices = country
@@ -53,7 +54,10 @@ function MarketSelect({ id }: { id: string }) {
         void setCountry(next === ALL_MARKETS ? null : next)
       }
     >
-      <SelectTrigger aria-label="Report markets" className="print:hidden">
+      <SelectTrigger
+        aria-label={translate("reportMarkets")}
+        className="print:hidden"
+      >
         <SelectValue>
           <span className="font-medium">
             {country ? formatCountry(country) : "All markets"}
@@ -67,7 +71,7 @@ function MarketSelect({ id }: { id: string }) {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL_MARKETS}>
-          <span>All markets</span>
+          <span>{translate("allMarkets")}</span>
           {markets ? (
             <span className={COUNT}>{formatNumber(total)}</span>
           ) : null}

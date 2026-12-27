@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useMemo } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { flexRender, useTable } from "@tanstack/react-table";
@@ -64,6 +65,7 @@ function DiscoveryTable({
   days: number;
   storeName: string;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const { data } = useSuspenseQuery(discoveryOptions(id, days));
   const [params, setParams] = useQueryStates(DISCOVERY_PARAMS, {
     urlKeys: DISCOVERY_URL_KEYS,
@@ -116,7 +118,7 @@ function DiscoveryTable({
     <div className={SECTION_BODY}>
       <div className={SECTION_TOOLBAR}>
         <SearchInput
-          label="Search apps"
+          label={translate("searchApps")}
           value={params.q}
           onSearch={(q, options) => void setParams({ q }, options)}
         />
@@ -154,7 +156,7 @@ function DiscoveryTable({
               <TableRow>
                 <TableCell colSpan={table.getVisibleLeafColumns().length}>
                   <FilteredEmpty
-                    title="No apps match this search"
+                    title={translate("noAppsMatchThisSearch")}
                     onClear={() => void setParams({ q: null })}
                   />
                 </TableCell>

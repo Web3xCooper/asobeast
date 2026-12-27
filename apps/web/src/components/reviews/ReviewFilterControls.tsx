@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { REVIEW_SORTS, type ReviewSort } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,11 +38,12 @@ export function StarFilter({
   score: number | null;
   onScore: (score: number | null) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <div
       className="flex max-sm:w-full"
       role="group"
-      aria-label="Filter by star rating"
+      aria-label={translate("filterByStarRating")}
     >
       {STAR_FILTERS.map((star) => (
         <Button
@@ -66,6 +68,7 @@ export function SinceSelect({
   since: RatingsRange | null;
   onChange: (next: RatingsRange | null) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <Select
       value={since ?? ALL}
@@ -73,11 +76,14 @@ export function SinceSelect({
         onChange(literalOf(RATINGS_RANGES, next) ?? null)
       }
     >
-      <SelectTrigger className={SELECT_WIDTH} aria-label="Filter by date">
-        <SelectValue placeholder="Any time" />
+      <SelectTrigger
+        className={SELECT_WIDTH}
+        aria-label={translate("filterByDate")}
+      >
+        <SelectValue placeholder={translate("anyTime")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={ALL}>Any time</SelectItem>
+        <SelectItem value={ALL}>{translate("anyTime")}</SelectItem>
         {RATINGS_RANGES.map((preset) => (
           <SelectItem key={preset} value={preset}>
             {rangeLabel(preset)}
@@ -95,6 +101,7 @@ export function ReviewSortSelect({
   sort: ReviewSort;
   onSort: (sort: ReviewSort) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <Select
       value={sort}
@@ -102,7 +109,10 @@ export function ReviewSortSelect({
         onSort(literalOf(REVIEW_SORTS, next) ?? "newest")
       }
     >
-      <SelectTrigger className={SELECT_WIDTH} aria-label="Sort reviews">
+      <SelectTrigger
+        className={SELECT_WIDTH}
+        aria-label={translate("sortReviews")}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

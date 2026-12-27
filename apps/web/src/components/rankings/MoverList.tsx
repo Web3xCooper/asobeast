@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatRankPosition } from "@asobeast/shared";
@@ -109,14 +110,15 @@ export function MoverList<Mover extends MoverRow>({
   hrefOf: (mover: Mover) => string;
   lead: (mover: Mover) => ReactNode;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   if (movers.length === 0) {
     return <EmptyState title={empty} />;
   }
   return (
     <div className="flex flex-col gap-1">
       <div aria-hidden className={cn(MOVER_COLUMNS, LIST_HEAD)}>
-        <span>Keyword</span>
-        <span className="text-right">Position</span>
+        <span>{translate("keyword")}</span>
+        <span className="text-right">{translate("position")}</span>
         <span className="text-right">{changeHeading}</span>
       </div>
       <ul className="flex flex-col">

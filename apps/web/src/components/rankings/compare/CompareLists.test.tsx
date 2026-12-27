@@ -1,8 +1,18 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { describe, expect, it } from "vitest";
 import type { ComparedKeyword, RankingsComparison } from "@asobeast/shared";
 import { CompareLists } from "./CompareLists";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const row = (
   keywordId: string,
@@ -38,7 +48,7 @@ const render = ({
   country?: string;
   fromDay?: string;
 }) =>
-  renderToStaticMarkup(
+  renderEnglish(
     <NuqsTestingAdapter searchParams={search}>
       <CompareLists
         id="app-1"

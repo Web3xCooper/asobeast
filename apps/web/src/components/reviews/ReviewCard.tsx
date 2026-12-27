@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ReviewItem, Store } from "@asobeast/shared";
 import { LocalTime, PhraseText } from "@/components/layout/LocalTime";
@@ -84,11 +85,12 @@ function ReviewText({ text, label }: { text: string; label: ActionLabel }) {
 }
 
 function DeveloperReply({ review }: { review: ReviewItem }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   if (!review.replyText) return null;
   return (
     <div className="flex flex-col gap-1 border-l-2 border-border pl-3">
       <p className="text-caption text-muted-foreground">
-        <span>Developer reply</span>
+        <span>{translate("developerReply")}</span>
         {review.repliedAt ? (
           <>
             <span> · </span>
@@ -174,6 +176,7 @@ export function ReviewCard({
   actions?: ReactNode;
   children?: ReactNode;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const translation = useReviewTranslation(appId, review, fallbackLanguage);
   const shown = translation.translation;
   const title = shown ? shown.title : review.title;
@@ -214,7 +217,9 @@ export function ReviewCard({
           label={label}
         />
       ) : (
-        <p className="text-body text-faint-foreground">No written review</p>
+        <p className="text-body text-faint-foreground">
+          {translate("noWrittenReview")}
+        </p>
       )}
       {shown ? (
         <p className="text-caption text-muted-foreground">

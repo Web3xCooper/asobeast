@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -80,6 +81,7 @@ function VisibilityList({
   points: readonly PositionMapPoint[];
   icons: Icons;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   return (
     <div className="px-2 pb-3">
       <div aria-hidden className={cn(VISIBILITY_COLUMNS, LIST_HEAD, "pb-2")}>
@@ -87,7 +89,7 @@ function VisibilityList({
         <span className="text-right">Rating</span>
         <span className="text-right">Visibility</span>
       </div>
-      <ul aria-label="Visibility by app">
+      <ul aria-label={translate("visibilityByApp")}>
         {standingRows(points).map((point) => (
           <li
             key={point.appId}
@@ -108,7 +110,7 @@ function VisibilityList({
               {point.ratingAvg === null ? (
                 <span>
                   <span aria-hidden>—</span>
-                  <span className="sr-only">No rating</span>
+                  <span className="sr-only">{translate("noRating")}</span>
                 </span>
               ) : (
                 <GradedNumber
@@ -193,6 +195,7 @@ function StandingContent({
   store: Store;
   icons: Icons;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const listings = [...analysis.metadataComparison].sort(
     (a, b) => Number(b.isYou) - Number(a.isYou),
   );
@@ -201,7 +204,7 @@ function StandingContent({
     return (
       <EmptyState
         className={SECTION_EMPTY}
-        title="Nothing to compare yet"
+        title={translate("nothingToCompareYet")}
         body="Add a competitor to see its visibility and listing text beside yours."
       />
     );
@@ -267,11 +270,12 @@ function StandingBody({ id, view }: { id: string; view: StandingView }) {
 }
 
 export function StandingPanel({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const [view, setView] = useState<StandingView>("visibility");
   return (
     <CollapsibleCard
       section={COMPETITOR_SECTION.standing}
-      title="How you compare"
+      title={translate("howYouCompare")}
       actions={
         <Tabs
           value={view}

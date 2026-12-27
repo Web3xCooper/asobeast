@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,13 +19,14 @@ export function ReviewsBulkBar({
   onMark: () => void;
   onClear: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <div className="sticky bottom-4 z-20 flex justify-center p-2">
       <div
         ref={ref}
         data-slot="bulk-bar"
         role="group"
-        aria-label="Bulk review actions"
+        aria-label={translate("bulkReviewActions")}
         className="flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 text-body shadow-overlay"
       >
         <span className="numeric font-medium">
@@ -38,12 +40,12 @@ export function ReviewsBulkBar({
           }}
         >
           <Check aria-hidden />
-          Mark as replied
+          {translate("markAsReplied")}
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          aria-label="Clear selection"
+          aria-label={translate("clearSelection")}
           onClick={onClear}
         >
           <X aria-hidden className="max-sm:hidden" />

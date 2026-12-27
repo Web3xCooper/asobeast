@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import {
   RANKINGS_VIEWS,
@@ -20,12 +21,16 @@ export function PositionsViewTabs({
   value: RankingsView;
   onChange: (view: RankingsView | null) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   return (
     <Tabs
       value={value}
       onValueChange={(next) => onChange(rankingsViewParser.parse(next))}
     >
-      <TabsList aria-label="Positions view" className="print:hidden">
+      <TabsList
+        aria-label={translate("positionsView")}
+        className="print:hidden"
+      >
         {RANKINGS_VIEWS.map((view) => (
           <TabsOption key={view} value={view}>
             {VIEW_LABELS[view]}

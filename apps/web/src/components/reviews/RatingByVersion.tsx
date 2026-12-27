@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -36,6 +37,7 @@ function versionName(row: VersionRating): string {
 }
 
 export function RatingByVersion({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const [version, setVersion] = useQueryState("version", reviewVersionParser);
   const { data } = useSuspenseQuery(reviewsOptions(id, {}));
@@ -52,12 +54,12 @@ export function RatingByVersion({ id }: { id: string }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Rating by version</h2>
+            <h2 id={headingId}>{translate("ratingByVersion")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1 px-2">
           <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
-            <span>Version</span>
+            <span>{translate("version")}</span>
             <span className="text-right">Reviews</span>
             <span className="text-right">Average</span>
           </div>
@@ -85,7 +87,7 @@ export function RatingByVersion({ id }: { id: string }) {
                     <GradedNumber
                       value={formatRating(row.average)}
                       grade={grade("rating", row.average)}
-                      label="Average rating"
+                      label={translate("averageRating")}
                       aligned
                       className="relative justify-end"
                     />

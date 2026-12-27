@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReviewReplyStats, ReviewScoreReplies } from "@asobeast/shared";
@@ -73,6 +74,7 @@ export function ReplyStats({
   read: UseQueryResult<ReviewReplyStats>;
   unseenNote: string | null;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data } = read;
   if (failedRead(read)) {
     return (
@@ -94,11 +96,11 @@ export function ReplyStats({
     <div className={REPLY_STATS_ROW}>
       <dl className={REPLY_STATS_FIGURES}>
         <Figure
-          label="Reply rate"
+          label={translate("replyRate")}
           info={
             <InfoTip
               label="About the reply rate"
-              title="Reply rate"
+              title={translate("replyRate")}
               summary={RATE_SUMMARY}
             />
           }
@@ -106,11 +108,11 @@ export function ReplyStats({
           note={replyRateNote(data)}
         />
         <Figure
-          label="Usual time to reply"
+          label={translate("usualTimeToReply")}
           info={
             <InfoTip
               label="About the usual time to reply"
-              title="Usual time to reply"
+              title={translate("usualTimeToReply")}
               summary={TIME_SUMMARY}
             />
           }

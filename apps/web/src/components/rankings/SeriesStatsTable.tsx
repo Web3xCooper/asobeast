@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { formatRankPosition, keywordLabel } from "@asobeast/shared";
 import { Clock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,20 +36,28 @@ function ChangeCell({
   change: RangeChange | null;
   period: string;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   if (change === null) return DASH;
   if (change.kind === "moved") {
     return <DeltaChip value={change.places} period={period} />;
   }
   if (change.kind === "entered") {
-    return <span className="font-medium text-signal-up">New</span>;
+    return (
+      <span className="font-medium text-signal-up">{translate("new")}</span>
+    );
   }
   if (change.kind === "lost") {
-    return <span className="font-medium text-signal-down">Lost</span>;
+    return (
+      <span className="font-medium text-signal-down">{translate("lost")}</span>
+    );
   }
-  return <span className="text-muted-foreground">Not ranked</span>;
+  return (
+    <span className="text-muted-foreground">{translate("notRanked")}</span>
+  );
 }
 
 function PositionCell({ stats }: { stats: SeriesStats }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   if (stats.latest === null) return DASH;
   const { position, depth, resultCount } = stats.latest;
   return (
@@ -61,7 +70,7 @@ function PositionCell({ stats }: { stats: SeriesStats }) {
         <GradedNumber
           value={`#${position}`}
           grade={grade("position", position)}
-          label="Position"
+          label={translate("position")}
           className="font-medium"
         />
       )}
@@ -101,6 +110,7 @@ export function SeriesStatsTable({
   range: RangePreset;
   onRemove: (keywordId: string, trigger: HTMLElement) => void;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const period = `in the ${rangeLabel(range).toLowerCase()}`;
   return (
     <Table density="compact" containerClassName="print:overflow-visible">
@@ -109,17 +119,17 @@ export function SeriesStatsTable({
       </TableCaption>
       <TableHeader>
         <TableRow className="hover:bg-card">
-          <TableHead className={LEAD}>Keyword</TableHead>
-          <TableHead numeric>Position</TableHead>
+          <TableHead className={LEAD}>{translate("keyword")}</TableHead>
+          <TableHead numeric>{translate("position")}</TableHead>
           <TableHead numeric>{`${range} change`}</TableHead>
           <TableHead numeric className={WIDE_ONLY}>
             Best
           </TableHead>
           <TableHead numeric className={WIDE_ONLY}>
-            Average
+            {translate("average")}
           </TableHead>
           <TableHead className="w-10 print:hidden">
-            <span className="sr-only">Remove</span>
+            <span className="sr-only">{translate("remove")}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -144,10 +154,13 @@ export function SeriesStatsTable({
               <ChangeCell change={stats.change} period={period} />
             </TableCell>
             <TableCell numeric className={WIDE_ONLY}>
-              <RankCell value={stats.best} label="Best position" />
+              <RankCell value={stats.best} label={translate("bestPosition")} />
             </TableCell>
             <TableCell numeric className={WIDE_ONLY}>
-              <RankCell value={stats.average} label="Average position" />
+              <RankCell
+                value={stats.average}
+                label={translate("averagePosition")}
+              />
             </TableCell>
             <TableCell className="pl-0 print:hidden">
               <Button

@@ -1,3 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -6,6 +9,13 @@ import { CollapsedSectionsProvider } from "@/components/layout/CollapsedSections
 import { appDetailOptions, competitorAnalysisOptions } from "@/lib/queries";
 import { COMPETITOR_SECTIONS } from "./competitor-sections";
 import { StandingPanel } from "./StandingPanel";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const APP = "app-1";
 const ERROR_TEXT = "The comparison could not be loaded.";
@@ -53,7 +63,7 @@ function newClient(): QueryClient {
 }
 
 function render(client: QueryClient): string {
-  return renderToStaticMarkup(
+  return renderEnglish(
     <QueryClientProvider client={client}>
       <CollapsedSectionsProvider initial={[]} known={COMPETITOR_SECTIONS}>
         <StandingPanel id={APP} />

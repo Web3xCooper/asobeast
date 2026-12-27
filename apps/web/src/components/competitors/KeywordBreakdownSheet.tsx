@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -58,6 +59,7 @@ function BreakdownBody({
   read: BreakdownRead;
   onClose: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   if (read.data) {
     return (
       <div className="flex flex-col gap-4">
@@ -100,7 +102,7 @@ function BreakdownBody({
   if (waitsForConnection(read)) {
     return (
       <p role="status" className="text-dense text-muted-foreground">
-        You are offline. The breakdown loads when the connection is back.
+        {translate("youAreOfflineTheBreakdownLoadsWhenTheConnectionIsBack")}
       </p>
     );
   }

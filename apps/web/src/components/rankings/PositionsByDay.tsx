@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { formatCheckedPosition } from "@asobeast/shared";
 import { hasCheck, type RankingChartData } from "@/components/charts/pivot";
 import { RANK_TIER_KEY, rankTierTint } from "@/components/charts/rank-layers";
@@ -30,12 +31,13 @@ function DayCell({
   depth: number | null;
   resultCount: number | null;
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const text = formatCheckedPosition(position, depth, resultCount);
   if (text === null) {
     return (
       <span className={cn(CELL, "text-faint-foreground")}>
         <span aria-hidden>–</span>
-        <span className="sr-only">Not checked</span>
+        <span className="sr-only">{translate("notChecked")}</span>
       </span>
     );
   }
@@ -61,6 +63,7 @@ export function PositionsByDay({
   chart: RankingChartData;
   rows: readonly SeriesStats[];
 }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const days = chart.rows
     .map((row, index) => ({
       row,
@@ -82,7 +85,7 @@ export function PositionsByDay({
       </TableCaption>
       <TableHeader>
         <TableRow className="hover:bg-card">
-          <TableHead className={STICKY}>Keyword</TableHead>
+          <TableHead className={STICKY}>{translate("keyword")}</TableHead>
           {days.map(({ row }) => (
             <TableHead key={String(row.date)} className={DAY}>
               {formatDayMonth(String(row.date))}
@@ -124,9 +127,10 @@ export function PositionsByDay({
 }
 
 export function RankTierKey() {
+  const translate = useTranslations("storeAnalysis.rankings");
   return (
     <ul
-      aria-label="Rank bands"
+      aria-label={translate("rankBands")}
       className="flex flex-wrap items-center gap-x-3 gap-y-1"
     >
       {RANK_TIER_KEY.map((tier) => (
@@ -141,7 +145,7 @@ export function RankTierKey() {
       ))}
       <li className="flex items-center gap-1.5">
         <span aria-hidden className="size-2.5 rounded-[2px] bg-muted" />
-        <span>Not ranked</span>
+        <span>{translate("notRanked")}</span>
       </li>
     </ul>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { flexRender, useTable } from "@tanstack/react-table";
 import type { inferParserType, SetValues } from "nuqs";
@@ -74,6 +75,7 @@ export function GapTable({
   setParams: SetValues<typeof gapTableParsers>;
   footer: string | null;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const columns = useMemo(() => gapColumns(scope), [scope]);
   const [visibility, setVisibility] = useStoredColumnVisibility(
     "gaps",
@@ -120,7 +122,7 @@ export function GapTable({
     <>
       <div className={SECTION_TOOLBAR}>
         <SearchInput
-          label="Search gap keywords"
+          label={translate("searchGapKeywords")}
           value={params.q}
           onSearch={(q, options) => void setParams({ q }, options)}
         />
@@ -168,7 +170,7 @@ export function GapTable({
               <TableRow>
                 <TableCell colSpan={table.getVisibleLeafColumns().length}>
                   <FilteredEmpty
-                    title="No keywords match this search"
+                    title={translate("noKeywordsMatchThisSearch")}
                     onClear={() => void setParams({ q: null })}
                   />
                 </TableCell>

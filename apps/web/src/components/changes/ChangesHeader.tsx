@@ -32,6 +32,7 @@ function ImpactMarketSelect({
   id: string;
   homeCountry: string;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const selectId = useId();
   const { data: markets } = useSuspenseQuery(keywordCountriesOptions(id));
   const [country, setCountry] = useQueryState("country", countryParser);
@@ -39,7 +40,7 @@ function ImpactMarketSelect({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Label htmlFor={selectId}>Market</Label>
+      <Label htmlFor={selectId}>{translate("market")}</Label>
       <Select
         value={country || homeCountry}
         onValueChange={(next) =>
@@ -91,6 +92,7 @@ export function ChangesHeader({
   id: string;
   homeCountry: string;
 }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const t = useTranslations("navigation");
   const [days, setDays] = useQueryState("days", changeDaysParser);
 
@@ -106,7 +108,7 @@ export function ChangesHeader({
             if (chosen !== undefined) void setDays(chosen);
           }}
         >
-          <TabsList aria-label="Window">
+          <TabsList aria-label={translate("window")}>
             {CHANGE_WINDOWS.map((option) => (
               <TabsOption key={option} value={String(option)}>
                 {`${option}d`}

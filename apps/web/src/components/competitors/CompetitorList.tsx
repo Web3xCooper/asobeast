@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
@@ -120,8 +121,9 @@ export function CompetitorList({
   id: string;
   competitors: CompetitorItem[];
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   return (
-    <ul aria-label="Tracked competitors">
+    <ul aria-label={translate("trackedCompetitors")}>
       {competitors.map((competitor) => (
         <CompetitorRow key={competitor.id} id={id} competitor={competitor} />
       ))}

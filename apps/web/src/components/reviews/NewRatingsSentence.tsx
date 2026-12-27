@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { Store } from "@asobeast/shared";
 import { ratedPoints } from "@/components/overview/rating-trend";
@@ -25,10 +26,11 @@ const SOURCES: Record<Store, string> = {
 };
 
 function NewRatingsHelp({ store }: { store: Store }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <InfoTip
       label="About the new ratings average"
-      title="New ratings average"
+      title={translate("newRatingsAverage")}
       summary={`The average of only the ratings added over the range, ${SOURCES[store]}. The line on the chart averages the 7 days up to each day.`}
     >
       <a
@@ -62,6 +64,7 @@ export function NewRatingsSentence({
   store: Store;
   range: RatingsRange;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const { data } = useSuspenseQuery(
     ratingsHistoryOptions(id, presetToRange(range)),
   );
@@ -89,9 +92,9 @@ export function NewRatingsSentence({
   return (
     <p key="average" className="text-body">
       <span>{`${lead} `}</span>
-      <Rating value={value} label="New ratings average" />
+      <Rating value={value} label={translate("newRatingsAverage")} />
       <span>{` ${middle} `}</span>
-      <Rating value={overall} label="Overall average" />
+      <Rating value={overall} label={translate("overallAverage")} />
       <span>{". "}</span>
       <NewRatingsHelp store={store} />
     </p>

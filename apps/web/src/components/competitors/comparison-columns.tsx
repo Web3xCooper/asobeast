@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { formatRankPosition } from "@asobeast/shared";
 import type { KeywordComparisonRow } from "@asobeast/shared";
@@ -82,26 +83,27 @@ export function PositionCell({
   best: boolean;
   checked?: boolean;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const graded = grade("position", value);
   if (!checked) {
     return (
       <span
-        title="Not checked yet"
+        title={translate("notCheckedYet")}
         className={cn(POSITION_SLOT, "text-muted-foreground")}
       >
         <span aria-hidden>—</span>
-        <span className="sr-only">Not checked yet</span>
+        <span className="sr-only">{translate("notCheckedYet")}</span>
       </span>
     );
   }
   if (graded === null) {
     return (
       <span
-        title="Not ranking"
+        title={translate("notRanking")}
         className={cn(POSITION_SLOT, "numeric text-muted-foreground")}
       >
         <span aria-hidden>{formatRankPosition(value)}</span>
-        <span className="sr-only">Not ranking</span>
+        <span className="sr-only">{translate("notRanking")}</span>
       </span>
     );
   }

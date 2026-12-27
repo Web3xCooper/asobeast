@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useRef, type RefObject } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -88,6 +89,7 @@ function checkFacts(
 }
 
 export function RankingsView({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.rankings");
   const [country] = useQueryState("country", countryParser);
   const [range, setRange] = useQueryState("range", rangeParser);
   const [view, setView] = useQueryState("view", rankingsViewParser);
@@ -107,7 +109,7 @@ export function RankingsView({ id }: { id: string }) {
         className={`${PANEL_HEADER} flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}
       >
         <CardTitle asChild>
-          <h2>Keyword positions</h2>
+          <h2>{translate("keywordPositions")}</h2>
         </CardTitle>
         <CardAction
           className={`${PANEL_ACTION} flex flex-wrap items-center gap-2`}
@@ -131,7 +133,7 @@ export function RankingsView({ id }: { id: string }) {
               presets={RANGE_PRESETS}
               value={range}
               onChange={setRange}
-              label="Date range"
+              label={translate("dateRange")}
             />
           )}
         </CardAction>

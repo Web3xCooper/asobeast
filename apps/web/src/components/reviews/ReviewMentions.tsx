@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -146,6 +147,7 @@ function FadedThemes({ comparison }: { comparison: ReviewThemesComparison }) {
 }
 
 export function ReviewMentions({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const { view, query, setQuery } = useReviewView();
   const themes = useQuery(reviewThemesOptions(id, themeFilters(view)));
@@ -166,13 +168,13 @@ export function ReviewMentions({ id }: { id: string }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>What people mention</h2>
+            <h2 id={headingId}>{translate("whatPeopleMention")}</h2>
           </CardTitle>
           {data ? (
             <CardAction className={PANEL_ACTION}>
               <InfoTip
                 label="About what people mention"
-                title="What people mention"
+                title={translate("whatPeopleMention")}
                 summary={themesSummary({
                   negativeScoreMax: data.negativeScoreMax,
                   reviews: data.reviews,

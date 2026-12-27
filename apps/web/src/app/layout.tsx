@@ -61,6 +61,7 @@ export default async function RootLayout({
     metadata,
     navigation,
     setup,
+    storeAnalysis,
   } = await getMessages();
   const cookieStore = await cookies();
   const zone = cookieZone(cookieStore.get(VIEWER_ZONE_COOKIE)?.value);
@@ -89,6 +90,7 @@ export default async function RootLayout({
             metadata,
             navigation,
             setup,
+            storeAnalysis,
           }}
         >
           <MessageErrorReporter>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
   flexRender,
@@ -84,6 +85,7 @@ function MatrixSheet({
   multiMarket: boolean;
   onClear: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const rows = table.getRowModel().rows;
   return (
     <div className={SECTION_SHEET}>
@@ -119,7 +121,7 @@ function MatrixSheet({
             <TableRow>
               <TableCell colSpan={table.getVisibleLeafColumns().length}>
                 <FilteredEmpty
-                  title="No keywords match these filters"
+                  title={translate("noKeywordsMatchTheseFilters")}
                   onClear={onClear}
                 />
               </TableCell>

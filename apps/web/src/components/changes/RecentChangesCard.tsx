@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -142,6 +143,7 @@ function EntryRow({
 }
 
 function RecentChanges({ today }: { today: string }) {
+  const translate = useTranslations("storeAnalysis.changes");
   const { data } = useSuspenseQuery(recentChangesOptions());
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const [owner, setOwner] = useQueryState("changes", changeOwnerParser);
@@ -173,7 +175,7 @@ function RecentChanges({ today }: { today: string }) {
       <CardHeader className={PANEL_HEADER}>
         <div className={TITLE_WITH_NOTE}>
           <CardTitle asChild>
-            <h2>Listing changes</h2>
+            <h2>{translate("listingChanges")}</h2>
           </CardTitle>
           <UtcDaysNote />
         </div>
@@ -185,7 +187,7 @@ function RecentChanges({ today }: { today: string }) {
                 void setOwner(changeOwnerParser.parse(value))
               }
             >
-              <TabsList aria-label="Changes shown">
+              <TabsList aria-label={translate("changesShown")}>
                 {OWNER_TABS.map((tab) => (
                   <TabsOption key={tab.value} value={tab.value}>
                     {tab.label}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { Send } from "lucide-react";
 import type { Store } from "@asobeast/shared";
@@ -25,6 +26,7 @@ export function PostReplyDialog({
   textRef: RefObject<HTMLTextAreaElement | null>;
   onPost: () => void;
 }) {
+  const translate = useTranslations("storeAnalysis.reviews");
   return (
     <ReplyConfirmDialog
       trigger={
@@ -40,7 +42,7 @@ export function PostReplyDialog({
           {label}
         </Button>
       }
-      title="Post this reply publicly?"
+      title={translate("postThisReplyPublicly")}
       description={`AsoBeast sends this text to ${consoleLabel(store)} as the reply to this review.`}
       cancelLabel="Keep editing"
       actionLabel="Post"
