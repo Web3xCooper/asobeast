@@ -18,12 +18,16 @@ export interface MomentLabels {
 
 const SPEAKS_TITLE: ReadonlySet<MomentForm> = new Set(["moment", "clock"]);
 
+export interface MomentPreferences {
+  form: MomentForm;
+  clock: ClockFormat;
+  locale?: string;
+}
+
 export function momentLabels(
   value: string,
   zone: string,
-  form: MomentForm,
-  clock: ClockFormat,
-  locale?: string,
+  { form, clock, locale }: MomentPreferences,
 ): MomentLabels {
   const shown =
     form === "moment"
@@ -72,7 +76,7 @@ export function phraseText(
     .map((part) =>
       typeof part === "string"
         ? part
-        : momentLabels(part.moment, zone, part.form, clock).shown,
+        : momentLabels(part.moment, zone, { form: part.form, clock }).shown,
     )
     .join("");
 }

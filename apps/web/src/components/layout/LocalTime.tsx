@@ -23,13 +23,11 @@ export function LocalTime({
   const locale = useLocale();
   const dash = <span className={className}>{NO_TIME}</span>;
   if (value === null) return dash;
-  const { shown, title, spoken } = momentLabels(
-    value,
-    zone,
+  const { shown, title, spoken } = momentLabels(value, zone, {
     form,
     clock,
     locale,
-  );
+  });
   if (shown === NO_TIME) return dash;
   if (title === null) {
     return (

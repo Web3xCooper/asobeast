@@ -1,6 +1,7 @@
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ENGLISH } from "@/i18n/english";
+import type { Locale } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import type { MomentForm } from "@/lib/moment-phrase";
@@ -12,7 +13,7 @@ const render = (
   zone: string,
   value: string | null,
   form?: MomentForm,
-  locale = "en",
+  locale: Locale = "en",
 ): string =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} timeZone="UTC" messages={ENGLISH}>

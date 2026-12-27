@@ -79,7 +79,7 @@ describe("momentLabels", () => {
     ],
     ["an unreadable time", "", "America/Los_Angeles", "date", "—", null, null],
   ])("labels %s", (_case, value, zone, form, shown, title, spoken) => {
-    expect(momentLabels(value, zone, form, "12h")).toEqual({
+    expect(momentLabels(value, zone, { form, clock: "12h" })).toEqual({
       shown,
       title,
       spoken,
@@ -92,7 +92,7 @@ describe("momentLabels on a 24 hour clock", () => {
   const T = "2026-07-11T03:05:00.000Z";
 
   it("words the local and the UTC halves on the same clock", () => {
-    expect(momentLabels(T, LA, "moment", "24h")).toEqual({
+    expect(momentLabels(T, LA, { form: "moment", clock: "24h" })).toEqual({
       shown: "Jul 10, 2026, 20:05 UTC-7",
       title: "Jul 10, 2026, 20:05 UTC-7 (Jul 11, 2026, 03:05 UTC)",
       spoken: "Jul 10, 2026, 20:05 UTC-7 (Jul 11, 2026, 03:05 UTC)",
@@ -100,7 +100,7 @@ describe("momentLabels on a 24 hour clock", () => {
   });
 
   it("titles a UTC clock with its full moment", () => {
-    expect(momentLabels(T, "UTC", "clock", "24h").title).toBe(
+    expect(momentLabels(T, "UTC", { form: "clock", clock: "24h" }).title).toBe(
       "Jul 11, 2026, 03:05 UTC",
     );
   });
