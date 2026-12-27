@@ -1,4 +1,13 @@
 {
+  "draftCopyField": "复制{field}",
+  "draftFieldCopied": "已复制{field}",
+  "draftCopyRefused": "无法复制。请选择内容并手动复制。",
+  "draftCopiedFor": "已复制适用于 {console} 的草稿",
+  "draftCopyFor": "复制适用于 {console} 的草稿",
+  "draftResetDone": "草稿已恢复为线上商店页内容",
+  "draftReset": "恢复为线上商店页内容",
+  "targetAlreadyHeld": "「{phrase}」已在{slot}中",
+  "targetTrackPhrase": "跟踪「{phrase}」",
   "targetSavedMany": "已保存目标，现已跟踪 {count} 个关键词。",
   "targetSavedOne": "已保存目标，现已在{markets}跟踪「{keyword}」。",
   "draftVerdictSame": "草稿覆盖 {total} 个已跟踪关键词中的 {draft} 个。前往草稿覆盖情况",

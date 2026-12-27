@@ -1,14 +1,16 @@
+import { useTranslations } from "next-intl";
 import { InfoTip } from "@/components/ui/info-tip";
 import { SHARE_EXAMPLE } from "./share-of-voice-help";
 import { SHARE_OF_VOICE_GUIDE } from "./visibility-help";
 
 export function ShareOfVoiceHelp() {
+  const translate = useTranslations("appManagement");
   const [first, second] = SHARE_EXAMPLE.rivals;
   return (
     <InfoTip
-      label="About share of voice"
-      title="How share of voice is calculated"
-      summary="Your visibility as a share of the visibility of your app and the competitors you track, over the same keywords and on the same day."
+      label={translate("shareHelpLabel")}
+      title={translate("shareHelpTitle")}
+      summary={translate("shareHelpSummary")}
     >
       <p className="text-muted-foreground">
         {`With a visibility of ${SHARE_EXAMPLE.you} against competitors at ${first} and ${second}, your share of voice is ${SHARE_EXAMPLE.share}; against the first alone it is ${SHARE_EXAMPLE.againstOne}.`}

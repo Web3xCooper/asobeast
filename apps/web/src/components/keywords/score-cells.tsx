@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ArrowDownToLine, RefreshCcw } from "lucide-react";
 import type {
@@ -23,12 +24,6 @@ import {
 import { LocalTime } from "@/components/layout/LocalTime";
 import { grade, gradeLabel, type GradeMetric } from "@/lib/grade";
 import { cn } from "@/lib/utils";
-
-const OUTDATED_SCORE_DETAIL =
-  "Scored by an older formula. It is rescored automatically; the new number replaces this one within a day.";
-
-const DERIVED_SCORE_DETAIL =
-  "Calculated from popularity and difficulty when the list loaded, so it carries no stored capture time. It is the same for every app that tracks the keyword.";
 
 type ScoreMetric = Extract<
   GradeMetric,
@@ -200,9 +195,10 @@ export function ScoreDetails({
   details?: string[];
   outdated?: boolean;
 }) {
+  const translate = useTranslations("keywords");
   return (
     <>
-      {outdated ? <span>{OUTDATED_SCORE_DETAIL}</span> : null}
+      {outdated ? <span>{translate("scoreOutdated")}</span> : null}
       <DetailList lines={details} />
       <ScoreProvenanceDetails provenance={provenance} />
     </>
@@ -210,9 +206,10 @@ export function ScoreDetails({
 }
 
 export function DerivedScoreDetails({ details }: { details?: string[] }) {
+  const translate = useTranslations("keywords");
   return (
     <>
-      <span>{DERIVED_SCORE_DETAIL}</span>
+      <span>{translate("scoreDerived")}</span>
       <DetailList lines={details} />
     </>
   );

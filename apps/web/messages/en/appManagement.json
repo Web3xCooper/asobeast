@@ -1,4 +1,10 @@
 {
+  "visibilityHelpLabel": "About visibility",
+  "visibilityHelpTitle": "How visibility is calculated",
+  "visibilityHelpSummary": "How close the app is to ranking first for every keyword it tracks, weighted by popularity. 100 means position 1 for all of them, 0 means none was found.",
+  "shareHelpLabel": "About share of voice",
+  "shareHelpTitle": "How share of voice is calculated",
+  "shareHelpSummary": "Your visibility as a share of the visibility of your app and the competitors you track, over the same keywords and on the same day.",
   "folderUpdated": "Folder updated",
   "couldNotUpdateFolder": "Could not update folder",
   "folder": "Folder",

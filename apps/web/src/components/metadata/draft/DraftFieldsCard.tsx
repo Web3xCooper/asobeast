@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import type { Store } from "@asobeast/shared";
@@ -31,6 +32,7 @@ export function DraftFieldsCard({
   onReset: () => () => void;
   children: ReactNode;
 }) {
+  const copy = useTranslations("metadata");
   const headingId = useId();
   const copyRef = useRef<HTMLButtonElement>(null);
 
@@ -65,13 +67,13 @@ export function DraftFieldsCard({
               variant="outline"
               onClick={() => {
                 copyRef.current?.focus();
-                undoToast("Draft reset to the live listing", onReset(), {
+                undoToast(copy("draftResetDone"), onReset(), {
                   focus: () => copyRef.current,
                 });
               }}
             >
               <RotateCcw aria-hidden />
-              <span>Reset to live listing</span>
+              <span>{copy("draftReset")}</span>
             </Button>
           ) : null}
         </CardFooter>

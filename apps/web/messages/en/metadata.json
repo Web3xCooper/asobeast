@@ -1,4 +1,13 @@
 {
+  "draftCopyField": "Copy {field}",
+  "draftFieldCopied": "{field} copied",
+  "draftCopyRefused": "Couldn't copy. Select and copy it manually.",
+  "draftCopiedFor": "Draft copied for {console}",
+  "draftCopyFor": "Copy for {console}",
+  "draftResetDone": "Draft reset to the live listing",
+  "draftReset": "Reset to live listing",
+  "targetAlreadyHeld": "“{phrase}” is already in {slot}",
+  "targetTrackPhrase": "Track “{phrase}”",
   "targetSavedMany": "Targets saved. {count} keywords are now tracked.",
   "targetSavedOne": "Targets saved. {keyword} is now tracked in {markets}.",
   "draftVerdictSame": "The draft covers {draft} of {total} tracked keywords. Go to Draft coverage",

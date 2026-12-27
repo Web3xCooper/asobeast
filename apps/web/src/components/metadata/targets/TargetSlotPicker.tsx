@@ -41,11 +41,12 @@ function TypedPhrase({
   holder: number | null;
   onPick: (text: string) => void;
 }) {
+  const copy = useTranslations("metadata");
   if (holder !== null) {
     return (
       <CommandItem forceMount disabled value={`held ${phrase}`}>
         <span translate="no" dir="auto" className="truncate">
-          {`“${phrase}” is already in ${slotLabel(holder)}`}
+          {copy("targetAlreadyHeld", { phrase, slot: slotLabel(holder) })}
         </span>
       </CommandItem>
     );
@@ -58,7 +59,7 @@ function TypedPhrase({
     >
       <Plus aria-hidden className="size-4" />
       <span translate="no" dir="auto" className="truncate">
-        {`Track “${phrase}”`}
+        {copy("targetTrackPhrase", { phrase })}
       </span>
     </CommandItem>
   );

@@ -1,4 +1,10 @@
 {
+  "visibilityHelpLabel": "关于可见度",
+  "visibilityHelpTitle": "如何计算可见度",
+  "visibilityHelpSummary": "衡量应用在所有跟踪关键词上接近榜首的程度，并按热度加权。100 表示所有关键词均排名第一，0 表示均未找到。",
+  "shareHelpLabel": "关于声量份额",
+  "shareHelpTitle": "如何计算声量份额",
+  "shareHelpSummary": "在同一天和同一批关键词中，你的应用可见度占自身及所跟踪竞品总可见度的比例。",
   "folderUpdated": "已更新文件夹",
   "couldNotUpdateFolder": "无法更新文件夹",
   "folder": "文件夹",

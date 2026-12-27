@@ -68,7 +68,7 @@ export function SpiderDialog({
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : "Could not start deep search",
+          : translate("spiderStartError"),
       ),
   });
 
@@ -78,13 +78,13 @@ export function SpiderDialog({
     mutationFn: (text: string) => addKeywords(appId, [text], country),
     onSuccess: (_data, text) => {
       invalidateKeywordMutation(queryClient, appId);
-      toast.success(`Tracking ${text}`);
+      toast.success(translate("spiderTracking", { keyword: text }));
     },
     onError: (error, text) =>
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : `Could not track ${text}`,
+          : translate("spiderTrackError", { keyword: text }),
       ),
   });
 
@@ -106,7 +106,7 @@ export function SpiderDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Deep search</DialogTitle>
+          <DialogTitle>{translate("spiderTitle")}</DialogTitle>
           <DialogDescription>
             {`Asks the store's search suggestions for your term on its own and followed by each letter from a to z. That is ${DEEP_SEARCH_LENGTH}, and longer while the daily run is collecting.`}
           </DialogDescription>
@@ -115,7 +115,7 @@ export function SpiderDialog({
         <DialogBody>
           <div className="flex items-end gap-2">
             <div className="flex flex-1 flex-col gap-2">
-              <Label htmlFor="spider-term">Seed term</Label>
+              <Label htmlFor="spider-term">{translate("spiderSeed")}</Label>
               <Input
                 id="spider-term"
                 value={draft}
@@ -125,7 +125,7 @@ export function SpiderDialog({
                     submit();
                   }
                 }}
-                placeholder="habit tracker"
+                placeholder={translate("spiderPlaceholder")}
                 autoFocus
                 minLength={2}
                 maxLength={40}
@@ -140,7 +140,7 @@ export function SpiderDialog({
               ) : (
                 <Search />
               )}
-              Start
+              {translate("spiderStart")}
             </Button>
           </div>
 
@@ -148,7 +148,11 @@ export function SpiderDialog({
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <div className="numeric flex items-center justify-between text-caption text-muted-foreground">
-                  <span>{complete ? "Complete" : "Searching…"}</span>
+                  <span>
+                    {complete
+                      ? translate("spiderComplete")
+                      : translate("spiderSearching")}
+                  </span>
                   <span>{`${probesDone}/${DEEP_SEARCH_PROBES}`}</span>
                 </div>
                 <div
@@ -171,8 +175,8 @@ export function SpiderDialog({
               {suggestions.length === 0 ? (
                 <p className="p-4 text-center text-body text-muted-foreground">
                   {complete
-                    ? "No new terms found for this seed."
-                    : "Waiting for the first results…"}
+                    ? translate("spiderNoTerms")
+                    : translate("spiderWaiting")}
                 </p>
               ) : (
                 <ul className="flex flex-col divide-y">
@@ -192,11 +196,18 @@ export function SpiderDialog({
                           <span className="numeric flex items-center gap-2 text-caption text-muted-foreground">
                             {suggestion.priority !== null ? (
                               <span>
-                                {`priority ${Math.round(suggestion.priority)}`}
+                                {translate("spiderPriority", {
+                                  value: String(
+                                    Math.round(suggestion.priority),
+                                  ),
+                                })}
                               </span>
                             ) : null}
                             <span>
-                              {`${suggestion.probes} probe${suggestion.probes === 1 ? "" : "s"}`}
+                              {translate("spiderProbes", {
+                                count: suggestion.probes,
+                                value: String(suggestion.probes),
+                              })}
                             </span>
                           </span>
                         </div>
@@ -216,7 +227,7 @@ export function SpiderDialog({
                           ) : (
                             <>
                               <Plus />
-                              Track
+                              {translate("spiderTrack")}
                             </>
                           )}
                         </Button>

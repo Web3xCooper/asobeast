@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
   Table,
@@ -15,11 +16,12 @@ import {
 } from "./visibility-help";
 
 export function VisibilityHelp({ note }: { note?: string }) {
+  const translate = useTranslations("appManagement");
   return (
     <InfoTip
-      label="About visibility"
-      title="How visibility is calculated"
-      summary="How close the app is to ranking first for every keyword it tracks, weighted by popularity. 100 means position 1 for all of them, 0 means none was found."
+      label={translate("visibilityHelpLabel")}
+      title={translate("visibilityHelpTitle")}
+      summary={translate("visibilityHelpSummary")}
     >
       <p className="text-muted-foreground">
         Each keyword counts in proportion to its popularity, and less the lower
