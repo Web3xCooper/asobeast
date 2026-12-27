@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
 import { ChartLine, LoaderCircle, StickyNote } from "lucide-react";
 import { DeltaChip } from "@/components/ui/delta-chip";
@@ -64,6 +65,7 @@ export function PositionCell({
   keyword: TrackedKeywordItem;
   today: string;
 }) {
+  const translate = useTranslations("keywords");
   const label = formatCheckedPosition(
     keyword.latestPosition,
     keyword.latestDepth,
@@ -73,7 +75,10 @@ export function PositionCell({
     return (
       <Tooltip>
         <TooltipTrigger asChild>
-          <span aria-label="Position: checking" className="inline-flex">
+          <span
+            aria-label={translate("positionChecking")}
+            className="inline-flex"
+          >
             <CheckingMark />
           </span>
         </TooltipTrigger>
@@ -89,7 +94,7 @@ export function PositionCell({
       <Tooltip>
         <TooltipTrigger asChild>
           <span
-            aria-label="Position: not checked yet"
+            aria-label={translate("positionNotCheckedYet")}
             className="text-muted-foreground"
           >
             —
@@ -266,6 +271,7 @@ export function TagList({ tags }: { tags: readonly string[] }) {
 }
 
 export function NoteButton({ note }: { note: string }) {
+  const translate = useTranslations("keywords");
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -279,7 +285,7 @@ export function NoteButton({ note }: { note: string }) {
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label="Keyword note"
+        aria-label={translate("keywordNote")}
         className="w-auto max-w-[min(24rem,calc(100vw-2rem))] font-normal break-words whitespace-pre-line"
       >
         {note}
@@ -362,13 +368,14 @@ export function KeywordCell({ keyword }: { keyword: TrackedKeywordItem }) {
 }
 
 export function CompetitorsInTop10Cell({ value }: { value: number | null }) {
+  const translate = useTranslations("keywords");
   if (value === null) {
     return (
       <Tooltip>
         <TooltipTrigger asChild>
           <span
             className="text-muted-foreground"
-            aria-label="Competitors in top 10: not available"
+            aria-label={translate("competitorsInTop10NotAvailable")}
           >
             —
           </span>
@@ -390,11 +397,12 @@ export function CompetitorsInTop10Cell({ value }: { value: number | null }) {
 }
 
 export function RevealCell({ label }: { label: string | null }) {
+  const translate = useTranslations("keywords");
   if (label === null) {
     return (
       <span className="text-muted-foreground">
         <span aria-hidden="true">—</span>
-        <span className="sr-only">Reveal: not available</span>
+        <span className="sr-only">{translate("revealNotAvailable")}</span>
       </span>
     );
   }

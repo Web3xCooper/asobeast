@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, useContext } from "react";
 import { InfoTip } from "@/components/ui/info-tip";
 
@@ -9,10 +10,11 @@ const PLAY_INSTALLS_SUMMARY =
 export const NoSearchTermsContext = createContext<string | null>(null);
 
 export function PlayInstallsTip() {
+  const translate = useTranslations("keywords");
   const noSearchTermsStatement = useContext(NoSearchTermsContext);
   return (
     <InfoTip
-      label="About Play installs"
+      label={translate("aboutPlayInstalls")}
       title="Play installs"
       summary={PLAY_INSTALLS_SUMMARY}
     >

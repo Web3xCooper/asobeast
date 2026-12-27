@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import type { SetValues } from "nuqs";
 import type { Table } from "@tanstack/react-table";
@@ -43,6 +44,7 @@ export function KeywordsFilterBar({
   viewOptions: readonly ViewOption[];
   viewChoices: readonly ViewChoice[];
 }) {
+  const translate = useTranslations("keywords");
   const shown = table.getRowModel().rows;
   const everyKeyword = table
     .getPreFilteredRowModel()
@@ -58,7 +60,7 @@ export function KeywordsFilterBar({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
-          label="Search keywords"
+          label={translate("searchKeywords")}
           value={filters.q}
           onSearch={(q, options) => void setFilters({ q }, options)}
         />

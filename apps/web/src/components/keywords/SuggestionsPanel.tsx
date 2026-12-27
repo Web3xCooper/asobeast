@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Search } from "lucide-react";
@@ -43,6 +44,7 @@ export function SuggestionsPanel({
   country: string;
   store: Store;
 }) {
+  const translate = useTranslations("keywords");
   const [strategy, setStrategy] = useQueryState(
     "strategy",
     suggestionStrategyParser,
@@ -90,7 +92,7 @@ export function SuggestionsPanel({
               aria-expanded={open || seeded}
               className={SECTION_TOGGLE}
             >
-              Suggestions
+              {translate("suggestions")}
               <ChevronDown
                 aria-hidden
                 className={cn(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Plus, Search } from "lucide-react";
@@ -41,6 +42,7 @@ export function SpiderDialog({
   country: string;
   children: ReactNode;
 }) {
+  const translate = useTranslations("keywords");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useQueryState("spider", spiderTermParser);
@@ -154,7 +156,7 @@ export function SpiderDialog({
                   aria-valuemin={0}
                   aria-valuemax={DEEP_SEARCH_PROBES}
                   aria-valuenow={probesDone}
-                  aria-label="Deep search progress"
+                  aria-label={translate("deepSearchProgress")}
                   className="h-2 overflow-hidden rounded-full bg-muted"
                 >
                   <div
@@ -207,7 +209,7 @@ export function SpiderDialog({
                           {already ? (
                             <>
                               <Check />
-                              Tracked
+                              {translate("tracked")}
                             </>
                           ) : pending ? (
                             <Loader2 className="animate-spin" />

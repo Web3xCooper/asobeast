@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { keywordLabel, type TrackedKeywordItem } from "@asobeast/shared";
 import { X } from "lucide-react";
 import type { RankingChartData } from "@/components/charts/pivot";
@@ -18,13 +19,14 @@ export function DynamicsChips({
   chart: RankingChartData;
   onRemove: (keywordId: string, trigger: HTMLElement) => void;
 }) {
+  const translate = useTranslations("keywords");
   const labels = new Map(
     tracked.map((item) => [item.keywordId, keywordLabel(item)]),
   );
   return (
     <div
       role="group"
-      aria-label="Selected keywords"
+      aria-label={translate("selectedKeywords")}
       className="flex flex-wrap items-center gap-2"
     >
       {selected.map((keywordId) => (

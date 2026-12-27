@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { flexRender, useTable } from "@tanstack/react-table";
@@ -38,6 +39,7 @@ export function ImportPreview({
   lines: readonly number[];
   busy: boolean;
 }) {
+  const translate = useTranslations("keywords");
   const [statuses, setStatuses] = useState<KeywordImportStatus[]>([]);
   const data = useMemo<PreviewRow[]>(
     () => result.results.map((row) => ({ ...row, line: lines[row.index] })),
@@ -68,7 +70,7 @@ export function ImportPreview({
 
   return (
     <section
-      aria-label="Review"
+      aria-label={translate("review")}
       aria-busy={busy}
       className="flex flex-col gap-3"
     >

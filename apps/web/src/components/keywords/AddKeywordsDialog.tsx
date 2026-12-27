@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -41,6 +42,7 @@ export function AddKeywordsDialog({
   country: string;
   children: ReactNode;
 }) {
+  const translate = useTranslations("keywords");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [raw, setRaw] = useState("");
@@ -100,7 +102,7 @@ export function AddKeywordsDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add keywords</DialogTitle>
+          <DialogTitle>{translate("addKeywords")}</DialogTitle>
           <DialogDescription>
             Separate phrases with commas or new lines. Each is normalized to
             lowercase and de-duplicated before tracking.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { selectTopLabel, topIdeas } from "./ideas-selection";
@@ -29,6 +30,7 @@ export function IdeasResults({
   seed: string;
   status: IdeasStatus;
 }) {
+  const translate = useTranslations("keywords");
   const { found, trackedTexts, complete } = status;
   const scope = `${selectionScope(country, "search")}:ideas:${seed}`;
   const { ticked, toggle, untick } = useSuggestionTicks(
@@ -67,7 +69,7 @@ export function IdeasResults({
       </div>
       {waiting ? (
         <p className="text-body text-muted-foreground">
-          Waiting for the first results…
+          {translate("waitingForTheFirstResults")}
         </p>
       ) : (
         <SuggestionList

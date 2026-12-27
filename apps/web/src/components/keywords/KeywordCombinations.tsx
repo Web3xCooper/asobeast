@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
@@ -95,6 +96,7 @@ export function KeywordCombinations({
   market: string;
   countUntracked: boolean;
 }) {
+  const translate = useTranslations("keywords");
   const [params, setParams] = useQueryStates(combinationParsers, {
     urlKeys: COMBINATION_URL_KEYS,
   });
@@ -112,7 +114,7 @@ export function KeywordCombinations({
               onClick={() => void setParams({ open: !params.open })}
               className={SECTION_TOGGLE}
             >
-              Keyword combinations
+              {translate("keywordCombinations")}
               <ChevronDown
                 aria-hidden
                 className={cn(SECTION_CHEVRON, !params.open && "-rotate-90")}
@@ -122,8 +124,8 @@ export function KeywordCombinations({
         </CardTitle>
         <CardAction className={PANEL_ACTION}>
           <InfoTip
-            label="About keyword combinations"
-            title="Keyword combinations"
+            label={translate("aboutKeywordCombinations")}
+            title={translate("keywordCombinations")}
             summary="Every phrase of one to three words that your listing words can form, in any order, and whether you track it in your home market. Coverage on the metadata page checks the reverse: whether each tracked keyword appears word for word in one field."
           />
         </CardAction>

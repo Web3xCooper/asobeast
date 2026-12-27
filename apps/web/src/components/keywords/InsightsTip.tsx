@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { KEYWORD_MIN_RELEVANCE } from "@asobeast/shared";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -32,10 +33,11 @@ const RULES = [
 ];
 
 export function InsightsTip() {
+  const translate = useTranslations("keywords");
   return (
     <InfoTip
-      label="About insights"
-      title="Insights"
+      label={translate("aboutInsights")}
+      title={translate("insights")}
       summary={`Up to ${MAX_SHOWN_INSIGHTS} verdicts per keyword, worked out from the numbers on its row.`}
     >
       <ul className="flex flex-col gap-1 text-muted-foreground">

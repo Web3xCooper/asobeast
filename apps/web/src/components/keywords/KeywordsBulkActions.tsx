@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChartLine, Pause, Play, Trash2, X } from "lucide-react";
@@ -107,6 +108,7 @@ export function KeywordsBulkActions({
   onShowDynamics: () => void;
   fieldAction?: ReactNode;
 }) {
+  const translate = useTranslations("keywords");
   const queryClient = useQueryClient();
   const selectedIds = selectedKeywords.map((keyword) => keyword.keywordId);
   const overCap = overChartLimit(selectedIds.length);
@@ -148,7 +150,7 @@ export function KeywordsBulkActions({
   return (
     <div
       role="group"
-      aria-label="Bulk keyword actions"
+      aria-label={translate("bulkKeywordActions")}
       className="flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 text-body shadow-overlay"
     >
       <span className="numeric font-medium">
@@ -218,7 +220,7 @@ export function KeywordsBulkActions({
           onClick={() => {
             if (!busy) onClear();
           }}
-          aria-label="Clear selection"
+          aria-label={translate("clearSelection")}
         >
           <X />
           Clear

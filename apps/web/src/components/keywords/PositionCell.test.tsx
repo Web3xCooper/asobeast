@@ -1,10 +1,20 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import type { TrackedKeywordItem } from "@asobeast/shared";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { formatDay } from "@/lib/format";
 import type { TrendSeries, TrendState, TrendWindow } from "@/lib/trend-window";
 import { PositionCell, TrendCell, TrendHeading } from "./keyword-cells";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const TODAY = "2026-10-22";
 
@@ -42,7 +52,7 @@ const HISTORY = {
 } as const;
 
 const render = (row: TrackedKeywordItem) =>
-  renderToStaticMarkup(
+  renderEnglish(
     <TooltipProvider>
       <PositionCell keyword={row} today={TODAY} />
     </TooltipProvider>,
@@ -55,7 +65,7 @@ const renderTrend = (
   series?: TrendSeries,
   state?: TrendState,
 ) =>
-  renderToStaticMarkup(
+  renderEnglish(
     <TrendCell
       keyword={row}
       today={TODAY}
@@ -292,8 +302,8 @@ describe("PositionCell", () => {
   });
 
   it("W-POS-39 drops Last from the 30 day heading only on a narrow table", () => {
-    const thirty = renderToStaticMarkup(<TrendHeading trendWindow="30d" />);
-    const seven = renderToStaticMarkup(<TrendHeading trendWindow="7d" />);
+    const thirty = renderEnglish(<TrendHeading trendWindow="30d" />);
+    const seven = renderEnglish(<TrendHeading trendWindow="7d" />);
 
     expect(thirty).toBe(
       '<span><span class="keywords-tight:hidden">Last </span><span>30 days</span></span>',

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Store } from "@asobeast/shared";
 import { CountrySelect } from "@/components/CountrySelect";
 import { Label } from "@/components/ui/label";
@@ -50,6 +51,7 @@ export function ImportMapping({
   onViewChange: (view: FileView) => void;
   disabled: boolean;
 }) {
+  const translate = useTranslations("keywords");
   const pick = (field: ImportField, value: string) =>
     onViewChange({
       ...view,
@@ -108,12 +110,15 @@ export function ImportMapping({
       </div>
       {view.hasHeader && scope.apps.length > 1 ? (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="keyword-import-app">App to import</Label>
+          <Label htmlFor="keyword-import-app">{translate("appToImport")}</Label>
           <Select
             value={view.app ?? ""}
             onValueChange={(app) => onViewChange({ ...view, app })}
           >
-            <SelectTrigger id="keyword-import-app" aria-label="App to import">
+            <SelectTrigger
+              id="keyword-import-app"
+              aria-label={translate("appToImport")}
+            >
               <SelectValue placeholder="Choose an app" />
             </SelectTrigger>
             <SelectContent>

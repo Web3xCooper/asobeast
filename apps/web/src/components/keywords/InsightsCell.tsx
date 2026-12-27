@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { keywordLabel, type TrackedKeywordItem } from "@asobeast/shared";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +41,7 @@ export function InsightsCell({
   today: string;
   multiMarket: boolean;
 }) {
+  const translate = useTranslations("keywords");
   const titleId = useId();
   const subjectId = useId();
   const insights = shownInsights(insightsOf(keyword, today));
@@ -49,7 +51,7 @@ export function InsightsCell({
   return (
     <span
       role="group"
-      aria-label="Insights"
+      aria-label={translate("insights")}
       className="flex items-center whitespace-nowrap"
     >
       <Popover>
@@ -85,7 +87,7 @@ export function InsightsCell({
           className="w-80 max-w-(--radix-popover-content-available-width) text-body"
         >
           <PopoverHeader>
-            <PopoverTitle id={titleId}>Insights</PopoverTitle>
+            <PopoverTitle id={titleId}>{translate("insights")}</PopoverTitle>
             <PopoverDescription id={subjectId} className="wrap-anywhere">
               {subject}
             </PopoverDescription>

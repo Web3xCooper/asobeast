@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -122,6 +123,7 @@ function UnshippedReads({
 }
 
 function MarketReads({ id, market }: { id: string; market: string }) {
+  const translate = useTranslations("keywords");
   const { data } = useSuspenseQuery(marketKeywordFieldsOptions(id, market));
   const shipped = data.localizations.filter((read) => read.shipped);
 
@@ -134,7 +136,7 @@ function MarketReads({ id, market }: { id: string; market: string }) {
             {`${pluralize(uniqueWordCount(data.localizations), "unique word")} · ${pluralize(shipped.length, "localization")}`}
           </span>
           <InfoTip
-            label="About market keyword fields"
+            label={translate("aboutMarketKeywordFields")}
             title="What a market reads"
             summary="Search in a storefront reads the keyword field of every localization on its list. Words combine only within one localization."
           />

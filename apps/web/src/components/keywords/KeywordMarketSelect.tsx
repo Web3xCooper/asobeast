@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useQueryState } from "nuqs";
@@ -29,6 +30,7 @@ export function KeywordMarketSelect({
   store: Store;
   market: string;
 }) {
+  const translate = useTranslations("keywords");
   const [, setCountry] = useQueryState("country", countryParser);
   const { data: markets } = useSuspenseQuery(keywordCountriesOptions(id));
   const choices = marketChoices(markets, market);
@@ -37,7 +39,7 @@ export function KeywordMarketSelect({
   return (
     <div className="flex items-center gap-2">
       <Select value={market} onValueChange={(next) => void setCountry(next)}>
-        <SelectTrigger aria-label="Keyword markets">
+        <SelectTrigger aria-label={translate("keywordMarkets")}>
           <SelectValue>
             <span className="font-medium">{formatCountry(market)}</span>
             <span className={COUNT}>{current?.count ?? 0}</span>
@@ -53,7 +55,11 @@ export function KeywordMarketSelect({
         </SelectContent>
       </Select>
       <AddKeywordsDialog appId={id} store={store} country={market}>
-        <Button variant="outline" size="icon" aria-label="Add a market">
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={translate("addAMarket")}
+        >
           <Plus />
         </Button>
       </AddKeywordsDialog>

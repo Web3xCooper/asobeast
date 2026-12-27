@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef, type Ref } from "react";
 import { Check, Loader2, Plus, RotateCw } from "lucide-react";
 import type {
@@ -127,6 +128,7 @@ function TrackAction({
   onTrack: (text: string) => void;
   ref?: Ref<HTMLButtonElement>;
 }) {
+  const translate = useTranslations("keywords");
   const inert = already || pending;
   return (
     <Button
@@ -143,7 +145,7 @@ function TrackAction({
       {already ? (
         <>
           <Check />
-          Tracked
+          {translate("tracked")}
         </>
       ) : (
         <>
@@ -214,6 +216,7 @@ export function SuggestionList({
   action: SuggestionAction;
   onRetry: () => void;
 }) {
+  const translate = useTranslations("keywords");
   const idPrefix = useId();
 
   if (state.status === "pending") {
@@ -271,7 +274,9 @@ export function SuggestionList({
                   disabled={already}
                   onToggle={action.onToggle}
                 />
-                {already ? <Badge variant="outline">Tracked</Badge> : null}
+                {already ? (
+                  <Badge variant="outline">{translate("tracked")}</Badge>
+                ) : null}
               </li>
             );
           }

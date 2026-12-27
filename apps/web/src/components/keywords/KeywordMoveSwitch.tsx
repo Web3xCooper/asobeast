@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { TrackedKeywordItem } from "@asobeast/shared";
 import { formatNumber } from "@/lib/format";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -26,12 +27,13 @@ export function KeywordMoveSwitch({
   value: KeywordMoveFilter | null;
   onChange: (next: KeywordMoveFilter | null) => void;
 }) {
+  const translate = useTranslations("keywords");
   return (
     <Tabs
       value={value ?? EVERY}
       onValueChange={(next) => onChange(isMoveFilter(next) ? next : null)}
     >
-      <TabsList aria-label="Change since yesterday">
+      <TabsList aria-label={translate("changeSinceYesterday")}>
         <TabsOption value={EVERY}>
           <span>All</span>
         </TabsOption>

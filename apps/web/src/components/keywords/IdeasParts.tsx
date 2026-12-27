@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Loader2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCountry } from "@/lib/format";
@@ -16,6 +17,7 @@ export function IdeasHeader({
   country: string;
   onClose: () => void;
 }) {
+  const translate = useTranslations("keywords");
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -32,7 +34,7 @@ export function IdeasHeader({
       </div>
       <Button variant="outline" size="sm" onClick={onClose}>
         <X />
-        Close ideas
+        {translate("closeIdeas")}
       </Button>
     </div>
   );
@@ -45,6 +47,7 @@ export function IdeasStartPrompt({
   pending: boolean;
   onStart: (button: HTMLButtonElement) => void;
 }) {
+  const translate = useTranslations("keywords");
   return (
     <div className="flex flex-wrap items-center gap-4">
       <p className="max-w-prose text-body text-muted-foreground">
@@ -58,7 +61,7 @@ export function IdeasStartPrompt({
         }}
       >
         {pending ? <Loader2 className="animate-spin" /> : <Search />}
-        Find ideas
+        {translate("findIdeas")}
       </Button>
     </div>
   );

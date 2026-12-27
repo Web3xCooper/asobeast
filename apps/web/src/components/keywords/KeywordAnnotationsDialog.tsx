@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { FormEvent, KeyboardEvent, RefObject } from "react";
 import { X } from "lucide-react";
@@ -54,6 +55,7 @@ function AnnotationsForm({
   marketTags,
   onSaved,
 }: AnnotationsProps & { onSaved: () => void }) {
+  const translate = useTranslations("keywords");
   const update = useKeywordUpdate(appId, keyword);
   const tagsId = useId();
   const messageId = useId();
@@ -118,7 +120,10 @@ function AnnotationsForm({
         <div className="flex flex-col gap-2">
           <Label htmlFor={tagsId}>Tags</Label>
           {tags.length > 0 ? (
-            <ul className="flex flex-wrap gap-1" aria-label="Current tags">
+            <ul
+              className="flex flex-wrap gap-1"
+              aria-label={translate("currentTags")}
+            >
               {tags.map((tag) => (
                 <li key={tag}>
                   <Badge variant="outline" className="gap-1 pr-0.5">

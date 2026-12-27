@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useRef } from "react";
 import { Plus, Upload } from "lucide-react";
 import { useQueryState } from "nuqs";
@@ -35,6 +36,7 @@ export function KeywordsWorkspace({
   keywordFields: boolean;
   discoveries: boolean;
 }) {
+  const translate = useTranslations("keywords");
   const [country] = useQueryState("country", countryParser);
   const [tab, setTab] = useKeywordsTab();
   const handOffFocus = useFocusAfterCommit();
@@ -80,7 +82,7 @@ export function KeywordsWorkspace({
           <AddKeywordsDialog appId={id} store={store} country={market}>
             <Button ref={addKeywords}>
               <Plus />
-              Add keywords
+              {translate("addKeywords")}
             </Button>
           </AddKeywordsDialog>
         </div>

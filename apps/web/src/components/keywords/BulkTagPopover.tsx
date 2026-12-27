@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Tag } from "lucide-react";
 import {
@@ -37,6 +38,7 @@ export function BulkTagPopover({
     tag: string,
   ) => void;
 }) {
+  const translate = useTranslations("keywords");
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -69,7 +71,7 @@ export function BulkTagPopover({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label="Tag keywords"
+        aria-label={translate("tagKeywords")}
         className="flex w-72 flex-col gap-3"
       >
         <div className="flex flex-col gap-2">

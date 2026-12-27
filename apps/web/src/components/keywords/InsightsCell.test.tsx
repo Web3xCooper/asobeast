@@ -1,7 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import type { TrackedKeywordItem } from "@asobeast/shared";
 import { InsightsCell } from "./InsightsCell";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const TODAY = "2026-11-06";
 
@@ -35,7 +45,7 @@ const labelsOf = (markup: string): string[] =>
 describe("InsightsCell", () => {
   it("names each reason once, in the popover the badges open", () => {
     const labels = labelsOf(
-      renderToStaticMarkup(
+      renderEnglish(
         <InsightsCell keyword={POMODORO} today={TODAY} multiMarket={false} />,
       ),
     );
@@ -48,7 +58,7 @@ describe("InsightsCell", () => {
   });
 
   it("keeps the first badge and counts the rest when the table is narrow", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderEnglish(
       <InsightsCell keyword={POMODORO} today={TODAY} multiMarket={false} />,
     );
 
@@ -58,7 +68,7 @@ describe("InsightsCell", () => {
 
   it("renders nothing for a keyword without an insight", () => {
     expect(
-      renderToStaticMarkup(
+      renderEnglish(
         <InsightsCell
           keyword={{ ...POMODORO, dropStreak: 0, latestPosition: 40 }}
           today={TODAY}
