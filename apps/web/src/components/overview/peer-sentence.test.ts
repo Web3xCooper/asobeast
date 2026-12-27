@@ -1,6 +1,24 @@
+import { createTranslator } from "next-intl";
+import english from "../../../messages/en/appManagement.json";
 import { describe, expect, it } from "vitest";
 import type { PeerComparison } from "@asobeast/shared";
-import { formatPoints, peerSentence, placesMoved } from "./peer-sentence";
+import {
+  formatPoints as localizedPoints,
+  peerSentence as localizedSentence,
+  placesMoved as localizedPlaces,
+} from "./peer-sentence";
+
+const t = createTranslator({
+  locale: "en",
+  timeZone: "UTC",
+  messages: { appManagement: english },
+  namespace: "appManagement.overview",
+});
+const formatPoints = (value: number) => localizedPoints(value, t);
+const peerSentence = (data: Parameters<typeof localizedSentence>[0]) =>
+  localizedSentence(data, t, "en");
+const placesMoved = (gained: number, lost: number) =>
+  localizedPlaces(gained, lost, t, "en");
 
 function comparison(
   fellLikeYou: number | null,

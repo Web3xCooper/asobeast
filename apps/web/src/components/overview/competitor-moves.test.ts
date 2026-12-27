@@ -1,3 +1,7 @@
+import { createTranslator } from "next-intl";
+import english from "../../../messages/en/appManagement.json";
+import chinese from "../../../messages/zh-CN/appManagement.json";
+import { moveEventKey, moveSentence } from "./competitor-move-copy";
 import type {
   CompetitorMove,
   CompetitorMoveApp,
@@ -88,19 +92,39 @@ const LEFT: CompetitorMove = {
   to: check(null, { resultCount: 0 }),
 };
 
-const sentence = (move: CompetitorMove): string | null => {
-  const line = moveLine(move, "app-1");
-  return line === null
-    ? null
-    : `${line.name}${line.lead}${line.keyword ?? ""}${line.tail}`;
+const englishCopy = createTranslator({
+  locale: "en",
+  timeZone: "UTC",
+  messages: { appManagement: english },
+  namespace: "appManagement.overview",
+});
+
+const emphasis = {
+  app: (name: string) => name,
+  keyword: (word: string) => word,
 };
+const sentence = (move: CompetitorMove) =>
+  moveSentence(move, englishCopy, "en", emphasis);
+const label = (move: CompetitorMove) => englishCopy(moveEventKey[move.kind]);
 
 describe("moveLine", () => {
+  it("localizes the event, market and empty search while preserving the competitor and keyword", () => {
+    const copy = createTranslator({
+      locale: "zh-CN",
+      timeZone: "UTC",
+      messages: { appManagement: chinese },
+      namespace: "appManagement.overview",
+    });
+    expect(copy(moveEventKey[LEFT.kind])).toBe("跌出前 10 名");
+    expect(moveSentence(LEFT, copy, "zh-CN", emphasis)).toBe(
+      "Rival Focus 在美国的关键词 focus timer 排名跌出前 10 名，7 → 无应用",
+    );
+  });
+
   it("words a delisting and names an unnamed competitor", () => {
     expect(sentence(DELISTED)).toBe("A competitor is no longer in the store");
+    expect(label(DELISTED)).toBe("Left the store");
     expect(moveLine(DELISTED, "app-1")).toMatchObject({
-      kindLabel: "Left the store",
-      keyword: null,
       iconUrl: null,
       date: "2026-12-08",
     });
@@ -108,8 +132,8 @@ describe("moveLine", () => {
 
   it("words a release", () => {
     expect(sentence(VERSION)).toBe("Rival Focus shipped version 2.1");
+    expect(label(VERSION)).toBe("Release");
     expect(moveLine(VERSION, "app-1")).toMatchObject({
-      kindLabel: "Release",
       iconUrl: RIVAL.iconUrl,
     });
   });
@@ -124,7 +148,7 @@ describe("moveLine", () => {
     expect(sentence(spike(20, 0.5))).toBe(
       "Rival Focus gained 20 ratings in a day, about 40 times its usual 0.5",
     );
-    expect(moveLine(spike(160, 20), "app-1")?.kindLabel).toBe("Rating jump");
+    expect(label(spike(160, 20))).toBe("Rating jump");
   });
 
   it("says a competitor usually gains none when its usual is 0", () => {
@@ -137,27 +161,21 @@ describe("moveLine", () => {
     expect(sentence(OVERTOOK)).toBe(
       "Rival Focus passed you for focus timer in United States, now 8 and you 11",
     );
-    expect(moveLine(OVERTOOK, "app-1")).toMatchObject({
-      kindLabel: "Passed you",
-      lead: " passed you for ",
-      keyword: "focus timer",
-    });
+    expect(label(OVERTOOK)).toBe("Passed you");
   });
 
   it("reads a position not found within depth as the bound", () => {
     expect(sentence(entered("de"))).toBe(
       "Rival Focus entered the top 10 for focus timer in Germany, >200 → 6",
     );
-    expect(moveLine(entered("de"), "app-1")?.kindLabel).toBe(
-      "Entered the top 10",
-    );
+    expect(label(entered("de"))).toBe("Entered the top 10");
   });
 
   it("reads a search the store listed no apps for as No apps", () => {
     expect(sentence(LEFT)).toBe(
       "Rival Focus left the top 10 for focus timer in United States, 7 → No apps",
     );
-    expect(moveLine(LEFT, "app-1")?.kindLabel).toBe("Left the top 10");
+    expect(label(LEFT)).toBe("Left the top 10");
   });
 
   it("explains a search the store listed no apps for", () => {

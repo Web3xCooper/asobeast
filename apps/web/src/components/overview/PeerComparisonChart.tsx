@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import type { PeerComparison } from "@asobeast/shared";
@@ -53,17 +54,12 @@ import {
 import { peerSentence, placesMoved } from "./peer-sentence";
 
 const HEIGHT = CHART_HEIGHT.tall;
-const OWN_LABEL = "Your app";
-const PEERS_LABEL = "Peers";
-const SEARCH_CHANGED =
-  "This day's step may compare two ways AsoBeast read this store's search";
+const peerSeries = {
+  own: "peerOwn",
+  peers: "peerPeers",
+} as const;
 
-const peerConfig = {
-  own: { label: OWN_LABEL, color: seriesColor(0) },
-  peers: { label: PEERS_LABEL, color: seriesColor(1) },
-} satisfies ChartConfig;
-
-type SeriesKey = keyof typeof peerConfig;
+type SeriesKey = keyof typeof peerSeries;
 
 const formatShare = (value: number) => `${formatMeasureFixed(value)}%`;
 
@@ -78,6 +74,8 @@ function PeerTooltip({
   rows: PeerRow[];
   missed: ReadonlySet<string>;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   if (!active || label === undefined) return null;
   const row = rows.find((candidate) => candidate.date === label);
   if (!row) return null;
@@ -85,7 +83,7 @@ function PeerTooltip({
     ["own", row.own],
     ["peers", row.peers],
   ];
-  const moved = placesMoved(row.gained, row.lost);
+  const moved = placesMoved(row.gained, row.lost, t, locale);
   const items = values.flatMap(([key, value], index) =>
     value === undefined
       ? []
@@ -94,7 +92,7 @@ function PeerTooltip({
             key,
             index,
             color: `var(--color-${key})`,
-            label: peerConfig[key].label,
+            label: t(peerSeries[key]),
             value: formatShare(value),
             sortBy: index,
           },
@@ -102,13 +100,15 @@ function PeerTooltip({
   );
   return (
     <SeriesTooltip
-      title={formatDayMonth(row.date)}
+      title={formatDayMonth(row.date, locale)}
       items={items}
       footer={
         <>
           {moved ? <p className="text-muted-foreground">{moved}</p> : null}
           {row.searchChanged ? (
-            <p className="max-w-64 text-muted-foreground">{SEARCH_CHANGED}</p>
+            <p className="max-w-64 text-muted-foreground">
+              {t("peerSearchNote")}
+            </p>
           ) : null}
           <NoDailyRunNote day={row.date} missed={missed} />
         </>
@@ -117,11 +117,10 @@ function PeerTooltip({
   );
 }
 
-const SEARCH_CHANGE_KEY: ChartKeyItem = {
-  label: "Search reading changed",
+const SEARCH_CHANGE_KEY = {
   color: CHANGE_MARKER_PROPS.stroke,
   mark: "dash",
-};
+} as const satisfies Omit<ChartKeyItem, "label">;
 
 function PeerLines({
   data,
@@ -130,25 +129,38 @@ function PeerLines({
   data: PeerComparison;
   missed: ReadonlySet<string>;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
+  const config = {
+    own: { label: t("peerOwn"), color: seriesColor(0) },
+    peers: { label: t("peerPeers"), color: seriesColor(1) },
+  } satisfies ChartConfig;
   const rows = peerRows(data);
   const axis = peerAxis(rows);
   const changeStarts = searchChangeStarts(rows);
   const series: SeriesKey[] = data.pool === null ? ["own"] : ["own", "peers"];
   const labels = {
-    own: OWN_LABEL,
-    peers: `${PEERS_LABEL} (${formatNumber(data.pool?.peers ?? 0)} apps)`,
+    own: config.own.label,
+    peers: t("peerLegend", {
+      value: formatNumber(data.pool?.peers ?? 0, locale),
+    }),
   };
   return (
     <>
       <ChartContainer
-        config={peerConfig}
+        config={config}
         className={`${HEIGHT} w-full`}
         role="region"
-        aria-label="Top 10 share against peers over time"
+        aria-label={t("peerRegion")}
       >
         <LineChart accessibilityLayer data={rows} margin={CHART_MARGIN}>
           <CartesianGrid {...GRID_PROPS} />
-          <XAxis {...TIME_AXIS_PROPS} />
+          <XAxis
+            {...TIME_AXIS_PROPS}
+            tickFormatter={(day: unknown) =>
+              formatDayMonth(String(day), locale)
+            }
+          />
           <YAxis
             {...VALUE_AXIS_PROPS}
             domain={axis.domain}
@@ -180,8 +192,12 @@ function PeerLines({
         </LineChart>
       </ChartContainer>
       <ChartKey
-        label="Chart lines"
-        items={changeStarts.length > 0 ? [SEARCH_CHANGE_KEY] : []}
+        label={t("peerChartLines")}
+        items={
+          changeStarts.length > 0
+            ? [{ ...SEARCH_CHANGE_KEY, label: t("peerSearchChange") }]
+            : []
+        }
       />
     </>
   );
@@ -196,16 +212,18 @@ function PeerReading({
   data: PeerComparison;
   missed: ReadonlySet<string>;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   if (data.status === "noKeywords") {
     return (
       <ChartNotice
         height={HEIGHT}
-        title="No keywords tracked in this market"
-        body="Track keywords here to compare your top 10 share with the apps beside you."
+        title={t("peerNoKeywords")}
+        body={t("peerNoKeywordsBody")}
         action={
           <Button asChild size="sm" variant="outline" className="print:hidden">
             <Link href={`/apps/${id}/keywords?country=${data.country}`}>
-              Go to keywords
+              {t("peerGoKeywords")}
             </Link>
           </Button>
         }
@@ -217,8 +235,8 @@ function PeerReading({
     return (
       <ChartNotice
         height={HEIGHT}
-        title="Not enough keywords to compare yet"
-        body="Peer comparison needs at least 10 keywords with search results checked in this market."
+        title={t("peerThin")}
+        body={t("peerThinBody")}
       />
     );
   }
@@ -226,9 +244,9 @@ function PeerReading({
     return (
       <ChartStat
         height={HEIGHT}
-        label="Top 10 share"
+        label={t("peerShare")}
         value={data.own.share === null ? "—" : formatShare(data.own.share)}
-        note="A trend line needs a few more daily checks."
+        note={t("peerMoreChecks")}
       />
     );
   }
@@ -236,7 +254,7 @@ function PeerReading({
     <>
       <PeerLines data={data} missed={missed} />
       <p data-slot="peer-sentence" className="text-dense text-muted-foreground">
-        {peerSentence(data)}
+        {peerSentence(data, t, locale)}
       </p>
       <PeerList peers={data.peers} hasLine={data.pool !== null} />
     </>

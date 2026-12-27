@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import english from "../../../messages/en/appManagement.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PeerComparisonApp } from "@asobeast/shared";
@@ -20,7 +22,15 @@ const peer = (
 });
 
 const label = (peers: PeerComparisonApp[], hasLine = true) =>
-  renderToStaticMarkup(<PeerList peers={peers} hasLine={hasLine} />);
+  renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ appManagement: english }}
+    >
+      <PeerList peers={peers} hasLine={hasLine} />
+    </NextIntlClientProvider>,
+  );
 
 describe("PeerList", () => {
   it("counts the peers when every listed app is in the peers' line", () => {

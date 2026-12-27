@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -20,7 +20,12 @@ import {
 import { TrendChip } from "@/components/ui/delta-chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MetricStrip, StatTile } from "@/components/ui/stat-tile";
-import { formatDay, formatDayMonth, formatList } from "@/lib/format";
+import {
+  formatDay,
+  formatDayMonth,
+  formatList,
+  formatNumber,
+} from "@/lib/format";
 import {
   FUNNEL_COPY,
   FUNNEL_HEADLINE_DAYS,
@@ -31,20 +36,19 @@ import {
   funnelTiles,
   funnelTrend,
   type FunnelTile,
-  refusalBody,
   sourceShare,
   trendPoints,
   trendValue,
   windowOf,
 } from "@/lib/funnel";
-import { spikePeaks, spikeSentence, spikesWithin } from "@/lib/funnel-spikes";
+import { spikePeaks, spikesWithin } from "@/lib/funnel-spikes";
 import {
   funnelOptions,
   funnelSpikesOptions,
   storeConnectionsOptions,
 } from "@/lib/queries";
 import {
-  appStateLabel,
+  useStoreConsole,
   STORE_CONNECTIONS_PATH,
 } from "@/lib/store-connection-copy";
 import { PANEL_ACTION, PANEL_HEADER } from "@/components/layout/panel-classes";
@@ -57,11 +61,18 @@ const SHOWN_SPIKES = 2;
 const CONNECT_LINK = "text-body font-medium text-foreground link-underline";
 
 function NotReporting({ store, reason }: { store: Store; reason: string }) {
-  const copy = FUNNEL_COPY[store];
+  const t = useTranslations("appManagement.overview");
   return (
     <EmptyState
-      title={`${copy.console} reports nothing for this app yet: ${reason}.`}
-      body={copy.notReporting}
+      title={t("funnelReportsNothing", {
+        console: FUNNEL_COPY[store].console,
+        reason,
+      })}
+      body={t(
+        store === "APP_STORE"
+          ? "funnelAppleNotReporting"
+          : "funnelPlayNotReporting",
+      )}
     />
   );
 }
@@ -74,14 +85,24 @@ function ConnectionRefused({
   reason: string | null;
 }) {
   const { isOwner } = useAuth();
+  const t = useTranslations("appManagement.overview");
+  const apple = store === "APP_STORE";
+  const instruction = t(
+    apple ? "funnelAppleRefusedAskOwner" : "funnelPlayRefusedAskOwner",
+  );
+  const body = isOwner
+    ? (reason ?? t(apple ? "funnelAppleRefusedBody" : "funnelPlayRefusedBody"))
+    : reason
+      ? t("funnelRefusedWithReason", { reason, instruction })
+      : instruction;
   return (
     <EmptyState
-      title={FUNNEL_COPY[store].refusedTitle}
-      body={refusalBody(store, reason, isOwner)}
+      title={t(apple ? "funnelAppleRefusedTitle" : "funnelPlayRefusedTitle")}
+      body={body}
       action={
         isOwner ? (
           <Link href={STORE_CONNECTIONS_PATH} className={CONNECT_LINK}>
-            Verify in Integrations
+            {t("funnelVerify")}
           </Link>
         ) : null
       }
@@ -91,7 +112,9 @@ function ConnectionRefused({
 
 function NotConnected({ id, store }: { id: string; store: Store }) {
   const { isOwner } = useAuth();
-  const copy = FUNNEL_COPY[store];
+  const t = useTranslations("appManagement.overview");
+  const consoleCopy = useStoreConsole(store);
+  const apple = store === "APP_STORE";
   const { data: connections } = useSuspenseQuery(storeConnectionsOptions);
   const connection = connections.connections.find(
     (item) => item.store === store,
@@ -103,18 +126,22 @@ function NotConnected({ id, store }: { id: string; store: Store }) {
     return (
       <NotReporting
         store={store}
-        reason={appStateLabel(app?.state ?? null, store)}
+        reason={app?.state ? consoleCopy.states[app.state] : t("funnelWaiting")}
       />
     );
   }
   return (
     <EmptyState
-      title={copy.connectTitle}
-      body={isOwner ? copy.connectBody : copy.askOwner}
+      title={t(apple ? "funnelAppleConnectTitle" : "funnelPlayConnectTitle")}
+      body={
+        isOwner
+          ? t(apple ? "funnelAppleConnectBody" : "funnelPlayConnectBody")
+          : t(apple ? "funnelAppleAskOwner" : "funnelPlayAskOwner")
+      }
       action={
         isOwner ? (
           <Link href={STORE_CONNECTIONS_PATH} className={CONNECT_LINK}>
-            Connect in Integrations
+            {t("funnelConnect")}
           </Link>
         ) : null
       }
@@ -131,6 +158,8 @@ function FunnelTrend({
   tile: FunnelTile;
   spikes: readonly FunnelSpike[];
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   const values = funnelTrend(report, tile.metric, FUNNEL_HEADLINE_DAYS);
   const latest = values.at(-1) ?? null;
   const dates = trendPoints(report, FUNNEL_HEADLINE_DAYS).map(
@@ -139,18 +168,28 @@ function FunnelTrend({
   const peaks = spikePeaks(spikes, report.store, tile.metric).filter((date) =>
     dates.includes(date),
   );
-  const spiked =
-    peaks.length === 0
-      ? ""
-      : ` with a spike on ${formatList(peaks.map((day) => formatDayMonth(day)))}`;
+  const label = {
+    metric: tile.label,
+    days: formatNumber(values.length, locale),
+  };
   return values.length < MIN_TREND_POINTS ? null : (
     <TrendLine
       values={values}
-      label={`${tile.label}, last ${values.length} complete days${spiked}`}
+      label={
+        peaks.length === 0
+          ? t("funnelTrend", label)
+          : t("funnelTrendSpikes", {
+              ...label,
+              peaks: formatList(
+                peaks.map((day) => formatDayMonth(day, locale)),
+                locale,
+              ),
+            })
+      }
       now={
         tile.metric === "conversion"
           ? formatConversion(latest)
-          : formatCount(latest)
+          : formatCount(latest, locale)
       }
       marked={peaks.map((date) => dates.indexOf(date))}
       className="max-sm:hidden print:hidden"
@@ -158,7 +197,54 @@ function FunnelTrend({
   );
 }
 
+function FunnelSpikes({
+  spikes,
+  store,
+}: {
+  spikes: FunnelSpike[];
+  store: Store;
+}) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
+  const apple = store === "APP_STORE";
+  if (spikes.length === 0) return null;
+  return (
+    <p className="border-t border-border px-(--card-spacing) py-3 text-dense">
+      {spikes
+        .slice(0, SHOWN_SPIKES)
+        .map(({ signal, peak, usual }) => {
+          const values = {
+            value: formatNumber(peak.value, locale),
+            day: formatDayMonth(peak.date, locale),
+          };
+          if (signal === "newMarket") {
+            return t(
+              apple ? "funnelAppleNewMarket" : "funnelPlayNewMarket",
+              values,
+            );
+          }
+          const metric =
+            signal === "browse"
+              ? t(apple ? "funnelAppleBrowse" : "funnelPlayBrowse")
+              : t(apple ? "funnelAppleGets" : "funnelPlayGets");
+          const rounded = Math.round(usual);
+          return rounded === 0
+            ? t("funnelSpikeNearZero", { ...values, metric })
+            : t("funnelSpike", {
+                ...values,
+                metric,
+                usual: formatNumber(rounded, locale),
+              });
+        })
+        .join(" ")}
+    </p>
+  );
+}
+
 function FunnelTiles({ report }: { report: StoreFunnelReport }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
+  const apple = report.store === "APP_STORE";
   const headline = windowOf(report, FUNNEL_HEADLINE_DAYS);
   const week = windowOf(report, 7);
   const search = sourceShare(report, headline, "search");
@@ -173,6 +259,12 @@ function FunnelTiles({ report }: { report: StoreFunnelReport }) {
     ),
   );
   const spikes = headline ? spikesWithin(judged?.spikes ?? [], headline) : [];
+  const metricKeys = {
+    impressions: "funnelImpressions",
+    pageViews: apple ? "funnelAppleViews" : "funnelPlayViews",
+    gets: apple ? "funnelAppleGets" : "funnelPlayGets",
+    conversion: "funnelConversion",
+  } as const;
   const tiles = funnelTiles(report);
 
   return (
@@ -180,16 +272,16 @@ function FunnelTiles({ report }: { report: StoreFunnelReport }) {
       <MetricStrip columns={tiles.length} framed={false}>
         {tiles.map((tile) => (
           <StatTile
-            key={tile.label}
-            label={tile.label}
+            key={tile.metric}
+            label={t(metricKeys[tile.metric])}
             value={
               tile.metric === "conversion"
                 ? formatConversion(headline?.current?.conversion ?? null)
-                : formatCount(headline?.current?.[tile.metric] ?? null)
+                : formatCount(headline?.current?.[tile.metric] ?? null, locale)
             }
             delta={
               <TrendChip
-                label="28d"
+                label={t("funnelPeriod28")}
                 unit="%"
                 value={trendValue(headline, tile.metric)}
                 form="pill"
@@ -198,32 +290,37 @@ function FunnelTiles({ report }: { report: StoreFunnelReport }) {
             note={
               <span className="flex items-center justify-between gap-3">
                 <TrendChip
-                  label="7d"
+                  label={t("funnelPeriod7")}
                   unit="%"
                   value={trendValue(week, tile.metric)}
                 />
-                <FunnelTrend report={report} tile={tile} spikes={spikes} />
+                <FunnelTrend
+                  report={report}
+                  tile={{ ...tile, label: t(metricKeys[tile.metric]) }}
+                  spikes={spikes}
+                />
               </span>
             }
           />
         ))}
       </MetricStrip>
-      {spikes.length === 0 ? null : (
-        <p className="border-t border-border px-(--card-spacing) py-3 text-dense">
-          {spikes
-            .slice(0, SHOWN_SPIKES)
-            .map((spike) => spikeSentence(spike, report.store))
-            .join(" ")}
-        </p>
-      )}
+      <FunnelSpikes spikes={spikes} store={report.store} />
       <CardFooter>
         {[
-          `${copy.console}.`,
-          ...(search === null ? [] : [`Search: ${search}% of ${copy.base}.`]),
-          ...(browse === null ? [] : [`Browse: ${browse}%.`]),
+          t("funnelSource", { console: copy.console }),
+          ...(search === null
+            ? []
+            : [
+                t(apple ? "funnelAppleSearch" : "funnelPlaySearch", {
+                  share: formatNumber(search, locale),
+                }),
+              ]),
+          ...(browse === null
+            ? []
+            : [t("funnelBrowse", { share: formatNumber(browse, locale) })]),
           headline && settled
-            ? `Last 28 complete days through ${formatDay(headline.to)}, against the 28 before.`
-            : copy.freshness,
+            ? t("funnelThrough", { day: formatDay(headline.to, locale) })
+            : t(apple ? "funnelAppleFreshness" : "funnelPlayFreshness"),
         ].join(" ")}
       </CardFooter>
     </>

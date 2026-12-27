@@ -134,8 +134,8 @@ export function funnelTrend(
   return values.every((value) => value !== null) ? values : [];
 }
 
-export function formatCount(value: number | null): string {
-  return value === null ? "—" : formatNumber(value);
+export function formatCount(value: number | null, locale?: string): string {
+  return value === null ? "—" : formatNumber(value, locale);
 }
 
 export function formatConversion(value: number | null): string {

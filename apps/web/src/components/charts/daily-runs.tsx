@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { DailyRuns } from "@asobeast/shared";
 
 export const NO_DAILY_RUN = "No daily run that day";
@@ -47,11 +48,14 @@ export function NoDailyRunNote({
   missed: ReadonlySet<string> | undefined;
   partial?: ReadonlySet<string>;
 }) {
+  const t = useTranslations("common");
   const note = dailyRunNote(day, missed, partial);
   if (note === null) return null;
   return (
     <p className="max-w-64 border-t border-border/50 pt-1.5 text-muted-foreground">
-      <span>{note}</span>
+      <span>
+        {t(note === NO_DAILY_RUN ? "noDailyRunNote" : "partialDailyRunNote")}
+      </span>
     </p>
   );
 }

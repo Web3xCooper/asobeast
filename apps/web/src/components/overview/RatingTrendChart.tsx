@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { Store } from "@asobeast/shared";
 import {
@@ -21,6 +22,7 @@ import {
   CHART_MARGIN,
   GRID_PROPS,
   LINE_PROPS,
+  seriesColor,
   seriesDash,
   TIME_AXIS_PROPS,
   VALUE_AXIS_PROPS,
@@ -31,7 +33,7 @@ import {
   ChartLegend,
   ChartTooltip,
 } from "@/components/ui/chart";
-import { formatRating } from "@/lib/format";
+import { formatDayMonth, formatRating } from "@/lib/format";
 import { ratingsHistoryOptions } from "@/lib/queries";
 import { presetToRange, type RatingsRange } from "@/lib/ranges";
 import {
@@ -40,12 +42,7 @@ import {
   ratingAxis,
   withNewRatings,
 } from "./rating-trend";
-import {
-  RATING_CHART_CONFIG,
-  RATING_SERIES_LABELS,
-  RATING_SERIES_ORDER,
-  RatingTooltip,
-} from "./RatingTooltip";
+import { RATING_SERIES_ORDER, RatingTooltip } from "./RatingTooltip";
 
 const HEIGHT = CHART_HEIGHT.tall;
 
@@ -60,6 +57,8 @@ export function RatingTrendChart({
   range: RatingsRange;
   newRatingsStore?: Store;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   const { data } = useSuspenseQuery(
     ratingsHistoryOptions(id, presetToRange(range)),
   );
@@ -70,8 +69,8 @@ export function RatingTrendChart({
     return (
       <ChartNotice
         height={HEIGHT}
-        title="No rating recorded yet"
-        body="The daily pipeline stores the rating of the home listing with each snapshot."
+        title={t("chartRatingEmpty")}
+        body={t("chartRatingEmptyBody")}
       />
     );
   }
@@ -79,13 +78,21 @@ export function RatingTrendChart({
     return (
       <ChartStat
         height={HEIGHT}
-        label="Latest average rating"
+        label={t("chartRatingLatest")}
         value={formatRating(points[points.length - 1].ratingAvg)}
-        note="A trend line needs a few more daily snapshots."
+        note={t("chartRatingMore")}
       />
     );
   }
 
+  const labels = {
+    ratingAvg: t("chartAverageRating"),
+    newAverage: t("chartNewRatings"),
+  };
+  const config = {
+    ratingAvg: { label: labels.ratingAvg, color: seriesColor(0) },
+    newAverage: { label: labels.newAverage, color: seriesColor(1) },
+  };
   const rows = withNewRatings(
     points,
     newRatingsStore
@@ -107,14 +114,17 @@ export function RatingTrendChart({
 
   return (
     <ChartContainer
-      config={RATING_CHART_CONFIG}
+      config={config}
       className={`${HEIGHT} w-full`}
       role="region"
-      aria-label="Average rating over time"
+      aria-label={t("chartRatingRegion")}
     >
       <LineChart accessibilityLayer data={rows} margin={CHART_MARGIN}>
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis {...TIME_AXIS_PROPS} />
+        <XAxis
+          {...TIME_AXIS_PROPS}
+          tickFormatter={(day: unknown) => formatDayMonth(String(day), locale)}
+        />
         <YAxis
           {...VALUE_AXIS_PROPS}
           domain={axis.domain}
@@ -122,15 +132,12 @@ export function RatingTrendChart({
           interval={0}
           tickFormatter={(value: number) => formatRating(value)}
         />
-        <ChartTooltip content={<RatingTooltip rows={rows} />} />
+        <ChartTooltip content={<RatingTooltip rows={rows} labels={labels} />} />
         {twoLines ? (
           <ChartLegend
             itemSorter={null}
             content={
-              <SeriesLegend
-                labels={RATING_SERIES_LABELS}
-                order={RATING_SERIES_ORDER}
-              />
+              <SeriesLegend labels={labels} order={RATING_SERIES_ORDER} />
             }
           />
         ) : null}

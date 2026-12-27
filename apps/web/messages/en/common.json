@@ -1,4 +1,6 @@
 {
+  "noDailyRunNote": "No daily run that day",
+  "partialDailyRunNote": "The daily run finished after midnight UTC",
   "signOut": "Sign out",
   "close": "Close",
   "cancel": "Cancel",

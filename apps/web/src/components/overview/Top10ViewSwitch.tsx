@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueryState } from "nuqs";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import {
@@ -8,12 +9,13 @@ import {
   type Top10View,
 } from "@/lib/search-params";
 
-const TOP10_VIEW_LABELS: Record<Top10View, string> = {
-  bands: "Rank bands",
-  peers: "Against peers",
-};
+const TOP10_VIEW_LABELS = {
+  bands: "peerBands",
+  peers: "peerAgainst",
+} as const satisfies Record<Top10View, string>;
 
 export function Top10ViewSwitch() {
+  const t = useTranslations("appManagement.overview");
   const [view, setView] = useQueryState("top10", top10ViewParser);
   return (
     <Tabs
@@ -23,10 +25,10 @@ export function Top10ViewSwitch() {
         if (chosen !== undefined) void setView(chosen);
       }}
     >
-      <TabsList aria-label="Top 10 chart" className="print:hidden">
+      <TabsList aria-label={t("peerChartTabs")} className="print:hidden">
         {TOP10_VIEWS.map((option) => (
           <TabsOption key={option} value={option}>
-            {TOP10_VIEW_LABELS[option]}
+            {t(TOP10_VIEW_LABELS[option])}
           </TabsOption>
         ))}
       </TabsList>

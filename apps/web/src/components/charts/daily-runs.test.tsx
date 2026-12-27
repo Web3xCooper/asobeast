@@ -1,3 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import english from "../../../messages/en/common.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { DailyRunDay } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
@@ -14,6 +17,17 @@ const dayOf = (date: string, state: DailyRunDay["state"]): DailyRunDay => ({
   startedAt: null,
   completedAt: null,
 });
+
+const renderNote = (note: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ common: english }}
+    >
+      {note}
+    </NextIntlClientProvider>,
+  );
 
 describe("missedDays", () => {
   it("is empty while nothing was read", () => {
@@ -72,7 +86,7 @@ describe("newestMissed", () => {
 
 describe("NoDailyRunNote", () => {
   it("says a missed day had no daily run", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderNote(
       <NoDailyRunNote day="2026-12-02" missed={new Set(["2026-12-02"])} />,
     );
 
@@ -81,7 +95,7 @@ describe("NoDailyRunNote", () => {
 
   it("says nothing on a day the run happened", () => {
     expect(
-      renderToStaticMarkup(
+      renderNote(
         <NoDailyRunNote day="2026-12-01" missed={new Set(["2026-12-02"])} />,
       ),
     ).toBe("");
@@ -89,14 +103,12 @@ describe("NoDailyRunNote", () => {
 
   it("says nothing while the days are unknown", () => {
     expect(
-      renderToStaticMarkup(
-        <NoDailyRunNote day="2026-12-02" missed={undefined} />,
-      ),
+      renderNote(<NoDailyRunNote day="2026-12-02" missed={undefined} />),
     ).toBe("");
   });
 
   it("says a partial day's run finished after midnight UTC", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderNote(
       <NoDailyRunNote
         day="2026-12-02"
         missed={new Set()}

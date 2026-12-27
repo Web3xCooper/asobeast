@@ -1,4 +1,6 @@
 {
+  "noDailyRunNote": "当天没有执行每日采集",
+  "partialDailyRunNote": "每日采集在 UTC 午夜之后完成",
   "signOut": "退出登录",
   "close": "关闭",
   "cancel": "取消",

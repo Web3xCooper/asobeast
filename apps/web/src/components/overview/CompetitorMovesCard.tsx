@@ -1,10 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { Children, useId, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { NO_APPS_SENTENCE, noAppsWords, utcDayOf } from "@asobeast/shared";
+import { utcDayOf } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { useKeywordScope } from "@/components/app-detail/use-market";
 import {
@@ -34,6 +34,7 @@ import { formatNumber } from "@/lib/format";
 import { MAIN_CONTENT_ID } from "@/lib/main-content";
 import { competitorsSinceYesterdayOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { moveEventKey, moveSentence } from "./competitor-move-copy";
 import {
   COMPETITOR_MOVES_SHOWN,
   moveLine,
@@ -43,27 +44,34 @@ import {
 
 function MoveRow({ line, today }: { line: MoveLine; today: string }) {
   const days = useDayLabels();
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   return (
     <Link
       href={line.href}
-      title={line.emptySearch ? NO_APPS_SENTENCE : undefined}
+      title={line.emptySearch ? t("moveNoAppsTitle") : undefined}
       className={cn(FEED_ROW, FEED_LINK)}
     >
       <FeedDay>{feedDayLabel(line.date, today, days)}</FeedDay>
       <span className="flex min-w-0 items-center gap-2">
         <AppIcon src={line.iconUrl} size={16} />
         <span className="min-w-0 wrap-anywhere">
-          <span className="sr-only">{`${line.kindLabel}: `}</span>
-          <bdi className="font-medium">{line.name}</bdi>
-          <span>{line.lead}</span>
-          {line.keyword === null ? null : (
-            <span translate="no" className="font-medium">
-              {line.keyword}
-            </span>
+          <span className="sr-only">
+            {t("moveEvent", { event: t(moveEventKey[line.move.kind]) })}
+          </span>
+          {Children.map(
+            moveSentence(line.move, t, locale, {
+              app: (name) => <bdi className="font-medium">{name}</bdi>,
+              keyword: (word) => (
+                <span translate="no" className="font-medium">
+                  {word}
+                </span>
+              ),
+            }),
+            (part) => (typeof part === "string" ? <span>{part}</span> : part),
           )}
-          <span>{line.tail}</span>
           {line.emptySearch ? (
-            <span className="sr-only">{`(${noAppsWords})`}</span>
+            <span className="sr-only">{t("moveNoAppsNote")}</span>
           ) : null}
         </span>
       </span>

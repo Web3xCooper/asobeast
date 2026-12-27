@@ -1,5 +1,4 @@
 import {
-  formatRankPosition,
   listsNoApps,
   type CompetitorMove,
   type CompetitorMoveCheck,
@@ -7,12 +6,7 @@ import {
   type CompetitorMoveKind,
 } from "@asobeast/shared";
 import { sectionLink } from "@/lib/app-sections";
-import {
-  formatCountry,
-  formatMeasure,
-  formatNumber,
-  pluralize,
-} from "@/lib/format";
+import { pluralize } from "@/lib/format";
 
 export const COMPETITOR_MOVES_SHOWN = 8;
 
@@ -20,19 +14,10 @@ export interface MoveLine {
   key: string;
   date: string;
   iconUrl: string | null;
-  name: string;
-  kindLabel: string;
-  lead: string;
-  keyword: string | null;
-  tail: string;
+  move: CompetitorMove;
   emptySearch: boolean;
   href: string;
 }
-
-type MoveWords = Pick<
-  MoveLine,
-  "kindLabel" | "lead" | "keyword" | "tail" | "emptySearch" | "href"
->;
 
 const HOME_FACTS: ReadonlySet<CompetitorMoveKind> = new Set([
   "delisted",
@@ -40,16 +25,10 @@ const HOME_FACTS: ReadonlySet<CompetitorMoveKind> = new Set([
   "ratingSpike",
 ]);
 
-const positionOf = (check: CompetitorMoveCheck): string =>
-  formatRankPosition(check.position, check.depth, check.resultCount);
-
 const listsNoAppsIn = (checks: readonly CompetitorMoveCheck[]): boolean =>
   checks.some(
     (check) => check.position === null && listsNoApps(check.resultCount),
   );
-
-const marketOf = (keyword: CompetitorMoveKeyword): string =>
-  ` in ${formatCountry(keyword.country)}`;
 
 const keywordHref = (appId: string, keyword: CompetitorMoveKeyword) =>
   sectionLink(appId, "competitors", {
@@ -57,67 +36,28 @@ const keywordHref = (appId: string, keyword: CompetitorMoveKeyword) =>
     keyword: keyword.id,
   });
 
-function ratingLead(added: number, usual: number): string {
-  const gained = ` gained ${formatNumber(added)} ratings in a day`;
-  if (usual === 0) return `${gained}, where it usually gains none`;
-  const ratio = formatNumber(Math.round(added / usual));
-  return `${gained}, about ${ratio} times its usual ${formatMeasure(usual)}`;
-}
-
-function wordsOf(move: CompetitorMove, appId: string): MoveWords | null {
+function moveDestination(move: CompetitorMove, appId: string) {
   const competitorId = move.competitor.id;
   switch (move.kind) {
     case "delisted":
-      return {
-        kindLabel: "Left the store",
-        lead: " is no longer in the store",
-        keyword: null,
-        tail: "",
-        emptySearch: false,
-        href: sectionLink(competitorId, ""),
-      };
+      return { href: sectionLink(competitorId, ""), emptySearch: false };
     case "version":
-      return {
-        kindLabel: "Release",
-        lead: ` shipped version ${move.to}`,
-        keyword: null,
-        tail: "",
-        emptySearch: false,
-        href: sectionLink(competitorId, "changes"),
-      };
+      return { href: sectionLink(competitorId, "changes"), emptySearch: false };
     case "ratingSpike":
       return {
-        kindLabel: "Rating jump",
-        lead: ratingLead(move.added, move.usual),
-        keyword: null,
-        tail: "",
-        emptySearch: false,
         href: sectionLink(competitorId, "", { visView: "rating" }),
+        emptySearch: false,
       };
     case "overtook":
       return {
-        kindLabel: "Passed you",
-        lead: " passed you for ",
-        keyword: move.keyword.text,
-        tail: `${marketOf(move.keyword)}, now ${positionOf(move.them)} and you ${positionOf(move.you)}`,
-        emptySearch: listsNoAppsIn([move.them, move.you]),
         href: keywordHref(appId, move.keyword),
+        emptySearch: listsNoAppsIn([move.them, move.you]),
       };
     case "enteredTopTen":
     case "leftTopTen":
       return {
-        kindLabel:
-          move.kind === "enteredTopTen"
-            ? "Entered the top 10"
-            : "Left the top 10",
-        lead:
-          move.kind === "enteredTopTen"
-            ? " entered the top 10 for "
-            : " left the top 10 for ",
-        keyword: move.keyword.text,
-        tail: `${marketOf(move.keyword)}, ${positionOf(move.from)} → ${positionOf(move.to)}`,
-        emptySearch: listsNoAppsIn([move.from, move.to]),
         href: keywordHref(appId, move.keyword),
+        emptySearch: listsNoAppsIn([move.from, move.to]),
       };
     default:
       return null;
@@ -128,16 +68,16 @@ const keywordIdOf = (move: CompetitorMove): string =>
   "keyword" in move ? move.keyword.id : "";
 
 export function moveLine(move: CompetitorMove, appId: string): MoveLine | null {
-  const words = wordsOf(move, appId);
-  if (words === null) return null;
+  const destination = moveDestination(move, appId);
+  if (destination === null) return null;
   return {
-    ...words,
+    ...destination,
+    move,
     key: [move.kind, move.competitor.id, move.date, keywordIdOf(move)].join(
       ":",
     ),
     date: move.date,
     iconUrl: move.competitor.iconUrl,
-    name: move.competitor.name ?? "A competitor",
   };
 }
 

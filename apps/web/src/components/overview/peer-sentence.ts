@@ -1,5 +1,6 @@
 import type { PeerComparison } from "@asobeast/shared";
-import { formatNumber, pluralize } from "@/lib/format";
+import type { useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
 
 const pointsFormatter = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 1,
@@ -7,36 +8,57 @@ const pointsFormatter = new Intl.NumberFormat("en-US", {
   signDisplay: "exceptZero",
 });
 
-export function formatPoints(value: number): string {
-  return `${pointsFormatter.format(value).replace("-", "−")} points`;
+type Translate = ReturnType<typeof useTranslations<"appManagement.overview">>;
+
+const pointValue = (value: number) =>
+  pointsFormatter.format(value).replace("-", "−");
+
+export function formatPoints(value: number, t: Translate): string {
+  return t("peerPoints", { value: pointValue(value) });
 }
 
-export function peerSentence(data: PeerComparison): string {
+export function peerSentence(
+  data: PeerComparison,
+  t: Translate,
+  locale: string,
+): string {
   const { pool, fellLikeYou } = data;
-  if (pool === null) {
-    return "Fewer than 3 apps from other developers share your top 10s often enough to draw a peers' line, so only your own share is shown.";
-  }
-  const own = formatPoints(data.own.change ?? 0);
-  const peers = formatPoints(pool.change ?? 0);
-  const n = formatNumber(pool.peers);
-  if (fellLikeYou === null) {
-    return `Your top 10 share moved ${own} over these days and your ${n} peers moved ${peers}.`;
-  }
-  if (fellLikeYou === 0) {
-    return `Your top 10 share moved ${own} over these days while your ${n} peers moved ${peers}. None of them fell like you, so the fall looks like your own.`;
-  }
-  const k = formatNumber(fellLikeYou);
-  if (fellLikeYou * 2 <= pool.peers) {
-    return `Your top 10 share moved ${own} over these days and your ${n} peers moved ${peers}. ${k} of them fell at least half as far as you.`;
-  }
-  return `Your top 10 share moved ${own} over these days and your ${n} peers moved ${peers}. ${k} of them fell at least half as far, so the results of this market moved.`;
+  if (pool === null) return t("peerNoPool");
+  const values = {
+    own: pointValue(data.own.change ?? 0),
+    peers: pointValue(pool.change ?? 0),
+    count: formatNumber(pool.peers, locale),
+  };
+  if (fellLikeYou === null) return t("peerMoved", values);
+  if (fellLikeYou === 0) return t("peerNoneFell", values);
+  return t(fellLikeYou * 2 <= pool.peers ? "peerSomeFell" : "peerMarketFell", {
+    ...values,
+    fell: formatNumber(fellLikeYou, locale),
+  });
 }
 
-export function placesMoved(gained: number, lost: number): string | null {
+export function placesMoved(
+  gained: number,
+  lost: number,
+  t: Translate,
+  locale: string,
+): string | null {
   if (gained > 0 && lost > 0) {
-    return `Lost ${formatNumber(lost)} and gained ${pluralize(gained, "top 10 place")}`;
+    return t("peerPlacesBoth", {
+      count: gained,
+      lost: formatNumber(lost, locale),
+      gained: formatNumber(gained, locale),
+    });
   }
-  if (lost > 0) return `Lost ${pluralize(lost, "top 10 place")}`;
-  if (gained > 0) return `Gained ${pluralize(gained, "top 10 place")}`;
+  if (lost > 0)
+    return t("peerPlacesLost", {
+      count: lost,
+      value: formatNumber(lost, locale),
+    });
+  if (gained > 0)
+    return t("peerPlacesGained", {
+      count: gained,
+      value: formatNumber(gained, locale),
+    });
   return null;
 }

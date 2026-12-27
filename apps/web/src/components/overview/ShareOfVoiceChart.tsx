@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type { AppAnnotationItem } from "@asobeast/shared";
 import {
@@ -53,23 +54,13 @@ import {
   shareSeries,
   type ShareRow,
 } from "./share-of-voice-series";
-import {
-  competitorsCaption,
-  formatShare,
-  shareReason,
-} from "./share-of-voice-text";
+import { competitorsCaption, formatShare } from "./share-of-voice-text";
 
-const SERIES_LABELS = {
-  share: "Share of voice",
-  nonBranded: "Non branded",
-};
-
-type SeriesKey = keyof typeof SERIES_LABELS;
-
-const shareConfig = {
-  share: { label: SERIES_LABELS.share, color: seriesColor(0) },
-  nonBranded: { label: SERIES_LABELS.nonBranded, color: seriesColor(1) },
-} satisfies ChartConfig;
+const seriesKeys = {
+  share: "chartShare",
+  nonBranded: "chartNonBranded",
+} as const;
+type SeriesKey = keyof typeof seriesKeys;
 
 function ShareTooltip({
   active,
@@ -84,6 +75,8 @@ function ShareTooltip({
   annotations: AppAnnotationItem[];
   series: SeriesKey[];
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   if (!active || label === undefined) return null;
   const row = rows.find((candidate) => candidate.date === label);
   if (!row) return null;
@@ -96,7 +89,7 @@ function ShareTooltip({
             key,
             index,
             color: `var(--color-${key})`,
-            label: SERIES_LABELS[key],
+            label: t(seriesKeys[key]),
             value: formatShare(value),
             sortBy: value,
           },
@@ -104,7 +97,7 @@ function ShareTooltip({
   });
   return (
     <SeriesTooltip
-      title={formatDayMonth(String(label))}
+      title={formatDayMonth(String(label), locale)}
       items={items}
       footer={
         <>
@@ -121,22 +114,27 @@ function ShareTooltip({
 }
 
 function NoShare({ id, country }: { id: string; country?: string }) {
+  const t = useTranslations("appManagement.overview");
   const { data: summary } = useQuery(appSummaryOptions(id, country));
   const reason = summary?.shareOfVoice?.reason;
   if (reason === "noCompetitors") {
     return (
       <ChartNotice
         height={CHART_HEIGHT.tall}
-        title="Add a competitor to chart share of voice"
-        body="Track one on the competitors page and its share is charted from its first daily check."
+        title={t("chartShareAdd")}
+        body={t("chartShareAddBody")}
       />
     );
   }
   return (
     <ChartNotice
       height={CHART_HEIGHT.tall}
-      title="No share of voice recorded yet"
-      body={`${shareReason(reason)}.`}
+      title={t("chartShareEmpty")}
+      body={t(
+        reason === "nobodyRanks"
+          ? "chartShareNobodyRanks"
+          : "chartShareNotChecked",
+      )}
     />
   );
 }
@@ -148,6 +146,8 @@ export function ShareOfVoiceChart({
   id: string;
   range: VisibilityRange;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   const { country } = useKeywordScope(id);
   const { data } = useSuspenseQuery(
     visibilityOptions(id, presetToRange(range), country, "competitors"),
@@ -160,6 +160,11 @@ export function ShareOfVoiceChart({
     rows.map((row) => row.date),
     todayUtc(),
   );
+  const labels = { share: t("chartShare"), nonBranded: t("chartNonBranded") };
+  const shareConfig = {
+    share: { label: labels.share, color: seriesColor(0) },
+    nonBranded: { label: labels.nonBranded, color: seriesColor(1) },
+  } satisfies ChartConfig;
   const twoLines = hasNonBranded(rows);
   const series: SeriesKey[] = twoLines ? ["share", "nonBranded"] : ["share"];
 
@@ -170,9 +175,9 @@ export function ShareOfVoiceChart({
     return (
       <ChartStat
         height={CHART_HEIGHT.tall}
-        label="Latest share of voice"
+        label={t("chartShareLatest")}
         value={latest.share === undefined ? "—" : formatShare(latest.share)}
-        note="A trend line needs a few more daily checks."
+        note={t("chartChecks")}
       />
     );
   }
@@ -183,11 +188,14 @@ export function ShareOfVoiceChart({
       config={shareConfig}
       className={`${CHART_HEIGHT.tall} w-full`}
       role="region"
-      aria-label="Share of voice over time"
+      aria-label={t("chartShareRegion")}
     >
       <LineChart accessibilityLayer data={rows} margin={CHART_MARGIN}>
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis {...TIME_AXIS_PROPS} />
+        <XAxis
+          {...TIME_AXIS_PROPS}
+          tickFormatter={(day: unknown) => formatDayMonth(String(day), locale)}
+        />
         <YAxis
           {...VALUE_AXIS_PROPS}
           domain={axis.domain}
@@ -207,7 +215,7 @@ export function ShareOfVoiceChart({
           }
         />
         <ChartLegend
-          content={<SeriesLegend labels={SERIES_LABELS} order={series} />}
+          content={<SeriesLegend labels={labels} order={series} />}
         />
         <Line
           {...LINE_PROPS}

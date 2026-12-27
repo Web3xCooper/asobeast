@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useDeferredValue, type ReactNode } from "react";
 import { useQueryState } from "nuqs";
 import { useKeywordScope } from "@/components/app-detail/use-market";
@@ -22,7 +23,7 @@ import { PeerComparisonChart } from "./PeerComparisonChart";
 import { RankBandsChart } from "./RankBandsChart";
 import { RatingTrendChart } from "./RatingTrendChart";
 import { Top10ViewSwitch } from "./Top10ViewSwitch";
-import { overviewTitle, useTop10View } from "./use-overview-view";
+import { useTop10View } from "./use-overview-view";
 import { ShareOfVoiceChart } from "./ShareOfVoiceChart";
 import { VisibilityAreaChart } from "./VisibilityAreaChart";
 import { VisibilityShare } from "./VisibilityShare";
@@ -60,16 +61,12 @@ const PEER_CHART: ChartView = {
   Chart: PeerComparisonChart,
 };
 
-function chartScope(
-  scoped: boolean,
-  market: string | undefined,
-  readsHome: boolean,
-): string {
-  if (!scoped || !market) return "";
-  return readsHome
-    ? ` · ${market.toUpperCase()}, home market`
-    : ` · ${market.toUpperCase()}`;
-}
+const chartTitleKey = {
+  visibility: "chartVisibility",
+  share: "chartShare",
+  top10: "chartBands",
+  rating: "chartRating",
+} as const;
 
 export function OverviewChart({
   id,
@@ -78,6 +75,7 @@ export function OverviewChart({
   id: string;
   view: VisibilityView;
 }) {
+  const t = useTranslations("appManagement.overview");
   const { country, home } = useKeywordScope(id);
   const [range, setRange] = useQueryState("range", visibilityRangeParser);
   const { comparable, top10View: requestedTop10View } = useTop10View(id);
@@ -88,9 +86,16 @@ export function OverviewChart({
   const { help, scoped, Chart } = peers
     ? PEER_CHART
     : OVERVIEW_CHARTS[shownView];
-  const title = overviewTitle(shownView, shownTop10View);
+  const title = t(peers ? "chartPeers" : chartTitleKey[shownView]);
   const readsHome = peers && !country;
-  const scope = chartScope(scoped, readsHome ? home : country, readsHome);
+  const market = readsHome ? home : country;
+  const heading =
+    scoped && market
+      ? t(readsHome ? "chartHomeScope" : "chartScoped", {
+          title,
+          market: market.toUpperCase(),
+        })
+      : title;
   const pending =
     shownView !== view ||
     shownRange !== range ||
@@ -103,7 +108,7 @@ export function OverviewChart({
     >
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-1 text-label font-medium text-muted-foreground">
-          <h2>{`${title}${scope}`}</h2>
+          <h2>{heading}</h2>
           {help}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -122,8 +127,8 @@ export function OverviewChart({
         </div>
       </div>
       <SectionBoundary
-        title="This chart could not be loaded"
-        subject={[title, scope, shownRange].join()}
+        title={t("chartFailed")}
+        subject={[heading, shownRange].join()}
         layout="embedded"
         className={CHART_ERROR_HEIGHT}
       >

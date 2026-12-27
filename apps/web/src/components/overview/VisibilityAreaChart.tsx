@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type { AppAnnotationItem } from "@asobeast/shared";
 import {
@@ -106,6 +107,7 @@ function VisibilityTooltip({
   missed: ReadonlySet<string>;
   partial: ReadonlySet<string>;
 }) {
+  const locale = useLocale();
   if (!active || label === undefined) return null;
 
   const day = String(label);
@@ -114,7 +116,7 @@ function VisibilityTooltip({
 
   return (
     <SeriesTooltip
-      title={formatDayMonth(day)}
+      title={formatDayMonth(day, locale)}
       items={[
         ...(row.visibility === null
           ? []
@@ -188,6 +190,8 @@ export function VisibilityAreaChart({
   id: string;
   range: VisibilityRange;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   const fadeId = useFadeId();
   const { country } = useKeywordScope(id);
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
@@ -232,8 +236,8 @@ export function VisibilityAreaChart({
     return (
       <ChartNotice
         height={CHART_HEIGHT.tall}
-        title="No visibility recorded yet"
-        body="The daily pipeline captures your first point within 24 hours."
+        title={t("chartVisibilityEmpty")}
+        body={t("chartVisibilityEmptyBody")}
       />
     );
   }
@@ -242,9 +246,9 @@ export function VisibilityAreaChart({
     return (
       <ChartStat
         height={CHART_HEIGHT.tall}
-        label="Latest visibility"
+        label={t("chartVisibilityLatest")}
         value={String(latest.visibility)}
-        note="A trend line needs a few more daily checks."
+        note={t("chartChecks")}
       />
     );
   }
@@ -255,7 +259,7 @@ export function VisibilityAreaChart({
         config={chartConfig}
         className={`${CHART_HEIGHT.tall} w-full`}
         role="region"
-        aria-label="Search visibility over time"
+        aria-label={t("chartVisibilityRegion")}
       >
         <ComposedChart
           accessibilityLayer
@@ -264,7 +268,12 @@ export function VisibilityAreaChart({
         >
           <SeriesFade id={fadeId} color="var(--color-visibility)" />
           <CartesianGrid {...GRID_PROPS} />
-          <XAxis {...TIME_AXIS_PROPS} />
+          <XAxis
+            {...TIME_AXIS_PROPS}
+            tickFormatter={(day: unknown) =>
+              formatDayMonth(String(day), locale)
+            }
+          />
           <YAxis {...VALUE_AXIS_PROPS} />
           {markLayer(marks, { line: true })}
           {annotated.map((annotation) => (
@@ -300,7 +309,10 @@ export function VisibilityAreaChart({
         </ComposedChart>
       </ChartContainer>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-label text-muted-foreground empty:hidden">
-        <ChartKey label="Chart lines" items={chartKey(days, compared, marks)} />
+        <ChartKey
+          label={t("peerChartLines")}
+          items={chartKey(days, compared, marks)}
+        />
         {ownPlotted.length > 0 ? (
           <Link
             href={`/apps/${id}/changes${country ? `?market=${country}` : ""}`}
