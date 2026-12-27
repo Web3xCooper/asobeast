@@ -1,4 +1,4 @@
-import { NextIntlClientProvider } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,7 +10,7 @@ import { phoneLine, TokensTable } from "./TokensTable";
 
 const renderEnglish = (children: ReactNode) =>
   renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={ENGLISH}>
       {children}
     </NextIntlClientProvider>,
   );
@@ -27,6 +27,13 @@ const TOKEN: ApiTokenItem = {
   createdAt: "2026-07-01T03:00:00.000Z",
 };
 
+const translate = createTranslator({
+  locale: "en",
+  messages: ENGLISH,
+  timeZone: "UTC",
+  namespace: "workspace.integrations",
+});
+
 describe("phoneLine", () => {
   it.each([
     [
@@ -42,12 +49,17 @@ describe("phoneLine", () => {
       "Expires Jul 11, 2026 · last used Jul 10, 2026 · created Jul 1, 2026",
     ],
   ])("words the token's days in %s", (zone, line) => {
-    expect(phoneLine(TOKEN, zone)).toBe(line);
+    expect(phoneLine(TOKEN, zone, "en", translate)).toBe(line);
   });
 
   it("says a token that never expires and was never used", () => {
     expect(
-      phoneLine({ ...TOKEN, expiresAt: null, lastUsedAt: null }, "UTC"),
+      phoneLine(
+        { ...TOKEN, expiresAt: null, lastUsedAt: null },
+        "UTC",
+        "en",
+        translate,
+      ),
     ).toBe("Never expires · never used · created Jul 1, 2026");
   });
 });

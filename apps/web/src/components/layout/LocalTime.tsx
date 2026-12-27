@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { NO_TIME } from "@/lib/format";
 import {
   momentLabels,
@@ -19,9 +20,16 @@ export function LocalTime({
 }) {
   const zone = useViewerZone();
   const clock = useClockFormat();
+  const locale = useLocale();
   const dash = <span className={className}>{NO_TIME}</span>;
   if (value === null) return dash;
-  const { shown, title, spoken } = momentLabels(value, zone, form, clock);
+  const { shown, title, spoken } = momentLabels(
+    value,
+    zone,
+    form,
+    clock,
+    locale,
+  );
   if (shown === NO_TIME) return dash;
   if (title === null) {
     return (

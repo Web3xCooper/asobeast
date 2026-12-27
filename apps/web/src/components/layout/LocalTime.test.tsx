@@ -1,4 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import type { MomentForm } from "@/lib/moment-phrase";
@@ -10,11 +12,14 @@ const render = (
   zone: string,
   value: string | null,
   form?: MomentForm,
+  locale = "en",
 ): string =>
   renderToStaticMarkup(
-    <ViewerZoneProvider clock="12h" zone={zone}>
-      <LocalTime value={value} form={form} />
-    </ViewerZoneProvider>,
+    <NextIntlClientProvider locale={locale} timeZone="UTC" messages={ENGLISH}>
+      <ViewerZoneProvider clock="12h" zone={zone}>
+        <LocalTime value={value} form={form} />
+      </ViewerZoneProvider>
+    </NextIntlClientProvider>,
   );
 
 describe("LocalTime", () => {
@@ -32,6 +37,13 @@ describe("LocalTime", () => {
   ])("keeps a single %s for a viewer in UTC", (form, shown) => {
     expect(render("UTC", T1, form)).toBe(
       `<time dateTime="${T1}"><span>${shown}</span></time>`,
+    );
+  });
+
+  it("uses the interface language for the date while keeping the clock", () => {
+    expect(render("UTC", T1, "date", "zh-CN")).toContain(">2026年7月11日<");
+    expect(render("UTC", T1, "moment", "zh-CN")).toContain(
+      "2026年7月11日，3:00 AM UTC",
     );
   });
 

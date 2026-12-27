@@ -243,7 +243,46 @@
     "playConnected": "Google Play Console connected",
     "appStoreConnected": "App Store Connect connected",
     "revokeTokenTitle": "Revoke this token?",
-    "revokeTokenDescription": "Anything using {name} will stop authenticating immediately. This cannot be undone."
+    "revokeTokenDescription": "Anything using {name} will stop authenticating immediately. This cannot be undone.",
+    "tokenCopied": "Token copied",
+    "copyFailed": "Copy failed — select the token above and copy it manually.",
+    "tokenShownOnce": "This is the only time the token is shown. Store it somewhere safe — you will not see it again.",
+    "newTokenAria": "New API token",
+    "done": "Done",
+    "createTokenFailed": "Could not create the token.",
+    "nameRequired": "Give the token a name.",
+    "newTokenDescription": "Use a token to authenticate scripts and the MCP server with a Bearer header. Limits are per workspace, so a second token adds no capacity.",
+    "name": "Name",
+    "namePlaceholder": "Local script",
+    "scopeHelp": "Read only is the safer default. Choose read and write for a script that changes data, or for an agent you allow to track keywords, manage competitors and update actions.",
+    "expiry": "Expiry",
+    "createToken": "Create token",
+    "tokensLoadFailed": "API tokens could not be loaded.",
+    "noTokens": "No tokens yet. Create one to authenticate scripts or the MCP server with a Bearer header.",
+    "never": "Never",
+    "created": "created",
+    "requests": "Requests",
+    "actions": "Actions",
+    "scopes": {
+      "read": "Read only",
+      "write": "Read and write"
+    },
+    "expiryChoices": {
+      "never": "Never expires",
+      "30": "30 days",
+      "90": "90 days",
+      "365": "365 days"
+    },
+    "tokenFooter": "{total, plural, one {{count} token · Limits are per workspace, so a second token adds no capacity.} other {{count} tokens · Limits are per workspace, so a second token adds no capacity.}}",
+    "tokenFooterExpired": "{total, plural, one {{count} token, {expired} expired · Limits are per workspace, so a second token adds no capacity.} other {{count} tokens, {expired} expired · Limits are per workspace, so a second token adds no capacity.}}",
+    "phone": {
+      "never_used": "Never expires · last used {used} · created {created}",
+      "never_unused": "Never expires · never used · created {created}",
+      "expired_used": "Expired {expires} · last used {used} · created {created}",
+      "expired_unused": "Expired {expires} · never used · created {created}",
+      "dated_used": "Expires {expires} · last used {used} · created {created}",
+      "dated_unused": "Expires {expires} · never used · created {created}"
+    }
   },
   "queue": {
     "loadingReviews": "Loading reviews",

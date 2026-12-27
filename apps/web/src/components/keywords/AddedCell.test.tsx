@@ -1,4 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { AddedCell } from "./AddedCell";
@@ -7,9 +9,11 @@ const TRACKED_AT = "2026-07-11T03:00:00.000Z";
 
 const added = (zone: string, trackedAt: string | null): string =>
   renderToStaticMarkup(
-    <ViewerZoneProvider clock="12h" zone={zone}>
-      <AddedCell trackedAt={trackedAt} />
-    </ViewerZoneProvider>,
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={ENGLISH}>
+      <ViewerZoneProvider clock="12h" zone={zone}>
+        <AddedCell trackedAt={trackedAt} />
+      </ViewerZoneProvider>
+    </NextIntlClientProvider>,
   );
 
 describe("AddedCell", () => {

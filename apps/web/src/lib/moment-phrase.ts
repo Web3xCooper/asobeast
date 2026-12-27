@@ -16,16 +16,6 @@ export interface MomentLabels {
   spoken: string | null;
 }
 
-const FORMATTERS: Record<
-  MomentForm,
-  (value: string, zone: string, clock: ClockFormat) => string
-> = {
-  moment: formatMoment,
-  date: formatMomentDate,
-  dayMonth: formatMomentDayMonth,
-  clock: formatMomentClock,
-};
-
 const SPEAKS_TITLE: ReadonlySet<MomentForm> = new Set(["moment", "clock"]);
 
 export function momentLabels(
@@ -33,10 +23,19 @@ export function momentLabels(
   zone: string,
   form: MomentForm,
   clock: ClockFormat,
+  locale?: string,
 ): MomentLabels {
-  const shown = FORMATTERS[form](value, zone, clock);
+  const shown =
+    form === "moment"
+      ? formatMoment(value, zone, clock, locale)
+      : form === "date"
+        ? formatMomentDate(value, zone, locale)
+        : form === "dayMonth"
+          ? formatMomentDayMonth(value, zone, locale)
+          : formatMomentClock(value, zone, clock);
   if (shown === NO_TIME) return { shown, title: null, spoken: null };
-  const local = form === "moment" ? shown : formatMoment(value, zone, clock);
+  const local =
+    form === "moment" ? shown : formatMoment(value, zone, clock, locale);
   const utcMoment = formatUtcDateTime(value, clock);
   const utc = local === utcMoment ? null : utcMoment;
   if (utc === null) {

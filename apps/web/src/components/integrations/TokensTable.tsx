@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ApiTokenItem } from "@asobeast/shared";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,25 +16,32 @@ import { LocalTime } from "@/components/layout/LocalTime";
 import { formatMomentDate, formatNumber } from "@/lib/format";
 import { useViewerZone } from "@/lib/use-viewer-zone";
 import { RevokeTokenButton } from "./RevokeTokenButton";
-import { SCOPE_LABELS } from "./token-scopes";
+type TokenTranslate = ReturnType<
+  typeof useTranslations<"workspace.integrations">
+>;
 
 const WIDE_ONLY = "hidden sm:table-cell";
 
-export function phoneLine(token: ApiTokenItem, zone: string): string {
+export function phoneLine(
+  token: ApiTokenItem,
+  zone: string,
+  locale: string,
+  translate: TokenTranslate,
+): string {
   const expiry =
-    token.expiresAt === null
-      ? "Never expires"
-      : `${token.expired ? "Expired" : "Expires"} ${formatMomentDate(token.expiresAt, zone)}`;
-  const used = token.lastUsedAt
-    ? `last used ${formatMomentDate(token.lastUsedAt, zone)}`
-    : "never used";
-  return `${expiry} · ${used} · created ${formatMomentDate(token.createdAt, zone)}`;
+    token.expiresAt === null ? "never" : token.expired ? "expired" : "dated";
+  const usage = token.lastUsedAt ? "used" : "unused";
+  return translate(`phone.${expiry}_${usage}`, {
+    expires: formatMomentDate(token.expiresAt, zone, locale),
+    used: formatMomentDate(token.lastUsedAt, zone, locale),
+    created: formatMomentDate(token.createdAt, zone, locale),
+  });
 }
 
 function Expiry({ token }: { token: ApiTokenItem }) {
   const translate = useTranslations("workspace.integrations");
   if (token.expiresAt === null) {
-    return <span className="text-muted-foreground">Never</span>;
+    return <span className="text-muted-foreground">{translate("never")}</span>;
   }
   return token.expired ? (
     <Badge variant="destructive">{translate("expired")}</Badge>
@@ -44,10 +51,11 @@ function Expiry({ token }: { token: ApiTokenItem }) {
 }
 
 function LastUsed({ token }: { token: ApiTokenItem }) {
+  const translate = useTranslations("workspace.integrations");
   return token.lastUsedAt ? (
     <LocalTime value={token.lastUsedAt} form="date" />
   ) : (
-    <span className="text-muted-foreground">Never</span>
+    <span className="text-muted-foreground">{translate("never")}</span>
   );
 }
 
@@ -59,6 +67,8 @@ function TokenRow({
   busiest: number;
 }) {
   const zone = useViewerZone();
+  const locale = useLocale();
+  const translate = useTranslations("workspace.integrations");
   const share = busiest === 0 ? 0 : (token.usageCount / busiest) * 100;
 
   return (
@@ -72,11 +82,11 @@ function TokenRow({
           {`${token.prefix}…`}
         </span>
         <span className="block text-caption text-faint-foreground sm:hidden">
-          {phoneLine(token, zone)}
+          {phoneLine(token, zone, locale, translate)}
         </span>
       </TableCell>
       <TableCell>
-        <span>{SCOPE_LABELS[token.scope]}</span>
+        <span>{translate(`scopes.${token.scope}`)}</span>
       </TableCell>
       <TableCell className={WIDE_ONLY}>
         <Expiry token={token} />
@@ -84,7 +94,7 @@ function TokenRow({
       <TableCell className={WIDE_ONLY}>
         <LastUsed token={token} />
         <span className="block text-caption text-faint-foreground">
-          <span>created </span>
+          <span>{translate("created")} </span>
           <LocalTime value={token.createdAt} form="date" />
         </span>
       </TableCell>
@@ -95,7 +105,9 @@ function TokenRow({
             className="absolute inset-y-0 right-0 rounded-sm bg-chart-tint"
             style={{ inlineSize: `${share}%` }}
           />
-          <span className="relative">{formatNumber(token.usageCount)}</span>
+          <span className="relative">
+            {formatNumber(token.usageCount, locale)}
+          </span>
         </span>
       </TableCell>
       <TableCell>
@@ -118,13 +130,15 @@ export function TokensTable({ tokens }: { tokens: ApiTokenItem[] }) {
       </TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
+          <TableHead>{translate("name")}</TableHead>
           <TableHead>{translate("scope")}</TableHead>
           <TableHead className={WIDE_ONLY}>{translate("expires")}</TableHead>
           <TableHead className={WIDE_ONLY}>{translate("lastUsed")}</TableHead>
-          <TableHead className="numeric text-right">Requests</TableHead>
+          <TableHead className="numeric text-right">
+            {translate("requests")}
+          </TableHead>
           <TableHead className="w-0">
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">{translate("actions")}</span>
           </TableHead>
         </TableRow>
       </TableHeader>

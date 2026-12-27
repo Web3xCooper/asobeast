@@ -1,13 +1,17 @@
+import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { StoreFieldNotice } from "./KeywordFieldEditor";
 
 const render = (at: string | null) =>
   renderToStaticMarkup(
-    <ViewerZoneProvider clock="12h" zone="America/Los_Angeles">
-      <StoreFieldNotice sync={{ at, version: null, error: null }} />
-    </ViewerZoneProvider>,
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={ENGLISH}>
+      <ViewerZoneProvider clock="12h" zone="America/Los_Angeles">
+        <StoreFieldNotice sync={{ at, version: null, error: null }} />
+      </ViewerZoneProvider>
+    </NextIntlClientProvider>,
   );
 
 describe("StoreFieldNotice", () => {

@@ -243,7 +243,46 @@
     "playConnected": "已连接 Google Play Console",
     "appStoreConnected": "已连接 App Store Connect",
     "revokeTokenTitle": "撤销此令牌？",
-    "revokeTokenDescription": "所有使用 {name} 的服务将立即无法通过身份验证。此操作无法撤销。"
+    "revokeTokenDescription": "所有使用 {name} 的服务将立即无法通过身份验证。此操作无法撤销。",
+    "tokenCopied": "令牌已复制",
+    "copyFailed": "复制失败，请选择上方令牌并手动复制。",
+    "tokenShownOnce": "这是唯一一次显示完整令牌。请妥善保存，之后将无法再次查看。",
+    "newTokenAria": "新 API 令牌",
+    "done": "完成",
+    "createTokenFailed": "无法创建令牌。",
+    "nameRequired": "请为令牌填写名称。",
+    "newTokenDescription": "使用令牌通过 Bearer 请求头向脚本和 MCP 服务器验证身份。额度按工作区计算，新增令牌不会增加容量。",
+    "name": "名称",
+    "namePlaceholder": "本地脚本",
+    "scopeHelp": "只读是更安全的默认选择。如果脚本会修改数据，或者你允许代理跟踪关键词、管理竞品和更新待办，请选择读写权限。",
+    "expiry": "有效期",
+    "createToken": "创建令牌",
+    "tokensLoadFailed": "无法加载 API 令牌。",
+    "noTokens": "暂无令牌。创建令牌后，即可通过 Bearer 请求头为脚本或 MCP 服务器验证身份。",
+    "never": "从未",
+    "created": "创建于",
+    "requests": "请求数",
+    "actions": "操作",
+    "scopes": {
+      "read": "只读",
+      "write": "读写"
+    },
+    "expiryChoices": {
+      "never": "永不过期",
+      "30": "30 天",
+      "90": "90 天",
+      "365": "365 天"
+    },
+    "tokenFooter": "{total, plural, other {{count} 个令牌 · 额度按工作区计算，新增令牌不会增加容量。}}",
+    "tokenFooterExpired": "{total, plural, other {{count} 个令牌，其中 {expired} 个已过期 · 额度按工作区计算，新增令牌不会增加容量。}}",
+    "phone": {
+      "never_used": "永不过期 · 上次使用 {used} · 创建于 {created}",
+      "never_unused": "永不过期 · 从未使用 · 创建于 {created}",
+      "expired_used": "已于 {expires} 过期 · 上次使用 {used} · 创建于 {created}",
+      "expired_unused": "已于 {expires} 过期 · 从未使用 · 创建于 {created}",
+      "dated_used": "{expires} 到期 · 上次使用 {used} · 创建于 {created}",
+      "dated_unused": "{expires} 到期 · 从未使用 · 创建于 {created}"
+    }
   },
   "queue": {
     "loadingReviews": "正在加载评论",

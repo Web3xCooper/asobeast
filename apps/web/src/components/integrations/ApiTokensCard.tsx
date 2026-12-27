@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -40,7 +40,7 @@ import {
 } from "@/components/ui/select";
 import { ApiError, createApiToken } from "@/lib/api";
 import { armFocusHandoff, useFocusClaim } from "@/lib/focus-handoff";
-import { pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { apiTokensOptions, invalidateApiTokenMutation } from "@/lib/queries";
 import { useAuth } from "@/components/auth/use-auth";
 import {
@@ -49,17 +49,11 @@ import {
 } from "@/components/layout/InlineQueryError";
 import { useSingleFlight } from "@/lib/single-flight";
 import { PanelBody, SettingsPanel } from "@/components/settings/SettingsPanel";
-import { SCOPE_LABELS } from "./token-scopes";
 import { TokensTable } from "./TokensTable";
 
 const NEVER_EXPIRES = "never";
 
-const EXPIRY_CHOICES = [
-  { value: NEVER_EXPIRES, label: "Never expires" },
-  { value: "30", label: "30 days" },
-  { value: "90", label: "90 days" },
-  { value: "365", label: "365 days" },
-];
+const EXPIRY_CHOICES = [NEVER_EXPIRES, "30", "90", "365"] as const;
 
 const TOKEN_DONE_FOCUS_KEY = "api-token-done";
 
@@ -81,9 +75,9 @@ function TokenSecret({
       }
       await navigator.clipboard.writeText(created.token);
       setCopied(true);
-      toast.success("Token copied");
+      toast.success(translate("tokenCopied"));
     } catch {
-      toast.error("Copy failed — select the token above and copy it manually.");
+      toast.error(translate("copyFailed"));
     }
   }
 
@@ -91,17 +85,14 @@ function TokenSecret({
     <>
       <DialogHeader>
         <DialogTitle>{translate("copyYourToken")}</DialogTitle>
-        <DialogDescription>
-          This is the only time the token is shown. Store it somewhere safe —
-          you will not see it again.
-        </DialogDescription>
+        <DialogDescription>{translate("tokenShownOnce")}</DialogDescription>
       </DialogHeader>
       <DialogBody>
         <div className="flex items-center gap-2">
           <Input
             readOnly
             value={created.token}
-            aria-label="New api token"
+            aria-label={translate("newTokenAria")}
             className="font-mono md:text-caption"
           />
           <Button
@@ -117,7 +108,7 @@ function TokenSecret({
       </DialogBody>
       <DialogFooter>
         <Button ref={claimFocus} type="button" onClick={onDone}>
-          Done
+          {translate("done")}
         </Button>
       </DialogFooter>
     </>
@@ -147,7 +138,7 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
       setError(
         err instanceof ApiError
           ? err.envelope.message
-          : "Could not create the token.",
+          : translate("createTokenFailed"),
       );
     },
   });
@@ -157,7 +148,7 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
     event.preventDefault();
     setError(null);
     if (name.trim() === "") {
-      setError("Give the token a name.");
+      setError(translate("nameRequired"));
       return;
     }
     armFocusHandoff(TOKEN_DONE_FOCUS_KEY);
@@ -169,18 +160,17 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
       <DialogHeader>
         <DialogTitle>{translate("newAPIToken")}</DialogTitle>
         <DialogDescription>
-          Use a token to authenticate scripts and the MCP server with a Bearer
-          header. Limits are per workspace, so a second token adds no capacity.
+          {translate("newTokenDescription")}
         </DialogDescription>
       </DialogHeader>
       <DialogBody>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="token-name">Name</Label>
+          <Label htmlFor="token-name">{translate("name")}</Label>
           <Input
             id="token-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Local script"
+            placeholder={translate("namePlaceholder")}
             aria-invalid={error !== null}
           />
         </div>
@@ -196,27 +186,25 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
             <SelectContent>
               {API_TOKEN_SCOPES.map((option) => (
                 <SelectItem key={option} value={option}>
-                  {SCOPE_LABELS[option]}
+                  {translate(`scopes.${option}`)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <p className="text-caption text-muted-foreground">
-            Read only is the safer default. Choose read and write for a script
-            that changes data, or for an agent you allow to track keywords,
-            manage competitors and update actions.
+            {translate("scopeHelp")}
           </p>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="token-expiry">Expiry</Label>
+          <Label htmlFor="token-expiry">{translate("expiry")}</Label>
           <Select value={expiry} onValueChange={setExpiry}>
             <SelectTrigger id="token-expiry">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {EXPIRY_CHOICES.map((choice) => (
-                <SelectItem key={choice.value} value={choice.value}>
-                  {choice.label}
+                <SelectItem key={choice} value={choice}>
+                  {translate(`expiryChoices.${choice}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -227,7 +215,7 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
       <DialogFooter>
         <Button type="submit" aria-disabled={mutation.isPending || undefined}>
           {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-          Create token
+          {translate("createToken")}
         </Button>
       </DialogFooter>
     </form>
@@ -258,20 +246,12 @@ function CreateTokenDialog() {
   );
 }
 
-function tokensNote(tokens: ApiTokenItem[]): string {
-  const expired = tokens.filter((token) => token.expired).length;
-  const count = pluralize(tokens.length, "token");
-  return `${expired > 0 ? `${count}, ${expired} expired` : count} · Limits are per workspace, so a second token adds no capacity.`;
-}
-
 function TokensBody({ read }: { read: UseQueryResult<ApiTokenItem[]> }) {
+  const translate = useTranslations("workspace.integrations");
   if (failedRead(read)) {
     return (
       <PanelBody>
-        <InlineQueryError
-          message="API tokens could not be loaded."
-          read={read}
-        />
+        <InlineQueryError message={translate("tokensLoadFailed")} read={read} />
       </PanelBody>
     );
   }
@@ -279,8 +259,7 @@ function TokensBody({ read }: { read: UseQueryResult<ApiTokenItem[]> }) {
   if (read.data.length === 0) {
     return (
       <p className="mx-auto max-w-prose px-(--card-spacing) py-8 text-center text-body text-muted-foreground">
-        No tokens yet. Create one to authenticate scripts or the MCP server with
-        a Bearer header.
+        {translate("noTokens")}
       </p>
     );
   }
@@ -289,6 +268,7 @@ function TokensBody({ read }: { read: UseQueryResult<ApiTokenItem[]> }) {
 
 export function ApiTokensCard() {
   const translate = useTranslations("workspace.integrations");
+  const locale = useLocale();
   const { status, isLoading } = useAuth();
   const authenticated = Boolean(status?.authenticated);
   const read = useQuery({ ...apiTokensOptions, enabled: authenticated });
@@ -296,12 +276,24 @@ export function ApiTokensCard() {
   if (isLoading || !status?.authenticated) return null;
 
   const tokens = read.data ?? [];
+  const expired = tokens.filter((token) => token.expired).length;
+  const count = formatNumber(tokens.length, locale);
 
   return (
     <SettingsPanel
       title={translate("apiTokens")}
       action={<CreateTokenDialog />}
-      footer={tokens.length > 0 ? <p>{tokensNote(tokens)}</p> : null}
+      footer={
+        tokens.length > 0 ? (
+          <p>
+            {translate(expired > 0 ? "tokenFooterExpired" : "tokenFooter", {
+              total: tokens.length,
+              count,
+              expired: formatNumber(expired, locale),
+            })}
+          </p>
+        ) : null
+      }
     >
       <TokensBody read={read} />
     </SettingsPanel>

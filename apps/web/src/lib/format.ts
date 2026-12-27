@@ -258,11 +258,14 @@ function formatUtcDay(
   return day ? formatter.format(day) : NO_TIME;
 }
 
-function formatChineseDay(value: string | null, includeYear: boolean): string {
-  const day = dayOf(value);
-  if (!day) return NO_TIME;
+function chineseWallDay(day: Date, includeYear: boolean): string {
   const monthAndDay = `${day.getUTCMonth() + 1}月${day.getUTCDate()}日`;
   return includeYear ? `${day.getUTCFullYear()}年${monthAndDay}` : monthAndDay;
+}
+
+function formatChineseDay(value: string | null, includeYear: boolean): string {
+  const day = dayOf(value);
+  return day ? chineseWallDay(day, includeYear) : NO_TIME;
 }
 
 export function formatDay(day: string | null, locale?: string): string {
@@ -345,30 +348,44 @@ export function formatZoneOffset(zone: string, at: Date): string {
   return Number.isFinite(offset) ? offsetLabel(Math.round(offset)) : "";
 }
 
+function momentDayFormatter(locale: string | undefined, includeYear: boolean) {
+  return locale === SIMPLIFIED_CHINESE_LOCALE
+    ? (wall: Date) => chineseWallDay(wall, includeYear)
+    : (wall: Date) =>
+        includeYear
+          ? dateFormatter.format(wall)
+          : dayMonthFormatter.format(wall);
+}
+
 export function formatMoment(
   value: string,
   zone: string,
   clock: ClockFormat,
+  locale?: string,
 ): string {
+  const day = momentDayFormatter(locale, true);
   return formatMomentWith(
     value,
     zone,
     (wall, offset) =>
-      `${dateFormatter.format(wall)}, ${formatClock(wall, clock)} ${offsetLabel(offset)}`,
+      `${day(wall)}${locale === SIMPLIFIED_CHINESE_LOCALE ? "，" : ", "}${formatClock(wall, clock)} ${offsetLabel(offset)}`,
   );
 }
 
 export function formatMomentDate(
   value: string | Date | null,
   zone: string,
+  locale?: string,
 ): string {
-  return formatMomentWith(value, zone, (wall) => dateFormatter.format(wall));
+  return formatMomentWith(value, zone, momentDayFormatter(locale, true));
 }
 
-export function formatMomentDayMonth(value: string, zone: string): string {
-  return formatMomentWith(value, zone, (wall) =>
-    dayMonthFormatter.format(wall),
-  );
+export function formatMomentDayMonth(
+  value: string,
+  zone: string,
+  locale?: string,
+): string {
+  return formatMomentWith(value, zone, momentDayFormatter(locale, false));
 }
 
 export function formatMomentClock(
