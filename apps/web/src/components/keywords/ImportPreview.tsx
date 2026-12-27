@@ -87,7 +87,7 @@ export function ImportPreview({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <FacetFilter
-          title="Status"
+          title={translate("importStatus")}
           options={STATUS_OPTIONS}
           selected={statuses}
           counts={counts}
@@ -96,7 +96,7 @@ export function ImportPreview({
         <RowCount shown={rows.length} total={data.length} noun="row" />
       </div>
       <Table
-        scrollLabel="Rows of the file"
+        scrollLabel={translate("importFileRows")}
         containerClassName="max-h-72 overflow-y-auto rounded-lg border bg-card"
       >
         <TableCaption className="sr-only">
@@ -121,7 +121,7 @@ export function ImportPreview({
             <TableRow>
               <TableCell colSpan={columns.length}>
                 <FilteredEmpty
-                  title="No rows match this status"
+                  title={translate("importNoStatusRows")}
                   onClear={() => setStatuses([])}
                 />
               </TableCell>

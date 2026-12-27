@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useMemo, useRef, useState, type RefObject } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { OnChangeFn, RowSelectionState } from "@tanstack/react-table";
@@ -73,6 +74,7 @@ function DiscoveredList({
   market,
   heading,
 }: DiscoveredProps & { heading: RefObject<HTMLHeadingElement | null> }) {
+  const t = useTranslations("keywords");
   const { data: list, dataUpdatedAt } = useSuspenseQuery(
     keywordDiscoveriesOptions(id, market),
   );
@@ -110,7 +112,7 @@ function DiscoveredList({
           onTrackSelected={(button) => handOffFocus(heading.current, button)}
         />
         {empty.kind === "never_run" ? (
-          <EmptyState title="No discoveries yet" body={empty.body} />
+          <EmptyState title={t("noDiscoveries")} body={empty.body} />
         ) : null}
         {empty.kind === "nothing_here" ? (
           <EmptyState

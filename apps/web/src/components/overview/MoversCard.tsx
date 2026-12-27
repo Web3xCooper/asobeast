@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { formatRankPosition } from "@asobeast/shared";
 import type { KeywordMover, RankingPoint } from "@asobeast/shared";
@@ -22,12 +23,13 @@ const MOVER_DAYS = 7;
 const TRAIL_RANGE = "30d";
 
 function PositionTrend({ points }: { points: readonly RankingPoint[] }) {
+  const t = useTranslations("appManagement.overview");
   const latest = points.at(-1);
   if (!latest || points.length < 2) return null;
   return (
     <TrendLine
       values={positionTrail(points)}
-      label={`position, last ${presetDays(TRAIL_RANGE)} days`}
+      label={t("moversPosition", { days: String(presetDays(TRAIL_RANGE)) })}
       now={formatRankPosition(
         latest.position,
         latest.depth,
@@ -50,6 +52,7 @@ function useMoverTrails(id: string, movers: readonly KeywordMover[]) {
 }
 
 export function MoversCard({ id }: { id: string }) {
+  const t = useTranslations("appManagement.overview");
   const { country } = useKeywordScope(id);
   const { data: summary } = useSuspenseQuery(appSummaryOptions(id, country));
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
@@ -63,9 +66,9 @@ export function MoversCard({ id }: { id: string }) {
       quiet={
         up.length + down.length > 0
           ? null
-          : `No keyword moved in the last ${MOVER_DAYS} days.`
+          : t("moversQuiet", { days: String(MOVER_DAYS) })
       }
-      changeHeading={`${MOVER_DAYS}d change`}
+      changeHeading={t("moversChange", { days: String(MOVER_DAYS) })}
       hrefOf={(mover) => `/apps/${id}/rankings?keywords=${mover.keywordId}`}
       lead={(mover) => (
         <>

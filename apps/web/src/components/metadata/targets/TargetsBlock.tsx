@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useId, useRef, useState } from "react";
 import type {
   AppStoreLocalization,
@@ -91,6 +93,7 @@ function holdsOpen(targets: TargetEdits): boolean {
 }
 
 function EditTargetsButton({ onOpen }: { onOpen: () => void }) {
+  const t = useTranslations("metadata");
   const claim = useFocusClaim(EDIT_FOCUS);
   return (
     <Button
@@ -102,7 +105,7 @@ function EditTargetsButton({ onOpen }: { onOpen: () => void }) {
         onOpen();
       }}
     >
-      <span>Edit targets</span>
+      <span>{t("targetsEdit")}</span>
     </Button>
   );
 }

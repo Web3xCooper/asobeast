@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import { useId } from "react";
 import type {
   CoveragePreviewOverflow,
@@ -16,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
-import { formatCountry, formatList, formatNumber } from "@/lib/format";
+import { formatCountryForLocale, formatList, formatNumber } from "@/lib/format";
 import { marketNote, previewGroups, wasteReason } from "@/lib/listing-draft";
 import { METADATA_FIELD_LABELS } from "@/lib/metadata-display";
 import { coverageVerdict } from "./coverage-verdict";
@@ -30,10 +32,11 @@ import type { CoveragePreview } from "./use-coverage-preview";
 const MISSING_SHOWN = 8;
 
 function CoverageTip() {
+  const t = useTranslations("metadata");
   return (
     <InfoTip
-      label="About draft coverage"
-      title="How a draft is judged"
+      label={t("draftPanelHelp")}
+      title={t("draftPanelJudged")}
       summary="Each tracked keyword is judged against the draft with the same rules as Keyword coverage, so a draft that ships reads the same in the table on the next capture."
     >
       <a
@@ -49,12 +52,13 @@ function CoverageTip() {
 }
 
 function WastedWords({ result }: { result: CoveragePreviewResult }) {
+  const t = useTranslations("metadata");
   const headingId = useId();
   if (result.wastedWords.length === 0) return null;
   return (
     <div className="flex flex-col gap-1 border-t border-border-subtle px-2 pt-3">
       <h3 id={headingId} className={LIST_HEAD}>
-        <span className="text-foreground">Wasted words</span>
+        <span className="text-foreground">{t("draftPanelWasted")}</span>
       </h3>
       <ul aria-labelledby={headingId} className="flex list-none flex-col p-0">
         {result.wastedWords.map((wasted) => (
@@ -89,6 +93,7 @@ function VerdictLine({ result }: { result: CoveragePreviewResult }) {
 }
 
 function PreviewBody({ result }: { result: CoveragePreviewResult }) {
+  const t = useTranslations("metadata");
   const { groups, showCountry } = previewGroups(result);
   const note = marketNote(result);
   return (
@@ -106,21 +111,21 @@ function PreviewBody({ result }: { result: CoveragePreviewResult }) {
         <p className="px-2 text-dense text-muted-foreground">{note}</p>
       ) : null}
       <DraftKeywordList
-        title="No longer covered"
+        title={t("draftPanelLost")}
         rows={groups.lost}
         shown={Infinity}
         showCountry={showCountry}
         tone="down"
       />
       <DraftKeywordList
-        title="Newly covered"
+        title={t("draftPanelGained")}
         rows={groups.gained}
         shown={Infinity}
         showCountry={showCountry}
         tone="up"
       />
       <DraftKeywordList
-        title="Still not covered"
+        title={t("draftPanelUncovered")}
         rows={groups.missing}
         shown={MISSING_SHOWN}
         showCountry={showCountry}
@@ -132,7 +137,7 @@ function PreviewBody({ result }: { result: CoveragePreviewResult }) {
         showCountry={showCountry}
       />
       <DraftKeywordList
-        title="Still covered"
+        title={t("draftPanelRetained")}
         rows={groups.kept}
         shown={0}
         showCountry={showCountry}
@@ -158,36 +163,41 @@ function PanelState({
   preview: CoveragePreview;
   result: CoveragePreviewResult | undefined;
 }) {
+  const t = useTranslations("metadata");
   if (!preview.requested) {
-    return <Note>Change a field to see what it would cover.</Note>;
+    return <Note>{t("draftPanelChange")}</Note>;
   }
   if (preview.overflow) return <Note>{overflowNote(preview.overflow)}</Note>;
   if (result) return <PreviewBody result={result} />;
   if (preview.query.isError) {
     return (
       <div className="px-2">
-        <InlineQueryError
-          message="Could not load what this draft covers."
-          read={preview.query}
-        />
+        <InlineQueryError message={t("draftPanelError")} read={preview.query} />
       </div>
     );
   }
-  return <Note>Reading what this draft covers…</Note>;
-}
-
-function judgedIn(result: CoveragePreviewResult | undefined): string | null {
-  if (!result || result.markets.length === 0) return null;
-  return `Judged against the keywords you track in ${formatList(result.markets.map(formatCountry))}. Screenshot captions are not counted.`;
+  return <Note>{t("draftPanelReading")}</Note>;
 }
 
 export function DraftCoveragePanel({ preview }: { preview: CoveragePreview }) {
+  const t = useTranslations("metadata");
   const headingId = useId();
   const { query, requested, settling } = preview;
   const result =
     requested && !preview.overflow && !query.isError ? query.data : undefined;
   const busy = requested && (settling || query.isFetching);
-  const footer = judgedIn(result);
+  const locale = useLocale();
+  const footer =
+    result && result.markets.length > 0
+      ? t("draftPanelMarkets", {
+          markets: formatList(
+            result.markets.map((market) =>
+              formatCountryForLocale(market, locale),
+            ),
+            locale,
+          ),
+        })
+      : null;
 
   return (
     <section
@@ -199,7 +209,7 @@ export function DraftCoveragePanel({ preview }: { preview: CoveragePreview }) {
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Draft coverage</h2>
+            <h2 id={headingId}>{t("draftPanelTitle")}</h2>
           </CardTitle>
           <CardAction>
             <CoverageTip />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Store } from "@asobeast/shared";
 import { CountrySelect } from "@/components/CountrySelect";
 import { Label } from "@/components/ui/label";
@@ -20,17 +20,14 @@ import type {
 import { ALL_APPS, type FileScope } from "@/lib/csv-import/scope";
 import { formatNumber } from "@/lib/format";
 
-const FIELD_LABELS: Record<ImportField, string> = {
-  keyword: "Keyword",
-  country: "Country",
-  tags: "Tags",
-  note: "Note",
-};
+const FIELD_LABELS = {
+  keyword: "importColumnKeyword",
+  country: "importColumnCountry",
+  tags: "importColumnTags",
+  note: "importColumnNote",
+} as const satisfies Record<ImportField, string>;
 
 const NONE = "none";
-
-const rowCount = (rows: number): string =>
-  `${formatNumber(rows)} row${rows === 1 ? "" : "s"}`;
 
 export function ImportMapping({
   store,
@@ -51,6 +48,7 @@ export function ImportMapping({
   onViewChange: (view: FileView) => void;
   disabled: boolean;
 }) {
+  const locale = useLocale();
   const translate = useTranslations("keywords");
   const pick = (field: ImportField, value: string) =>
     onViewChange({
@@ -66,14 +64,18 @@ export function ImportMapping({
       disabled={disabled}
       className="flex flex-col gap-3 rounded-lg border p-3"
     >
-      <legend className="px-1 text-body font-medium">Columns</legend>
+      <legend className="px-1 text-body font-medium">
+        {translate("importColumns")}
+      </legend>
       <div className="flex items-center gap-2">
         <Switch
           id="keyword-import-header"
           checked={view.hasHeader}
           onCheckedChange={(hasHeader) => onViewChange({ ...view, hasHeader })}
         />
-        <Label htmlFor="keyword-import-header">First row is a header</Label>
+        <Label htmlFor="keyword-import-header">
+          {translate("importHeader")}
+        </Label>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {IMPORT_FIELDS.map((field) => {
@@ -81,20 +83,24 @@ export function ImportMapping({
           const id = `keyword-import-column-${field}`;
           return (
             <div key={field} className="flex flex-col gap-1.5">
-              <Label htmlFor={id}>{FIELD_LABELS[field]}</Label>
+              <Label htmlFor={id}>{translate(FIELD_LABELS[field])}</Label>
               <Select
                 value={value === null ? NONE : String(value)}
                 onValueChange={(next) => pick(field, next)}
               >
                 <SelectTrigger
                   id={id}
-                  aria-label={`${FIELD_LABELS[field]} column`}
+                  aria-label={translate("importColumnLabel", {
+                    field: translate(FIELD_LABELS[field]),
+                  })}
                 >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {field === "keyword" ? null : (
-                    <SelectItem value={NONE}>Not in the file</SelectItem>
+                    <SelectItem value={NONE}>
+                      {translate("importNoColumn")}
+                    </SelectItem>
                   )}
                   {options.map((option) => (
                     <SelectItem key={option.index} value={String(option.index)}>
@@ -119,15 +125,22 @@ export function ImportMapping({
               id="keyword-import-app"
               aria-label={translate("appToImport")}
             >
-              <SelectValue placeholder="Choose an app" />
+              <SelectValue placeholder={translate("importChooseApp")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_APPS}>
-                {`All apps (${rowCount(scope.rows)})`}
+                {translate("importAllAppRows", {
+                  count: scope.rows,
+                  value: formatNumber(scope.rows, locale),
+                })}
               </SelectItem>
               {scope.apps.map((app) => (
                 <SelectItem key={app.value} value={app.value}>
-                  {`${app.label} (${rowCount(app.rows)})`}
+                  {translate("importAppRows", {
+                    app: app.label,
+                    count: app.rows,
+                    value: formatNumber(app.rows, locale),
+                  })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -143,7 +156,7 @@ export function ImportMapping({
           store={store}
           value={market}
           onChange={onMarketChange}
-          ariaLabel="Market for rows without a country"
+          ariaLabel={translate("importFallbackMarket")}
         />
       </div>
     </fieldset>

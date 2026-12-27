@@ -50,10 +50,11 @@ function volatilityBand(value: number): { label: string; text: string } {
 }
 
 export function CheckingMark() {
+  const t = useTranslations("keywords");
   return (
     <span className="inline-flex items-center gap-1.5 text-muted-foreground">
       <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
-      <span>Checking…</span>
+      <span>{t("checkingMark")}</span>
     </span>
   );
 }
@@ -336,6 +337,7 @@ function KeywordName({
 }
 
 export function KeywordCell({ keyword }: { keyword: TrackedKeywordItem }) {
+  const t = useTranslations("keywords");
   const marks = useContext(ListingMarksContext);
   const onChart = useContext(ChartedKeywordsContext).has(keyword.keywordId);
   return (
@@ -360,7 +362,7 @@ export function KeywordCell({ keyword }: { keyword: TrackedKeywordItem }) {
       {keyword.note ? <NoteButton note={keyword.note} /> : null}
       {!keyword.active ? (
         <Badge variant="secondary" className="shrink-0">
-          Paused
+          {t("pausedMark")}
         </Badge>
       ) : null}
     </span>
