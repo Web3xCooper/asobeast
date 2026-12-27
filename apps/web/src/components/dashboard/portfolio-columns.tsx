@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import type {
   PortfolioApp,
@@ -22,12 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { TrendChip } from "@/components/ui/delta-chip";
 import { GradedNumber } from "@/components/ui/graded";
 import { Separated } from "@/components/ui/separated";
-import {
-  formatNumber,
-  formatRating,
-  pluralize,
-  storeLabel,
-} from "@/lib/format";
+import { formatNumber, formatRating, storeLabel } from "@/lib/format";
 import { grade } from "@/lib/grade";
 import { nullsLast } from "@/lib/table/sorting";
 import { MovementValue } from "./MovementValue";
@@ -41,8 +37,6 @@ export interface PortfolioTableRow {
   days: number;
 }
 
-const rangeUnit = (days: number): string => `${days}d`;
-
 function VisibilityTrend({
   points,
   days,
@@ -50,23 +44,36 @@ function VisibilityTrend({
   points: PortfolioAppHistory["points"];
   days: number;
 }) {
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const values = points.map((point) => point.visibility);
   return (
     <TrendLine
       values={values}
-      label={`visibility, last ${days} days`}
+      label={t("visibilityDays", { days: formatNumber(days, locale) })}
       now={String(Math.round(values.at(-1) ?? 0))}
     />
   );
 }
 
-function RangeLabel({ prefix }: { prefix: string }) {
+function RangeLabel({
+  message,
+}: {
+  message: "trendDays" | "movedDays" | "daysShort";
+}) {
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const { days } = useDashboardRange();
-  return <span>{`${prefix}${rangeUnit(days)}`}</span>;
+  return <span>{t(message, { days: formatNumber(days, locale) })}</span>;
 }
 
 function ChangeHeader({ column }: { column: SortableColumn }) {
-  return <SortableHeader column={column} label={<RangeLabel prefix="" />} />;
+  return (
+    <SortableHeader
+      column={column}
+      label={<RangeLabel message="daysShort" />}
+    />
+  );
 }
 
 const columnHelper = createColumnHelper<DataTableFeatures, PortfolioTableRow>();
@@ -83,12 +90,21 @@ const captured = (row: PortfolioTableRow): PortfolioAppInsight | undefined =>
   row.app.lastCapturedAt === null ? undefined : row.insight;
 
 function AppCell({ app }: { app: PortfolioApp }) {
-  const name = app.name ?? "Untitled app";
-  const setup = setupChipText(app.setup);
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  const name = app.name ?? t("untitledApp");
+  const setup = setupChipText(app.setup, (done, total) =>
+    t("setupProgress", {
+      done: formatNumber(done, locale),
+      total: formatNumber(total, locale),
+    }),
+  );
   const meta = [
     storeLabel(app.store),
     app.country.toUpperCase(),
-    pluralize(app.trackedKeywords, "keyword"),
+    t(app.trackedKeywords === 1 ? "keywordCountOne" : "keywordCountOther", {
+      count: formatNumber(app.trackedKeywords, locale),
+    }),
     app.groupName,
   ].filter((part) => part !== null);
   return (
@@ -115,205 +131,219 @@ function AppCell({ app }: { app: PortfolioApp }) {
   );
 }
 
-export const portfolioColumns = columnHelper.columns([
-  columnHelper.accessor((row) => row.app.name ?? "", {
-    id: "name",
-    sortFn: "text",
-    sortDescFirst: false,
-    enableHiding: false,
-    header: ({ column }) => <SortableHeader column={column} label="App" />,
-    cell: ({ row }) => <AppCell app={row.original.app} />,
-  }),
-  columnHelper.display({
-    id: "trend",
-    meta: { label: "Trend", wideOnly: true },
-    header: () => <RangeLabel prefix="Trend " />,
-    cell: ({ row }) =>
-      row.original.range === undefined ? (
-        EMPTY
-      ) : (
-        <VisibilityTrend
-          points={row.original.range.points}
-          days={row.original.days}
-        />
+export const portfolioColumns = (
+  t: ReturnType<typeof useTranslations<"dashboard.portfolio">>,
+  locale: string,
+) =>
+  columnHelper.columns([
+    columnHelper.accessor((row) => row.app.name ?? "", {
+      id: "name",
+      sortFn: "text",
+      sortDescFirst: false,
+      enableHiding: false,
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("subjectApp")} />
       ),
-  }),
-  columnHelper.accessor((row) => row.app.visibility.current, {
-    id: "visibility",
-    ...NUMBER_SORT,
-    meta: { label: "Visibility", phone: true, numeric: true },
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Visibility" />
-    ),
-    cell: ({ row }) =>
-      row.original.app.lastCapturedAt === null ? (
-        EMPTY
-      ) : (
-        <span className="numeric font-medium">
-          {Math.round(row.original.app.visibility.current)}
-        </span>
-      ),
-  }),
-  columnHelper.accessor(
-    (row) => nullsLast(row.range?.change.visibilityDelta ?? null),
-    {
-      id: "change",
-      ...NUMBER_SORT,
-      meta: { label: "Change", phone: true, numeric: true },
-      header: ({ column }) => <ChangeHeader column={column} />,
+      cell: ({ row }) => <AppCell app={row.original.app} />,
+    }),
+    columnHelper.display({
+      id: "trend",
+      meta: { label: t("tableTrend"), wideOnly: true },
+      header: () => <RangeLabel message="trendDays" />,
       cell: ({ row }) =>
         row.original.range === undefined ? (
           EMPTY
         ) : (
-          <TrendChip
-            label={rangeUnit(row.original.days)}
-            value={row.original.range.change.visibilityDelta}
-            form="pill"
-            labelled={false}
+          <VisibilityTrend
+            points={row.original.range.points}
+            days={row.original.days}
           />
         ),
-    },
-  ),
-  columnHelper.accessor(
-    (row) => nullsLast(captured(row)?.rankDistribution.top10 ?? null),
-    {
-      id: "top10",
+    }),
+    columnHelper.accessor((row) => row.app.visibility.current, {
+      id: "visibility",
       ...NUMBER_SORT,
-      meta: { label: "In top 10", numeric: true },
+      meta: { label: t("visibility"), phone: true, numeric: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="In top 10" />
+        <SortableHeader column={column} label={t("visibility")} />
       ),
-      cell: ({ row }) => {
-        const insight = captured(row.original);
-        return insight ? (
-          <span className="inline-flex items-center justify-end gap-2.5">
-            <span className="numeric">
-              {formatNumber(insight.rankDistribution.top10)}
-            </span>
-            <span className="w-14 @max-5xl/dashboard:hidden">
-              <RankBandBar distribution={insight.rankDistribution} />
-            </span>
-          </span>
-        ) : (
+      cell: ({ row }) =>
+        row.original.app.lastCapturedAt === null ? (
           EMPTY
-        );
+        ) : (
+          <span className="numeric font-medium">
+            {Math.round(row.original.app.visibility.current)}
+          </span>
+        ),
+    }),
+    columnHelper.accessor(
+      (row) => nullsLast(row.range?.change.visibilityDelta ?? null),
+      {
+        id: "change",
+        ...NUMBER_SORT,
+        meta: { label: t("tableChange"), phone: true, numeric: true },
+        header: ({ column }) => <ChangeHeader column={column} />,
+        cell: ({ row }) =>
+          row.original.range === undefined ? (
+            EMPTY
+          ) : (
+            <TrendChip
+              label={t("daysShort", {
+                days: formatNumber(row.original.days, locale),
+              })}
+              value={row.original.range.change.visibilityDelta}
+              form="pill"
+              labelled={false}
+            />
+          ),
       },
-    },
-  ),
-  columnHelper.display({
-    id: "movement",
-    meta: { label: "Moved", numeric: true, wideOnly: true },
-    header: () => <RangeLabel prefix="Moved " />,
-    cell: ({ row }) =>
-      row.original.range === undefined ? (
-        EMPTY
-      ) : (
-        <span className="numeric whitespace-nowrap">
-          <MovementValue movement={row.original.range.change.movement} />
-        </span>
-      ),
-  }),
-  columnHelper.accessor(
-    (row) => nullsLast(captured(row)?.rating.average ?? null),
-    {
-      id: "rating",
-      ...NUMBER_SORT,
-      meta: { label: "Rating", numeric: true, wideOnly: true },
-      header: ({ column }) => <SortableHeader column={column} label="Rating" />,
+    ),
+    columnHelper.accessor(
+      (row) => nullsLast(captured(row)?.rankDistribution.top10 ?? null),
+      {
+        id: "top10",
+        ...NUMBER_SORT,
+        meta: { label: t("tableTop10"), numeric: true },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("tableTop10")} />
+        ),
+        cell: ({ row }) => {
+          const insight = captured(row.original);
+          return insight ? (
+            <span className="inline-flex items-center justify-end gap-2.5">
+              <span className="numeric">
+                {formatNumber(insight.rankDistribution.top10, locale)}
+              </span>
+              <span className="w-14 @max-5xl/dashboard:hidden">
+                <RankBandBar distribution={insight.rankDistribution} />
+              </span>
+            </span>
+          ) : (
+            EMPTY
+          );
+        },
+      },
+    ),
+    columnHelper.display({
+      id: "movement",
+      meta: { label: t("tableMoved"), numeric: true, wideOnly: true },
+      header: () => <RangeLabel message="movedDays" />,
+      cell: ({ row }) =>
+        row.original.range === undefined ? (
+          EMPTY
+        ) : (
+          <span className="numeric whitespace-nowrap">
+            <MovementValue movement={row.original.range.change.movement} />
+          </span>
+        ),
+    }),
+    columnHelper.accessor(
+      (row) => nullsLast(captured(row)?.rating.average ?? null),
+      {
+        id: "rating",
+        ...NUMBER_SORT,
+        meta: { label: t("rating"), numeric: true, wideOnly: true },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("rating")} />
+        ),
+        cell: ({ row }) => {
+          const average = captured(row.original)?.rating.average ?? null;
+          return average === null ? (
+            EMPTY
+          ) : (
+            <GradedNumber
+              value={formatRating(average)}
+              grade={grade("rating", average)}
+              label={t("rating")}
+            />
+          );
+        },
+      },
+    ),
+    columnHelper.display({
+      id: "audit",
+      meta: { label: t("audit"), numeric: true, hiddenByDefault: true },
+      header: () => t("audit"),
       cell: ({ row }) => {
-        const average = captured(row.original)?.rating.average ?? null;
-        return average === null ? (
+        const score = captured(row.original)?.audit?.current ?? null;
+        return score === null ? (
           EMPTY
         ) : (
           <GradedNumber
-            value={formatRating(average)}
-            grade={grade("rating", average)}
-            label="Rating"
+            value={String(score)}
+            grade={grade("audit", score)}
+            label={t("audit")}
           />
         );
       },
-    },
-  ),
-  columnHelper.display({
-    id: "audit",
-    meta: { label: "Audit", numeric: true, hiddenByDefault: true },
-    header: () => "Audit",
-    cell: ({ row }) => {
-      const score = captured(row.original)?.audit?.current ?? null;
-      return score === null ? (
-        EMPTY
-      ) : (
-        <GradedNumber
-          value={String(score)}
-          grade={grade("audit", score)}
-          label="Audit"
-        />
-      );
-    },
-  }),
-  columnHelper.accessor(
-    (row) => nullsLast(captured(row)?.actions?.open ?? null),
-    {
-      id: "actions",
-      ...NUMBER_SORT,
-      meta: { label: "Open actions", phone: true, numeric: true },
-      header: ({ column }) => (
-        <SortableHeader column={column} label="Open actions" />
-      ),
+    }),
+    columnHelper.accessor(
+      (row) => nullsLast(captured(row)?.actions?.open ?? null),
+      {
+        id: "actions",
+        ...NUMBER_SORT,
+        meta: { label: t("openActions"), phone: true, numeric: true },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("openActions")} />
+        ),
+        cell: ({ row }) => {
+          const actions = captured(row.original)?.actions ?? null;
+          if (actions === null) return EMPTY;
+          return (
+            <span className="numeric whitespace-nowrap">
+              <span>{formatNumber(actions.open, locale)}</span>
+              {actions.critical > 0 ? (
+                <span className="text-priority-critical">{` · ${t("criticalCount", { count: formatNumber(actions.critical, locale) })}`}</span>
+              ) : null}
+            </span>
+          );
+        },
+      },
+    ),
+    columnHelper.display({
+      id: "changes",
+      meta: {
+        label: t("tableChanges7d"),
+        numeric: true,
+        hiddenByDefault: true,
+      },
+      header: () => t("tableChanges7d"),
       cell: ({ row }) => {
-        const actions = captured(row.original)?.actions ?? null;
-        if (actions === null) return EMPTY;
-        return (
-          <span className="numeric whitespace-nowrap">
-            <span>{formatNumber(actions.open)}</span>
-            {actions.critical > 0 ? (
-              <span className="text-priority-critical">{` · ${formatNumber(actions.critical)} critical`}</span>
-            ) : null}
+        const changes = captured(row.original)?.changes7d;
+        return changes ? (
+          <span className="numeric">
+            {formatNumber(changes.own + changes.competitors, locale)}
           </span>
+        ) : (
+          EMPTY
         );
       },
-    },
-  ),
-  columnHelper.display({
-    id: "changes",
-    meta: { label: "Changes 7d", numeric: true, hiddenByDefault: true },
-    header: () => "Changes 7d",
-    cell: ({ row }) => {
-      const changes = captured(row.original)?.changes7d;
-      return changes ? (
-        <span className="numeric">
-          {formatNumber(changes.own + changes.competitors)}
-        </span>
-      ) : (
-        EMPTY
-      );
-    },
-  }),
-  columnHelper.accessor((row) => nullsLast(row.app.lastCapturedAt), {
-    id: "updated",
-    ...NUMBER_SORT,
-    meta: { label: "Last collected", hiddenByDefault: true },
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Last collected" />
-    ),
-    cell: ({ row }) => (
-      <LocalTime
-        value={row.original.app.lastCapturedAt}
-        form="date"
-        className="whitespace-nowrap"
-      />
-    ),
-  }),
-  columnHelper.display({
-    id: "menu",
-    enableHiding: false,
-    header: () => <span className="sr-only">More</span>,
-    cell: ({ row }) => (
-      <DeleteAppMenu
-        id={row.original.app.id}
-        name={row.original.app.name ?? "Untitled app"}
-        folderId={row.original.app.folderId}
-      />
-    ),
-  }),
-]);
+    }),
+    columnHelper.accessor((row) => nullsLast(row.app.lastCapturedAt), {
+      id: "updated",
+      ...NUMBER_SORT,
+      meta: { label: t("tableCollected"), hiddenByDefault: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("tableCollected")} />
+      ),
+      cell: ({ row }) => (
+        <LocalTime
+          value={row.original.app.lastCapturedAt}
+          form="date"
+          className="whitespace-nowrap"
+        />
+      ),
+    }),
+    columnHelper.display({
+      id: "menu",
+      enableHiding: false,
+      header: () => <span className="sr-only">{t("tableMore")}</span>,
+      cell: ({ row }) => (
+        <DeleteAppMenu
+          id={row.original.app.id}
+          name={row.original.app.name ?? t("untitledApp")}
+          folderId={row.original.app.folderId}
+        />
+      ),
+    }),
+  ]);

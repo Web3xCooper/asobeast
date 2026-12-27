@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { flexRender, useTable } from "@tanstack/react-table";
 import { useQueryStates } from "nuqs";
 import { dataTableFeatures } from "@/components/data-table/table-features";
@@ -29,14 +30,17 @@ const widthClass = (meta: unknown): string | undefined =>
   isWideOnlyColumn(meta) ? "md:@max-4xl/dashboard:hidden" : undefined;
 
 export function usePortfolioTable(rows: PortfolioTableRow[]) {
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  const columns = useMemo(() => portfolioColumns(t, locale), [t, locale]);
   const [{ sort, dir }, setList] = useQueryStates(appListParsers);
   const [visibility, setVisibility] = useStoredColumnVisibility(
     "portfolio",
-    portfolioColumns,
+    columns,
   );
   const { sorting, onSortingChange } = useUrlSorting(
     { sort, dir },
-    portfolioColumns,
+    columns,
     (next) =>
       void setList({
         sort: next.sort === null ? null : appSortParser.parse(next.sort),
@@ -47,7 +51,7 @@ export function usePortfolioTable(rows: PortfolioTableRow[]) {
   return useTable({
     features: dataTableFeatures,
     data: rows,
-    columns: portfolioColumns,
+    columns,
     getRowId: (row) => row.app.id,
     state: { sorting, columnVisibility: visibility },
     onSortingChange,

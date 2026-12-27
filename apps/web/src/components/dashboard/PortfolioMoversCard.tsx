@@ -1,18 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
-import type {
-  PortfolioApp,
-  PortfolioKeywordMover,
-  PortfolioRangeChange,
-} from "@asobeast/shared";
+import type { PortfolioApp, PortfolioKeywordMover } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
-import {
-  daysPeriod,
-  LAST_RUN,
-  type MoverPeriod,
-} from "@/components/rankings/mover-change";
+import { daysPeriod, LAST_RUN } from "@/components/rankings/mover-change";
 import { ALL_MOVERS, MoversPanel } from "@/components/rankings/MoversPanel";
 import {
   Select,
@@ -24,13 +17,10 @@ import {
 import { formatNumber } from "@/lib/format";
 import { portfolioOptions } from "@/lib/queries";
 import { moverSpanParser, type MoverSpan } from "@/lib/search-params";
-import { quietSentence } from "./movement-sentence";
 import { useRangeHistory } from "./use-range-history";
 
 const rankingsHref = (mover: PortfolioKeywordMover) =>
   `/apps/${mover.appId}/rankings?keywords=${mover.keywordId}`;
-
-const QUIET_RUN = "No keyword moved in the last run.";
 
 function MoverLead({
   mover,
@@ -39,7 +29,8 @@ function MoverLead({
   mover: PortfolioKeywordMover;
   app: PortfolioApp | undefined;
 }) {
-  const mark = `${mover.country.toUpperCase()} · ${app?.name ?? "Unknown app"}`;
+  const t = useTranslations("dashboard.portfolio");
+  const mark = `${mover.country.toUpperCase()} · ${app?.name ?? t("unknownApp")}`;
   return (
     <>
       <AppIcon src={app?.iconUrl ?? null} size={16} />
@@ -68,16 +59,21 @@ function SpanSelect({
   days: number;
   onChange: (next: MoverSpan) => void;
 }) {
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const labels: Record<MoverSpan, string> = {
-    run: "Last run",
-    range: `Last ${days} days`,
+    run: t("moversLastRun"),
+    range: t("lastDays", { days: formatNumber(days, locale) }),
   };
   return (
     <Select
       value={span}
       onValueChange={(next) => onChange(moverSpanParser.parse(next) ?? "run")}
     >
-      <SelectTrigger size="sm" aria-label={`Movers period, ${labels[span]}`}>
+      <SelectTrigger
+        size="sm"
+        aria-label={t("moversPeriod", { period: labels[span] })}
+      >
         <SelectValue>{labels[span]}</SelectValue>
       </SelectTrigger>
       <SelectContent align="end">
@@ -88,20 +84,9 @@ function SpanSelect({
   );
 }
 
-const quietOf = (
-  change: PortfolioRangeChange,
-  daily: boolean,
-  days: number,
-): string => (daily ? QUIET_RUN : quietSentence(change.compared, days));
-
-function footerOf(change: PortfolioRangeChange, period: MoverPeriod): string {
-  const moved = change.movement.up + change.movement.down;
-  return moved > ALL_MOVERS
-    ? `The largest of ${formatNumber(moved)} position changes ${period.span}`
-    : `Position changes ${period.span}, largest first`;
-}
-
 export function PortfolioMoversCard() {
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const { days, history } = useRangeHistory();
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const [span, setSpan] = useQueryState("span", moverSpanParser);
@@ -112,12 +97,29 @@ export function PortfolioMoversCard() {
   const change = daily ? lastRun : history.change;
   const period = daily ? LAST_RUN : daysPeriod(days);
   const { up, down } = change.movement;
-  const quiet = up + down > 0 ? null : quietOf(change, daily, days);
+  const dayCount = formatNumber(days, locale);
+  const quiet =
+    up + down > 0
+      ? null
+      : daily
+        ? t("moversQuietRun")
+        : t(change.compared ? "moversQuietCompared" : "moversQuietWaiting", {
+            days: dayCount,
+          });
+  const count = formatNumber(up + down, locale);
+  const footer =
+    up + down > ALL_MOVERS
+      ? daily
+        ? t("moversLargestRun", { count })
+        : t("moversLargestRange", { count, days: dayCount })
+      : daily
+        ? t("moversSortedRun")
+        : t("moversSortedRange", { days: dayCount });
 
   return (
     <MoversPanel
       movers={change.movers}
-      period={period}
+      period={{ ...period, dashboardDays: daily ? null : days }}
       quiet={quiet}
       counts={{ all: up + down, up, down }}
       control={
@@ -131,7 +133,7 @@ export function PortfolioMoversCard() {
       }
       hrefOf={rankingsHref}
       lead={(mover) => <MoverLead mover={mover} app={apps.get(mover.appId)} />}
-      footer={quiet === null ? footerOf(change, period) : null}
+      footer={quiet === null ? footer : null}
     />
   );
 }

@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatRankPosition } from "@asobeast/shared";
@@ -48,6 +48,47 @@ function changeLabel(change: MoverChange, period: MoverPeriod): string {
   return `${change.kind === "up" ? "up" : "down"} ${formatNumber(change.size)} ${period.within}`;
 }
 
+function useDashboardMoverCopy(
+  change: MoverChange,
+  days: number | null | undefined,
+) {
+  const t = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  if (days === undefined) return null;
+  switch (change.kind) {
+    case "added":
+      return {
+        text: t("moverNew"),
+        label: t("moverAdded"),
+        from: t("moverNewPosition"),
+      };
+    case "new":
+      return {
+        text: t("moverNew"),
+        label: t("moverStarted"),
+        from: t("moverNewPosition"),
+      };
+    case "lost":
+      return {
+        text: t("moverLost"),
+        label: t("moverDropped"),
+        from: t("moverNewPosition"),
+      };
+    default: {
+      const count = formatNumber(change.size, locale);
+      const up = change.kind === "up";
+      const label =
+        days === null
+          ? t(up ? "moverUpRun" : "moverDownRun", { count })
+          : t(up ? "moverUpRange" : "moverDownRange", {
+              count,
+              days: formatNumber(days, locale),
+            });
+      return { text: count, label, from: t("moverNewPosition") };
+    }
+  }
+}
+
 function MoverLine({
   mover,
   href,
@@ -60,6 +101,7 @@ function MoverLine({
   children: ReactNode;
 }) {
   const change = moverChange(mover);
+  const copy = useDashboardMoverCopy(change, period.dashboardDays);
   return (
     <Link href={href} className={cn(MOVER_COLUMNS, LIST_ROW)}>
       <span
@@ -72,7 +114,7 @@ function MoverLine({
         {children}
       </span>
       <span className="numeric relative text-right whitespace-nowrap text-muted-foreground">
-        <span>{`${fromText(mover)} → `}</span>
+        <span>{`${mover.fromDepth === null && copy ? copy.from : fromText(mover)} → `}</span>
         <span className="font-medium text-foreground">
           {formatRankPosition(mover.to, mover.toDepth, mover.toResultCount)}
         </span>
@@ -87,9 +129,11 @@ function MoverLine({
           {change.kind === "added" ? null : (
             <DirectionArrow way={changeWay(change)} />
           )}
-          <span>{changeText(change)}</span>
+          <span>{copy?.text ?? changeText(change)}</span>
         </span>
-        <span className="sr-only">{changeLabel(change, period)}</span>
+        <span className="sr-only">
+          {copy?.label ?? changeLabel(change, period)}
+        </span>
       </span>
     </Link>
   );
