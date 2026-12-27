@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type {
   CategoryCollection,
@@ -184,12 +184,14 @@ function firstCompared(pages: readonly ChartPage[]): CategoryCollection {
 }
 
 export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
+  const locale = useLocale();
+  const t = useTranslations("workspace.topCharts");
   const translate = useTranslations("workspace.topCharts");
   const [kind, setKind] = useState(() => firstCompared(pages));
   const page =
     pages.find((candidate) => candidate.chart.collection === kind) ?? pages[0];
   const title = page.comparison
-    ? `Trending since ${formatDayMonth(page.comparison.date)}`
+    ? t("trendingSince", { day: formatDayMonth(page.comparison.date, locale) })
     : "Trending";
 
   return (

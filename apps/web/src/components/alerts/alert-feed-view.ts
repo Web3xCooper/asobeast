@@ -1,7 +1,13 @@
+import { SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
 import type { AlertEventItem } from "@asobeast/shared";
 import { eventLabel } from "@/components/settings/alert-event-copy";
 import { isNewSince } from "@/lib/alerts-seen";
-import { formatCountry, formatDay, momentDay } from "@/lib/format";
+import {
+  formatCountry,
+  formatDay,
+  formatRelativeDay,
+  momentDay,
+} from "@/lib/format";
 import { matchesSearch } from "@/lib/search-text";
 import { dayBefore } from "@/lib/utc-day";
 
@@ -11,16 +17,25 @@ export interface DayGroup {
   events: AlertEventItem[];
 }
 
-function dayLabel(day: string, today: string): string {
-  if (day === today) return "Today";
-  if (day === dayBefore(today, 1)) return "Yesterday";
-  return formatDay(day);
+function dayLabel(day: string, today: string, locale?: string): string {
+  if (day === today) {
+    return locale === SIMPLIFIED_CHINESE_LOCALE
+      ? formatRelativeDay(0, locale)
+      : "Today";
+  }
+  if (day === dayBefore(today, 1)) {
+    return locale === SIMPLIFIED_CHINESE_LOCALE
+      ? formatRelativeDay(-1, locale)
+      : "Yesterday";
+  }
+  return formatDay(day, locale);
 }
 
 export function dayGroups(
   events: readonly AlertEventItem[],
   now: number,
   zone: string,
+  locale?: string,
 ): DayGroup[] {
   const today = momentDay(now, zone);
   const groups: DayGroup[] = [];
@@ -30,7 +45,11 @@ export function dayGroups(
     if (last?.key === key) {
       last.events.push(event);
     } else {
-      groups.push({ key, label: dayLabel(key, today), events: [event] });
+      groups.push({
+        key,
+        label: dayLabel(key, today, locale),
+        events: [event],
+      });
     }
   }
   return groups;

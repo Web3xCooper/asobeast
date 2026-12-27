@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -22,7 +22,6 @@ import {
   AlertEventList,
   AlertFeedEnd,
   AlertFeedFooter,
-  WHAT_THE_FEED_READS,
 } from "./AlertEventList";
 import { AlertFeedEmpty } from "./AlertFeedStates";
 import {
@@ -94,6 +93,7 @@ function useVisitMark(): string | null {
 }
 
 export function AlertFeed() {
+  const locale = useLocale();
   const translate = useTranslations("workspace.alerts");
   const seenAt = useVisitMark();
   const zone = useViewerZone();
@@ -144,7 +144,7 @@ export function AlertFeed() {
           />
         ) : (
           <AlertEventList
-            groups={dayGroups(shown, feed.dataUpdatedAt, zone)}
+            groups={dayGroups(shown, feed.dataUpdatedAt, zone, locale)}
             seenAt={seenAt}
           />
         )}
@@ -157,7 +157,7 @@ export function AlertFeed() {
           />
         ) : (
           <AlertFeedFooter>
-            <p>{WHAT_THE_FEED_READS}</p>
+            <p>{translate("feedExplanation")}</p>
           </AlertFeedFooter>
         )}
       </Card>

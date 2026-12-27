@@ -141,7 +141,7 @@ function FunnelTrend({
   const spiked =
     peaks.length === 0
       ? ""
-      : ` with a spike on ${formatList(peaks.map(formatDayMonth))}`;
+      : ` with a spike on ${formatList(peaks.map((day) => formatDayMonth(day)))}`;
   return values.length < MIN_TREND_POINTS ? null : (
     <TrendLine
       values={values}

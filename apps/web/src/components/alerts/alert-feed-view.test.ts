@@ -1,3 +1,4 @@
+import { SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
 import {
   RANK_DEPTH,
   type AlertEventItem,
@@ -70,6 +71,24 @@ const bare: AlertEventItem = {
 };
 
 describe("dayGroups", () => {
+  it("words local day boundaries and older dates in Simplified Chinese", () => {
+    const groups = dayGroups(
+      [
+        rankItem("a", "2026-11-03T10:00:00.000Z"),
+        rankItem("b", "2026-11-03T00:00:00.001Z"),
+        rankItem("c", "2026-10-30T08:00:00.000Z"),
+      ],
+      NOW,
+      LA,
+      SIMPLIFIED_CHINESE_LOCALE,
+    );
+    expect(groups.map(({ label }) => label)).toEqual([
+      "今天",
+      "昨天",
+      "2026年10月30日",
+    ]);
+  });
+
   it("groups adjacent events by their UTC day in the order given", () => {
     const groups = dayGroups(
       [

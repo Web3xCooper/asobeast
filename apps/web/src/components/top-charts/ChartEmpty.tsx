@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,13 +20,15 @@ export function ChartEmpty({
   action?: ReactNode;
   className?: string;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("workspace.topCharts");
   const limits = useQuery(accountPlanOptions).data?.limits;
   return (
     <EmptyState
       className={className}
       title={
         captured
-          ? `No capture of this chart on ${formatDay(date)}`
+          ? t("noCaptureOn", { day: formatDay(date, locale) })
           : "This chart has not been captured yet"
       }
       body={emptyChartBody(captured, limits)}

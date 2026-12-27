@@ -3,6 +3,7 @@ import {
   CURRENCY_PATTERN,
   formatRankPosition,
   type PlanLimit,
+  SIMPLIFIED_CHINESE_LOCALE,
   type Store,
 } from "@asobeast/shared";
 import { tzOffset } from "@date-fns/tz";
@@ -10,6 +11,7 @@ import { cachedIn } from "./bounded-cache";
 import { COUNTRY_NAMES } from "./country-names";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
+const chineseNumberFormatter = new Intl.NumberFormat(SIMPLIFIED_CHINESE_LOCALE);
 const measureFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
@@ -94,6 +96,10 @@ const THOUSANDTHS_CURRENCIES = new Set([
 const relativeTimeFormatter = new Intl.RelativeTimeFormat("en-US", {
   numeric: "auto",
 });
+const chineseRelativeTimeFormatter = new Intl.RelativeTimeFormat(
+  SIMPLIFIED_CHINESE_LOCALE,
+  { numeric: "auto" },
+);
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31_536_000_000],
   ["month", 2_592_000_000],
@@ -116,8 +122,12 @@ const countryNames: ReadonlyMap<string, string> = new Map(
   Object.entries(COUNTRY_NAMES),
 );
 
-export function formatNumber(value: number): string {
-  return numberFormatter.format(value);
+export function formatNumber(value: number, locale?: string): string {
+  const formatter =
+    locale === SIMPLIFIED_CHINESE_LOCALE
+      ? chineseNumberFormatter
+      : numberFormatter;
+  return formatter.format(value);
 }
 
 export function pluralize(
@@ -248,12 +258,23 @@ function formatUtcDay(
   return day ? formatter.format(day) : NO_TIME;
 }
 
-export function formatDay(day: string | null): string {
-  return formatUtcDay(day, dateFormatter);
+function formatChineseDay(value: string | null, includeYear: boolean): string {
+  const day = dayOf(value);
+  if (!day) return NO_TIME;
+  const monthAndDay = `${day.getUTCMonth() + 1}月${day.getUTCDate()}日`;
+  return includeYear ? `${day.getUTCFullYear()}年${monthAndDay}` : monthAndDay;
 }
 
-export function formatDayMonth(day: string): string {
-  return formatUtcDay(day, dayMonthFormatter);
+export function formatDay(day: string | null, locale?: string): string {
+  return locale === SIMPLIFIED_CHINESE_LOCALE
+    ? formatChineseDay(day, true)
+    : formatUtcDay(day, dateFormatter);
+}
+
+export function formatDayMonth(day: string, locale?: string): string {
+  return locale === SIMPLIFIED_CHINESE_LOCALE
+    ? formatChineseDay(day, false)
+    : formatUtcDay(day, dayMonthFormatter);
 }
 
 export function formatMonth(value: string): string {
@@ -392,17 +413,33 @@ export function formatUtcClock(value: string): string {
   );
 }
 
-export function formatRelativeTime(value: string, now: number): string {
+export function formatRelativeDay(offset: number, locale?: string): string {
+  const formatter =
+    locale === SIMPLIFIED_CHINESE_LOCALE
+      ? chineseRelativeTimeFormatter
+      : relativeTimeFormatter;
+  return formatter.format(offset, "day");
+}
+
+export function formatRelativeTime(
+  value: string,
+  now: number,
+  locale?: string,
+): string {
   const instant = instantOf(value);
   if (!instant) return NO_TIME;
+  const formatter =
+    locale === SIMPLIFIED_CHINESE_LOCALE
+      ? chineseRelativeTimeFormatter
+      : relativeTimeFormatter;
   const diff = instant.getTime() - now;
   const magnitude = Math.abs(diff);
   for (const [unit, ms] of RELATIVE_UNITS) {
     if (magnitude >= ms) {
-      return relativeTimeFormatter.format(Math.round(diff / ms), unit);
+      return formatter.format(Math.round(diff / ms), unit);
     }
   }
-  return relativeTimeFormatter.format(Math.round(diff / 1000), "second");
+  return formatter.format(Math.round(diff / 1000), "second");
 }
 
 export function formatCategoryPosition(value: number | null): string {

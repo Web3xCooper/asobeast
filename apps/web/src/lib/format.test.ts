@@ -1,3 +1,4 @@
+import { SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   formatCategoryPosition,
@@ -642,5 +643,25 @@ describe("formatZoneOffset", () => {
     ["Mars/Olympus", JULY, ""],
   ])("words %s at %s as %s", (zone, at, expected) => {
     expect(formatZoneOffset(zone, at)).toBe(expected);
+  });
+});
+
+describe("Simplified Chinese interface formats", () => {
+  const locale = SIMPLIFIED_CHINESE_LOCALE;
+
+  it("words UTC dates in year, month and day order", () => {
+    expect(formatDay("2026-02-03", locale)).toBe("2026年2月3日");
+    expect(formatDayMonth("2026-02-03", locale)).toBe("2月3日");
+    expect(formatDay("2026-02-30", locale)).toBe(NO_TIME);
+  });
+
+  it("uses grouped Arabic digits for numbers and Chinese units for relative time", () => {
+    expect(formatNumber(12345.6, locale)).toBe("12,345.6");
+    expect(
+      formatRelativeTime("2026-02-03T00:00:00Z", Date.UTC(2026, 1, 4), locale),
+    ).toBe("昨天");
+    expect(
+      formatRelativeTime("2026-02-03T02:00:00Z", Date.UTC(2026, 1, 3), locale),
+    ).toBe("2小时后");
   });
 });

@@ -58,10 +58,10 @@ type NumberFormatter = (value: number, currency?: string | null) => string;
 
 const NUMBER_FORMATTERS: Readonly<Record<string, NumberFormatter>> = {
   ratingAvg: formatRating,
-  ratingCount: formatNumber,
-  installs: formatNumber,
+  ratingCount: (value) => formatNumber(value),
+  installs: (value) => formatNumber(value),
   price: formatPrice,
-  screenshots: formatNumber,
+  screenshots: (value) => formatNumber(value),
 };
 
 function formatted(

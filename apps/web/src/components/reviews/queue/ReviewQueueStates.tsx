@@ -1,10 +1,12 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { PANEL_HEADER } from "@/components/layout/panel-classes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatNumber } from "@/lib/format";
+import { presetDays } from "@/lib/ranges";
 import { ANY_TIME } from "@/lib/search-params";
 import {
   LedeSkeleton,
@@ -13,9 +15,7 @@ import {
 } from "../skeletons";
 import {
   CLEARED_QUEUE,
-  periodWords,
   type EmptyQueue,
-  type EmptyTab,
   type ReviewQueueView,
 } from "./queue-view";
 import type { QueueViewChange } from "./use-queue-view";
@@ -26,21 +26,6 @@ export type LeaveEmptyQueue = (
 ) => void;
 
 const EMPTY_STATE = "px-4 py-12";
-
-const EMPTY_TAB_WORDS: Record<EmptyTab, { title: string; body: string }> = {
-  "all-answered": {
-    title: "Nothing left to answer",
-    body: "Every review of this period has a reply or a saved draft.",
-  },
-  "no-drafts": {
-    title: "No drafts",
-    body: "No review of this period has a saved draft.",
-  },
-  "none-replied": {
-    title: "Nothing replied yet",
-    body: "No review of this period has a current reply. One edited after your reply is under To answer.",
-  },
-};
 
 export function ReviewQueueSkeleton() {
   const translate = useTranslations("workspace.queue");
@@ -79,6 +64,7 @@ export function ReviewQueueEmpty({
   since: ReviewQueueView["since"];
   onChange: LeaveEmptyQueue;
 }) {
+  const locale = useLocale();
   const translate = useTranslations("workspace.queue");
   switch (reason) {
     case "no-apps":
@@ -86,7 +72,7 @@ export function ReviewQueueEmpty({
         <EmptyState
           className={EMPTY_STATE}
           title={translate("noAppsYet")}
-          body="Reviews show up here once you track an app."
+          body={translate("afterTracking")}
           action={
             <Button asChild variant="outline">
               <Link href="/">{translate("addAnApp")}</Link>
@@ -99,15 +85,21 @@ export function ReviewQueueEmpty({
         <EmptyState
           className={EMPTY_STATE}
           title={translate("noReviewsStoredYet")}
-          body="Reviews appear after the next daily sync."
+          body={translate("afterSync")}
         />
       );
     case "nothing-recent":
       return (
         <EmptyState
           className={EMPTY_STATE}
-          title={`Nothing in the ${periodWords(since).toLowerCase()}`}
-          body="Older reviews may still wait for an answer."
+          title={
+            since === ANY_TIME
+              ? translate("nothingAnyTime")
+              : translate("nothingRecent", {
+                  days: formatNumber(presetDays(since), locale),
+                })
+          }
+          body={translate("olderWaiting")}
           action={
             <Button
               variant="outline"
@@ -125,7 +117,7 @@ export function ReviewQueueEmpty({
         <EmptyState
           className={EMPTY_STATE}
           title={translate("noReviewsMatchTheseFilters")}
-          body="Nothing stored matches the chosen app, store, folder, rating, period and status."
+          body={translate("noMatchingStored")}
           action={
             <Button
               variant="outline"
@@ -140,7 +132,8 @@ export function ReviewQueueEmpty({
       return (
         <EmptyState
           className={EMPTY_STATE}
-          {...EMPTY_TAB_WORDS[reason]}
+          title={translate(`${reason}.title`)}
+          body={translate(`${reason}.body`)}
           action={
             <Button
               variant="outline"

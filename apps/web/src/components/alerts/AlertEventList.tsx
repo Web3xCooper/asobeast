@@ -1,10 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { CardFooter } from "@/components/ui/card";
 import { FeedEnd, useLoadMore } from "@/components/layout/LoadMore";
 import { FOOTER_LINK } from "@/components/layout/panel-classes";
+import { formatNumber } from "@/lib/format";
 import { isNewSince } from "@/lib/alerts-seen";
 import { AlertEventRow } from "./AlertEventRow";
 import type { DayGroup } from "./alert-feed-view";
@@ -13,9 +14,6 @@ import { ALERT_DAY, ALERT_DAY_HEADING, ALERT_ROWS } from "./alert-row-classes";
 const ALERTS_GUIDE =
   "https://docs.asobeast.com/guides/alerts#see-what-the-run-detected";
 
-export const WHAT_THE_FEED_READS =
-  "Last 30 days, newest first. Events are recorded whether or not a channel delivers them.";
-
 export function AlertEventList({
   groups,
   seenAt,
@@ -23,6 +21,7 @@ export function AlertEventList({
   groups: readonly DayGroup[];
   seenAt: string | null;
 }) {
+  const locale = useLocale();
   return (
     <div>
       {groups.map((group, index) => {
@@ -36,7 +35,7 @@ export function AlertEventList({
             <h2 id={headingId} className={ALERT_DAY_HEADING}>
               <span>
                 <span>{group.label}</span>
-                <span className="text-faint-foreground">{` · ${group.events.length}`}</span>
+                <span className="text-faint-foreground">{` · ${formatNumber(group.events.length, locale)}`}</span>
               </span>
             </h2>
             <ul className={ALERT_ROWS}>
@@ -92,23 +91,16 @@ export function AlertFeedEnd({
   failed: boolean;
   onLoadMore: () => Promise<unknown>;
 }) {
+  const t = useTranslations("workspace.alerts");
   const { end, button } = useLoadMore({ hasMore, loading, onLoadMore });
 
   return (
     <AlertFeedFooter action={button}>
       <FeedEnd
         end={end}
-        error={
-          failed && !loading
-            ? "More events could not be loaded. Try again."
-            : null
-        }
+        error={failed && !loading ? t("loadMoreFailed") : null}
       >
-        <p>
-          {hasMore
-            ? WHAT_THE_FEED_READS
-            : "That is every event of the last 30 days."}
-        </p>
+        <p>{hasMore ? t("feedExplanation") : t("feedEnd")}</p>
       </FeedEnd>
     </AlertFeedFooter>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
@@ -127,6 +129,7 @@ function HistoryTooltip({
   label?: string | number;
   history: History;
 }) {
+  const locale = useLocale();
   const row = history.rows.find((candidate) => candidate.date === label);
   if (!active || !row) return null;
   const patterns = patternsOf(history.series);
@@ -141,7 +144,9 @@ function HistoryTooltip({
       sortBy: typeof position === "number" ? position : Infinity,
     };
   });
-  return <SeriesTooltip title={formatDayMonth(row.date)} items={items} />;
+  return (
+    <SeriesTooltip title={formatDayMonth(row.date, locale)} items={items} />
+  );
 }
 
 function HistoryPlot({ history }: { history: History }) {

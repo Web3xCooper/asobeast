@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
   flexRender,
@@ -48,7 +48,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import { PhraseText } from "@/components/layout/LocalTime";
-import { formatDay, formatDayMonth } from "@/lib/format";
+import { formatDay, formatDayMonth, formatNumber } from "@/lib/format";
 import { momentPart, type Phrase } from "@/lib/moment-phrase";
 import { chartTableParsers, type ChartTableView } from "@/lib/search-params";
 import { numericProps } from "@/lib/table/column-visibility";
@@ -78,11 +78,6 @@ function footerLine(
       ? [` · compared with ${formatDayMonth(page.comparison.date)}`]
       : []),
   ];
-}
-
-function historyLine(page: ChartPage & { capture: ChartCaptureSummary }) {
-  const days = historyDates(page.dates, page.capture.date).length;
-  return `The top ${Math.min(HISTORY_APPS, page.entries.length)} of ${formatDayMonth(page.capture.date)} across the last ${days} captured days. A line breaks on a day the app was outside the top ${HISTORY_APPS}.`;
 }
 
 type ChartRowsTable = TableInstance<DataTableFeatures, ChartEntryItem>;
@@ -159,6 +154,7 @@ export function ChartTable({
   page: ChartPage & { capture: ChartCaptureSummary };
   apps: readonly AppListItem[];
 }) {
+  const locale = useLocale();
   const translate = useTranslations("workspace.topCharts");
   const [params, setParams] = useQueryStates(chartTableParsers);
   const period = compareLabel(page.compare, page.comparison);
@@ -260,7 +256,10 @@ export function ChartTable({
           <CardContent className={cn(PANEL_BLEED, "mt-0 border-t")}>
             <ChartRows
               table={table}
-              caption={`${chartTitle(page.chart)} on ${formatDay(page.capture.date)}`}
+              caption={translate("tableCaption", {
+                chart: chartTitle(page.chart),
+                day: formatDay(page.capture.date, locale),
+              })}
               isOwn={own}
               onClear={() => void setParams({ q: null })}
             />
@@ -271,7 +270,18 @@ export function ChartTable({
         <CardFooter>
           <span>
             {history ? (
-              historyLine(page)
+              translate("historySummary", {
+                top: formatNumber(
+                  Math.min(HISTORY_APPS, page.entries.length),
+                  locale,
+                ),
+                day: formatDayMonth(page.capture.date, locale),
+                days: formatNumber(
+                  historyDates(page.dates, page.capture.date).length,
+                  locale,
+                ),
+                limit: formatNumber(HISTORY_APPS, locale),
+              })
             ) : (
               <PhraseText phrase={footerLine(page)} />
             )}

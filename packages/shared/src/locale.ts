@@ -1,7 +1,12 @@
-export const LOCALES = ['en', 'zh-CN', 'en-XA'] as const;
+export const SIMPLIFIED_CHINESE_LOCALE = 'zh-CN';
+
+export const LOCALES = ['en', SIMPLIFIED_CHINESE_LOCALE, 'en-XA'] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const RELEASED_LOCALES: readonly Locale[] = ['en', 'zh-CN'];
+export const RELEASED_LOCALES: readonly Locale[] = [
+  'en',
+  SIMPLIFIED_CHINESE_LOCALE,
+];
 export const DEVELOPMENT_LOCALES: readonly Locale[] = ['en-XA'];
 export const SOURCE_LOCALE: Locale = 'en';
 

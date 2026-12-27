@@ -1,10 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useDeferredValue, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { presetDays } from "@/lib/ranges";
 import type { WorkspaceReviewItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { FeedEnd, useLoadMore } from "@/components/layout/LoadMore";
@@ -17,14 +18,12 @@ import { anyStoredReviewOptions, appsOptions } from "@/lib/queries";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useViewerZone } from "@/lib/use-viewer-zone";
 import { cn } from "@/lib/utils";
-import { SORT_WORDS } from "../ReviewFilterControls";
 import { ReviewRow } from "../ReviewRow";
 import { reviewTwins } from "../review-subject";
 import { ReviewsListSkeleton } from "../skeletons";
 import {
   emptyQueue,
   inQueue,
-  periodWords,
   queueCounts,
   type ReviewQueueView,
 } from "./queue-view";
@@ -45,24 +44,30 @@ function QueueHeader({
   waiting: number;
   since: ReviewQueueView["since"];
 }) {
+  const locale = useLocale();
   const t = useTranslations("navigation");
-  const sentence = waiting === 1 ? "review needs" : "reviews need";
+  const queue = useTranslations("workspace.queue");
   return (
     <PageHeader
       title={t("reviews")}
       lede={
         <>
-          {waiting > 0 ? (
-            <span className="numeric font-medium text-foreground">
-              {formatNumber(waiting)}
-            </span>
-          ) : null}
+          {queue.rich("needsAnswer", {
+            total: waiting,
+            number: formatNumber(waiting, locale),
+            count: (value) => (
+              <span className="numeric font-medium text-foreground">
+                {value}
+              </span>
+            ),
+          })}
           <span>
-            {waiting > 0
-              ? ` ${sentence} an answer.`
-              : "No review needs an answer."}
+            {since === "any"
+              ? queue("anyPeriod")
+              : queue("recentPeriod", {
+                  days: formatNumber(presetDays(since), locale),
+                })}
           </span>
-          <span>{` ${periodWords(since)}.`}</span>
         </>
       }
     />
@@ -135,25 +140,27 @@ function QueueFooter({
   ended: boolean;
   action: ReactNode;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("workspace.queue");
   const listed = feed.shown.filter((row) => inQueue(row, view.queue)).length;
   const total = queueCounts(feed.counts)[view.queue];
   return (
     <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-2.5 text-caption text-faint-foreground">
       <FeedEnd
         end={end}
-        error={
-          feed.failed && !feed.loading
-            ? "More reviews could not be loaded. Try again."
-            : null
-        }
+        error={feed.failed && !feed.loading ? t("loadMoreFailed") : null}
       >
         <p role="status">
           {ended ? (
-            <span>{`That was the last review in this list.${listed > 0 ? " " : ""}`}</span>
+            <span>{`${t("lastReview")}${listed > 0 ? " " : ""}`}</span>
           ) : null}
           {listed > 0 || !ended ? (
             <span>
-              {`Showing ${formatNumber(listed)} of ${formatNumber(total)} · ${SORT_WORDS[view.sort]}`}
+              {t("showing", {
+                listed: formatNumber(listed, locale),
+                total: formatNumber(total, locale),
+                sort: view.sort,
+              })}
             </span>
           ) : null}
         </p>

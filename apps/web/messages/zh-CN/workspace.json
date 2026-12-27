@@ -49,7 +49,10 @@
     "nothingRecordedYet": "暂无记录",
     "openSettings": "打开设置",
     "searchAlerts": "搜索提醒",
-    "eventType": "事件类型"
+    "eventType": "事件类型",
+    "feedExplanation": "显示过去 30 天的记录，最新事件在前。无论是否通过渠道发送，事件都会记录。",
+    "feedEnd": "已显示过去 30 天的所有事件。",
+    "loadMoreFailed": "无法加载更多事件。请重试。"
   },
   "topCharts": {
     "openTable": "打开表格",
@@ -65,7 +68,11 @@
     "last30Days": "过去 30 天",
     "trendingList": "趋势榜单",
     "captureMoreDaysToSeeMovement": "采集更多日期的数据后即可查看变化。",
-    "chartKind": "榜单类型"
+    "chartKind": "榜单类型",
+    "trendingSince": "自 {day} 以来的趋势",
+    "noCaptureOn": "{day}没有此榜单的采集记录",
+    "tableCaption": "{day}的{chart}",
+    "historySummary": "展示 {day} 排名前 {top} 的应用在最近 {days} 个采集日的表现。应用跌出前 {limit} 名的日期会断开连线。"
   },
   "integrations": {
     "copyYourToken": "复制你的令牌",
@@ -108,6 +115,30 @@
     "clearFilters": "清除筛选",
     "showAllReviews": "显示所有评论",
     "replyStatus": "回复状态",
-    "folder": "文件夹"
+    "folder": "文件夹",
+    "showing": "{sort, select, newest {已显示 {listed} 条，共 {total} 条 · 最新优先} other {已显示 {listed} 条，共 {total} 条 · 低分优先}}",
+    "loadMoreFailed": "无法加载更多评论。请重试。",
+    "lastReview": "已显示列表中的最后一条评论。",
+    "needsAnswer": "{total, plural, =0 {没有需要回复的评论。} other {有 <count>{number}</count> 条评论需要回复。}}",
+    "anyPeriod": "不限时间。",
+    "recentPeriod": "过去 {days} 天。",
+    "afterTracking": "跟踪应用后，评论将显示在这里。",
+    "afterSync": "下次每日同步后将显示评论。",
+    "nothingRecent": "过去 {days} 天暂无评论",
+    "nothingAnyTime": "暂无评论",
+    "olderWaiting": "较早的评论可能仍需回复。",
+    "noMatchingStored": "没有符合所选应用、商店、文件夹、评分、时间范围和状态的记录。",
+    "all-answered": {
+      "title": "没有待回复的评论",
+      "body": "此时段内的每条评论都已有回复或草稿。"
+    },
+    "no-drafts": {
+      "title": "暂无草稿",
+      "body": "此时段内的评论均无已保存的草稿。"
+    },
+    "none-replied": {
+      "title": "暂无已回复的评论",
+      "body": "此时段内的评论暂无有效回复。在回复后被编辑的评论会显示在待回复列表中。"
+    }
   }
 }

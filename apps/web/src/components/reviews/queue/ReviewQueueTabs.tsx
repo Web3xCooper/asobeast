@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import type { ReviewReplyCounts } from "@asobeast/shared";
@@ -27,6 +29,7 @@ export function ReviewQueueTabs({
   counts: ReviewReplyCounts;
   onSelect: (queue: ReviewQueueName) => void;
 }) {
+  const locale = useLocale();
   const translate = useTranslations("workspace.queue");
   const totals = queueCounts(counts);
 
@@ -54,7 +57,7 @@ export function ReviewQueueTabs({
           >
             <span>{QUEUE_LABELS[name]}</span>
             <span className="numeric text-muted-foreground">
-              {formatNumber(totals[name])}
+              {formatNumber(totals[name], locale)}
             </span>
           </TabsOption>
         ))}
