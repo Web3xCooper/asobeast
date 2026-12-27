@@ -178,7 +178,9 @@ export function ReviewQueue() {
   const zone = useViewerZone();
   const tabs = useRef<HTMLDivElement>(null);
   const handOffFocus = useFocusAfterCommit();
+  const queue = useTranslations("workspace.queue");
   const { end, button } = useLoadMore({
+    label: queue("loadMore"),
     hasMore: feed.hasMore,
     loading: feed.loading,
     onLoadMore: feed.loadMore,

@@ -1,3 +1,4 @@
+import type { ENGLISH } from "@/i18n/english";
 export const STDIO_ENTRYPOINT =
   "/absolute/path/to/asobeast/apps/mcp/dist/index.js";
 
@@ -26,11 +27,13 @@ export function isMcpClient(value: string): value is McpClient {
 
 export type SnippetLanguage = "bash" | "json" | "toml" | "text";
 
+type IntegrationMessageKey = keyof typeof ENGLISH.workspace.integrations;
+
 export interface ConnectSnippet {
   id: string;
   client: McpClient;
-  label: string;
-  location: string;
+  labelKey: Extract<IntegrationMessageKey, `mcp${string}Label`>;
+  locationKey: Extract<IntegrationMessageKey, `mcp${string}Location`>;
   language: SnippetLanguage;
   value: string;
 }
@@ -113,25 +116,24 @@ export function hostedSnippets(
     {
       id: "claude-code-command",
       client: "Claude Code",
-      label: "Claude Code",
-      location: "Run in a terminal",
+      labelKey: "mcpClaudeCodeCommandLabel",
+      locationKey: "mcpTerminalLocation",
       language: "bash",
       value: `claude mcp add --transport http asobeast ${endpoint} --header "Authorization: Bearer ${token}"`,
     },
     {
       id: "claude-code-add-json",
       client: "Claude Code",
-      label: "Claude Code JSON",
-      location: "Run in a macOS or Linux terminal",
+      labelKey: "mcpClaudeCodeAddJsonLabel",
+      locationKey: "mcpClaudeCodeAddJsonLocation",
       language: "bash",
       value: `claude mcp add-json asobeast '${JSON.stringify(typedHttpEntry(`Bearer ${token}`, endpoint))}'`,
     },
     {
       id: "claude-code-project",
       client: "Claude Code",
-      label: "Shared .mcp.json",
-      location:
-        ".mcp.json in the project root. Export ASOBEAST_API_TOKEN before starting claude; the file holds no secret",
+      labelKey: "mcpClaudeCodeProjectLabel",
+      locationKey: "mcpClaudeCodeProjectLocation",
       language: "json",
       value: mcpServersFile(
         typedHttpEntry("Bearer ${ASOBEAST_API_TOKEN}", endpoint),
@@ -140,18 +142,16 @@ export function hostedSnippets(
     {
       id: "claude-desktop",
       client: "Claude Desktop",
-      label: "Claude Desktop",
-      location:
-        "claude_desktop_config.json (Settings, Developer, Edit Config). Merge into an existing mcpServers object. Needs Node 18 or newer",
+      labelKey: "mcpClaudeDesktopLabel",
+      locationKey: "mcpClaudeDesktopLocation",
       language: "json",
       value: mcpServersFile(claudeDesktopEntry(token, endpoint)),
     },
     {
       id: "codex-config",
       client: "Codex",
-      label: "Codex configuration",
-      location:
-        "~/.codex/config.toml, which the Codex CLI, IDE extension and app share",
+      labelKey: "mcpCodexConfigLabel",
+      locationKey: "mcpCodexConfigLocation",
       language: "toml",
       value: codexTable([
         `url = ${tomlString(endpoint)}`,
@@ -161,26 +161,24 @@ export function hostedSnippets(
     {
       id: "codex-command",
       client: "Codex",
-      label: "Codex command",
-      location:
-        "Run in a terminal. Codex reads the token from ASOBEAST_API_TOKEN whenever it starts, so export it in your shell profile",
+      labelKey: "mcpCodexCommandLabel",
+      locationKey: "mcpCodexCommandLocation",
       language: "bash",
       value: `codex mcp add asobeast --url ${endpoint} --bearer-token-env-var ASOBEAST_API_TOKEN`,
     },
     {
       id: "cursor",
       client: "Cursor",
-      label: "Cursor",
-      location: "~/.cursor/mcp.json, or .cursor/mcp.json in a project",
+      labelKey: "mcpCursorLabel",
+      locationKey: "mcpCursorLocation",
       language: "json",
       value: mcpServersFile(headerEntry("url", token, endpoint)),
     },
     {
       id: "vscode",
       client: "VS Code",
-      label: "VS Code",
-      location:
-        ".vscode/mcp.json. VS Code asks for the token the first time the server starts and keeps it in its secret storage",
+      labelKey: "mcpVscodeLabel",
+      locationKey: "mcpVscodeLocation",
       language: "json",
       value: json({
         inputs: [
@@ -202,33 +200,32 @@ export function hostedSnippets(
     {
       id: "gemini-command",
       client: "Gemini CLI",
-      label: "Gemini CLI command",
-      location: "Run in a terminal",
+      labelKey: "mcpGeminiCommandLabel",
+      locationKey: "mcpTerminalLocation",
       language: "bash",
       value: `gemini mcp add --transport http --scope user --header "Authorization: Bearer ${token}" asobeast ${endpoint}`,
     },
     {
       id: "gemini-settings",
       client: "Gemini CLI",
-      label: "Gemini CLI settings",
-      location: "~/.gemini/settings.json",
+      labelKey: "mcpGeminiSettingsLabel",
+      locationKey: "mcpGeminiSettingsLocation",
       language: "json",
       value: mcpServersFile(headerEntry("httpUrl", token, endpoint)),
     },
     {
       id: "windsurf",
       client: "Windsurf",
-      label: "Windsurf",
-      location: "~/.codeium/windsurf/mcp_config.json",
+      labelKey: "mcpWindsurfLabel",
+      locationKey: "mcpWindsurfLocation",
       language: "json",
       value: mcpServersFile(headerEntry("serverUrl", token, endpoint)),
     },
     {
       id: "other",
       client: "Other",
-      label: "Any MCP client",
-      location:
-        "Stdio-only clients can use the Claude Desktop entry, which bridges through mcp-remote.",
+      labelKey: "mcpOtherLabel",
+      locationKey: "mcpOtherLocation",
       language: "text",
       value: [
         `Endpoint   ${endpoint}`,
@@ -248,27 +245,24 @@ export function localSnippets(
     {
       id: "claude-code-stdio",
       client: "Claude Code",
-      label: "Claude Code stdio",
-      location:
-        "Run in a terminal. Replace the path with the absolute path to apps/mcp/dist/index.js",
+      labelKey: "mcpClaudeCodeStdioLabel",
+      locationKey: "mcpClaudeCodeStdioLocation",
       language: "bash",
       value: `claude mcp add asobeast --env ASOBEAST_API_URL=${api} --env ASOBEAST_API_TOKEN=${token} -- node "${STDIO_ENTRYPOINT}"`,
     },
     {
       id: "claude-desktop-stdio",
       client: "Claude Desktop",
-      label: "Claude Desktop stdio config",
-      location:
-        "claude_desktop_config.json. Replace the path, and use the absolute path to node if Claude Desktop cannot find it",
+      labelKey: "mcpClaudeDesktopStdioLabel",
+      locationKey: "mcpClaudeDesktopStdioLocation",
       language: "json",
       value: mcpServersFile(stdioEntry(token, api)),
     },
     {
       id: "codex-stdio",
       client: "Codex",
-      label: "Codex stdio configuration",
-      location:
-        "~/.codex/config.toml. Replace the path with the absolute path to apps/mcp/dist/index.js",
+      labelKey: "mcpCodexStdioLabel",
+      locationKey: "mcpCodexStdioLocation",
       language: "toml",
       value: codexTable([
         `command = "node"`,
@@ -279,9 +273,8 @@ export function localSnippets(
     {
       id: "cursor-stdio",
       client: "Cursor",
-      label: "Cursor stdio configuration",
-      location:
-        "~/.cursor/mcp.json. Replace the path with the absolute path to apps/mcp/dist/index.js",
+      labelKey: "mcpCursorStdioLabel",
+      locationKey: "mcpCursorStdioLocation",
       language: "json",
       value: mcpServersFile(stdioEntry(token, api)),
     },

@@ -1,12 +1,8 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Store, StoreConnectionApp } from "@asobeast/shared";
 import { PanelSubhead } from "@/components/settings/PanelSubhead";
 import { formatDay, formatNumber } from "@/lib/format";
-import {
-  appStateLabel,
-  historyLine,
-  STORE_CONSOLES,
-} from "@/lib/store-connection-copy";
+import { useStoreConsole } from "@/lib/store-connection-copy";
 import { cn } from "@/lib/utils";
 import {
   coverageScale,
@@ -30,6 +26,8 @@ function AppRow({
   scale: CoverageScale | null;
 }) {
   const translate = useTranslations("workspace.integrations");
+  const locale = useLocale();
+  const copy = useStoreConsole(store);
   const span = coverageSpan(app, scale);
 
   return (
@@ -51,12 +49,19 @@ function AppRow({
               : "text-faint-foreground",
           )}
         >
-          {appStateLabel(app.state, store)}
+          {app.state ? copy.states[app.state] : translate("reportWaiting")}
         </span>
       </div>
       <div
         role="img"
-        aria-label={historyLine(app)}
+        aria-label={
+          app.firstDate && app.lastDate
+            ? translate("reportCoverageHistory", {
+                first: formatDay(app.firstDate, locale),
+                last: formatDay(app.lastDate, locale),
+              })
+            : translate("noDataYet")
+        }
         className="relative col-span-full row-start-2 h-1.5 rounded-full bg-muted sm:col-span-1 sm:row-start-auto"
       >
         {span ? (
@@ -73,10 +78,15 @@ function AppRow({
       {span && app.lastDate ? (
         <div className="numeric flex flex-col text-right">
           <span className="text-dense font-medium">
-            {`${formatNumber(span.days)} ${span.days === 1 ? "day" : "days"}`}
+            {translate("reportCoverageDays", {
+              count: span.days,
+              days: formatNumber(span.days, locale),
+            })}
           </span>
           <span className="text-caption text-faint-foreground">
-            {`through ${formatDay(app.lastDate)}`}
+            {translate("reportThrough", {
+              day: formatDay(app.lastDate, locale),
+            })}
           </span>
         </div>
       ) : (
@@ -97,7 +107,9 @@ export function StoreConnectionApps({
   apps: StoreConnectionApp[];
   lastSyncedAt: string | null;
 }) {
-  const copy = STORE_CONSOLES[store];
+  const translate = useTranslations("workspace.integrations");
+  const locale = useLocale();
+  const copy = useStoreConsole(store);
   if (apps.length === 0) {
     return (
       <p className="border-t px-(--card-spacing) py-3 text-body text-muted-foreground">
@@ -113,7 +125,7 @@ export function StoreConnectionApps({
         as="p"
         title={copy.appsLabel}
         count={apps.length}
-        note="First to newest report day"
+        note={translate("reportCoverageNote")}
       />
       <ul aria-label={copy.appsLabel} className="flex flex-col py-1">
         {apps.map((app) => (
@@ -129,8 +141,15 @@ export function StoreConnectionApps({
           )}
         >
           <div className="col-start-2 flex justify-between gap-2">
-            <span>{formatDay(scale.from)}</span>
-            <span>{`${endsOnSync(scale, lastSyncedAt) ? "Last sync" : "Newest report"}, ${formatDay(scale.to)}`}</span>
+            <span>{formatDay(scale.from, locale)}</span>
+            <span>
+              {translate(
+                endsOnSync(scale, lastSyncedAt)
+                  ? "coverageLastSync"
+                  : "coverageNewestReport",
+                { day: formatDay(scale.to, locale) },
+              )}
+            </span>
           </div>
         </div>
       ) : null}

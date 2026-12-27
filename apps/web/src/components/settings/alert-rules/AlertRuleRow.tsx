@@ -1,24 +1,23 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 import type { WebhookEvent } from "@asobeast/shared";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import type { AlertRule } from "../alert-rules";
 
 export function AlertRuleRow({
   event,
-  rule,
   on,
   onToggle,
   children,
 }: {
   event: WebhookEvent;
-  rule: AlertRule;
   on: boolean;
   onToggle: (event: WebhookEvent) => void;
   children?: ReactNode;
 }) {
+  const translate = useTranslations("workspace.settings.alertRuleEvents");
   const switchId = useId();
   const titleId = useId();
   const detailId = useId();
@@ -36,10 +35,10 @@ export function AlertRuleRow({
         />
         <div className="flex min-w-0 flex-col gap-1">
           <Label id={titleId} htmlFor={switchId}>
-            {rule.title}
+            {translate(`${event}.title`)}
           </Label>
           <p id={detailId} className="text-dense text-muted-foreground">
-            {rule.detail}
+            <span>{translate(`${event}.detail`)}</span>
           </p>
           {on && children ? <div className="pt-2">{children}</div> : null}
         </div>

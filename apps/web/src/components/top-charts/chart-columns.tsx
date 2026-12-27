@@ -6,27 +6,28 @@ import { AppIcon } from "@/components/AppIcon";
 import { SortableHeader } from "@/components/data-table/SortableHeader";
 import type { DataTableFeatures } from "@/components/data-table/table-features";
 import { movementSortValue } from "./movement";
-import { MovementCell } from "@/components/movement/MovementCell";
+import { ChartMovementCell } from "./ChartMovementCell";
 import type { ChartRowContext } from "./chart-actions";
+import type { ChartCopy } from "./chart-copy";
 import { RowActions } from "./RowActions";
 
 const columnHelper = createColumnHelper<DataTableFeatures, ChartEntryItem>();
 
-function PriceCell({ free }: { free: boolean | null }) {
+function PriceCell({ free, t }: { free: boolean | null; t: ChartCopy["t"] }) {
   if (free === null) return <span className="text-muted-foreground">—</span>;
   return (
     <span className={free ? "text-muted-foreground" : undefined}>
-      {free ? "Free" : "Paid"}
+      {t(free ? "free" : "paid")}
     </span>
   );
 }
 
-function genreColumn() {
+function genreColumn(label: string) {
   return columnHelper.accessor((row) => row.genreName ?? "", {
     id: "genre",
     sortFn: "text",
-    meta: { label: "Category" },
-    header: ({ column }) => <SortableHeader column={column} label="Category" />,
+    meta: { label },
+    header: ({ column }) => <SortableHeader column={column} label={label} />,
     cell: ({ row }) =>
       row.original.genreName ?? (
         <span className="text-muted-foreground">—</span>
@@ -34,12 +35,13 @@ function genreColumn() {
   });
 }
 
-function priceColumn() {
+function priceColumn(t: ChartCopy["t"]) {
+  const label = t("price");
   return columnHelper.display({
     id: "price",
-    meta: { label: "Price" },
-    header: () => "Price",
-    cell: ({ row }) => <PriceCell free={row.original.free} />,
+    meta: { label },
+    header: () => label,
+    cell: ({ row }) => <PriceCell free={row.original.free} t={t} />,
   });
 }
 
@@ -47,6 +49,7 @@ export function chartColumns(
   period: string,
   context: ChartRowContext,
   { withGenre, withPrice }: { withGenre: boolean; withPrice: boolean },
+  { t, number }: ChartCopy,
 ) {
   return columnHelper.columns([
     columnHelper.accessor("position", {
@@ -57,7 +60,7 @@ export function chartColumns(
       meta: { phone: true, numeric: true },
       header: ({ column }) => <SortableHeader column={column} label="#" />,
       cell: ({ row }) => (
-        <span className="numeric">{row.original.position}</span>
+        <span className="numeric">{number(row.original.position)}</span>
       ),
     }),
     columnHelper.accessor(movementSortValue, {
@@ -65,9 +68,13 @@ export function chartColumns(
       sortFn: "basic",
       sortDescFirst: false,
       enableHiding: false,
-      meta: { label: "Change", phone: true, numeric: true },
-      header: ({ column }) => <SortableHeader column={column} label="Change" />,
-      cell: ({ row }) => <MovementCell entry={row.original} period={period} />,
+      meta: { label: t("change"), phone: true, numeric: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("change")} />
+      ),
+      cell: ({ row }) => (
+        <ChartMovementCell entry={row.original} period={period} />
+      ),
     }),
     columnHelper.accessor("title", {
       id: "app",
@@ -75,7 +82,9 @@ export function chartColumns(
       sortDescFirst: false,
       enableHiding: false,
       meta: { phone: true },
-      header: ({ column }) => <SortableHeader column={column} label="App" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("app")} />
+      ),
       cell: ({ row }) => (
         <div className="flex min-w-0 items-center gap-3">
           <AppIcon src={row.original.iconUrl} size={24} />
@@ -92,12 +101,12 @@ export function chartColumns(
         </div>
       ),
     }),
-    ...(withGenre ? [genreColumn()] : []),
-    ...(withPrice ? [priceColumn()] : []),
+    ...(withGenre ? [genreColumn(t("category"))] : []),
+    ...(withPrice ? [priceColumn(t)] : []),
     columnHelper.display({
       id: "actions",
       enableHiding: false,
-      header: () => <span className="sr-only">Actions</span>,
+      header: () => <span className="sr-only">{t("rowActions")}</span>,
       cell: ({ row }) => <RowActions entry={row.original} context={context} />,
     }),
   ]);

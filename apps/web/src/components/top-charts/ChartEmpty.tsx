@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { chartCopyFor } from "./chart-copy";
 
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -31,7 +32,7 @@ export function ChartEmpty({
           ? t("noCaptureOn", { day: formatDay(date, locale) })
           : t("neverCaptured")
       }
-      body={emptyChartBody(captured, limits)}
+      body={emptyChartBody(captured, limits, chartCopyFor(t, locale))}
       action={action}
     />
   );

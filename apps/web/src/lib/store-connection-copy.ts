@@ -1,12 +1,13 @@
 import {
   INTEGRATIONS_PATH,
-  PLAY_REPLIES_NEED_CONSENT,
   type Store,
   type StoreConnectionApp,
   type StoreConnectionItem,
   type StoreReplyAccess,
   type StoreReportState,
 } from "@asobeast/shared";
+import { useTranslations } from "next-intl";
+import english from "../../messages/en/workspace.json";
 import { formatDay, formatMomentDate } from "./format";
 import { momentPart, type Phrase } from "./moment-phrase";
 
@@ -46,90 +47,108 @@ export interface StoreConsoleCopy {
   facts: (item: StoreConnectionItem, zone: string) => [string, string][];
 }
 
-const connectedOn = (
-  item: StoreConnectionItem,
-  zone: string,
-): [string, string] => ["Connected", formatMomentDate(item.createdAt, zone)];
+type IntegrationMessages = typeof english.integrations;
+type IntegrationTextKey = {
+  [Key in keyof IntegrationMessages]: IntegrationMessages[Key] extends string
+    ? Key
+    : never;
+}[keyof IntegrationMessages];
+export type IntegrationText = (key: IntegrationTextKey) => string;
+export const englishIntegrationText: IntegrationText = (key) =>
+  english.integrations[key];
 
-export const STORE_CONSOLES: Record<Store, StoreConsoleCopy> = {
-  APP_STORE: {
-    name: "App Store Connect",
-    guide: "https://docs.asobeast.com/integrations/app-store-connect",
-    before: [
-      "You need the Account Holder or Admin role in App Store Connect to create a team key.",
-      "It takes about five minutes, and Apple lets you download the key file only once.",
-      "The first numbers appear one or two days after you connect.",
-    ],
-    connectLabel: "Connect App Store Connect",
-    replaceLabel: "Replace key",
-    empty:
-      "No store connected. Connect App Store Connect to see impressions, product page views, Get taps and conversion by market, and to post review replies from the reviews page.",
-    noApps: "Import an App Store app to read its numbers through this key.",
-    appsLabel: "Apps this key reports",
-    verified: "Key checked with Apple",
-    refused:
-      "App Store Connect refused this key. Verify it again, or connect a new key.",
-    waiting:
-      "Waiting for Apple's first report, usually within two days of connecting.",
-    disconnect:
-      "AsoBeast deletes the stored key and stops downloading reports. The numbers already stored are kept and appear again once you connect a key. Revoke the key in App Store Connect too if you no longer need it.",
-    states: {
-      requested: "Reporting",
-      unmatched: "Not in this team",
-      forbidden: "Needs an Admin key",
-      stopped: "Stopped by Apple, verify to request again",
+export const storeConsoles = (
+  translate: IntegrationText,
+  locale?: string,
+): Record<Store, StoreConsoleCopy> => {
+  const connectedOn = (
+    item: StoreConnectionItem,
+    zone: string,
+  ): [string, string] => [
+    translate("connectionConnected"),
+    formatMomentDate(item.createdAt, zone, locale),
+  ];
+  return {
+    APP_STORE: {
+      name: "App Store Connect",
+      guide: "https://docs.asobeast.com/integrations/app-store-connect",
+      before: [
+        translate("appStoreBeforeRole"),
+        translate("appStoreBeforeTime"),
+        translate("appStoreBeforeReports"),
+      ],
+      connectLabel: translate("appStoreConnectLabel"),
+      replaceLabel: translate("appStoreReplaceLabel"),
+      empty: translate("appStoreEmpty"),
+      noApps: translate("appStoreNoApps"),
+      appsLabel: translate("appStoreAppsLabel"),
+      verified: translate("appStoreVerified"),
+      refused: translate("appStoreRefused"),
+      waiting: translate("appStoreWaiting"),
+      disconnect: translate("appStoreDisconnect"),
+      states: {
+        requested: translate("appStoreReporting"),
+        unmatched: translate("appStoreUnmatched"),
+        forbidden: translate("appStoreForbidden"),
+        stopped: translate("appStoreStopped"),
+      },
+      facts: (item, zone) => [
+        [translate("issuerId"), item.issuerId],
+        [translate("keyId"), item.keyId],
+        [translate("fingerprint"), item.keyFingerprint],
+        connectedOn(item, zone),
+      ],
     },
-    facts: (item, zone) => [
-      ["Issuer ID", item.issuerId],
-      ["Key ID", item.keyId],
-      ["Fingerprint", item.keyFingerprint],
-      connectedOn(item, zone),
-    ],
-  },
-  GOOGLE_PLAY: {
-    name: "Google Play Console",
-    guide: "https://docs.asobeast.com/integrations/google-play",
-    before: [
-      "You need Owner or Admin access to the Play Console developer account.",
-      "Copy the bucket id from Download reports in Play Console first.",
-      "It takes about ten minutes, and Google can take up to two days to apply a new service account's access.",
-    ],
-    connectLabel: "Connect Google Play",
-    replaceLabel: "Reconnect",
-    empty:
-      "Not connected. Connect the Google Play Console to see store listing visitors, acquisitions and conversion by market and installs per search term, and to post review replies from the reviews page.",
-    noApps:
-      "Import a Google Play app to read its numbers through this connection.",
-    appsLabel: "Apps this connection reports",
-    verified: "Access checked with Google",
-    refused:
-      "Google refused this connection. Check its access in Play Console, verify it again, or reconnect.",
-    waiting:
-      "Waiting for the first store performance file, which Google writes to the bucket once a day.",
-    disconnect:
-      "AsoBeast deletes the stored service account key or Google sign in and stops reading the bucket. The numbers already stored are kept and appear again once you reconnect. Delete the key in Google Cloud, or remove AsoBeast under Third party connections in your Google account, if you no longer need it.",
-    states: {
-      requested: "Reporting",
-      unmatched: "No files in this bucket",
-      forbidden: "No access to this app",
-      stopped: "Stopped, verify to read again",
+    GOOGLE_PLAY: {
+      name: "Google Play Console",
+      guide: "https://docs.asobeast.com/integrations/google-play",
+      before: [
+        translate("playBeforeRole"),
+        translate("playBeforeBucket"),
+        translate("playBeforeTime"),
+      ],
+      connectLabel: translate("playConnectLabel"),
+      replaceLabel: translate("playReplaceLabel"),
+      empty: translate("playEmpty"),
+      noApps: translate("playNoApps"),
+      appsLabel: translate("playAppsLabel"),
+      verified: translate("playVerified"),
+      refused: translate("playRefused"),
+      waiting: translate("playWaiting"),
+      disconnect: translate("playDisconnect"),
+      states: {
+        requested: translate("playReporting"),
+        unmatched: translate("playUnmatched"),
+        forbidden: translate("playForbidden"),
+        stopped: translate("playStopped"),
+      },
+      facts: (item, zone) =>
+        item.credential === "googleAccount"
+          ? [
+              [translate("googleAccount"), item.issuerId],
+              [translate("bucket"), item.bucket ?? "—"],
+              connectedOn(item, zone),
+            ]
+          : [
+              [translate("serviceAccount"), item.issuerId],
+              [translate("keyId"), item.keyId],
+              [translate("bucket"), item.bucket ?? "—"],
+              [translate("fingerprint"), item.keyFingerprint],
+              connectedOn(item, zone),
+            ],
     },
-    facts: (item, zone) =>
-      item.credential === "googleAccount"
-        ? [
-            ["Google account", item.issuerId],
-            ["Bucket", item.bucket ?? "—"],
-            connectedOn(item, zone),
-          ]
-        : [
-            ["Service account", item.issuerId],
-            ["Key ID", item.keyId],
-            ["Bucket", item.bucket ?? "—"],
-            ["Fingerprint", item.keyFingerprint],
-            connectedOn(item, zone),
-          ],
-  },
+  };
 };
+
+export const STORE_CONSOLES = storeConsoles(englishIntegrationText);
+
+export function useStoreConsole(
+  store: Store,
+  locale?: string,
+): StoreConsoleCopy {
+  const translate = useTranslations("workspace.integrations");
+  return storeConsoles(translate, locale)[store];
+}
 
 export interface ConnectionStatus {
   tone: StatusLine["tone"];
@@ -138,8 +157,8 @@ export interface ConnectionStatus {
 
 export function connectionStatusLine(
   item: StoreConnectionItem,
+  copy = STORE_CONSOLES[item.store],
 ): ConnectionStatus {
-  const copy = STORE_CONSOLES[item.store];
   if (item.status === "rejected") {
     return { tone: "warning", text: [item.lastError ?? copy.refused] };
   }
@@ -161,41 +180,48 @@ export const verifiedLine = (
     ? `Verified ${formatMomentDate(item.verifiedAt, zone)}`
     : null;
 
-const REPLY_ROLE_NEEDED: Record<Store, string> = {
-  APP_STORE:
-    "This App Store Connect key cannot respond to reviews. Connect a key with the Admin or Customer Support role.",
-  GOOGLE_PLAY:
-    "This service account cannot reply to reviews. Give it the Reply to reviews permission in Play Console.",
+const REPLY_ROLE_NEEDED: Record<Store, IntegrationTextKey> = {
+  APP_STORE: "appStoreCannotReply",
+  GOOGLE_PLAY: "playKeyCannotReply",
 };
 
-const GOOGLE_SIGN_IN_CANNOT_REPLY = `${PLAY_REPLIES_NEED_CONSENT} If you already allowed it, give your Google account the Reply to reviews permission in Play Console.`;
-
-export function replyAccessLine(item: StoreConnectionItem): StatusLine {
+export function replyAccessLine(
+  item: StoreConnectionItem,
+  translate = englishIntegrationText,
+): StatusLine {
   if (item.replyAccess === "forbidden") {
     return {
       tone: "warning",
       text:
         item.credential === "googleAccount"
-          ? GOOGLE_SIGN_IN_CANNOT_REPLY
-          : REPLY_ROLE_NEEDED[item.store],
+          ? translate("googleCannotReply")
+          : translate(REPLY_ROLE_NEEDED[item.store]),
     };
   }
   return {
     tone: "muted",
-    text: item.replyAccess === "allowed" ? "Allowed" : "Not tried yet",
+    text:
+      item.replyAccess === "allowed"
+        ? translate("replyAllowed")
+        : translate("replyUntested"),
   };
 }
 
-const REVIEW_ACCESS: Record<StoreReplyAccess, string> = {
-  allowed: "Read every day",
-  unknown: "Not read yet",
-  forbidden:
-    "This key cannot read reviews. Connect a key with the Admin, App Manager, Customer Support, Developer or Marketing role.",
+const REVIEW_ACCESS: Record<StoreReplyAccess, IntegrationTextKey> = {
+  allowed: "reviewsReadDaily",
+  unknown: "reviewsUnread",
+  forbidden: "appStoreCannotRead",
 };
 
-export function reviewAccessLine(item: StoreConnectionItem): StatusLine | null {
+export function reviewAccessLine(
+  item: StoreConnectionItem,
+  translate = englishIntegrationText,
+): StatusLine | null {
   if (item.store !== "APP_STORE" || item.status === "rejected") return null;
-  return { tone: "muted", text: REVIEW_ACCESS[item.reviewAccess ?? "unknown"] };
+  return {
+    tone: "muted",
+    text: translate(REVIEW_ACCESS[item.reviewAccess ?? "unknown"]),
+  };
 }
 
 export const needsAdminKey = (item: StoreConnectionItem): boolean =>

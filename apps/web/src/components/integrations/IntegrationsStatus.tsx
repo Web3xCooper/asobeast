@@ -1,24 +1,61 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { storeConnectionsOptions } from "@/lib/queries";
-import { connectionSummary, type SummaryPart } from "./connection-summary";
+import { formatDay, formatNumber } from "@/lib/format";
+import { STORE_CONSOLES } from "@/lib/store-connection-copy";
+import {
+  connectionMark,
+  connectionSummary,
+  type SummaryPart,
+} from "./connection-summary";
 
 const FIGURE = "numeric font-medium text-foreground";
 
 function Part({ part }: { part: SummaryPart }) {
-  if (part.warning) {
-    return <span className="font-medium text-warning">{part.text}</span>;
+  const translate = useTranslations("workspace.integrations");
+  const locale = useLocale();
+  if (part.kind === "warning") {
+    return (
+      <span className="font-medium text-warning">
+        {translate("summaryStoreWarning", {
+          store: STORE_CONSOLES[part.store].name,
+          warning: connectionMark(part.item, translate).word.toLocaleLowerCase(
+            locale,
+          ),
+        })}
+      </span>
+    );
   }
-  const figure = part.figure ? (
-    <span className={FIGURE}>{part.figure}</span>
-  ) : null;
+  if (part.kind === "empty") return <span>{translate("summaryNoStore")}</span>;
+  if (part.kind === "newest") {
+    return (
+      <span>
+        {translate.rich("summaryNewest", {
+          figure: () => (
+            <span className={FIGURE}>{formatDay(part.day, locale)}</span>
+          ),
+        })}
+      </span>
+    );
+  }
   return (
     <span>
-      {part.after ? null : figure}
-      <span>{part.after ? `${part.text} ` : ` ${part.text}`}</span>
-      {part.after ? figure : null}
+      {translate.rich(
+        part.kind === "stores" ? "summaryStores" : "summaryApps",
+        {
+          figure: () => (
+            <span className={FIGURE}>
+              {translate("summaryCount", {
+                count: formatNumber(part.count, locale),
+                total: formatNumber(part.total, locale),
+              })}
+            </span>
+          ),
+        },
+      )}
     </span>
   );
 }
@@ -31,7 +68,7 @@ export function IntegrationsStatus() {
   return (
     <>
       {parts.map((part, index) => (
-        <Fragment key={part.text}>
+        <Fragment key={part.kind === "warning" ? part.store : part.kind}>
           {index > 0 ? <span aria-hidden> · </span> : null}
           <Part part={part} />
         </Fragment>

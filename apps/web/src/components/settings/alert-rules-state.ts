@@ -43,7 +43,11 @@ export function groupedRules(
   }));
 }
 
+export function enabledRuleCount(events: readonly WebhookEvent[]): number {
+  return ALERT_RULE_ORDER.filter((event) => events.includes(event)).length;
+}
+
 export function ruleSummary(events: readonly WebhookEvent[]): string {
-  const on = ALERT_RULE_ORDER.filter((event) => events.includes(event)).length;
+  const on = enabledRuleCount(events);
   return `${on} ${on === 1 ? "rule" : "rules"} on`;
 }

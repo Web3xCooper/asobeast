@@ -8,6 +8,7 @@ import {
 } from "@asobeast/shared";
 import { tzOffset } from "@date-fns/tz";
 import { cachedIn } from "./bounded-cache";
+import { CHINESE_COUNTRY_NAMES } from "./country-names-zh";
 import { COUNTRY_NAMES } from "./country-names";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
@@ -473,4 +474,14 @@ export function storeShortLabel(store: Store): string {
 
 export function formatCountry(code: string): string {
   return countryNames.get(code.toLowerCase()) ?? code.toUpperCase();
+}
+
+const chineseCountryNames: ReadonlyMap<string, string> = new Map(
+  Object.entries(CHINESE_COUNTRY_NAMES),
+);
+
+export function formatCountryForLocale(code: string, locale: string): string {
+  return locale === SIMPLIFIED_CHINESE_LOCALE
+    ? (chineseCountryNames.get(code.toLowerCase()) ?? formatCountry(code))
+    : formatCountry(code);
 }

@@ -1,8 +1,11 @@
+import { SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
 import {
   APP_STORE_STOREFRONTS,
   GOOGLE_PLAY_STOREFRONTS,
 } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
+import { CHINESE_COUNTRY_NAMES } from "./country-names-zh";
+import { formatCountryForLocale } from "./format";
 import { COUNTRY_NAMES } from "./country-names";
 
 const STOREFRONTS = [
@@ -25,4 +28,12 @@ describe("COUNTRY_NAMES", () => {
   it("names only storefronts", () => {
     expect(Object.keys(COUNTRY_NAMES).sort()).toEqual([...STOREFRONTS].sort());
   });
+});
+
+it("covers the committed storefronts and falls back to the uppercase code", () => {
+  expect(Object.keys(CHINESE_COUNTRY_NAMES)).toEqual(
+    Object.keys(COUNTRY_NAMES),
+  );
+  expect(formatCountryForLocale("DE", SIMPLIFIED_CHINESE_LOCALE)).toBe("德国");
+  expect(formatCountryForLocale("zz", SIMPLIFIED_CHINESE_LOCALE)).toBe("ZZ");
 });

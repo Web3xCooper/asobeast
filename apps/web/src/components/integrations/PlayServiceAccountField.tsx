@@ -45,7 +45,7 @@ export function PlayServiceAccountField({
         type="password"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Contents of the downloaded JSON key"
+        placeholder={translate("playKeyPlaceholder")}
         autoComplete="off"
         spellCheck={false}
         data-1p-ignore="true"
@@ -53,7 +53,7 @@ export function PlayServiceAccountField({
         data-bwignore="true"
       />
       <Label htmlFor="play-service-account-file" className="sr-only">
-        Service account key file
+        {translate("playKeyFile")}
       </Label>
       <Input
         id="play-service-account-file"
@@ -63,9 +63,7 @@ export function PlayServiceAccountField({
         onChange={(event) => void choose(event.target.files?.[0])}
       />
       <p className="text-caption text-muted-foreground">
-        Choose the JSON key file or paste its contents. AsoBeast reads only the
-        store performance files in the bucket, and posts only the review replies
-        you send.
+        {translate("playKeyHelp")}
       </p>
     </div>
   );

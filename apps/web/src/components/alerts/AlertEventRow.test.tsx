@@ -99,6 +99,8 @@ describe("AlertEventRow", () => {
     );
 
     expect(markup).toContain(sentence);
+    expect(markup).toContain("App Store · 德国");
+    expect(markup).not.toContain("Germany");
     expect(markup).toContain("排名上升：");
     expect(markup).toContain('aria-label="上升 13 位"');
     expect(markup).toContain("新消息");

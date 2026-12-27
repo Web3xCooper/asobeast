@@ -16,7 +16,6 @@ import type {
 } from "@asobeast/shared";
 import { ColumnMenu } from "@/components/data-table/ColumnMenu";
 import { FilteredEmpty } from "@/components/data-table/FilteredEmpty";
-import { RowCount } from "@/components/data-table/RowCount";
 import { SearchInput } from "@/components/data-table/SearchInput";
 import {
   dataTableFeatures,
@@ -49,7 +48,9 @@ import {
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import { PhraseText } from "@/components/layout/LocalTime";
 import { formatDay, formatDayMonth, formatNumber } from "@/lib/format";
-import { momentPart, type Phrase } from "@/lib/moment-phrase";
+import type { Phrase } from "@/lib/moment-phrase";
+import { chartCopyFor, type ChartCopy } from "./chart-copy";
+import { captureMarker, capturePhrase } from "./chart-column-rows";
 import { chartTableParsers, type ChartTableView } from "@/lib/search-params";
 import { numericProps } from "@/lib/table/column-visibility";
 import { ariaSort } from "@/lib/table/sorting";
@@ -57,27 +58,30 @@ import { cn } from "@/lib/utils";
 import { rowContextOf } from "./chart-actions";
 import { chartColumns } from "./chart-columns";
 import { ChartHistory } from "./ChartHistory";
-import { chartTitle } from "./chart-params";
+import { categoryTitle } from "./chart-params";
 import { HISTORY_APPS, historyDates, historyReady } from "./chart-summary";
 import { compareLabel } from "./movement";
 import { OWN_ROW_BAR } from "./RowActions";
 
-const TABLE_VIEWS: ReadonlyArray<{ id: ChartTableView; label: string }> = [
-  { id: "rows", label: "Table" },
-  { id: "history", label: "History" },
-];
+const TABLE_VIEWS = [
+  { id: "rows", label: "table" },
+  { id: "history", label: "history" },
+] as const satisfies ReadonlyArray<{ id: ChartTableView; label: string }>;
 
 function footerLine(
   page: ChartPage & { capture: ChartCaptureSummary },
+  { t, number, locale }: ChartCopy,
 ): Phrase {
-  const total = page.entries.length;
-  return [
-    `${total} ${total === 1 ? "app" : "apps"} · captured `,
-    momentPart(page.capture.capturedAt),
-    ...(page.comparison
-      ? [` · compared with ${formatDayMonth(page.comparison.date)}`]
-      : []),
-  ];
+  return capturePhrase(
+    t.markup("tableCapture", {
+      total: number(page.entries.length),
+      count: page.entries.length,
+      moment: captureMarker,
+      compared: page.comparison ? "yes" : "no",
+      day: page.comparison ? formatDayMonth(page.comparison.date, locale) : "",
+    }),
+    page.capture.capturedAt,
+  );
 }
 
 type ChartRowsTable = TableInstance<DataTableFeatures, ChartEntryItem>;
@@ -122,6 +126,7 @@ function ChartRows({
             <TableCell colSpan={table.getVisibleLeafColumns().length}>
               <FilteredEmpty
                 title={translate("noAppsMatchThisSearch")}
+                clearLabel={translate("clearFilters")}
                 onClear={onClear}
               />
             </TableCell>
@@ -157,7 +162,11 @@ export function ChartTable({
   const locale = useLocale();
   const translate = useTranslations("workspace.topCharts");
   const [params, setParams] = useQueryStates(chartTableParsers);
-  const period = compareLabel(page.compare, page.comparison);
+  const copy = useMemo(
+    () => chartCopyFor(translate, locale),
+    [translate, locale],
+  );
+  const period = compareLabel(page.compare, page.comparison, copy);
   const context = useMemo(
     () => rowContextOf({ chart: page.chart, apps: page.apps }, apps),
     [page.chart, page.apps, apps],
@@ -165,8 +174,8 @@ export function ChartTable({
   const withGenre = page.entries.some((entry) => entry.genreName !== null);
   const withPrice = page.chart.collection !== "free";
   const columns = useMemo(
-    () => chartColumns(period, context, { withGenre, withPrice }),
-    [period, context, withGenre, withPrice],
+    () => chartColumns(period, context, { withGenre, withPrice }, copy),
+    [period, context, withGenre, withPrice, copy],
   );
   const [visibility, setVisibility] = useStoredColumnVisibility(
     "top-chart",
@@ -225,7 +234,7 @@ export function ChartTable({
             <TabsList aria-label={translate("chartDisplay")}>
               {TABLE_VIEWS.map(({ id, label }) => (
                 <TabsOption key={id} value={id}>
-                  {label}
+                  <span>{translate(label)}</span>
                 </TabsOption>
               ))}
             </TabsList>
@@ -241,23 +250,39 @@ export function ChartTable({
           <CardContent className="flex flex-wrap items-center gap-2">
             <SearchInput
               label={translate("searchApps")}
+              clearLabel={translate("clearSearch")}
               value={params.q}
               onSearch={(q, options) => void setParams({ q }, options)}
             />
-            <RowCount
-              shown={rows.length}
-              total={page.entries.length}
-              noun="app"
-            />
+            <p className="text-body text-muted-foreground" aria-live="polite">
+              <span>
+                {translate.rich("filteredCount", {
+                  shown: copy.number(rows.length),
+                  total: copy.number(page.entries.length),
+                  count: page.entries.length,
+                  figure: (text) => (
+                    <span className="numeric font-medium text-foreground">
+                      {text}
+                    </span>
+                  ),
+                })}
+              </span>
+            </p>
             <div className="ml-auto">
-              <ColumnMenu columns={table.getAllLeafColumns()} />
+              <ColumnMenu
+                columns={table.getAllLeafColumns()}
+                triggerLabel={translate("columns")}
+              />
             </div>
           </CardContent>
           <CardContent className={cn(PANEL_BLEED, "mt-0 border-t")}>
             <ChartRows
               table={table}
               caption={translate("tableCaption", {
-                chart: chartTitle(page.chart),
+                chart: translate("chartCaptionTitle", {
+                  kind: page.chart.collection,
+                  category: categoryTitle(page.chart),
+                }),
                 day: formatDay(page.capture.date, locale),
               })}
               isOwn={own}
@@ -283,7 +308,7 @@ export function ChartTable({
                 limit: formatNumber(HISTORY_APPS, locale),
               })
             ) : (
-              <PhraseText phrase={footerLine(page)} />
+              <PhraseText phrase={footerLine(page, copy)} />
             )}
           </span>
         </CardFooter>

@@ -1,5 +1,138 @@
 {
   "settings": {
+    "alertReviewStarsHelp": "符合所选星级的评价会作为新评价发送。如果也启用了低星评价，未选中的低星评价仍会作为低星评价发送。",
+    "alertRatingDropHelp": "当平均评分比七到十天前下降至少这么多时发出提醒。商店显示的评分次数须至少为 20，不按文字评价数计算。",
+    "alertRulesLabel": "提醒规则",
+    "alertRuleCountOne": "已启用 {count} 条规则",
+    "alertRuleCountOther": "已启用 {count} 条规则",
+    "alertRankFollows": "使用排名下降的阈值。",
+    "alertStarOne": "{count} 星",
+    "alertStarOther": "{count} 星",
+    "alertReviewStarsRequired": "请至少选择一个星级。",
+    "alertRankHelp": "留空则使用实例默认值。低于检测下限的值将按下限处理。",
+    "alertRankHelpWithInstance": "留空则使用实例默认值 {instance}。低于此值时，将按实例可检测的下限 {instance} 处理。",
+    "alertRankThresholdError": "请输入 {min} 到 {max} 之间的整数",
+    "alertRankPositionsUnit": "位",
+    "alertRuleGroups": {
+      "Rankings": "关键词排名",
+      "Charts": "排行榜",
+      "Reviews and ratings": "评价与评分",
+      "Listings": "商店页面",
+      "Store console": "商店后台",
+      "Reports": "报告"
+    },
+    "alertRuleEvents": {
+      "metadata": {
+        "changed": {
+          "title": "元数据变更",
+          "detail": "你的应用或竞争对手的商店页面发生变更。"
+        }
+      },
+      "rank": {
+        "dropped": {
+          "title": "排名下降",
+          "detail": "你的应用在某个关键词下的排名至少下降这么多位。"
+        },
+        "improved": {
+          "title": "排名上升",
+          "detail": "某个关键词的排名至少上升相同位数。"
+        },
+        "milestone": {
+          "title": "排名里程碑",
+          "detail": "你的应用在某个关键词下进入或跌出前十、前三或第一名。"
+        },
+        "first": {
+          "title": "首次上榜",
+          "detail": "你的应用首次进入某个关键词的排名。"
+        },
+        "overtaken": {
+          "title": "被竞争对手超越",
+          "detail": "某个竞争对手在一个关键词下的排名超过你的应用。"
+        }
+      },
+      "review": {
+        "new": {
+          "title": "新评价",
+          "detail": "收到符合所选星级的每条新评价。"
+        },
+        "negative": {
+          "title": "低星评价",
+          "detail": "收到不高于实例所设阈值的低星评价（默认 2 星）。"
+        },
+        "spike": {
+          "title": "评价激增",
+          "detail": "一天内收到的新评价数量明显高于平时。"
+        }
+      },
+      "rating": {
+        "dropped": {
+          "title": "评分下降",
+          "detail": "平均评分在一周内下降至少这么多个十分之一星。"
+        }
+      },
+      "competitor": {
+        "rating_spike": {
+          "title": "竞争对手评分数激增",
+          "detail": "竞争对手一天内收到的评分数量远高于平时。"
+        }
+      },
+      "digest": {
+        "weekly": {
+          "title": "每周摘要",
+          "detail": "每周汇总你跟踪的应用。"
+        }
+      },
+      "serp": {
+        "entrant": {
+          "title": "新应用进入搜索结果前十",
+          "detail": "有新应用进入你跟踪的某个关键词的搜索结果前十。"
+        }
+      },
+      "action": {
+        "opened": {
+          "title": "新行动项",
+          "detail": "行动中心创建或重新开启符合实例所设优先级的行动项（默认高优先级）。"
+        }
+      },
+      "chart": {
+        "entered": {
+          "title": "进入排行榜",
+          "detail": "你的应用进入商店排行榜。"
+        },
+        "left": {
+          "title": "离开排行榜",
+          "detail": "你的应用离开商店排行榜。"
+        },
+        "milestone": {
+          "title": "排行榜里程碑",
+          "detail": "你的应用进入或跌出排行榜第一名、前三或前十。"
+        }
+      },
+      "app": {
+        "delisted": {
+          "title": "应用下架",
+          "detail": "某个应用从其主要商店消失。"
+        },
+        "unlisted_market": {
+          "title": "从某个市场下架",
+          "detail": "商店不再在某个市场展示该应用。"
+        }
+      },
+      "funnel": {
+        "browse_spike": {
+          "title": "浏览发现量激增",
+          "detail": "通过浏览商店发现你的应用的人数远高于平时。需连接商店后台。"
+        },
+        "install_spike": {
+          "title": "安装量激增",
+          "detail": "你的应用一天内的安装量远高于平时。需连接商店后台。"
+        },
+        "new_market": {
+          "title": "新国家或地区",
+          "detail": "你的应用在某个国家或地区 90 天内首次获得展示。需连接商店后台。"
+        }
+      }
+    },
     "addEmailAlert": "添加电子邮件提醒",
     "addWebhook": "添加 Webhook",
     "endpointURL": "端点网址",
@@ -68,6 +201,8 @@
     "filterSearch": "搜索{title}",
     "filterNoMatches": "没有匹配项",
     "loadFailed": "无法加载提醒",
+    "retry": "重试",
+    "statusPageNotice": "<text>如果问题持续出现，请</text><link>查看状态页面</link><text>。</text>",
     "appFilter": "应用",
     "appChip": "应用：{label}",
     "eventChip": "事件：{label}",
@@ -139,6 +274,71 @@
     "unsubscribeAction": "退订"
   },
   "topCharts": {
+    "clearSearch": "清除搜索",
+    "clearFilters": "清除筛选条件",
+    "columns": "列",
+    "chartCaptionTitle": "{kind, select, free {免费榜 · {category}} paid {付费榜 · {category}} other {畅销榜 · {category}}}",
+    "notListed": "未上榜",
+    "historyRegion": "{days} 个已采集日期中前 {apps} 个应用的排名",
+    "trendNewAt": "新上榜，排名 {rank}",
+    "trendWas": "此前排名 {rank}",
+    "trendFromTo": "从 {previous} 变为 {rank}",
+    "trendEmptyPeriod": "{period}：{empty}。",
+    "movementUp": "从 {rank} 上升 {delta} 位",
+    "movementDown": "从 {rank} 下降 {delta} 位",
+    "movementSame": "排名不变",
+    "movementNew": "新上榜",
+    "movementNone": "没有更早的采集记录",
+    "movementFrom": "此前排名 {rank}",
+    "price": "价格",
+    "change": "变化",
+    "rowActions": "操作",
+    "history": "历史",
+    "filteredCount": "<figure>{total}</figure> {count, plural, other {个应用}}中显示 <figure>{shown}</figure> 个",
+    "tableCapture": "{compared, select, yes {{total} {count, plural, other {个应用}} · 采集于 <moment></moment> · 与 {day} 比较} other {{total} {count, plural, other {个应用}} · 采集于 <moment></moment>}}",
+    "compareDate": "对比 {day}",
+    "compareMissingDay": "与前一天对比，无采集记录",
+    "compareMissingWeek": "与 7 天前对比，无采集记录",
+    "compareMissingMonth": "与 30 天前对比，无采集记录",
+    "yours": "你的应用",
+    "competitor": "竞品",
+    "competitorOf": "{app}的竞品",
+    "captureFailed": "无法采集榜单。",
+    "storeDidNotAnswer": "商店未响应，请稍后重试。",
+    "followFailed": "无法关注此类别。",
+    "captureCostUnknown": "采集今日榜单会向商店发出一次请求。",
+    "captureCostUnlimited": "采集今日榜单会向商店发出一次请求，并为所有工作区保存榜单。",
+    "captureCostNone": "你的套餐不包含榜单采集。",
+    "captureCostLimited": "采集今日榜单会消耗你的套餐每日 {limit} 次采集额度中的一次。",
+    "emptyChooseOrCapture": "选择已采集的日期，或采集今日榜单。",
+    "emptyChoose": "请选择已采集的日期。",
+    "emptyCaptureOrFollow": "立即采集，或关注此类别以每日采集。",
+    "emptyFollow": "关注此类别以每日采集。",
+    "noAppsBody": "{store} 在 {day} 的{category}榜单中没有列出任何应用。一个类别可能没有某类应用，例如付费应用。",
+    "noAppsToday": "{store} 的这份榜单今天没有应用",
+    "movementSummary": "{climbed} 个上升，{entered} 个新上榜，{held} 个持平，{fell} 个下降",
+    "movementPeriod": "{period}：{movement}",
+    "noOwnStanding": "{scope, select, several {你的应用均未进入这些榜单。} other {你的应用均未进入此榜单。}}",
+    "uncapturedCategory": "{state, select, never {{country}的{category}榜单尚未采集。} other {{country}的{category}榜单在 {day} 没有采集记录。}}",
+    "standing_up": "{dated, select, yes {<app></app>在{kind}榜<strong>上升 {moved} 位至{rankMark}{rank}</strong>（自 {day} 起）。} other {<app></app>在{kind}榜<strong>上升 {moved} 位至{rankMark}{rank}</strong>。}}",
+    "standing_down": "{dated, select, yes {<app></app>在{kind}榜<strong>下降 {moved} 位至{rankMark}{rank}</strong>（自 {day} 起）。} other {<app></app>在{kind}榜<strong>下降 {moved} 位至{rankMark}{rank}</strong>。}}",
+    "standing_new": "{dated, select, yes {<app></app><strong>以{rankMark}{rank}进入{kind}榜</strong>（自 {day} 起）。} other {<app></app><strong>以{rankMark}{rank}进入{kind}榜</strong>。}}",
+    "standing_same": "{dated, select, yes {<app></app>在{kind}榜<strong>保持{rankMark}{rank}</strong>（自 {day} 起）。} other {<app></app>在{kind}榜<strong>保持{rankMark}{rank}</strong>。}}",
+    "standing_none": "{dated, select, yes {<app></app>在{kind}榜<strong>排名{rankMark}{rank}</strong>（自 {day} 起）。} other {<app></app>在{kind}榜<strong>排名{rankMark}{rank}</strong>。}}",
+    "moved0": "{since, select, date {排名没有变化（自 {day} 起）。} earlier {排名没有变化（与各榜单上一次采集相比）。} other {排名没有变化。}}",
+    "moved1": "{scope, select, two {{since, select, date {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>。}}} three {{since, select, date {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>。}}} other {{since, select, date {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>（自 {day} 起）。} earlier {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>（与各榜单上一次采集相比）。} other {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>。}}}}",
+    "moved2": "{scope, select, two {{since, select, date {两个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>。}}} three {{since, select, date {三个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>。}}} other {{since, select, date {<strong>{fellText} {fell, plural, other {个应用}}下降</strong>（自 {day} 起）。} earlier {<strong>{fellText} {fell, plural, other {个应用}}下降</strong>（与各榜单上一次采集相比）。} other {<strong>{fellText} {fell, plural, other {个应用}}下降</strong>。}}}}",
+    "moved3": "{scope, select, two {{since, select, date {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>。}}} three {{since, select, date {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>。}}} other {{since, select, date {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>（自 {day} 起）。} earlier {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>（与各榜单上一次采集相比）。} other {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>。}}}}",
+    "moved4": "{scope, select, two {{since, select, date {两个榜单中，<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>。}}} three {{since, select, date {三个榜单中，<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>。}}} other {{since, select, date {<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>（自 {day} 起）。} earlier {<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>（与各榜单上一次采集相比）。} other {<strong>{enteredText} {entered, plural, other {个应用}}新上榜</strong>。}}}}",
+    "moved5": "{scope, select, two {{since, select, date {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}} three {{since, select, date {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}} other {{since, select, date {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}}}",
+    "moved6": "{scope, select, two {{since, select, date {两个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}} three {{since, select, date {三个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}} other {{since, select, date {<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {<strong>{fellText} {fell, plural, other {个应用}}下降</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}}}",
+    "moved7": "{scope, select, two {{since, select, date {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {两个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}} three {{since, select, date {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {三个榜单中，<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}} other {{since, select, date {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（自 {day} 起）。} earlier {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>（与各榜单上一次采集相比）。} other {<strong>{climbedText} {climbed, plural, other {个应用}}上升</strong>、<strong>{fellText} 个应用下降</strong>、<strong>{enteredText} 个应用新上榜</strong>。}}}}",
+    "columnPending": "尚未采集",
+    "columnMissing": "{day} 未采集",
+    "columnEmpty": "无应用 · {day}",
+    "columnTop": "共 {total} 个，显示前 {shown} 个",
+    "columnTotal": "{count} {total, plural, other {个应用}}",
+    "columnCapture": "采集于 <moment></moment>",
     "openTable": "打开表格",
     "historyNeedsFourCapturedDays": "至少需要四天的采集数据才能查看历史",
     "noAppsInThisChart": "此榜单没有应用",
@@ -215,6 +415,62 @@
     "noDroppedOut": "没有跌出榜单的应用"
   },
   "integrations": {
+    "mcpClaudeCodeCommandLabel": "Claude Code",
+    "mcpTerminalLocation": "在终端中运行",
+    "mcpClaudeCodeAddJsonLabel": "Claude Code JSON",
+    "mcpClaudeCodeAddJsonLocation": "在 macOS 或 Linux 终端中运行",
+    "mcpClaudeCodeProjectLabel": "共享 .mcp.json",
+    "mcpClaudeCodeProjectLocation": "将 .mcp.json 放在项目根目录。启动 claude 前先导出 ASOBEAST_API_TOKEN，文件本身不包含密钥",
+    "mcpClaudeDesktopLabel": "Claude Desktop",
+    "mcpClaudeDesktopLocation": "claude_desktop_config.json（设置 → 开发者 → 编辑配置）。合并到现有的 mcpServers 对象中。需要 Node 18 或更高版本",
+    "mcpCodexConfigLabel": "Codex 配置",
+    "mcpCodexConfigLocation": "~/.codex/config.toml，由 Codex CLI、IDE 扩展和应用共用",
+    "mcpCodexCommandLabel": "Codex 命令",
+    "mcpCodexCommandLocation": "在终端中运行。Codex 每次启动时都会从 ASOBEAST_API_TOKEN 读取令牌，请在 shell 配置文件中导出该变量",
+    "mcpCursorLabel": "Cursor",
+    "mcpCursorLocation": "~/.cursor/mcp.json，或项目中的 .cursor/mcp.json",
+    "mcpVscodeLabel": "VS Code",
+    "mcpVscodeLocation": ".vscode/mcp.json。服务器首次启动时，VS Code 会要求输入令牌，并将其保存在机密存储中",
+    "mcpGeminiCommandLabel": "Gemini CLI 命令",
+    "mcpGeminiSettingsLabel": "Gemini CLI 设置",
+    "mcpGeminiSettingsLocation": "~/.gemini/settings.json",
+    "mcpWindsurfLabel": "Windsurf",
+    "mcpWindsurfLocation": "~/.codeium/windsurf/mcp_config.json",
+    "mcpOtherLabel": "任意 MCP 客户端",
+    "mcpOtherLocation": "仅支持 stdio 的客户端可以使用 Claude Desktop 配置，通过 mcp-remote 桥接。",
+    "mcpClaudeCodeStdioLabel": "Claude Code stdio",
+    "mcpClaudeCodeStdioLocation": "在终端中运行。将路径替换为 apps/mcp/dist/index.js 的绝对路径",
+    "mcpClaudeDesktopStdioLabel": "Claude Desktop stdio 配置",
+    "mcpClaudeDesktopStdioLocation": "claude_desktop_config.json。替换路径。如果 Claude Desktop 找不到 node，请使用 node 的绝对路径",
+    "mcpCodexStdioLabel": "Codex stdio 配置",
+    "mcpCodexStdioLocation": "~/.codex/config.toml。将路径替换为 apps/mcp/dist/index.js 的绝对路径",
+    "mcpCursorStdioLabel": "Cursor stdio 配置",
+    "mcpCursorStdioLocation": "~/.cursor/mcp.json。将路径替换为 apps/mcp/dist/index.js 的绝对路径",
+    "mcpChangesHint": "允许使用跟踪或取消跟踪关键词、添加或移除竞品以及更改行动状态的工具。具有写入权限的令牌也可以通过 API 更改任何内容，请妥善保管。",
+    "mcpWriteNotice": "此令牌可进行更改，且只显示一次。请在关闭前复制所需内容，并妥善保管。",
+    "mcpReadNotice": "此令牌为只读，且只显示一次。请在关闭前复制所需内容。",
+    "mcpOtherAgent": "其他",
+    "mcpSnippetCopied": "已复制{label}",
+    "mcpCopyFailed": "复制失败，请选中文本并手动复制。",
+    "mcpCopySnippet": "复制{label}",
+    "mcpAgent": "智能体",
+    "mcpHostedEndpoint": "托管端点",
+    "mcpLocalServer": "本地服务器",
+    "mcpHostedDescription": "客户端会直接连接到此实例，无需安装。",
+    "mcpLocalDescription": "适用于已将代码仓库检出到本地的用户。使用托管服务时无需进行此处的设置。",
+    "mcpCreateFailed": "无法创建令牌。",
+    "mcpNameRequired": "请为令牌命名。",
+    "mcpConnect": "连接 AsoBeast",
+    "mcpTokenName": "令牌名称",
+    "mcpMintToken": "创建令牌",
+    "mcpEndpointCopied": "已复制端点",
+    "mcpEndpoint": "端点",
+    "mcpCopy": "复制",
+    "mcpServer": "MCP 服务器",
+    "mcpTokenAuthentication": "每个连接都使用个人 API 令牌进行身份验证。",
+    "mcpSetupGuide": "阅读设置指南",
+    "mcpConnectionDescription": "为此智能体的令牌命名。默认创建只读令牌，勾选允许更改后才会授予写入权限。创建后会显示可直接粘贴的连接配置。",
+    "mcpServerDescription": "将任意 MCP 客户端连接到此实例，即可用自然语言查询应用、关键词、排名和审核结果。工具默认只读，可在连接时允许智能体进行更改。",
     "copyYourToken": "复制你的令牌",
     "copyToken": "复制令牌",
     "newAPIToken": "新建 API 令牌",
@@ -268,10 +524,10 @@
       "write": "读写"
     },
     "expiryChoices": {
-      "never": "永不过期",
       "30": "30 天",
       "90": "90 天",
-      "365": "365 天"
+      "365": "365 天",
+      "never": "永不过期"
     },
     "tokenFooter": "{total, plural, other {{count} 个令牌 · 额度按工作区计算，新增令牌不会增加容量。}}",
     "tokenFooterExpired": "{total, plural, other {{count} 个令牌，其中 {expired} 个已过期 · 额度按工作区计算，新增令牌不会增加容量。}}",
@@ -282,7 +538,120 @@
       "expired_unused": "已于 {expires} 过期 · 从未使用 · 创建于 {created}",
       "dated_used": "{expires} 到期 · 上次使用 {used} · 创建于 {created}",
       "dated_unused": "{expires} 到期 · 从未使用 · 创建于 {created}"
-    }
+    },
+    "summaryNoStore": "尚未连接商店。连接后，即可在排名旁查看商店转化漏斗。",
+    "summaryStoreWarning": "{store}：{warning}",
+    "summaryNewest": "商店数据截至<figure></figure>",
+    "summaryStores": "已连接 <figure></figure> 个商店",
+    "summaryApps": "有 <figure></figure> 个应用正在报告",
+    "summaryCount": "{count}/{total}",
+    "integrationsOverviewLink": "阅读集成概览",
+    "integrationsOverviewSubject": "商店连接、API 令牌和 MCP",
+    "disconnectedToast": "已断开与 {store} 的连接",
+    "disconnectFailed": "无法断开与 {store} 的连接",
+    "disconnectTitle": "要断开与 {store} 的连接吗？",
+    "disconnecting": "正在断开连接…",
+    "verifyFailed": "无法验证密钥",
+    "syncQueued": "已安排同步",
+    "syncFailed": "无法安排同步",
+    "cancelConnectionAction": "取消",
+    "verifyKey": "验证",
+    "syncNow": "立即同步",
+    "setupGuide": "设置指南",
+    "beforeYouStart": "开始前<context>（{store}）</context>",
+    "enableConnectionsGuide": "如何启用商店连接",
+    "reviewRepliesTerm": "评价回复",
+    "appStoreRepliesTerm": "来自 App Store Connect 的回复",
+    "lastSynced": "上次同步：<moment></moment>",
+    "connectionVerifiedOn": "验证日期：{day}",
+    "storeConnectionsSubject": "商店连接",
+    "storeConnectionsOffHelp": "此实例已关闭商店连接。请设置 STORE_CONNECT_ENCRYPTION_KEY 以启用。",
+    "ownerOnlyConnect": "只有工作区所有者可以连接商店。",
+    "appStoreKeyRefused": "密钥被拒绝",
+    "playConnectionRefused": "连接被拒绝",
+    "connectionNeedsAttention": "需要处理",
+    "waitingForStoreData": "正在等待数据",
+    "guideAccessibleName": "{label}（{subject}）",
+    "reportWaiting": "等待中",
+    "reportCoverageHistory": "数据范围：{first}至{last}",
+    "reportCoverageDays": "{count, plural, other {{days} 天}}",
+    "reportThrough": "截至{day}",
+    "reportCoverageNote": "从首个到最新的报告日期",
+    "coverageLastSync": "上次同步：{day}",
+    "coverageNewestReport": "最新报告：{day}",
+    "appStoreBeforeRole": "你需要在 App Store Connect 中拥有账号持有人或管理员角色，才能创建团队密钥。",
+    "appStoreBeforeTime": "大约需要五分钟。Apple 只允许下载一次密钥文件。",
+    "appStoreBeforeReports": "连接后，一到两天内会显示首批数据。",
+    "appStoreConnectLabel": "连接 App Store Connect",
+    "appStoreReplaceLabel": "更换密钥",
+    "appStoreEmpty": "尚未连接商店。连接 App Store Connect 后，可按市场查看曝光量、产品页面浏览量、“获取”按钮点击量和转化率，并在评价页面发布回复。",
+    "appStoreNoApps": "导入一个 App Store 应用，即可通过此密钥读取其数据。",
+    "appStoreAppsLabel": "此密钥可报告的应用",
+    "appStoreVerified": "已向 Apple 验证密钥",
+    "appStoreRefused": "App Store Connect 拒绝了此密钥。请重新验证或连接新密钥。",
+    "appStoreWaiting": "正在等待 Apple 的首份报告，通常在连接后两天内收到。",
+    "appStoreDisconnect": "AsoBeast 会删除已保存的密钥并停止下载报告。已保存的数据会保留，并在重新连接密钥后再次显示。如果不再需要该密钥，也请在 App Store Connect 中撤销它。",
+    "appStoreReporting": "正在报告",
+    "appStoreUnmatched": "不属于此团队",
+    "appStoreForbidden": "需要管理员密钥",
+    "appStoreStopped": "Apple 已停止提供报告，请验证后重新请求",
+    "playBeforeRole": "你需要拥有 Play 管理中心开发者账号的所有者或管理员权限。",
+    "playBeforeBucket": "请先从 Play 管理中心的“下载报告”中复制存储桶 ID。",
+    "playBeforeTime": "大约需要十分钟。Google 最长可能需要两天才能使新服务账号的权限生效。",
+    "playConnectLabel": "连接 Google Play",
+    "playReplaceLabel": "重新连接",
+    "playEmpty": "尚未连接。连接 Google Play 管理中心后，可按市场查看商店详情访问量、获取量和转化率，按搜索词查看安装量，并在评价页面发布回复。",
+    "playNoApps": "导入一个 Google Play 应用，即可通过此连接读取其数据。",
+    "playAppsLabel": "此连接可报告的应用",
+    "playVerified": "已向 Google 验证访问权限",
+    "playRefused": "Google 拒绝了此连接。请在 Play 管理中心检查权限后重新验证，或重新连接。",
+    "playWaiting": "正在等待首个商店表现文件。Google 每天向存储桶写入一次。",
+    "playDisconnect": "AsoBeast 会删除已保存的服务账号密钥或 Google 登录信息，并停止读取存储桶。已保存的数据会保留，并在重新连接后再次显示。如果不再需要连接，请在 Google Cloud 中删除密钥，或从 Google 账号的“第三方连接”中移除 AsoBeast。",
+    "playReporting": "正在报告",
+    "playUnmatched": "此存储桶中没有文件",
+    "playForbidden": "无权访问此应用",
+    "playStopped": "已停止读取，请验证后重试",
+    "fingerprint": "指纹",
+    "googleAccount": "Google 账号",
+    "bucket": "存储桶",
+    "serviceAccount": "服务账号",
+    "connectionConnected": "已连接",
+    "appStoreCannotReply": "此 App Store Connect 密钥无法回复评价。请连接具有管理员或客户支持角色的密钥。",
+    "playKeyCannotReply": "此服务账号无法回复评价。请在 Play 管理中心授予其“回复评价”权限。",
+    "replyAllowed": "已授权",
+    "replyUntested": "尚未尝试",
+    "reviewsReadDaily": "每天读取",
+    "reviewsUnread": "尚未读取",
+    "appStoreCannotRead": "此密钥无法读取评价。请连接具有管理员、App 管理、客户支持、开发者或营销角色的密钥。",
+    "googleCannotReply": "此 Google 登录未获得管理 Play 管理中心的授权，因此无法发布评价回复。请重新使用 Google 登录并授权，或连接具有“回复评价”权限的服务账号密钥。如果已授权，请在 Play 管理中心为你的 Google 账号授予“回复评价”权限。",
+    "issuerIdInvalid": "请粘贴 App Store Connect 团队密钥上方显示的签发者 ID。",
+    "keyIdInvalid": "密钥 ID 由十位字母和数字组成。",
+    "privateKeyInvalid": "请粘贴 .p8 文件的全部内容，或选择该文件。",
+    "appStoreConnectFailed": "无法连接 App Store Connect。",
+    "privateKeyPlaceholder": "AuthKey_2X9R4HXF34.p8 的内容",
+    "appStoreKeyDescription": "在“用户和访问”的“集成”中创建具有管理员角色的团队密钥，以便 AsoBeast 向 Apple 请求报告。AsoBeast 会向 Apple 验证密钥，并加密保存，不再显示。",
+    "stepByStepGuide": "分步指南",
+    "issuerId": "签发者 ID",
+    "keyId": "密钥 ID",
+    "privateKeyFile": "私钥文件",
+    "appStoreKeyHelp": "请粘贴密钥或选择下载的 .p8 文件。具有管理员角色的团队密钥可访问报告和回复；“销售和报告”只能读取报告，“客户支持”只能读取和发布回复。",
+    "signInWithGoogle": "使用 Google 登录",
+    "googleSignInDescription": "使用拥有 Play 管理中心开发者账号的 Google 账号登录。AsoBeast 会请求 Cloud Storage 的只读权限，以及在 Play 管理中心发布你提交的评价回复所需的权限，然后检查存储桶并加密保存登录信息。",
+    "playKeyDescription": "使用在 Play 管理中心“用户和权限”中受邀的 Google Cloud 服务账号。在“账号权限”标签页授予“查看应用信息和下载批量报告”权限，以及发布回复所需的“回复评价”权限。AsoBeast 会向 Google 验证密钥，并加密保存，不再显示。",
+    "playBucketInvalid": "请从 Play 管理中心的“下载报告”中复制以 pubsite_prod 开头的存储桶 ID。",
+    "playKeyInvalid": "请选择从 Google Cloud 下载的服务账号 JSON 密钥文件，或粘贴文件内容。",
+    "playConnectFailed": "无法连接 Google Play 管理中心。",
+    "howToConnect": "连接方式",
+    "bucketId": "存储桶 ID",
+    "playBucketHelp": "在 Play 管理中心的“下载报告”中，存储桶 ID 位于 Cloud Storage URI 的 gs:// 之后。",
+    "playKeyPlaceholder": "下载的 JSON 密钥文件内容",
+    "playKeyFile": "服务账号密钥文件",
+    "playKeyHelp": "请选择 JSON 密钥文件，或粘贴文件内容。AsoBeast 只读取存储桶中的商店表现文件，也只发布你提交的评价回复。",
+    "googleSignInCancelledHelp": "未建立任何连接。准备好后，请从商店连接重新开始。",
+    "googleSignInIncomplete": "登录未完成",
+    "googleSignInIncompleteHelp": "Google 未返回 AsoBeast 所需的授权码。请从商店连接重新登录。",
+    "googleSignInFailedHelp": "无法完成 Google 登录。请从商店连接重试。",
+    "googleSignInChecking": "正在使用你的 Google 账号检查存储桶。"
   },
   "queue": {
     "loadingReviews": "正在加载评论",
@@ -327,12 +696,51 @@
       "all": "全部"
     },
     "app": "应用",
-    "store": "商店",
+    "store": "应用商店",
     "appChip": "应用：{name}",
     "storeChip": "商店：{name}",
     "folderChip": "文件夹：{name}",
     "unseenStats": "此处的统计未涵盖所有应用在 App Store Connect 中撰写的回复。",
     "unseenReplies": "你在 App Store Connect 中撰写的回复不会显示在这里。请将相应的评论标记为已回复。",
-    "openStoreConnections": "打开商店连接"
+    "openStoreConnections": "打开商店连接",
+    "stats": {
+      "rateSummary": "回复率是这段时间内已获回复的评论占比。商店中的回复和手动标记为已回复的评论都计入，草稿不计入。最近一两天尚未回复的评论会拉低这一比例。列表中的星级、版本和搜索筛选不影响该指标。",
+      "timeSummary": "评论发布到首次回复的时间中位数，一半更快，一半更慢。仅标记为已回复的评论不计入。商店提供的是回复最后修改的时间，因此首次抓取前编辑过的回复按修改时间计算。",
+      "aboutRate": "关于回复率",
+      "aboutTime": "关于通常回复时间",
+      "byStars": "各星级的回复率",
+      "loadFailed": "无法加载回复率。",
+      "replyRate": "回复率",
+      "usualTimeToReply": "通常回复用时",
+      "rateNote": "{complete, select, yes {{reviews, plural, other {{total} 条评论中有 {replied} 条已回复}}} other {{reviews, plural, other {{total} 条评论中有 {replied} 条已回复}}，{waiting} 条未回复}}",
+      "underMinute": "不到一分钟",
+      "minutes": "{count, plural, other {{value} 分钟}}",
+      "hours": "{count, plural, other {{value} 小时}}",
+      "days": "{value} 天",
+      "halfFaster": "{count} 条回复中有一半更快",
+      "needsReplies": "需要 {minimum} 条回复",
+      "needsMoreReplies": "已有 {count} 条回复，需要 {minimum} 条",
+      "starReplies": "{score, plural, other {{stars} 星}}：{reviews, plural, =0 {暂无评论} other {{total} 条评论中有 {replied} 条已回复}}",
+      "unseenApp": "在 App Store Connect 读取此应用的评论之前，仅统计在此发布或标记的回复。"
+    },
+    "periodLabel": "过去 {days} 天",
+    "sortLabels": {
+      "newest": "最新优先",
+      "lowest": "最低评分优先"
+    },
+    "loadMore": "加载更多",
+    "row": {
+      "reply": "回复",
+      "editReply": "编辑回复",
+      "translateFailed": "无法翻译这条评论",
+      "stars": "满分 5 星，获评 {score} 星",
+      "showLess": "收起",
+      "showMore": "展开",
+      "translating": "正在翻译…",
+      "showOriginal": "显示原文",
+      "showTranslation": "显示译文",
+      "translate": "翻译",
+      "anonymous": "匿名用户"
+    }
   }
 }

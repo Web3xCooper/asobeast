@@ -18,6 +18,7 @@ import {
 
 export default async function IntegrationsPage() {
   const t = await getTranslations("navigation");
+  const translate = await getTranslations("workspace.integrations");
   const queryClient = getQueryClient();
   await queryClient.prefetchQuery(storeConnectionsOptions);
   const connections = queryClient.getQueryData(
@@ -39,9 +40,9 @@ export default async function IntegrationsPage() {
           meta={
             <GuideLink
               href={INTEGRATIONS_GUIDE}
-              subject="store connections, API tokens and MCP"
+              subject={translate("integrationsOverviewSubject")}
             >
-              Read the integrations overview
+              {translate("integrationsOverviewLink")}
             </GuideLink>
           }
         />

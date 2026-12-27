@@ -13,7 +13,10 @@ export interface ParsedThreshold {
   error: string | null;
 }
 
-export function parseRankDropThreshold(text: string): ParsedThreshold {
+export function parseRankDropThreshold(
+  text: string,
+  invalidMessage = RANK_THRESHOLD_ERROR,
+): ParsedThreshold {
   const trimmed = text.trim();
   if (trimmed === "") return { value: null, error: null };
   const value = Number(trimmed);
@@ -23,15 +26,16 @@ export function parseRankDropThreshold(text: string): ParsedThreshold {
     value <= RANK_DROP_THRESHOLD_MAX;
   return valid
     ? { value, error: null }
-    : { value: null, error: RANK_THRESHOLD_ERROR };
+    : { value: null, error: invalidMessage };
 }
 
 export function rankThresholdError(
   events: readonly WebhookEvent[],
   text: string,
+  invalidMessage?: string,
 ): string | null {
   return events.includes("rank.dropped")
-    ? parseRankDropThreshold(text).error
+    ? parseRankDropThreshold(text, invalidMessage).error
     : null;
 }
 

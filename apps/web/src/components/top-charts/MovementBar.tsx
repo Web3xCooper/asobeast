@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+import { chartCopyFor } from "./chart-copy";
 import type { ChartEntryItem } from "@asobeast/shared";
 import { DirectionArrow } from "@/components/ui/delta-chip";
 import { cn } from "@/lib/utils";
@@ -33,6 +35,10 @@ export function MovementBar({
   entries: readonly ChartEntryItem[];
   period: string;
 }) {
+  const copy = chartCopyFor(
+    useTranslations("workspace.topCharts"),
+    useLocale(),
+  );
   const counts = movementCounts(entries);
   if (movementTotal(counts) === 0) return null;
   const shown = SEGMENTS.filter(({ id }) => counts[id] > 0);
@@ -40,7 +46,10 @@ export function MovementBar({
   return (
     <div
       role="img"
-      aria-label={`${movementText(counts)} ${period}`}
+      aria-label={copy.t("movementPeriod", {
+        movement: movementText(counts, copy),
+        period,
+      })}
       className="flex flex-col gap-2 px-4"
     >
       <div className="flex h-1.5 gap-0.5">

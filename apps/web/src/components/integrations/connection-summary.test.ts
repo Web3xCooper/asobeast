@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoreConnectionItem } from "@asobeast/shared";
-import {
-  connectionMark,
-  connectionSummary,
-  NOTHING_CONNECTED,
-} from "./connection-summary";
+import { connectionMark, connectionSummary } from "./connection-summary";
 
 const item = (
   overrides: Partial<StoreConnectionItem> = {},
@@ -83,7 +79,7 @@ describe("connectionSummary", () => {
 
   it("says so when no store is connected", () => {
     expect(connectionSummary({ available: true, connections: [] })).toEqual([
-      { text: NOTHING_CONNECTED },
+      { kind: "empty" },
     ]);
   });
 
@@ -91,9 +87,9 @@ describe("connectionSummary", () => {
     expect(
       connectionSummary({ available: true, connections: [item()] }),
     ).toEqual([
-      { figure: "1 of 2", text: "stores connected" },
-      { figure: "1 of 2", text: "apps reporting" },
-      { text: "store data through", figure: "Oct 12, 2026", after: true },
+      { kind: "stores", count: 1, total: 2 },
+      { kind: "apps", count: 1, total: 2 },
+      { kind: "newest", day: "2026-10-12" },
     ]);
   });
 
@@ -104,8 +100,12 @@ describe("connectionSummary", () => {
         connections: [item({ status: "rejected", apps: [] })],
       }),
     ).toEqual([
-      { figure: "1 of 2", text: "stores connected" },
-      { text: "App Store Connect: key refused", warning: true },
+      { kind: "stores", count: 1, total: 2 },
+      {
+        kind: "warning",
+        store: "APP_STORE",
+        item: item({ status: "rejected", apps: [] }),
+      },
     ]);
   });
 
@@ -118,6 +118,6 @@ describe("connectionSummary", () => {
           item({ store: "GOOGLE_PLAY", status: "rejected" }),
         ],
       }),
-    ).toContainEqual({ figure: "1 of 4", text: "apps reporting" });
+    ).toContainEqual({ kind: "apps", count: 1, total: 4 });
   });
 });

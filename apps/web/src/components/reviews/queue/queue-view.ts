@@ -13,7 +13,6 @@ import type {
   WorkspaceReplyStatsFilters,
   WorkspaceReviewFilters,
 } from "@/lib/queries";
-import { rangeLabel } from "@/lib/ranges";
 import { COUNT_OF } from "@/lib/review-reply-cache";
 import {
   ANY_TIME,
@@ -176,9 +175,6 @@ export function nextInQueue(
     rows.slice(current + 1).find((row) => inQueue(row, wanted))?.id ?? null
   );
 }
-
-export const periodWords = (since: ReviewQueueView["since"]): string =>
-  since === ANY_TIME ? "Any time" : rangeLabel(since);
 
 const EMPTY_TAB = {
   waiting: "all-answered",

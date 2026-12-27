@@ -1,11 +1,14 @@
 import {
   SUPPORTED_STORES,
+  type Store,
   type StoreConnectionItem,
   type StoreConnectionState,
 } from "@asobeast/shared";
 import type { StateTone } from "@/components/settings/StateWord";
-import { formatDay } from "@/lib/format";
-import { needsAdminKey, STORE_CONSOLES } from "@/lib/store-connection-copy";
+import {
+  englishIntegrationText,
+  needsAdminKey,
+} from "@/lib/store-connection-copy";
 
 export interface ConnectionMark {
   tone: StateTone;
@@ -15,37 +18,41 @@ export interface ConnectionMark {
 const waiting = (item: StoreConnectionItem) =>
   !item.lastSyncedAt || item.apps.every((app) => app.lastDate === null);
 
-export function connectionMark(item: StoreConnectionItem): ConnectionMark {
+export function connectionMark(
+  item: StoreConnectionItem,
+  translate = englishIntegrationText,
+): ConnectionMark {
   if (item.status === "rejected") {
     return {
       tone: "warning",
-      word: item.store === "APP_STORE" ? "Key refused" : "Connection refused",
+      word:
+        item.store === "APP_STORE"
+          ? translate("appStoreKeyRefused")
+          : translate("playConnectionRefused"),
     };
   }
   if (needsAdminKey(item)) {
-    return { tone: "warning", word: "Needs an Admin key" };
+    return { tone: "warning", word: translate("appStoreForbidden") };
   }
-  if (item.lastError) return { tone: "warning", word: "Needs attention" };
-  if (waiting(item)) return { tone: "off", word: "Waiting for data" };
-  return { tone: "on", word: "Connected" };
+  if (item.lastError)
+    return { tone: "warning", word: translate("connectionNeedsAttention") };
+  if (waiting(item))
+    return { tone: "off", word: translate("waitingForStoreData") };
+  return { tone: "on", word: translate("connectionConnected") };
 }
 
-export interface SummaryPart {
-  figure?: string;
-  text: string;
-  after?: boolean;
-  warning?: boolean;
-}
-
-export const NOTHING_CONNECTED =
-  "No store connected yet. Connect one to see the store funnel beside your rankings.";
+export type SummaryPart =
+  | { kind: "empty" }
+  | { kind: "stores" | "apps"; count: number; total: number }
+  | { kind: "warning"; store: Store; item: StoreConnectionItem }
+  | { kind: "newest"; day: string };
 
 export function connectionSummary(
   state: StoreConnectionState,
 ): SummaryPart[] | null {
   if (!state.available) return null;
   const { connections } = state;
-  if (connections.length === 0) return [{ text: NOTHING_CONNECTED }];
+  if (connections.length === 0) return [{ kind: "empty" }];
 
   const apps = connections.flatMap((item) => item.apps);
   const reporting = connections
@@ -62,24 +69,18 @@ export function connectionSummary(
 
   return [
     {
-      figure: `${connections.length} of ${SUPPORTED_STORES.length}`,
-      text: "stores connected",
+      kind: "stores",
+      count: connections.length,
+      total: SUPPORTED_STORES.length,
     },
     ...troubled.map((item) => ({
-      text: `${STORE_CONSOLES[item.store].name}: ${connectionMark(item).word.toLowerCase()}`,
-      warning: true,
+      kind: "warning" as const,
+      store: item.store,
+      item,
     })),
     ...(apps.length > 0
-      ? [{ figure: `${reporting} of ${apps.length}`, text: "apps reporting" }]
+      ? [{ kind: "apps" as const, count: reporting, total: apps.length }]
       : []),
-    ...(newest
-      ? [
-          {
-            text: "store data through",
-            figure: formatDay(newest),
-            after: true,
-          },
-        ]
-      : []),
+    ...(newest ? [{ kind: "newest" as const, day: newest }] : []),
   ];
 }

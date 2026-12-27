@@ -56,7 +56,6 @@ function ReturnCard({
 }
 
 export function PlaySignInReturn() {
-  const tFeedback = useTranslations("workspace.integrations");
   const translate = useTranslations("workspace.integrations");
   const params = useSearchParams();
   const router = useRouter();
@@ -70,7 +69,7 @@ export function PlaySignInReturn() {
     mutationFn: () => completePlaySignIn({ code, state }),
     onSuccess: () => {
       invalidateStoreConnectionMutation(queryClient);
-      toast.success(tFeedback("playConnected"));
+      toast.success(translate("playConnected"));
       router.replace(STORE_CONNECTIONS_PATH);
     },
   });
@@ -85,15 +84,15 @@ export function PlaySignInReturn() {
     return (
       <ReturnCard
         title={translate("googleSignInWasCancelled")}
-        description="Nothing was connected. Start again from store connections when you are ready."
+        description={translate("googleSignInCancelledHelp")}
       />
     );
   }
   if (!ready) {
     return (
       <ReturnCard
-        title="This sign in is incomplete"
-        description="Google did not return the code AsoBeast needs. Start the sign in again from store connections."
+        title={translate("googleSignInIncomplete")}
+        description={translate("googleSignInIncompleteHelp")}
       />
     );
   }
@@ -104,7 +103,7 @@ export function PlaySignInReturn() {
         description={
           error instanceof ApiError
             ? error.envelope.message
-            : "Could not finish the Google sign in. Try again from store connections."
+            : translate("googleSignInFailedHelp")
         }
       />
     );
@@ -112,7 +111,7 @@ export function PlaySignInReturn() {
   return (
     <ReturnCard
       title={translate("connectingGooglePlay")}
-      description="Checking the bucket with your Google account."
+      description={translate("googleSignInChecking")}
       pending
     />
   );

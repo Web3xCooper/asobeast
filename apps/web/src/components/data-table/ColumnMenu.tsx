@@ -40,11 +40,13 @@ export interface ViewChoice {
 }
 
 export function ColumnMenu({
+  triggerLabel = "Columns",
   columns,
   options = [],
   choices = [],
 }: {
   columns: readonly HideableColumn[];
+  triggerLabel?: string;
   options?: readonly ViewOption[];
   choices?: readonly ViewChoice[];
 }) {
@@ -55,7 +57,7 @@ export function ColumnMenu({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
           <Columns3 aria-hidden />
-          Columns
+          <span>{triggerLabel}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

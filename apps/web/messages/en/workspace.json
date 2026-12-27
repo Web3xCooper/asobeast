@@ -1,5 +1,138 @@
 {
   "settings": {
+    "alertReviewStarsHelp": "Reviews with these stars arrive as new reviews. When Negative review is ticked too, a low review outside these stars still arrives as a negative review.",
+    "alertRatingDropHelp": "Alert when the average rating falls by at least this much against seven to ten days earlier. Needs 20 ratings. Reviews are not counted, the number shown in the store is.",
+    "alertRulesLabel": "Alert rules",
+    "alertRuleCountOne": "{count} rule on",
+    "alertRuleCountOther": "{count} rules on",
+    "alertRankFollows": "Uses the rank drop value.",
+    "alertStarOne": "{count} star",
+    "alertStarOther": "{count} stars",
+    "alertReviewStarsRequired": "Pick at least one star.",
+    "alertRankHelp": "Leave empty to use the instance value. A smaller value counts as the lowest value this instance detects.",
+    "alertRankHelpWithInstance": "Leave empty to use the instance value, {instance}. A smaller value counts as {instance}, the lowest value this instance detects.",
+    "alertRankThresholdError": "Enter a whole number from {min} to {max}",
+    "alertRankPositionsUnit": "positions",
+    "alertRuleGroups": {
+      "Rankings": "Rankings",
+      "Charts": "Charts",
+      "Reviews and ratings": "Reviews and ratings",
+      "Listings": "Listings",
+      "Store console": "Store console",
+      "Reports": "Reports"
+    },
+    "alertRuleEvents": {
+      "metadata": {
+        "changed": {
+          "title": "Metadata changed",
+          "detail": "A listing changes, yours or a competitor's."
+        }
+      },
+      "rank": {
+        "dropped": {
+          "title": "Rank dropped",
+          "detail": "A keyword of your app falls by at least this many positions."
+        },
+        "improved": {
+          "title": "Rank improved",
+          "detail": "A keyword climbs by at least the same number of positions."
+        },
+        "milestone": {
+          "title": "Rank milestone",
+          "detail": "Your app enters or leaves the top 10, the top 3 or first place for a keyword."
+        },
+        "first": {
+          "title": "First ranking",
+          "detail": "Your app ranks for a keyword for the first time."
+        },
+        "overtaken": {
+          "title": "Overtaken by competitor",
+          "detail": "A competitor moves above your app for a keyword."
+        }
+      },
+      "review": {
+        "new": {
+          "title": "New review",
+          "detail": "Every new review, for the stars you pick."
+        },
+        "negative": {
+          "title": "Negative review",
+          "detail": "A low review, at or below the cutoff the instance sets (2 stars by default)."
+        },
+        "spike": {
+          "title": "Review spike",
+          "detail": "An unusual number of new reviews arrives in one day."
+        }
+      },
+      "rating": {
+        "dropped": {
+          "title": "Rating dropped",
+          "detail": "The average rating falls by at least this many tenths of a star within a week."
+        }
+      },
+      "competitor": {
+        "rating_spike": {
+          "title": "Competitor rating jump",
+          "detail": "A competitor gains far more ratings than usual in one day."
+        }
+      },
+      "digest": {
+        "weekly": {
+          "title": "Weekly digest",
+          "detail": "A weekly summary of your portfolio."
+        }
+      },
+      "serp": {
+        "entrant": {
+          "title": "SERP entrant",
+          "detail": "A new app enters the top 10 of a keyword you track."
+        }
+      },
+      "action": {
+        "opened": {
+          "title": "New action",
+          "detail": "The Action Center opens or reopens an action at the priority the instance sets (high by default)."
+        }
+      },
+      "chart": {
+        "entered": {
+          "title": "Chart entered",
+          "detail": "Your app enters a store chart."
+        },
+        "left": {
+          "title": "Chart left",
+          "detail": "Your app leaves a store chart."
+        },
+        "milestone": {
+          "title": "Chart milestone",
+          "detail": "Your app enters or leaves first place, the top 3 or the top 10 of a chart."
+        }
+      },
+      "app": {
+        "delisted": {
+          "title": "App delisted",
+          "detail": "An app disappears from its home store."
+        },
+        "unlisted_market": {
+          "title": "Unlisted in a market",
+          "detail": "A store stops listing an app in one market."
+        }
+      },
+      "funnel": {
+        "browse_spike": {
+          "title": "Browse spike",
+          "detail": "Far more people than usual find your app while browsing the store. Needs a connected store console."
+        },
+        "install_spike": {
+          "title": "Install spike",
+          "detail": "Your app is taken far more often than usual in one day. Needs a connected store console."
+        },
+        "new_market": {
+          "title": "New country",
+          "detail": "A country shows your app for the first time in 90 days. Needs a connected store console."
+        }
+      }
+    },
     "addEmailAlert": "Add email alert",
     "addWebhook": "Add webhook",
     "endpointURL": "Endpoint URL",
@@ -68,6 +201,8 @@
     "filterSearch": "Search {title}",
     "filterNoMatches": "No matches",
     "loadFailed": "Alerts could not be loaded",
+    "retry": "Try again",
+    "statusPageNotice": "<text>If this keeps happening, </text><link>check the status page</link><text>.</text>",
     "appFilter": "App",
     "appChip": "App: {label}",
     "eventChip": "Event: {label}",
@@ -139,6 +274,71 @@
     "unsubscribeAction": "Unsubscribe"
   },
   "topCharts": {
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "columns": "Columns",
+    "chartCaptionTitle": "{kind, select, free {Top free · {category}} paid {Top paid · {category}} other {Top grossing · {category}}}",
+    "notListed": "Not listed",
+    "historyRegion": "Positions of the top {apps} apps over {days} captured days",
+    "trendNewAt": "New at {rank}",
+    "trendWas": "Was {rank}",
+    "trendFromTo": "from {previous} to {rank}",
+    "trendEmptyPeriod": "{empty} {period}.",
+    "movementUp": "Up {delta} from {rank}",
+    "movementDown": "Down {delta} from {rank}",
+    "movementSame": "No change",
+    "movementNew": "New entry",
+    "movementNone": "No earlier capture",
+    "movementFrom": "from {rank}",
+    "price": "Price",
+    "change": "Change",
+    "rowActions": "Actions",
+    "history": "History",
+    "filteredCount": "<figure>{shown}</figure> of <figure>{total}</figure> {count, plural, one {app} other {apps}}",
+    "tableCapture": "{compared, select, yes {{total} {count, plural, one {app} other {apps}} · captured <moment></moment> · compared with {day}} other {{total} {count, plural, one {app} other {apps}} · captured <moment></moment>}}",
+    "compareDate": "vs {day}",
+    "compareMissingDay": "vs previous day, none captured",
+    "compareMissingWeek": "vs 7 days ago, none captured",
+    "compareMissingMonth": "vs 30 days ago, none captured",
+    "yours": "Yours",
+    "competitor": "Competitor",
+    "competitorOf": "Competitor of {app}",
+    "captureFailed": "Could not capture the chart.",
+    "storeDidNotAnswer": "The store did not answer. Try again in a moment.",
+    "followFailed": "Could not follow the category.",
+    "captureCostUnknown": "Capture today reaches the store once.",
+    "captureCostUnlimited": "Capture today reaches the store once and stores the chart for every workspace.",
+    "captureCostNone": "Your plan includes no chart captures.",
+    "captureCostLimited": "Capture today spends one of the {limit} chart captures your plan allows a day.",
+    "emptyChooseOrCapture": "Pick a captured day, or capture today.",
+    "emptyChoose": "Pick a captured day.",
+    "emptyCaptureOrFollow": "Capture it now, or follow the category so the daily run keeps it.",
+    "emptyFollow": "Follow the category so the daily run keeps it.",
+    "noAppsBody": "{store} listed no apps in {category} on {day}. A category can have no apps of one kind, such as paid apps.",
+    "noAppsToday": "{store} lists no apps in this chart today",
+    "movementSummary": "{climbed} climbed, {entered} new, {held} held, {fell} fell",
+    "movementPeriod": "{movement} {period}",
+    "noOwnStanding": "{scope, select, several {None of your apps is in these charts.} other {None of your apps is in this chart.}}",
+    "uncapturedCategory": "{state, select, never {{category} in {country} has not been captured yet.} other {{category} in {country} has no capture on {day}.}}",
+    "standing_up": "{dated, select, yes {<app></app><strong> climbed {moved} to {rankMark}{rank}</strong> in {kind} since {day}.} other {<app></app><strong> climbed {moved} to {rankMark}{rank}</strong> in {kind}.}}",
+    "standing_down": "{dated, select, yes {<app></app><strong> fell {moved} to {rankMark}{rank}</strong> in {kind} since {day}.} other {<app></app><strong> fell {moved} to {rankMark}{rank}</strong> in {kind}.}}",
+    "standing_new": "{dated, select, yes {<app></app><strong> entered {kind} at {rankMark}{rank}</strong> since {day}.} other {<app></app><strong> entered {kind} at {rankMark}{rank}</strong>.}}",
+    "standing_same": "{dated, select, yes {<app></app><strong> holds {rankMark}{rank}</strong> in {kind}, unchanged since {day}.} other {<app></app><strong> holds {rankMark}{rank}</strong> in {kind}, unchanged.}}",
+    "standing_none": "{dated, select, yes {<app></app><strong> is {rankMark}{rank}</strong> in {kind} since {day}.} other {<app></app><strong> is {rankMark}{rank}</strong> in {kind}.}}",
+    "moved0": "{since, select, date { Nothing moved since {day}.} earlier { Nothing moved since each chart's earlier day.} other { Nothing moved.}}",
+    "moved1": "{scope, select, two {{since, select, date { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> since {day}.} earlier { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> since each chart's earlier day.} other { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>.}}} three {{since, select, date { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> since {day}.} earlier { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> since each chart's earlier day.} other { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>.}}} other {{since, select, date { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> since {day}.} earlier { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> since each chart's earlier day.} other { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>.}}}}",
+    "moved2": "{scope, select, two {{since, select, date { Across two charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> since {day}.} earlier { Across two charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> since each chart's earlier day.} other { Across two charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong>.}}} three {{since, select, date { Across the three charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> since {day}.} earlier { Across the three charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> since each chart's earlier day.} other { Across the three charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong>.}}} other {{since, select, date { <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> since {day}.} earlier { <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> since each chart's earlier day.} other { <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong>.}}}}",
+    "moved3": "{scope, select, two {{since, select, date { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong> since {day}.} earlier { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong> since each chart's earlier day.} other { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong>.}}} three {{since, select, date { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong> since {day}.} earlier { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong> since each chart's earlier day.} other { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong>.}}} other {{since, select, date { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong> since {day}.} earlier { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong> since each chart's earlier day.} other { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{fellText} fell</strong>.}}}}",
+    "moved4": "{scope, select, two {{since, select, date { Across two charts <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong> since {day}.} earlier { Across two charts <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong> since each chart's earlier day.} other { Across two charts <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong>.}}} three {{since, select, date { Across the three charts <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong> since {day}.} earlier { Across the three charts <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong> since each chart's earlier day.} other { Across the three charts <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong>.}}} other {{since, select, date { <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong> since {day}.} earlier { <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong> since each chart's earlier day.} other { <strong>{enteredText} {entered, plural, one {app} other {apps}} entered</strong>.}}}}",
+    "moved5": "{scope, select, two {{since, select, date { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong>.}}} three {{since, select, date { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong>.}}} other {{since, select, date { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong> and <strong>{enteredText} entered</strong>.}}}}",
+    "moved6": "{scope, select, two {{since, select, date { Across two charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { Across two charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { Across two charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong>.}}} three {{since, select, date { Across the three charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { Across the three charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { Across the three charts <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong>.}}} other {{since, select, date { <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { <strong>{fellText} {fell, plural, one {app} other {apps}} fell</strong> and <strong>{enteredText} entered</strong>.}}}}",
+    "moved7": "{scope, select, two {{since, select, date { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { Across two charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong>.}}} three {{since, select, date { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { Across the three charts <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong>.}}} other {{since, select, date { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong> since {day}.} earlier { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong> since each chart's earlier day.} other { <strong>{climbedText} {climbed, plural, one {app} other {apps}} climbed</strong>, <strong>{fellText} fell</strong> and <strong>{enteredText} entered</strong>.}}}}",
+    "columnPending": "Not captured yet",
+    "columnMissing": "Not captured on {day}",
+    "columnEmpty": "No apps · {day}",
+    "columnTop": "Top {shown} of {total}",
+    "columnTotal": "{count} {total, plural, one {app} other {apps}}",
+    "columnCapture": "Captured <moment></moment>",
     "openTable": "Open table",
     "historyNeedsFourCapturedDays": "History needs four captured days",
     "noAppsInThisChart": "No apps in this chart",
@@ -215,6 +415,62 @@
     "noDroppedOut": "Nothing dropped out"
   },
   "integrations": {
+    "mcpClaudeCodeCommandLabel": "Claude Code",
+    "mcpTerminalLocation": "Run in a terminal",
+    "mcpClaudeCodeAddJsonLabel": "Claude Code JSON",
+    "mcpClaudeCodeAddJsonLocation": "Run in a macOS or Linux terminal",
+    "mcpClaudeCodeProjectLabel": "Shared .mcp.json",
+    "mcpClaudeCodeProjectLocation": ".mcp.json in the project root. Export ASOBEAST_API_TOKEN before starting claude; the file holds no secret",
+    "mcpClaudeDesktopLabel": "Claude Desktop",
+    "mcpClaudeDesktopLocation": "claude_desktop_config.json (Settings, Developer, Edit Config). Merge into an existing mcpServers object. Needs Node 18 or newer",
+    "mcpCodexConfigLabel": "Codex configuration",
+    "mcpCodexConfigLocation": "~/.codex/config.toml, which the Codex CLI, IDE extension and app share",
+    "mcpCodexCommandLabel": "Codex command",
+    "mcpCodexCommandLocation": "Run in a terminal. Codex reads the token from ASOBEAST_API_TOKEN whenever it starts, so export it in your shell profile",
+    "mcpCursorLabel": "Cursor",
+    "mcpCursorLocation": "~/.cursor/mcp.json, or .cursor/mcp.json in a project",
+    "mcpVscodeLabel": "VS Code",
+    "mcpVscodeLocation": ".vscode/mcp.json. VS Code asks for the token the first time the server starts and keeps it in its secret storage",
+    "mcpGeminiCommandLabel": "Gemini CLI command",
+    "mcpGeminiSettingsLabel": "Gemini CLI settings",
+    "mcpGeminiSettingsLocation": "~/.gemini/settings.json",
+    "mcpWindsurfLabel": "Windsurf",
+    "mcpWindsurfLocation": "~/.codeium/windsurf/mcp_config.json",
+    "mcpOtherLabel": "Any MCP client",
+    "mcpOtherLocation": "Stdio-only clients can use the Claude Desktop entry, which bridges through mcp-remote.",
+    "mcpClaudeCodeStdioLabel": "Claude Code stdio",
+    "mcpClaudeCodeStdioLocation": "Run in a terminal. Replace the path with the absolute path to apps/mcp/dist/index.js",
+    "mcpClaudeDesktopStdioLabel": "Claude Desktop stdio config",
+    "mcpClaudeDesktopStdioLocation": "claude_desktop_config.json. Replace the path, and use the absolute path to node if Claude Desktop cannot find it",
+    "mcpCodexStdioLabel": "Codex stdio configuration",
+    "mcpCodexStdioLocation": "~/.codex/config.toml. Replace the path with the absolute path to apps/mcp/dist/index.js",
+    "mcpCursorStdioLabel": "Cursor stdio configuration",
+    "mcpCursorStdioLocation": "~/.cursor/mcp.json. Replace the path with the absolute path to apps/mcp/dist/index.js",
+    "mcpChangesHint": "Adds tools that track and untrack keywords, add and remove competitors, and change the status of actions. A token that can make changes can change anything through the API too, so keep it private.",
+    "mcpWriteNotice": "The token can make changes and is shown once. Copy what you need before closing, and keep it private.",
+    "mcpReadNotice": "The token is read-only and is shown once. Copy what you need before closing.",
+    "mcpOtherAgent": "Other",
+    "mcpSnippetCopied": "{label} copied",
+    "mcpCopyFailed": "Copy failed — select the text and copy it manually.",
+    "mcpCopySnippet": "Copy {label}",
+    "mcpAgent": "Agent",
+    "mcpHostedEndpoint": "Hosted endpoint",
+    "mcpLocalServer": "Local server",
+    "mcpHostedDescription": "Your client connects straight to this instance. Nothing to install.",
+    "mcpLocalDescription": "For a checkout of the repository. Hosted users need nothing here.",
+    "mcpCreateFailed": "Could not create the token.",
+    "mcpNameRequired": "Give the token a name.",
+    "mcpConnect": "Connect AsoBeast",
+    "mcpTokenName": "Token name",
+    "mcpMintToken": "Mint token",
+    "mcpEndpointCopied": "Endpoint copied",
+    "mcpEndpoint": "Endpoint",
+    "mcpCopy": "Copy",
+    "mcpServer": "MCP server",
+    "mcpTokenAuthentication": "Every connection is authenticated with a personal API token.",
+    "mcpSetupGuide": "Read the setup guide",
+    "mcpConnectionDescription": "Name a token for this agent. We mint it read-only unless you allow changes, and show you the ready-to-paste connect snippets.",
+    "mcpServerDescription": "Point any MCP client at this instance to ask about your apps, keywords, rankings and audits in plain language. Tools are read-only unless you allow an agent to make changes when you connect it.",
     "copyYourToken": "Copy your token",
     "copyToken": "Copy token",
     "newAPIToken": "New API token",
@@ -268,10 +524,10 @@
       "write": "Read and write"
     },
     "expiryChoices": {
-      "never": "Never expires",
       "30": "30 days",
       "90": "90 days",
-      "365": "365 days"
+      "365": "365 days",
+      "never": "Never expires"
     },
     "tokenFooter": "{total, plural, one {{count} token · Limits are per workspace, so a second token adds no capacity.} other {{count} tokens · Limits are per workspace, so a second token adds no capacity.}}",
     "tokenFooterExpired": "{total, plural, one {{count} token, {expired} expired · Limits are per workspace, so a second token adds no capacity.} other {{count} tokens, {expired} expired · Limits are per workspace, so a second token adds no capacity.}}",
@@ -282,7 +538,120 @@
       "expired_unused": "Expired {expires} · never used · created {created}",
       "dated_used": "Expires {expires} · last used {used} · created {created}",
       "dated_unused": "Expires {expires} · never used · created {created}"
-    }
+    },
+    "summaryNoStore": "No store connected yet. Connect one to see the store funnel beside your rankings.",
+    "summaryStoreWarning": "{store}: {warning}",
+    "summaryNewest": "store data through <figure></figure>",
+    "summaryStores": "<figure></figure> stores connected",
+    "summaryApps": "<figure></figure> apps reporting",
+    "summaryCount": "{count} of {total}",
+    "integrationsOverviewLink": "Read the integrations overview",
+    "integrationsOverviewSubject": "store connections, API tokens and MCP",
+    "disconnectedToast": "{store} disconnected",
+    "disconnectFailed": "Could not disconnect {store}",
+    "disconnectTitle": "Disconnect {store}?",
+    "disconnecting": "Disconnecting…",
+    "verifyFailed": "Could not verify the key",
+    "syncQueued": "Sync queued",
+    "syncFailed": "Could not queue a sync",
+    "cancelConnectionAction": "Cancel",
+    "verifyKey": "Verify",
+    "syncNow": "Sync now",
+    "setupGuide": "Setup guide",
+    "beforeYouStart": "Before you start<context> with {store}</context>",
+    "enableConnectionsGuide": "How to turn them on",
+    "reviewRepliesTerm": "Review replies",
+    "appStoreRepliesTerm": "Replies from App Store Connect",
+    "lastSynced": "Last synced <moment></moment>",
+    "connectionVerifiedOn": "Verified {day}",
+    "storeConnectionsSubject": "store connections",
+    "storeConnectionsOffHelp": "Store connections are off on this instance. Set STORE_CONNECT_ENCRYPTION_KEY to turn them on.",
+    "ownerOnlyConnect": "Only the workspace owner can connect a store.",
+    "appStoreKeyRefused": "Key refused",
+    "playConnectionRefused": "Connection refused",
+    "connectionNeedsAttention": "Needs attention",
+    "waitingForStoreData": "Waiting for data",
+    "guideAccessibleName": "{label} for {subject}",
+    "reportWaiting": "Waiting",
+    "reportCoverageHistory": "Data from {first} to {last}",
+    "reportCoverageDays": "{count, plural, one {{days} day} other {{days} days}}",
+    "reportThrough": "through {day}",
+    "reportCoverageNote": "First to newest report day",
+    "coverageLastSync": "Last sync, {day}",
+    "coverageNewestReport": "Newest report, {day}",
+    "appStoreBeforeRole": "You need the Account Holder or Admin role in App Store Connect to create a team key.",
+    "appStoreBeforeTime": "It takes about five minutes, and Apple lets you download the key file only once.",
+    "appStoreBeforeReports": "The first numbers appear one or two days after you connect.",
+    "appStoreConnectLabel": "Connect App Store Connect",
+    "appStoreReplaceLabel": "Replace key",
+    "appStoreEmpty": "No store connected. Connect App Store Connect to see impressions, product page views, Get taps and conversion by market, and to post review replies from the reviews page.",
+    "appStoreNoApps": "Import an App Store app to read its numbers through this key.",
+    "appStoreAppsLabel": "Apps this key reports",
+    "appStoreVerified": "Key checked with Apple",
+    "appStoreRefused": "App Store Connect refused this key. Verify it again, or connect a new key.",
+    "appStoreWaiting": "Waiting for Apple's first report, usually within two days of connecting.",
+    "appStoreDisconnect": "AsoBeast deletes the stored key and stops downloading reports. The numbers already stored are kept and appear again once you connect a key. Revoke the key in App Store Connect too if you no longer need it.",
+    "appStoreReporting": "Reporting",
+    "appStoreUnmatched": "Not in this team",
+    "appStoreForbidden": "Needs an Admin key",
+    "appStoreStopped": "Stopped by Apple, verify to request again",
+    "playBeforeRole": "You need Owner or Admin access to the Play Console developer account.",
+    "playBeforeBucket": "Copy the bucket id from Download reports in Play Console first.",
+    "playBeforeTime": "It takes about ten minutes, and Google can take up to two days to apply a new service account's access.",
+    "playConnectLabel": "Connect Google Play",
+    "playReplaceLabel": "Reconnect",
+    "playEmpty": "Not connected. Connect the Google Play Console to see store listing visitors, acquisitions and conversion by market and installs per search term, and to post review replies from the reviews page.",
+    "playNoApps": "Import a Google Play app to read its numbers through this connection.",
+    "playAppsLabel": "Apps this connection reports",
+    "playVerified": "Access checked with Google",
+    "playRefused": "Google refused this connection. Check its access in Play Console, verify it again, or reconnect.",
+    "playWaiting": "Waiting for the first store performance file, which Google writes to the bucket once a day.",
+    "playDisconnect": "AsoBeast deletes the stored service account key or Google sign in and stops reading the bucket. The numbers already stored are kept and appear again once you reconnect. Delete the key in Google Cloud, or remove AsoBeast under Third party connections in your Google account, if you no longer need it.",
+    "playReporting": "Reporting",
+    "playUnmatched": "No files in this bucket",
+    "playForbidden": "No access to this app",
+    "playStopped": "Stopped, verify to read again",
+    "fingerprint": "Fingerprint",
+    "googleAccount": "Google account",
+    "bucket": "Bucket",
+    "serviceAccount": "Service account",
+    "connectionConnected": "Connected",
+    "appStoreCannotReply": "This App Store Connect key cannot respond to reviews. Connect a key with the Admin or Customer Support role.",
+    "playKeyCannotReply": "This service account cannot reply to reviews. Give it the Reply to reviews permission in Play Console.",
+    "replyAllowed": "Allowed",
+    "replyUntested": "Not tried yet",
+    "reviewsReadDaily": "Read every day",
+    "reviewsUnread": "Not read yet",
+    "appStoreCannotRead": "This key cannot read reviews. Connect a key with the Admin, App Manager, Customer Support, Developer or Marketing role.",
+    "googleCannotReply": "This Google sign in was not allowed to manage Play Console, so it cannot post replies. Sign in with Google again and allow it, or connect a service account key with the Reply to reviews permission. If you already allowed it, give your Google account the Reply to reviews permission in Play Console.",
+    "issuerIdInvalid": "Paste the issuer ID shown above the team keys in App Store Connect.",
+    "keyIdInvalid": "The key ID is ten letters and digits.",
+    "privateKeyInvalid": "Paste the whole contents of the .p8 file, or choose the file.",
+    "appStoreConnectFailed": "Could not connect App Store Connect.",
+    "privateKeyPlaceholder": "Contents of AuthKey_2X9R4HXF34.p8",
+    "appStoreKeyDescription": "Create a team key with the Admin role in Users and Access, Integrations, so AsoBeast can ask Apple for the reports. AsoBeast checks it with Apple, stores it encrypted and never shows it again.",
+    "stepByStepGuide": "Step by step guide",
+    "issuerId": "Issuer ID",
+    "keyId": "Key ID",
+    "privateKeyFile": "Private key file",
+    "appStoreKeyHelp": "Paste the key or choose the .p8 file you downloaded. A team key with the Admin role covers reports and replies; Sales and Reports reads reports only, Customer Support reads and posts replies only.",
+    "signInWithGoogle": "Sign in with Google",
+    "googleSignInDescription": "Sign in with the Google account that owns your Play Console developer account. AsoBeast asks Google for read only access to Cloud Storage and for access to Play Console to post the review replies you send, checks the bucket and stores the sign in encrypted.",
+    "playKeyDescription": "Use a Google Cloud service account invited in Play Console under Users and permissions, with View app information and download bulk reports on the Account permissions tab, and Reply to reviews to post replies. AsoBeast checks it with Google, stores the key encrypted and never shows it again.",
+    "playBucketInvalid": "Copy the bucket id that starts with pubsite_prod from Download reports in Play Console.",
+    "playKeyInvalid": "Choose the JSON key file Google Cloud downloaded for the service account, or paste its contents.",
+    "playConnectFailed": "Could not connect the Google Play Console.",
+    "howToConnect": "How to connect",
+    "bucketId": "Bucket id",
+    "playBucketHelp": "Play Console shows it under Download reports, as the Cloud Storage URI after gs://.",
+    "playKeyPlaceholder": "Contents of the downloaded JSON key",
+    "playKeyFile": "Service account key file",
+    "playKeyHelp": "Choose the JSON key file or paste its contents. AsoBeast reads only the store performance files in the bucket, and posts only the review replies you send.",
+    "googleSignInCancelledHelp": "Nothing was connected. Start again from store connections when you are ready.",
+    "googleSignInIncomplete": "This sign in is incomplete",
+    "googleSignInIncompleteHelp": "Google did not return the code AsoBeast needs. Start the sign in again from store connections.",
+    "googleSignInFailedHelp": "Could not finish the Google sign in. Try again from store connections.",
+    "googleSignInChecking": "Checking the bucket with your Google account."
   },
   "queue": {
     "loadingReviews": "Loading reviews",
@@ -333,6 +702,45 @@
     "folderChip": "Folder: {name}",
     "unseenStats": "Replies written in App Store Connect are not counted for every app here.",
     "unseenReplies": "Replies you write in App Store Connect do not show here. Press Mark as replied on those reviews.",
-    "openStoreConnections": "Open store connections"
+    "openStoreConnections": "Open store connections",
+    "stats": {
+      "rateSummary": "The share of reviews written in this period that have a reply. A reply in the store counts, and so does a review you marked as replied. A saved draft does not. Reviews from the last day or two lower it until you get to them. The star, version and search filters of the list do not change it.",
+      "timeSummary": "The time between a review and its first reply, in the middle: half were faster, half slower. Reviews you only marked as replied are left out. The stores tell when a reply was last changed, so a reply edited before AsoBeast first saw it counts from that change.",
+      "aboutRate": "About the reply rate",
+      "aboutTime": "About the usual time to reply",
+      "byStars": "Reply rate by stars",
+      "loadFailed": "Could not load the reply rate.",
+      "replyRate": "Reply rate",
+      "usualTimeToReply": "Usual time to reply",
+      "rateNote": "{complete, select, yes {{reviews, plural, one {{replied} of {total} review} other {{replied} of {total} reviews}}} other {{reviews, plural, one {{replied} of {total} review · {waiting} without a reply} other {{replied} of {total} reviews · {waiting} without a reply}}}}",
+      "underMinute": "Under a minute",
+      "minutes": "{count, plural, one {{value} minute} other {{value} minutes}}",
+      "hours": "{count, plural, one {{value} hour} other {{value} hours}}",
+      "days": "{value} days",
+      "halfFaster": "Half of {count} replies were faster",
+      "needsReplies": "It needs {minimum} replies",
+      "needsMoreReplies": "{count} of the {minimum} replies it needs",
+      "starReplies": "{score, plural, one {{stars} star} other {{stars} stars}}: {reviews, plural, =0 {no reviews} one {{replied} of {total} review has a reply} other {{replied} of {total} reviews have a reply}}",
+      "unseenApp": "Only replies posted or marked here are counted until App Store Connect reads the reviews of this app."
+    },
+    "periodLabel": "Last {days} days",
+    "sortLabels": {
+      "newest": "Newest first",
+      "lowest": "Lowest first"
+    },
+    "loadMore": "Load more",
+    "row": {
+      "reply": "Reply",
+      "editReply": "Edit reply",
+      "translateFailed": "Could not translate the review",
+      "stars": "{score} out of 5 stars",
+      "showLess": "Show less",
+      "showMore": "Show more",
+      "translating": "Translating…",
+      "showOriginal": "Show original",
+      "showTranslation": "Show translation",
+      "translate": "Translate",
+      "anonymous": "Anonymous"
+    }
   }
 }

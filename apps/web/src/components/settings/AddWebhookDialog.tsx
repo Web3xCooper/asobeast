@@ -18,6 +18,7 @@ import {
   reviewScoresToSend,
 } from "./alert-event-copy";
 import { rankThresholdError, rankThresholdToSend } from "./alert-thresholds";
+import { useRankDropThresholdError } from "./alert-events";
 import { AlertRules } from "./alert-rules/AlertRules";
 import { ConfirmDropsField } from "./ConfirmDropsField";
 import { AlertChannelDialog } from "./alert-channel/AlertChannelDialog";
@@ -27,6 +28,7 @@ const HINT_ID = "webhook-channel-hint";
 
 export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
   const translate = useTranslations("workspace.settings");
+  const invalidRankThreshold = useRankDropThresholdError();
   const invalidMessage = translate("validWebhookUrl");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -101,7 +103,11 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       setError(translate("chooseStar"));
       return;
     }
-    const thresholdError = rankThresholdError(events, rankText);
+    const thresholdError = rankThresholdError(
+      events,
+      rankText,
+      invalidRankThreshold,
+    );
     if (thresholdError) {
       setError(thresholdError);
       return;

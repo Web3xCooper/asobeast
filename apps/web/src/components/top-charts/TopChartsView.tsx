@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import { chartCopyFor } from "./chart-copy";
+
 import { useDeferredValue, useMemo } from "react";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
@@ -43,6 +46,10 @@ function HeaderActions({
 }
 
 export function TopChartsView() {
+  const copy = chartCopyFor(
+    useTranslations("workspace.topCharts"),
+    useLocale(),
+  );
   const [search, setSearch] = useQueryStates(chartParsers);
   const { view, store, country, collection, genre, device, date, compare } =
     search;
@@ -83,7 +90,7 @@ export function TopChartsView() {
     <>
       <ChartsHeader
         actions={<HeaderActions inTable={inTable} page={page} />}
-        lede={chartLede(pages, day)}
+        lede={chartLede(pages, day, copy)}
       />
       <ChartToolbar
         chart={chartKeyFrom(search)}

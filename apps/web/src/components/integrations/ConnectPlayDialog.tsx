@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -23,25 +24,19 @@ const METHOD_ORDER = ["google", "key"] as const;
 type Method = (typeof METHOD_ORDER)[number];
 
 const BUCKET = /^pubsite_prod(_rev)?_\d+$/;
-const SIGN_IN_LABEL = "Sign in with Google";
 
-const METHODS: Record<
-  Method,
-  { label: string; description: string; guide: string }
-> = {
+const METHODS = {
   google: {
-    label: SIGN_IN_LABEL,
+    label: "signInWithGoogle",
     guide: CONNECT_GUIDES.google,
-    description:
-      "Sign in with the Google account that owns your Play Console developer account. AsoBeast asks Google for read only access to Cloud Storage and for access to Play Console to post the review replies you send, checks the bucket and stores the sign in encrypted.",
+    description: "googleSignInDescription",
   },
   key: {
-    label: "Service account key",
+    label: "serviceAccountKey",
     guide: CONNECT_GUIDES.key,
-    description:
-      "Use a Google Cloud service account invited in Play Console under Users and permissions, with View app information and download bulk reports on the Account permissions tab, and Reply to reviews to post replies. AsoBeast checks it with Google, stores the key encrypted and never shows it again.",
+    description: "playKeyDescription",
   },
-};
+} as const;
 
 const bucketOf = (raw: string): string =>
   raw
@@ -49,24 +44,18 @@ const bucketOf = (raw: string): string =>
     .replace(/^gs:\/\//, "")
     .split("/")[0];
 
-function problemOf(
-  method: Method,
-  bucket: string,
-  serviceAccountJson: string,
-): string | null {
+function problemOf(method: Method, bucket: string, serviceAccountJson: string) {
   if (!BUCKET.test(bucket)) {
-    return "Copy the bucket id that starts with pubsite_prod from Download reports in Play Console.";
+    return "playBucketInvalid" as const;
   }
   if (method === "key" && !isServiceAccountKey(serviceAccountJson)) {
-    return "Choose the JSON key file Google Cloud downloaded for the service account, or paste its contents.";
+    return "playKeyInvalid" as const;
   }
   return null;
 }
 
-const messageOf = (failure: unknown): string =>
-  failure instanceof ApiError
-    ? failure.envelope.message
-    : "Could not connect the Google Play Console.";
+const messageOf = (failure: unknown, fallback: string): string =>
+  failure instanceof ApiError ? failure.envelope.message : fallback;
 
 export function ConnectPlayDialog({
   label,
@@ -75,6 +64,7 @@ export function ConnectPlayDialog({
   label: string;
   googleSignIn: boolean;
 }) {
+  const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const initial: Method = googleSignIn ? "google" : "key";
   const [open, setOpen] = useState(false);
@@ -112,10 +102,11 @@ export function ConnectPlayDialog({
       }),
     onSuccess: () => {
       invalidateStoreConnectionMutation(queryClient);
-      toast.success("Google Play Console connected");
+      toast.success(translate("playConnected"));
       reset(false);
     },
-    onError: (failure) => setError(messageOf(failure)),
+    onError: (failure) =>
+      setError(messageOf(failure, translate("playConnectFailed"))),
   });
   const signInMutation = useMutation({
     mutationFn: () => startPlaySignIn({ bucket: bucketOf(bucket) }),
@@ -123,7 +114,8 @@ export function ConnectPlayDialog({
       setRedirecting(true);
       window.location.assign(url);
     },
-    onError: (failure) => setError(messageOf(failure)),
+    onError: (failure) =>
+      setError(messageOf(failure, translate("playConnectFailed"))),
   });
   const pending =
     keyMutation.isPending || signInMutation.isPending || redirecting;
@@ -133,7 +125,7 @@ export function ConnectPlayDialog({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const problem = problemOf(method, bucketOf(bucket), serviceAccountJson);
-    setError(problem);
+    setError(problem ? translate(problem) : null);
     if (problem) return;
     if (pending) return;
     if (method === "google") signInOnce();
@@ -145,12 +137,12 @@ export function ConnectPlayDialog({
       open={open}
       onOpenChange={reset}
       label={label}
-      submitLabel={method === "google" ? SIGN_IN_LABEL : label}
+      submitLabel={method === "google" ? translate("signInWithGoogle") : label}
       description={
         <>
-          <span>{METHODS[method].description}</span>{" "}
+          <span>{translate(METHODS[method].description)}</span>{" "}
           <GuideLink href={METHODS[method].guide} subject="Google Play">
-            Step by step guide
+            {translate("stepByStepGuide")}
           </GuideLink>
         </>
       }
@@ -174,17 +166,17 @@ export function ConnectPlayDialog({
             setError(null);
           }}
         >
-          <TabsList aria-label="How to connect">
+          <TabsList aria-label={translate("howToConnect")}>
             {METHOD_ORDER.map((each) => (
               <TabsOption key={each} value={each}>
-                {METHODS[each].label}
+                {translate(METHODS[each].label)}
               </TabsOption>
             ))}
           </TabsList>
         </Tabs>
       ) : null}
       <div className="flex flex-col gap-2">
-        <Label htmlFor="play-bucket">Bucket id</Label>
+        <Label htmlFor="play-bucket">{translate("bucketId")}</Label>
         <Input
           id="play-bucket"
           value={bucket}
@@ -195,8 +187,7 @@ export function ConnectPlayDialog({
           className="font-mono md:text-caption"
         />
         <p className="text-caption text-muted-foreground">
-          Play Console shows it under Download reports, as the Cloud Storage URI
-          after gs://.
+          {translate("playBucketHelp")}
         </p>
       </div>
       {method === "key" ? (

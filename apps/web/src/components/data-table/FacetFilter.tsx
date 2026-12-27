@@ -34,7 +34,13 @@ export function FacetFilter<T extends string>({
   onChange,
 }: {
   title: string;
-  labels?: { filter: string; selected: string; search: string; empty: string };
+  labels?: {
+    filter: string;
+    selected: string;
+    search: string;
+    empty: string;
+    clear?: string;
+  };
   options: ReadonlyArray<FacetOption<T>>;
   selected: readonly T[];
   counts?: ReadonlyMap<unknown, number>;
@@ -124,7 +130,7 @@ export function FacetFilter<T extends string>({
                     onSelect={() => onChange([])}
                     className="justify-center"
                   >
-                    Clear
+                    <span>{labels?.clear ?? "Clear"}</span>
                   </CommandItem>
                 </CommandGroup>
               </>

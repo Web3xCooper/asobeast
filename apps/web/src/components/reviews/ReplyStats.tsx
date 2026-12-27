@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReviewReplyStats, ReviewScoreReplies } from "@asobeast/shared";
@@ -9,7 +9,7 @@ import {
   InlineQueryError,
 } from "@/components/layout/InlineQueryError";
 import { InfoTip } from "@/components/ui/info-tip";
-import { NO_TIME } from "@/lib/format";
+import { formatNumber, NO_TIME } from "@/lib/format";
 import {
   replyPercent,
   replyRateNote,
@@ -20,16 +20,14 @@ import {
 import { REPLY_STATS_FIGURES, REPLY_STATS_ROW } from "./layout-classes";
 import { ReplyStatsSkeleton } from "./skeletons";
 
-const RATE_SUMMARY =
-  "The share of reviews written in this period that have a reply. A reply in the store counts, and so does a review you marked as replied. A saved draft does not. Reviews from the last day or two lower it until you get to them. The star, version and search filters of the list do not change it.";
-const TIME_SUMMARY =
-  "The time between a review and its first reply, in the middle: half were faster, half slower. Reviews you only marked as replied are left out. The stores tell when a reply was last changed, so a reply edited before AsoBeast first saw it counts from that change.";
-
 const percentWords = (
   counts: Pick<ReviewReplyStats, "reviews" | "replied">,
+  locale: string,
 ): string => {
   const percent = replyPercent(counts);
-  return percent === null ? NO_TIME : `${percent}%`;
+  return percent === null
+    ? NO_TIME
+    : new Intl.NumberFormat(locale, { style: "percent" }).format(percent / 100);
 };
 
 function Figure({
@@ -56,12 +54,16 @@ function Figure({
 }
 
 function StarReplies({ row }: { row: ReviewScoreReplies }) {
+  const translate = useTranslations("workspace.queue.stats");
+  const locale = useLocale();
   return (
     <li>
-      <span className="sr-only">{starRepliesWords(row)}</span>
+      <span className="sr-only">
+        {starRepliesWords(row, translate, locale)}
+      </span>
       <span aria-hidden className="inline-flex gap-1">
-        <span className="text-faint-foreground">{`${row.score}★`}</span>
-        <span className="text-foreground">{percentWords(row)}</span>
+        <span className="text-faint-foreground">{`${formatNumber(row.score, locale)}★`}</span>
+        <span className="text-foreground">{percentWords(row, locale)}</span>
       </span>
     </li>
   );
@@ -74,15 +76,13 @@ export function ReplyStats({
   read: UseQueryResult<ReviewReplyStats>;
   unseenNote: string | null;
 }) {
-  const translate = useTranslations("storeAnalysis.reviews");
+  const translate = useTranslations("workspace.queue.stats");
+  const locale = useLocale();
   const { data } = read;
   if (failedRead(read)) {
     return (
       <div className={REPLY_STATS_ROW}>
-        <InlineQueryError
-          message="Could not load the reply rate."
-          read={read}
-        />
+        <InlineQueryError message={translate("loadFailed")} read={read} />
       </div>
     );
   }
@@ -99,33 +99,33 @@ export function ReplyStats({
           label={translate("replyRate")}
           info={
             <InfoTip
-              label="About the reply rate"
+              label={translate("aboutRate")}
               title={translate("replyRate")}
-              summary={RATE_SUMMARY}
+              summary={translate("rateSummary")}
             />
           }
-          value={percentWords(data)}
-          note={replyRateNote(data)}
+          value={percentWords(data, locale)}
+          note={replyRateNote(data, translate, locale)}
         />
         <Figure
           label={translate("usualTimeToReply")}
           info={
             <InfoTip
-              label="About the usual time to reply"
+              label={translate("aboutTime")}
               title={translate("usualTimeToReply")}
-              summary={TIME_SUMMARY}
+              summary={translate("timeSummary")}
             />
           }
           value={
             data.medianReplySeconds === null
               ? "Not enough replies yet"
-              : replyTimeWords(data.medianReplySeconds)
+              : replyTimeWords(data.medianReplySeconds, translate, locale)
           }
-          note={replyTimeNote(data.timedReplies)}
+          note={replyTimeNote(data.timedReplies, translate, locale)}
         />
       </dl>
       <ul
-        aria-label="Reply rate by stars"
+        aria-label={translate("byStars")}
         className="numeric flex flex-wrap gap-x-4 gap-y-1 text-caption"
       >
         {data.byScore.map((row) => (

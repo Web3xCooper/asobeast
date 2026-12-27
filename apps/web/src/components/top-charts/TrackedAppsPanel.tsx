@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { chartCopyFor } from "./chart-copy";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { AppListItem, ChartPage } from "@asobeast/shared";
@@ -11,7 +12,7 @@ import {
   PANEL_COUNT,
   PANEL_HEADER,
 } from "@/components/layout/panel-classes";
-import { MovementCell } from "@/components/movement/MovementCell";
+import { ChartMovementCell } from "./ChartMovementCell";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -46,19 +47,20 @@ const TREND_RANGE = "30d";
 const WIDE_ONLY = "hidden @2xl/charts:table-cell";
 
 function Place({ place, period }: { place: TrackedPlace; period: string }) {
+  const number = new Intl.NumberFormat(useLocale()).format;
   if (place.entry) {
     return (
       <span className="inline-flex items-center justify-end gap-2">
         <span className="hidden text-label @2xl/charts:inline">
-          <MovementCell entry={place.entry} period={period} compact />
+          <ChartMovementCell entry={place.entry} period={period} compact />
         </span>
-        <span className="font-medium">{`#${place.entry.position}`}</span>
+        <span className="font-medium">{`#${number(place.entry.position)}`}</span>
       </span>
     );
   }
   return (
     <span className="text-muted-foreground">
-      {place.depth === null ? "—" : `>${place.depth}`}
+      {place.depth === null ? "—" : `>${number(place.depth)}`}
     </span>
   );
 }
@@ -108,7 +110,8 @@ function RankTrend({
 }
 
 function AppCell({ row }: { row: TrackedRow }) {
-  const link = rowLink(row.link);
+  const t = useTranslations("workspace.topCharts");
+  const link = rowLink(row.link, t);
   if (!link) return null;
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -122,17 +125,17 @@ function AppCell({ row }: { row: TrackedRow }) {
       </Link>
       {row.link.role === "own" ? (
         <Badge variant="brand" className="shrink-0">
-          Yours
+          <span>{t("yours")}</span>
         </Badge>
       ) : (
         <span
           className="shrink-0 truncate text-caption text-faint-foreground @2xl/charts:shrink"
           title={link.label}
         >
-          <span>Competitor</span>
-          <span className="sr-only @2xl/charts:not-sr-only">
-            {link.label.slice("Competitor".length)}
+          <span aria-hidden="true" className="@2xl/charts:hidden">
+            {t("competitor")}
           </span>
+          <span className="sr-only @2xl/charts:not-sr-only">{link.label}</span>
         </span>
       )}
     </div>
@@ -147,6 +150,7 @@ export function TrackedAppsPanel({
   apps: readonly AppListItem[];
 }) {
   const translate = useTranslations("workspace.topCharts");
+  const copy = chartCopyFor(translate, useLocale());
   const rows = trackedRows(pages);
   if (rows.length === 0) return null;
   const [{ chart }] = pages;
@@ -200,6 +204,7 @@ export function TrackedAppsPanel({
                       period={compareLabel(
                         pages[index].compare,
                         pages[index].comparison,
+                        copy,
                       )}
                     />
                   </TableCell>

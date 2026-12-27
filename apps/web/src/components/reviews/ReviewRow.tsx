@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   storefrontLanguage,
@@ -52,6 +53,7 @@ export function ReviewRow({
   onClose,
   onNext,
 }: ReviewRowProps) {
+  const translate = useTranslations("workspace.queue.row");
   const zone = useViewerZone();
   const replied = Boolean(review.reply?.text);
   return (
@@ -94,7 +96,7 @@ export function ReviewRow({
             )}
             onClick={onOpen}
           >
-            {replied ? "Edit reply" : "Reply"}
+            <span>{translate(replied ? "editReply" : "reply")}</span>
           </Button>
         )
       }

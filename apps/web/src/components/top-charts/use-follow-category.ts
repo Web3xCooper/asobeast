@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { CategoryCollection } from "@asobeast/shared";
@@ -10,6 +12,7 @@ import type { ChartCategory } from "./chart-follows";
 import { categoryTitle } from "./chart-params";
 
 export function useFollowCategory(category: ChartCategory) {
+  const t = useTranslations("workspace.topCharts");
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (kinds: readonly CategoryCollection[]) => {
@@ -21,7 +24,7 @@ export function useFollowCategory(category: ChartCategory) {
       toast.success(
         `Following ${categoryTitle(category)}; the daily run captures its charts from tomorrow`,
       ),
-    onError: (error) => toast.error(followErrorText(error)),
+    onError: (error) => toast.error(followErrorText(error, t)),
     onSettled: () => invalidateChartMutation(queryClient),
   });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { chartCopyFor } from "./chart-copy";
 import { useState } from "react";
 import type {
   CategoryCollection,
@@ -70,23 +71,35 @@ function Place({
   mover: ChartMover;
   period: string;
 }) {
+  const { t, number } = chartCopyFor(
+    useTranslations("workspace.topCharts"),
+    useLocale(),
+  );
+  const previous = mover.previous === null ? "—" : number(mover.previous);
+  const position = mover.position === null ? "—" : number(mover.position);
   if (list === "entries") {
     return (
-      <span className="text-muted-foreground">{`New at #${mover.position}`}</span>
+      <span className="text-muted-foreground">
+        {t("trendNewAt", { rank: `#${position}` })}
+      </span>
     );
   }
   if (list === "exits") {
     return (
-      <span className="text-muted-foreground">{`Was #${mover.previous}`}</span>
+      <span className="text-muted-foreground">
+        {t("trendWas", { rank: `#${previous}` })}
+      </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-3 whitespace-nowrap">
       <span aria-hidden className="numeric text-muted-foreground">
-        <span>{`${mover.previous} → `}</span>
-        <span className="font-medium text-foreground">{mover.position}</span>
+        <span>{`${previous} → `}</span>
+        <span className="font-medium text-foreground">{position}</span>
       </span>
-      <span className="sr-only">{`from #${mover.previous} to #${mover.position}`}</span>
+      <span className="sr-only">
+        {t("trendFromTo", { previous: `#${previous}`, rank: `#${position}` })}
+      </span>
       <DeltaChip
         value={mover.delta}
         period={period}
@@ -107,8 +120,9 @@ function MoverList({
   period: string;
   empty: string;
 }) {
+  const t = useTranslations("workspace.topCharts");
   if (movers.length === 0) {
-    return <EmptyState title={`${empty} ${period}.`} />;
+    return <EmptyState title={t("trendEmptyPeriod", { empty, period })} />;
   }
   return (
     <ul className="flex flex-col">
@@ -136,7 +150,8 @@ function MoverList({
 
 function TrendingLists({ page }: { page: ChartPage }) {
   const translate = useTranslations("workspace.topCharts");
-  const period = compareLabel(page.compare, page.comparison);
+  const copy = chartCopyFor(translate, useLocale());
+  const period = compareLabel(page.compare, page.comparison, copy);
 
   return page.comparison ? (
     <Tabs defaultValue="climbers" className="@container/trending gap-2">
@@ -159,7 +174,7 @@ function TrendingLists({ page }: { page: ChartPage }) {
               <span>{translate(list.label)}</span>
             )}
             <span className="numeric font-normal text-muted-foreground">
-              {page.trending[list.id].length}
+              {copy.number(page.trending[list.id].length)}
             </span>
           </TabsTrigger>
         ))}
@@ -192,7 +207,7 @@ export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
     pages.find((candidate) => candidate.chart.collection === kind) ?? pages[0];
   const title = page.comparison
     ? t("trendingSince", { day: formatDayMonth(page.comparison.date, locale) })
-    : "Trending";
+    : t("trending");
 
   return (
     <Card className="gap-3">

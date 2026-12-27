@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -21,7 +21,7 @@ import { accountPlanOptions, chartFollowsOptions } from "@/lib/queries";
 import { formatQuotaUsage } from "@/lib/quota-usage";
 import { useSingleFlight } from "@/lib/single-flight";
 import { followedCategories, type FollowedCategory } from "./chart-follows";
-import { categoryTitle, chartHref, COLLECTION_LABELS } from "./chart-params";
+import { categoryTitle, chartHref } from "./chart-params";
 import { stopFollowingSuccessor } from "./stop-following-focus";
 import { useUnfollowChart } from "./use-unfollow-chart";
 
@@ -40,9 +40,10 @@ function FollowRow({
   const mutation = useUnfollowChart(handOff, handOff);
   const unfollowOnce = useSingleFlight(mutation);
   const title = categoryTitle(category);
-  const kinds = category.follows
-    .map((follow) => COLLECTION_LABELS[follow.collection])
-    .join(", ");
+  const locale = useLocale();
+  const kinds = new Intl.ListFormat(locale).format(
+    category.follows.map((follow) => t(follow.collection)),
+  );
 
   return (
     <li className="flex items-center gap-2">

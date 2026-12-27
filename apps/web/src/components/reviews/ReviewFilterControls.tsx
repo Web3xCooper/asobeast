@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { REVIEW_SORTS, type ReviewSort } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { literalOf } from "@/lib/literal";
-import { RATINGS_RANGES, rangeLabel, type RatingsRange } from "@/lib/ranges";
+import { formatNumber } from "@/lib/format";
+import { RATINGS_RANGES, presetDays, type RatingsRange } from "@/lib/ranges";
 
 const STAR_FILTERS = [5, 4, 3, 2, 1] as const;
 const STAR_TOGGLE =
@@ -21,10 +22,7 @@ export const ALL = "all";
 export const SELECT_WIDTH =
   "w-[150px] max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[40%]";
 
-const SORT_OPTIONS: { value: ReviewSort; label: string }[] = [
-  { value: "newest", label: "Newest first" },
-  { value: "lowest", label: "Lowest first" },
-];
+const SORT_OPTIONS = ["newest", "lowest"] as const;
 
 export const SORT_WORDS: Record<ReviewSort, string> = {
   newest: "newest first",
@@ -69,6 +67,8 @@ export function SinceSelect({
   onChange: (next: RatingsRange | null) => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const queue = useTranslations("workspace.queue");
+  const locale = useLocale();
   return (
     <Select
       value={since ?? ALL}
@@ -86,7 +86,9 @@ export function SinceSelect({
         <SelectItem value={ALL}>{translate("anyTime")}</SelectItem>
         {RATINGS_RANGES.map((preset) => (
           <SelectItem key={preset} value={preset}>
-            {rangeLabel(preset)}
+            {queue("periodLabel", {
+              days: formatNumber(presetDays(preset), locale),
+            })}
           </SelectItem>
         ))}
       </SelectContent>
@@ -102,6 +104,7 @@ export function ReviewSortSelect({
   onSort: (sort: ReviewSort) => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const queue = useTranslations("workspace.queue");
   return (
     <Select
       value={sort}
@@ -117,8 +120,8 @@ export function ReviewSortSelect({
       </SelectTrigger>
       <SelectContent>
         {SORT_OPTIONS.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
+          <SelectItem key={option} value={option}>
+            {queue(`sortLabels.${option}`)}
           </SelectItem>
         ))}
       </SelectContent>

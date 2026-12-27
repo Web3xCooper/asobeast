@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   useMutation,
   useQueryClient,
@@ -14,7 +14,6 @@ import {
   type StoreConnectionItem,
 } from "@asobeast/shared";
 import { useAuth } from "@/components/auth/use-auth";
-import { PhraseText } from "@/components/layout/LocalTime";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -28,7 +27,6 @@ import {
   ConfirmActionFooter,
 } from "@/components/ConfirmActionFooter";
 import { Button } from "@/components/ui/button";
-import { FactList } from "@/components/settings/FactList";
 import { PanelBody, SettingsPanel } from "@/components/settings/SettingsPanel";
 import { StateWord } from "@/components/settings/StateWord";
 import {
@@ -37,7 +35,6 @@ import {
   verifyStore,
   apiErrorMessage,
 } from "@/lib/api";
-import { useViewerZone } from "@/lib/use-viewer-zone";
 import { armFocusHandoff, useFocusGroupClaim } from "@/lib/focus-handoff";
 import {
   invalidateStoreConnectionMutation,
@@ -45,26 +42,17 @@ import {
 } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
 import {
-  connectionStatusLine,
   STORE_CONNECT_SETTING_GUIDE,
   STORE_CONNECTIONS_SECTION_ID,
-  STORE_CONSOLES,
+  useStoreConsole,
   type StoreConsoleCopy,
   needsAdminKey,
-  replyAccessLine,
-  reviewAccessLine,
-  type StatusLine,
-  verifiedLine,
 } from "@/lib/store-connection-copy";
+import { ConnectionDetails, ConnectionFooter } from "./ConnectionDetails";
 import { ConnectAppStoreDialog } from "./ConnectAppStoreDialog";
 import { connectionMark } from "./connection-summary";
 import { ConnectPlayDialog } from "./ConnectPlayDialog";
 import { GuideLink } from "./GuideLink";
-import { StoreConnectionApps } from "./StoreConnectionApps";
-
-const OWNER_ONLY = "Only the workspace owner can connect a store.";
-const STORE_CONNECT_OFF =
-  "Store connections are off on this instance. Set STORE_CONNECT_ENCRYPTION_KEY to turn them on.";
 
 function ConnectDialog({
   store,
@@ -110,11 +98,11 @@ function useConnectionAction<T>(
 function DisconnectButton({ store }: { store: Store }) {
   const translate = useTranslations("workspace.integrations");
   const [open, setOpen] = useState(false);
-  const copy = STORE_CONSOLES[store];
+  const copy = useStoreConsole(store);
   const disconnect = useConnectionAction(
     () => disconnectStore(store),
-    `${copy.name} disconnected`,
-    `Could not disconnect ${copy.name}`,
+    translate("disconnectedToast", { store: copy.name }),
+    translate("disconnectFailed", { store: copy.name }),
     () => armFocusHandoff(connectFocusKey(store)),
   );
 
@@ -131,15 +119,15 @@ function DisconnectButton({ store }: { store: Store }) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {translate("disconnect")}
-            {copy.name}?
+            {translate("disconnectTitle", { store: copy.name })}
           </AlertDialogTitle>
           <AlertDialogDescription>{copy.disconnect}</AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={disconnect.pending}
           label={translate("disconnect")}
-          pendingLabel="Disconnecting…"
+          cancelLabel={translate("cancelConnectionAction")}
+          pendingLabel={translate("disconnecting")}
           onConfirm={disconnect.run}
         />
       </AlertDialogContent>
@@ -148,16 +136,17 @@ function DisconnectButton({ store }: { store: Store }) {
 }
 
 function ConnectionActions({ item }: { item: StoreConnectionItem }) {
-  const copy = STORE_CONSOLES[item.store];
+  const translate = useTranslations("workspace.integrations");
+  const copy = useStoreConsole(item.store);
   const verify = useConnectionAction(
     () => verifyStore(item.store),
     copy.verified,
-    "Could not verify the key",
+    translate("verifyFailed"),
   );
   const sync = useConnectionAction(
     () => syncStore(item.store),
-    "Sync queued",
-    "Could not queue a sync",
+    translate("syncQueued"),
+    translate("syncFailed"),
   );
   const rejected = item.status === "rejected";
 
@@ -169,7 +158,7 @@ function ConnectionActions({ item }: { item: StoreConnectionItem }) {
         aria-disabled={verify.pending || undefined}
         onClick={() => verify.run()}
       >
-        Verify
+        {translate("verifyKey")}
       </Button>
       {rejected ? null : (
         <Button
@@ -178,7 +167,7 @@ function ConnectionActions({ item }: { item: StoreConnectionItem }) {
           aria-disabled={sync.pending || undefined}
           onClick={() => sync.run()}
         >
-          Sync now
+          {translate("syncNow")}
         </Button>
       )}
       <ConnectDialog
@@ -191,96 +180,6 @@ function ConnectionActions({ item }: { item: StoreConnectionItem }) {
   );
 }
 
-const CONNECTED_TERM = "Connected";
-
-function AccessValue({ line }: { line: StatusLine }) {
-  return (
-    <span
-      className={
-        line.tone === "warning" ? "text-warning" : "text-muted-foreground"
-      }
-    >
-      {line.text}
-    </span>
-  );
-}
-
-function ConnectionDetails({
-  item,
-  actions,
-}: {
-  item: StoreConnectionItem;
-  actions: ReactNode;
-}) {
-  const zone = useViewerZone();
-  const status = connectionStatusLine(item);
-  const reading = reviewAccessLine(item);
-  const warned = status.tone === "warning";
-
-  return (
-    <>
-      <PanelBody className="gap-4">
-        <FactList
-          facts={[
-            ...STORE_CONSOLES[item.store]
-              .facts(item, zone)
-              .map(([term, value]) => ({
-                term,
-                value,
-                identifier: term !== CONNECTED_TERM,
-              })),
-            {
-              term: "Review replies",
-              value: <AccessValue line={replyAccessLine(item)} />,
-            },
-            ...(reading
-              ? [
-                  {
-                    term: "Replies from App Store Connect",
-                    value: <AccessValue line={reading} />,
-                  },
-                ]
-              : []),
-          ]}
-        />
-        <p
-          role="status"
-          className={
-            warned
-              ? "max-w-[70ch] text-body text-warning"
-              : "text-caption text-muted-foreground"
-          }
-        >
-          <PhraseText phrase={status.text} />
-        </p>
-        {actions}
-      </PanelBody>
-      <StoreConnectionApps
-        store={item.store}
-        apps={item.apps}
-        lastSyncedAt={item.lastSyncedAt}
-      />
-    </>
-  );
-}
-
-function ConnectionFooter({
-  item,
-  guide,
-}: {
-  item: StoreConnectionItem;
-  guide: ReactNode;
-}) {
-  const zone = useViewerZone();
-  const verified = verifiedLine(item, zone);
-  return (
-    <>
-      {verified ? <p className="min-w-0 flex-1 basis-64">{verified}</p> : null}
-      <span className="ml-auto">{guide}</span>
-    </>
-  );
-}
-
 function BeforeYouStart({
   store,
   copy,
@@ -288,13 +187,16 @@ function BeforeYouStart({
   store: Store;
   copy: StoreConsoleCopy;
 }) {
+  const translate = useTranslations("workspace.integrations");
   const labelId = `before-you-start-${store}`;
 
   return (
     <div className="flex flex-col gap-2">
       <p id={labelId} className="text-label text-foreground">
-        <span>Before you start</span>
-        <span className="sr-only">{` with ${copy.name}`}</span>
+        {translate.rich("beforeYouStart", {
+          store: copy.name,
+          context: (text) => <span className="sr-only">{text}</span>,
+        })}
       </p>
       <ul
         aria-labelledby={labelId}
@@ -316,17 +218,18 @@ function StoreConsoleCard({
   connection: StoreConnectionItem | undefined;
 }) {
   const { user, isOwner } = useAuth();
-  const copy = STORE_CONSOLES[store];
+  const copy = useStoreConsole(store);
+  const translate = useTranslations("workspace.integrations");
   const owner = Boolean(user) && isOwner;
   const header = useFocusGroupClaim(
     connectFocusKey(store),
     Boolean(connection),
   );
 
-  const mark = connection ? connectionMark(connection) : null;
+  const mark = connection ? connectionMark(connection, translate) : null;
   const guide = (
     <GuideLink href={copy.guide} subject={copy.name}>
-      Setup guide
+      {translate("setupGuide")}
     </GuideLink>
   );
 
@@ -389,16 +292,16 @@ export function StoreConnectionsCard() {
           <span className="ml-auto">
             <GuideLink
               href={STORE_CONNECT_SETTING_GUIDE}
-              subject="store connections"
+              subject={translate("storeConnectionsSubject")}
             >
-              How to turn them on
+              {translate("enableConnectionsGuide")}
             </GuideLink>
           </span>
         }
       >
         <PanelBody>
           <p className="max-w-[70ch] text-body text-muted-foreground">
-            {STORE_CONNECT_OFF}
+            {translate("storeConnectionsOffHelp")}
           </p>
         </PanelBody>
       </SettingsPanel>
@@ -415,7 +318,9 @@ export function StoreConnectionsCard() {
         />
       ))}
       {user && !isOwner ? (
-        <p className="text-body text-muted-foreground">{OWNER_ONLY}</p>
+        <p className="text-body text-muted-foreground">
+          {translate("ownerOnlyConnect")}
+        </p>
       ) : null}
     </div>
   );

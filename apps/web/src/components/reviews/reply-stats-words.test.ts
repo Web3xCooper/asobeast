@@ -1,3 +1,5 @@
+import { createTranslator } from "next-intl";
+import workspace from "../../../messages/en/workspace.json";
 import { describe, expect, it } from "vitest";
 import {
   replyPercent,
@@ -6,6 +8,13 @@ import {
   replyTimeWords,
   starRepliesWords,
 } from "./reply-stats-words";
+
+const locale = "en";
+const t = createTranslator({
+  locale,
+  messages: { workspace },
+  namespace: "workspace.queue.stats",
+});
 
 describe("replyPercent", () => {
   it.each([
@@ -27,7 +36,7 @@ describe("replyRateNote", () => {
     [30, 30, "30 of 30 reviews"],
     [1_200, 1_500, "1,200 of 1,500 reviews · 300 without a reply"],
   ])("words %i of %i", (replied, reviews, note) => {
-    expect(replyRateNote({ reviews, replied })).toBe(note);
+    expect(replyRateNote({ reviews, replied }, t, locale)).toBe(note);
   });
 });
 
@@ -44,7 +53,7 @@ describe("replyTimeWords", () => {
     [302_400, "3.5 days"],
     [31_536_000, "365 days"],
   ])("words %i seconds", (seconds, words) => {
-    expect(replyTimeWords(seconds)).toBe(words);
+    expect(replyTimeWords(seconds, t, locale)).toBe(words);
   });
 });
 
@@ -56,7 +65,7 @@ describe("replyTimeNote", () => {
     [24, "Half of 24 replies were faster"],
     [1_200, "Half of 1,200 replies were faster"],
   ])("words %i timed replies", (timedReplies, note) => {
-    expect(replyTimeNote(timedReplies)).toBe(note);
+    expect(replyTimeNote(timedReplies, t, locale)).toBe(note);
   });
 });
 
@@ -66,6 +75,8 @@ describe("starRepliesWords", () => {
     [2, 1, 0, "2 stars: 0 of 1 review has a reply"],
     [4, 0, 0, "4 stars: no reviews"],
   ])("words %i stars with %i reviews", (score, reviews, replied, words) => {
-    expect(starRepliesWords({ score, reviews, replied })).toBe(words);
+    expect(starRepliesWords({ score, reviews, replied }, t, locale)).toBe(
+      words,
+    );
   });
 });

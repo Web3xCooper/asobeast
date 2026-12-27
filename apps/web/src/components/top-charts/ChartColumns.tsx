@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { AppListItem, ChartPage } from "@asobeast/shared";
 import { ChartColumn } from "./ChartColumn";
 import type { ChartSearch } from "./chart-params";
@@ -18,6 +19,7 @@ export function ChartColumns({
   busy: boolean;
   search: Pick<ChartSearch, "compare" | "date">;
 }) {
+  const translate = useTranslations("workspace.topCharts");
   return (
     <>
       <TrackedAppsPanel pages={pages} apps={apps} />
@@ -31,7 +33,7 @@ export function ChartColumns({
           />
         ))}
       </div>
-      <aside aria-label="Trending">
+      <aside aria-label={translate("trending")}>
         <TrendingPanel pages={pages} />
       </aside>
     </>

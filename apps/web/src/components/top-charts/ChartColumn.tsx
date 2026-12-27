@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { chartCopyFor } from "./chart-copy";
 import { useId, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import type { AppListItem, ChartEntryItem, ChartPage } from "@asobeast/shared";
@@ -10,7 +11,7 @@ import {
   PANEL_COUNT,
   PANEL_HEADER,
 } from "@/components/layout/panel-classes";
-import { MovementCell } from "@/components/movement/MovementCell";
+import { ChartMovementCell } from "./ChartMovementCell";
 import {
   Card,
   CardAction,
@@ -54,11 +55,12 @@ function ChartRow({
   context: ChartRowContext;
   period: string;
 }) {
+  const locale = useLocale();
   const own = context.links.get(entry.storeAppId)?.role === "own";
   return (
     <li className={cn(ROW_REVEAL_GROUP, ROW, own && OWN_ROW_BAR)}>
       <span className="numeric text-right text-muted-foreground">
-        {entry.position}
+        {new Intl.NumberFormat(locale).format(entry.position)}
       </span>
       <AppIcon src={entry.iconUrl} size={16} />
       <span className="truncate font-medium" translate="no">
@@ -66,7 +68,7 @@ function ChartRow({
       </span>
       <RowActions entry={entry} context={context} compact />
       <span className="min-w-8 text-right text-label">
-        <MovementCell entry={entry} period={period} compact />
+        <ChartMovementCell entry={entry} period={period} compact />
       </span>
     </li>
   );
@@ -82,6 +84,7 @@ export function ChartColumn({
   search: Pick<ChartSearch, "compare" | "date">;
 }) {
   const translate = useTranslations("workspace.topCharts");
+  const copy = chartCopyFor(translate, useLocale());
   const headingId = useId();
   const context = useMemo(
     () => rowContextOf({ chart: page.chart, apps: page.apps }, apps),
@@ -89,7 +92,7 @@ export function ChartColumn({
   );
   const chart = shownChartKey(page);
   const label = translate(chart.collection);
-  const period = compareLabel(page.compare, page.comparison);
+  const period = compareLabel(page.compare, page.comparison, copy);
   const capturable = capturableToday(page);
   const actions = useFocusGroupClaim(captureFocusKey(chart), capturable);
   const capture = capturable ? (
@@ -116,7 +119,9 @@ export function ChartColumn({
           <h2 id={headingId}>{label}</h2>
         </CardTitle>
         <CardAction className={PANEL_COUNT}>
-          <span className="numeric">{columnCount(page, search.date)}</span>
+          <span className="numeric">
+            {columnCount(page, search.date, copy)}
+          </span>
         </CardAction>
       </CardHeader>
       {page.comparison && !empty ? (
@@ -139,7 +144,7 @@ export function ChartColumn({
       <CardFooter className="flex-wrap justify-between gap-x-4 gap-y-2">
         {page.capture ? (
           <span>
-            <PhraseText phrase={capturedLine(page.capture)} />
+            <PhraseText phrase={capturedLine(page.capture, copy)} />
           </span>
         ) : null}
         <div

@@ -11,5 +11,18 @@ export default function AlertsError({
   retry: () => void;
 }) {
   const t = useTranslations("workspace.alerts");
-  return <ErrorState error={error} retry={retry} title={t("loadFailed")} />;
+  return (
+    <ErrorState
+      error={error}
+      retry={retry}
+      title={t("loadFailed")}
+      retryLabel={t("retry")}
+      statusPageNotice={(link) =>
+        t.rich("statusPageNotice", {
+          link,
+          text: (text) => <span>{text}</span>,
+        })
+      }
+    />
+  );
 }

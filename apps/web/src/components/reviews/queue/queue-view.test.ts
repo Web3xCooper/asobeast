@@ -14,7 +14,6 @@ import {
   moreInQueue,
   nextInQueue,
   nextShown,
-  periodWords,
   queueCounts,
   queueFilters,
   queueStatsFilters,
@@ -304,13 +303,6 @@ describe("nextInQueue", () => {
 
   it("names none for a review that is not loaded", () => {
     expect(nextInQueue(ROWS, "gone", "waiting")).toBeNull();
-  });
-});
-
-describe("periodWords", () => {
-  it("names the chosen days or any time", () => {
-    expect(periodWords("30d")).toBe("Last 30 days");
-    expect(periodWords("any")).toBe("Any time");
   });
 });
 

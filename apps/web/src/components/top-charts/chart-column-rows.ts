@@ -6,6 +6,8 @@ import type {
 import { formatDayMonth } from "@/lib/format";
 import { momentPart, type Phrase } from "@/lib/moment-phrase";
 
+import { chartCopy, type ChartCopy } from "./chart-copy";
+
 export const CHART_COLUMN_ROWS = 25;
 
 export function columnRows(page: Pick<ChartPage, "entries">): ChartEntryItem[] {
@@ -17,20 +19,40 @@ export function columnRows(page: Pick<ChartPage, "entries">): ChartEntryItem[] {
 export function columnCount(
   page: Pick<ChartPage, "capture" | "dates" | "entries" | "today">,
   date: string | null,
+  { t, locale, number }: ChartCopy = chartCopy,
 ): string {
-  if (page.dates.length === 0) return "Not captured yet";
-  if (!page.capture) {
-    return `Not captured on ${formatDayMonth(date ?? page.today)}`;
-  }
+  if (page.dates.length === 0) return t("columnPending");
+  if (!page.capture)
+    return t("columnMissing", {
+      day: formatDayMonth(date ?? page.today, locale),
+    });
   const total = page.entries.length;
-  if (total === 0) return `No apps · ${formatDayMonth(page.capture.date)}`;
+  if (!total)
+    return t("columnEmpty", { day: formatDayMonth(page.capture.date, locale) });
   return total > CHART_COLUMN_ROWS
-    ? `Top ${CHART_COLUMN_ROWS} of ${total}`
-    : `${total} ${total === 1 ? "app" : "apps"}`;
+    ? t("columnTop", { shown: number(CHART_COLUMN_ROWS), total: number(total) })
+    : t("columnTotal", { count: number(total), total });
 }
 
-export function capturedLine(capture: ChartCaptureSummary): Phrase {
-  return ["Captured ", momentPart(capture.capturedAt)];
+export function capturedLine(
+  capture: ChartCaptureSummary,
+  { t }: ChartCopy = chartCopy,
+): Phrase {
+  return capturePhrase(
+    t.markup("columnCapture", { moment: captureMarker }),
+    capture.capturedAt,
+  );
+}
+
+export const captureMarker = () => "\u0000";
+
+export function capturePhrase(sentence: string, capturedAt: string): Phrase {
+  return sentence
+    .split(captureMarker())
+    .flatMap<string | ReturnType<typeof momentPart>>((text, index) => [
+      ...(index ? [momentPart(capturedAt)] : []),
+      ...(text ? [text] : []),
+    ]);
 }
 
 export function listsNoApps<P extends Pick<ChartPage, "capture" | "entries">>(

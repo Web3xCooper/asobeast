@@ -1,11 +1,11 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { AlertEventItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { Badge } from "@/components/ui/badge";
 import { translatedAlertEvent } from "./alert-feed-copy";
 import { LocalTime } from "@/components/layout/LocalTime";
-import { formatCountry, storeLabel } from "@/lib/format";
+import { formatCountryForLocale, storeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ALERT_TONE_CLASS, alertEventIcon } from "./alert-event-icons";
 import { alertEventHref } from "./alert-event-href";
@@ -27,12 +27,15 @@ const ROW_LINK =
 
 const SEPARATOR = "·";
 
-function marketNames(item: AlertEventItem): { full: string; short: string } {
+function marketNames(
+  item: AlertEventItem,
+  locale: string,
+): { full: string; short: string } {
   const country = item.country;
   return {
     full: [
       item.store ? storeLabel(item.store) : null,
-      country ? formatCountry(country) : null,
+      country ? formatCountryForLocale(country, locale) : null,
     ]
       .filter((part) => part !== null)
       .join(` ${SEPARATOR} `),
@@ -41,7 +44,7 @@ function marketNames(item: AlertEventItem): { full: string; short: string } {
 }
 
 function Market({ item }: { item: AlertEventItem }) {
-  const { full, short } = marketNames(item);
+  const { full, short } = marketNames(item, useLocale());
   const lead = item.appName === null ? "" : `${SEPARATOR} `;
   return (
     <>

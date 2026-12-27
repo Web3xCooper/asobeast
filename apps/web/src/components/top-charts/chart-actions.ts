@@ -10,7 +10,7 @@ import type {
 import { ApiError } from "@/lib/api";
 import { formatDay, storeLabel } from "@/lib/format";
 
-const STORE_DID_NOT_ANSWER = "The store did not answer. Try again in a moment.";
+import { chartCopy, type ChartCopy } from "./chart-copy";
 
 export interface RowLink {
   href: string;
@@ -18,14 +18,17 @@ export interface RowLink {
   role: ChartAppRole;
 }
 
-export function rowLink(link: ChartAppLink | undefined): RowLink | null {
+export function rowLink(
+  link: ChartAppLink | undefined,
+  t = chartCopy.t,
+): RowLink | null {
   if (!link) return null;
   if (link.role === "own") {
-    return { href: `/apps/${link.appId}`, label: "Yours", role: "own" };
+    return { href: `/apps/${link.appId}`, label: t("yours"), role: "own" };
   }
   return {
     href: `/apps/${link.primaryAppId ?? link.appId}/competitors`,
-    label: `Competitor of ${link.name ?? "your app"}`,
+    label: t("competitorOf", { app: link.name ?? t("yourApp") }),
     role: "competitor",
   };
 }
@@ -54,60 +57,68 @@ export function candidateApps(
   return apps.filter((app) => app.store === store);
 }
 
-export function captureErrorText(error: unknown): string {
-  if (!(error instanceof ApiError)) return "Could not capture the chart.";
+export function captureErrorText(error: unknown, t = chartCopy.t): string {
+  if (!(error instanceof ApiError)) return t("captureFailed");
   const { statusCode, message } = error.envelope;
   if (statusCode === 429) return message;
-  if (statusCode === 502) return STORE_DID_NOT_ANSWER;
-  return "Could not capture the chart.";
+  if (statusCode === 502) return t("storeDidNotAnswer");
+  return t("captureFailed");
 }
 
-export function followErrorText(error: unknown): string {
+export function followErrorText(error: unknown, t = chartCopy.t): string {
   return error instanceof ApiError && error.envelope.statusCode === 403
     ? error.envelope.message
-    : "Could not follow the category.";
+    : t("followFailed");
 }
 
 export function captureCostText(
   limits: Pick<PlanLimits, "onDemand"> | undefined,
+  copy: ChartCopy = chartCopy,
 ): string {
-  if (!limits) return "Capture today reaches the store once.";
+  const { t, number } = copy;
+  if (!limits) return t("captureCostUnknown");
   const limit = limits.onDemand?.chartCapture.limit;
   if (limit === undefined) {
-    return "Capture today reaches the store once and stores the chart for every workspace.";
+    return t("captureCostUnlimited");
   }
-  if (limit === 0) return "Your plan includes no chart captures.";
-  return `Capture today spends one of the ${limit} chart captures your plan allows a day.`;
+  if (limit === 0) return t("captureCostNone");
+  return t("captureCostLimited", { limit: number(limit) });
 }
 
-function emptyHint(captured: boolean, capturable: boolean): string {
+function emptyHint(
+  captured: boolean,
+  capturable: boolean,
+  t: ChartCopy["t"],
+): string {
   if (captured) {
-    return capturable
-      ? "Pick a captured day, or capture today."
-      : "Pick a captured day.";
+    return capturable ? t("emptyChooseOrCapture") : t("emptyChoose");
   }
-  return capturable
-    ? "Capture it now, or follow the category so the daily run keeps it."
-    : "Follow the category so the daily run keeps it.";
+  return capturable ? t("emptyCaptureOrFollow") : t("emptyFollow");
 }
 
 export function emptyChartBody(
   captured: boolean,
   limits: Pick<PlanLimits, "onDemand"> | undefined,
+  copy: ChartCopy = chartCopy,
 ): string {
   const capturable = limits?.onDemand?.chartCapture.limit !== 0;
-  return `${emptyHint(captured, capturable)} ${captureCostText(limits)}`;
+  return `${emptyHint(captured, capturable, copy.t)} ${captureCostText(limits, copy)}`;
 }
 
 export function noAppsBody(
   chart: Pick<ChartPage["chart"], "store" | "genreName">,
   day: string,
+  { t, locale }: ChartCopy = chartCopy,
 ): string {
-  return `${storeLabel(chart.store)} listed no apps in ${chart.genreName} on ${formatDay(day)}. A category can have no apps of one kind, such as paid apps.`;
+  return t("noAppsBody", {
+    store: storeLabel(chart.store),
+    category: chart.genreName,
+    day: formatDay(day, locale),
+  });
 }
 
-export function noAppsToast(store: Store): string {
-  return `${storeLabel(store)} lists no apps in this chart today`;
+export function noAppsToast(store: Store, t = chartCopy.t): string {
+  return t("noAppsToday", { store: storeLabel(store) });
 }
 
 export const competitorFocusKey = (storeAppId: string) =>

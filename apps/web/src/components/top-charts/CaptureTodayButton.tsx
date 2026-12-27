@@ -34,16 +34,18 @@ export function CaptureTodayButton({
     mutationFn: () => captureChart(chart),
     onSuccess: (page) => {
       if (page.answeredNoApps) {
-        toast.info(noAppsToast(page.chart.store));
+        toast.info(noAppsToast(page.chart.store, t));
         return;
       }
       seedChartCapture(queryClient, page);
       toast.success(
-        listsNoApps(page) ? noAppsToast(page.chart.store) : t("capturedToday"),
+        listsNoApps(page)
+          ? noAppsToast(page.chart.store, t)
+          : t("capturedToday"),
       );
       void setSearch({ date: null });
     },
-    onError: (error) => toast.error(captureErrorText(error)),
+    onError: (error) => toast.error(captureErrorText(error, t)),
   });
   const captureOnce = useSingleFlight(mutation);
 

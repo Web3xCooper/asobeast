@@ -1,3 +1,7 @@
+import { SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
+import { createTranslator } from "next-intl";
+import workspace from "../../../messages/zh-CN/workspace.json";
+import { chartCopyFor } from "./chart-copy";
 import { describe, expect, it } from "vitest";
 import type { ChartAppLink, ChartEntryItem, ChartPage } from "@asobeast/shared";
 import {
@@ -198,6 +202,26 @@ describe("chartLede", () => {
   it("marks the app name so it is isolated and never translated", () => {
     const [name] = chartLede([page("free")], null);
     expect(name).toEqual({ text: "App 3", strong: true, app: true });
+  });
+
+  it("localizes the comparison without rewriting the app name", () => {
+    const locale = SIMPLIFIED_CHINESE_LOCALE;
+    const copy = chartCopyFor(
+      createTranslator({
+        locale,
+        messages: { workspace },
+        namespace: "workspace.topCharts",
+      }),
+      locale,
+    );
+    const parts = chartLede([page("free"), page("paid")], null, copy);
+    expect(parts.find((part) => part.app)).toEqual({
+      text: "App 3",
+      strong: true,
+      app: true,
+    });
+    expect(text(parts)).toContain("两个榜单中，2 个应用上升");
+    expect(parts.filter((part) => part.strong)).toHaveLength(5);
   });
 
   it("marks the figures as strong", () => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ChartEntryItem } from "@asobeast/shared";
@@ -22,8 +24,6 @@ export const OWN_ROW_BAR = "shadow-[inset_3px_0_0_var(--brand-mark)]";
 const REVEALED =
   "md:opacity-0 md:transition-opacity md:duration-150 md:group-hover/chart-row:opacity-100 md:group-focus-within/chart-row:opacity-100 md:has-[[aria-expanded=true]]:opacity-100 md:has-[[aria-busy=true]]:opacity-100 md:pointer-coarse:opacity-100 motion-reduce:transition-none";
 
-const COMPETITOR_LEAD = "Competitor";
-
 function OwnerLink({
   link,
   compact,
@@ -33,6 +33,7 @@ function OwnerLink({
   compact: boolean;
   focusRef: (node: HTMLElement | null) => void;
 }) {
+  const t = useTranslations("workspace.topCharts");
   if (link.role === "own") {
     return (
       <Badge asChild variant="brand" className="shrink-0">
@@ -42,7 +43,7 @@ function OwnerLink({
       </Badge>
     );
   }
-  const rest = link.label.slice(COMPETITOR_LEAD.length);
+
   return (
     <Link
       ref={focusRef}
@@ -50,8 +51,8 @@ function OwnerLink({
       title={link.label}
       className="min-w-0 shrink truncate rounded-sm text-caption text-faint-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span>{COMPETITOR_LEAD}</span>
-      <span className={cn(compact && "sr-only")}>{rest}</span>
+      {compact && <span aria-hidden="true">{t("competitor")}</span>}
+      <span className={cn(compact && "sr-only")}>{link.label}</span>
     </Link>
   );
 }
@@ -73,7 +74,8 @@ export function RowActions({
   context: ChartRowContext;
   compact?: boolean;
 }) {
-  const link = rowLink(context.links.get(entry.storeAppId));
+  const t = useTranslations("workspace.topCharts");
+  const link = rowLink(context.links.get(entry.storeAppId), t);
   const claimFocus = useFocusClaim(competitorFocusKey(entry.storeAppId));
 
   return (

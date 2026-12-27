@@ -20,6 +20,7 @@ import {
   reviewScoresToSend,
 } from "./alert-event-copy";
 import { rankThresholdError, rankThresholdToSend } from "./alert-thresholds";
+import { useRankDropThresholdError } from "./alert-events";
 import { AlertRules } from "./alert-rules/AlertRules";
 import { ConfirmDropsField } from "./ConfirmDropsField";
 import { AlertChannelDialog } from "./alert-channel/AlertChannelDialog";
@@ -27,6 +28,7 @@ import { awaitsConfirmation, recipientToast } from "./email-alert-recipient";
 
 export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
   const translate = useTranslations("workspace.settings");
+  const invalidRankThreshold = useRankDropThresholdError();
   const invalidMessage = translate("validEmail");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -105,7 +107,11 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
       setError(translate("chooseStar"));
       return;
     }
-    const thresholdError = rankThresholdError(events, rankText);
+    const thresholdError = rankThresholdError(
+      events,
+      rankText,
+      invalidRankThreshold,
+    );
     if (thresholdError) {
       setError(thresholdError);
       return;

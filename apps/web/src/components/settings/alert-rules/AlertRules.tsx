@@ -1,12 +1,18 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { WebhookEvent } from "@asobeast/shared";
 import { Label } from "@/components/ui/label";
+import { formatNumber } from "@/lib/format";
 import { alertsConfigOptions } from "@/lib/queries";
 import type { RuleControl } from "../alert-rules";
-import { groupedRules, ruleSummary, toggleRule } from "../alert-rules-state";
+import {
+  enabledRuleCount,
+  groupedRules,
+  toggleRule,
+} from "../alert-rules-state";
 import {
   RankDropField,
   RatingDropSelection,
@@ -34,6 +40,7 @@ function RuleControlField({
   props: AlertRulesProps;
   instance: number | null;
 }) {
+  const translate = useTranslations("workspace.settings");
   if (control === "rank-threshold") {
     return (
       <RankDropField
@@ -46,7 +53,7 @@ function RuleControlField({
   if (control === "rank-follows") {
     return (
       <p className="text-dense text-muted-foreground">
-        Uses the rank drop value.
+        <span>{translate("alertRankFollows")}</span>
       </p>
     );
   }
@@ -67,12 +74,16 @@ function RuleControlField({
 }
 
 export function AlertRules(props: AlertRulesProps) {
+  const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
   const labelId = useId();
   const summaryId = useId();
   const { data: config } = useQuery(alertsConfigOptions);
   const instance = config?.rankDropThreshold ?? null;
   const toggle = (event: WebhookEvent) =>
     props.onEventsChange(toggleRule(props.events, event));
+
+  const count = enabledRuleCount(props.events);
 
   return (
     <div
@@ -82,25 +93,22 @@ export function AlertRules(props: AlertRulesProps) {
       className="flex flex-col gap-3"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <Label id={labelId}>Alert rules</Label>
+        <Label id={labelId}>{translate("alertRulesLabel")}</Label>
         <span id={summaryId} className="text-dense text-muted-foreground">
-          {ruleSummary(props.events)}
+          {translate(
+            count === 1 ? "alertRuleCountOne" : "alertRuleCountOther",
+            { count: formatNumber(count, locale) },
+          )}
         </span>
       </div>
       {groupedRules(props.events).map(({ group, rules }) => (
         <fieldset key={group} className="min-w-0">
           <legend className="text-dense font-medium text-muted-foreground">
-            {group}
+            <span>{translate(`alertRuleGroups.${group}`)}</span>
           </legend>
           <ul className="divide-y">
             {rules.map(({ event, rule, on }) => (
-              <AlertRuleRow
-                key={event}
-                event={event}
-                rule={rule}
-                on={on}
-                onToggle={toggle}
-              >
+              <AlertRuleRow key={event} event={event} on={on} onToggle={toggle}>
                 {rule.control === "none" ? null : (
                   <RuleControlField
                     control={rule.control}

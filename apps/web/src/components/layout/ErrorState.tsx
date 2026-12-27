@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import {
   useQuery,
@@ -40,10 +40,25 @@ const LAYOUT = {
 
 export type ErrorLayout = keyof typeof LAYOUT;
 
+function statusPageLink(href: string, text: ReactNode) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="font-medium text-foreground link-underline"
+    >
+      <span>{text}</span>
+    </a>
+  );
+}
+
 export function ErrorState({
   error,
   retry,
   title,
+  retryLabel = "Try again",
+  statusPageNotice,
   scope,
   layout = "panel",
   className,
@@ -51,6 +66,8 @@ export function ErrorState({
   error: Error & { digest?: string };
   retry: () => void;
   title?: string;
+  retryLabel?: string;
+  statusPageNotice?: (link: (text: ReactNode) => ReactNode) => ReactNode;
   scope?: RecoveryScope;
   layout?: ErrorLayout;
   className?: string;
@@ -84,7 +101,7 @@ export function ErrorState({
       {recovery.action.kind === "retry" ? (
         <Button ref={retryButton} variant="outline" onClick={tryAgain}>
           <RotateCw />
-          Try again
+          <span>{retryLabel}</span>
         </Button>
       ) : (
         <Button asChild variant="outline">
@@ -93,16 +110,15 @@ export function ErrorState({
       )}
       {statusPage ? (
         <p className="text-caption text-muted-foreground">
-          If this keeps happening,{" "}
-          <a
-            href={statusPage}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-foreground link-underline"
-          >
-            check the status page
-          </a>
-          .
+          {statusPageNotice ? (
+            statusPageNotice((text) => statusPageLink(statusPage, text))
+          ) : (
+            <>
+              <span>If this keeps happening, </span>
+              {statusPageLink(statusPage, "check the status page")}
+              <span>.</span>
+            </>
+          )}
         </p>
       ) : null}
     </div>

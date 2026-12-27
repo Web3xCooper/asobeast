@@ -1,17 +1,20 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { CheckIcon } from "lucide-react";
 import {
   RATING_DROP_TENTHS_CHOICES,
   REVIEW_SCORES,
-  ratingDropLabel,
+  RANK_DROP_THRESHOLD_MAX,
+  RANK_DROP_THRESHOLD_MIN,
+  RATING_DROP_MIN_TENTHS,
 } from "@asobeast/shared";
 import type { ReviewScore } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatNumber } from "@/lib/format";
 import { parseRankDropThreshold } from "./alert-thresholds";
 import {
   Select,
@@ -20,9 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const STARS_HELP =
-  "Reviews with these stars arrive as new reviews. When Negative review is ticked too, a low review outside these stars still arrives as a negative review.";
 
 function ToggleChip({
   checked,
@@ -43,7 +43,7 @@ function ToggleChip({
       onClick={onClick}
     >
       <CheckIcon className={checked ? undefined : "invisible"} />
-      {children}
+      <span>{children}</span>
     </Button>
   );
 }
@@ -56,6 +56,7 @@ export function ReviewStarSelection({
   onChange: (next: number[]) => void;
 }) {
   const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
   const labelId = useId();
   const helpId = useId();
 
@@ -82,19 +83,24 @@ export function ReviewStarSelection({
             checked={value.includes(score)}
             onClick={() => toggle(score)}
           >
-            {score === 1 ? "1 star" : `${score} stars`}
+            {translate(score === 1 ? "alertStarOne" : "alertStarOther", {
+              count: formatNumber(score, locale),
+            })}
           </ToggleChip>
         ))}
       </div>
       <p id={helpId} className="text-caption text-muted-foreground">
-        {value.length === 0 ? "Pick at least one star." : STARS_HELP}
+        <span>
+          {translate(
+            value.length === 0
+              ? "alertReviewStarsRequired"
+              : "alertReviewStarsHelp",
+          )}
+        </span>
       </p>
     </div>
   );
 }
-
-const RATING_DROP_HELP =
-  "Alert when the average rating falls by at least this much against seven to ten days earlier. Needs 20 ratings. Reviews are not counted, the number shown in the store is.";
 
 const ratingDropChoices = (value: number): number[] =>
   [...new Set<number>([...RATING_DROP_TENTHS_CHOICES, value])].sort(
@@ -109,6 +115,14 @@ export function RatingDropSelection({
   onChange: (next: number) => void;
 }) {
   const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
+  const label = (tenths: number) =>
+    translate(
+      tenths === RATING_DROP_MIN_TENTHS || tenths === 10
+        ? "alertStarOne"
+        : "alertStarOther",
+      { count: formatNumber(tenths / 10, locale) },
+    );
   const triggerId = useId();
   const helpId = useId();
 
@@ -124,27 +138,31 @@ export function RatingDropSelection({
           aria-describedby={helpId}
           className="w-[160px]"
         >
-          <SelectValue>{ratingDropLabel(value)}</SelectValue>
+          <SelectValue>{label(value)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {ratingDropChoices(value).map((tenths) => (
             <SelectItem key={tenths} value={String(tenths)}>
-              {ratingDropLabel(tenths)}
+              {label(tenths)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <p id={helpId} className="text-caption text-muted-foreground">
-        {RATING_DROP_HELP}
+        <span>{translate("alertRatingDropHelp")}</span>
       </p>
     </div>
   );
 }
 
-const rankHelp = (instance: number | null): string =>
-  instance === null
-    ? "Leave empty to use the instance value. A smaller value counts as the lowest value this instance detects."
-    : `Leave empty to use the instance value, ${instance}. A smaller value counts as ${instance}, the lowest value this instance detects.`;
+export function useRankDropThresholdError() {
+  const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
+  return translate("alertRankThresholdError", {
+    min: formatNumber(RANK_DROP_THRESHOLD_MIN, locale),
+    max: formatNumber(RANK_DROP_THRESHOLD_MAX, locale),
+  });
+}
 
 export function RankDropField({
   value,
@@ -156,10 +174,11 @@ export function RankDropField({
   instance: number | null;
 }) {
   const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
   const inputId = useId();
   const helpId = useId();
   const errorId = useId();
-  const { error } = parseRankDropThreshold(value);
+  const { error } = parseRankDropThreshold(value, useRankDropThresholdError());
 
   return (
     <div className="flex flex-col gap-2">
@@ -177,15 +196,23 @@ export function RankDropField({
           className="w-24"
           onChange={(event) => onChange(event.target.value)}
         />
-        <span className="text-dense text-muted-foreground">positions</span>
+        <span className="text-dense text-muted-foreground">
+          {translate("alertRankPositionsUnit")}
+        </span>
       </div>
       {error ? (
         <p id={errorId} className="text-dense text-destructive">
-          {error}
+          <span>{error}</span>
         </p>
       ) : null}
       <p id={helpId} className="text-caption text-muted-foreground">
-        {rankHelp(instance)}
+        <span>
+          {instance === null
+            ? translate("alertRankHelp")
+            : translate("alertRankHelpWithInstance", {
+                instance: formatNumber(instance, locale),
+              })}
+        </span>
       </p>
     </div>
   );

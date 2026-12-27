@@ -47,16 +47,14 @@ import { mcpClientParser } from "@/lib/search-params";
 import { invalidateApiTokenMutation } from "@/lib/queries";
 import { useAuth } from "@/components/auth/use-auth";
 import { useSingleFlight } from "@/lib/single-flight";
-import {
-  MCP_CHANGES_HINT,
-  mcpTokenNotice,
-  mcpTokenScope,
-} from "@/lib/mcp-token-scope";
+import { mcpTokenNoticeKey, mcpTokenScope } from "@/lib/mcp-token-scope";
 
 const DOCS_URL = "https://docs.asobeast.com/mcp/setup";
 
 function CopyBlock({ snippet }: { snippet: ConnectSnippet }) {
-  const { label, location, value } = snippet;
+  const translate = useTranslations("workspace.integrations");
+  const { labelKey, locationKey, value } = snippet;
+  const label = translate(labelKey);
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -64,9 +62,9 @@ function CopyBlock({ snippet }: { snippet: ConnectSnippet }) {
       if (!navigator.clipboard) throw new Error("clipboard unavailable");
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      toast.success(`${label} copied`);
+      toast.success(translate("mcpSnippetCopied", { label }));
     } catch {
-      toast.error("Copy failed — select the text and copy it manually.");
+      toast.error(translate("mcpCopyFailed"));
     }
   }
 
@@ -78,14 +76,19 @@ function CopyBlock({ snippet }: { snippet: ConnectSnippet }) {
           type="button"
           variant="outline"
           size="icon-sm"
-          aria-label={`Copy ${label}`}
+          aria-label={translate("mcpCopySnippet", { label })}
           onClick={() => void copy()}
         >
           {copied ? <Check /> : <Copy />}
         </Button>
       </div>
-      <p className="text-caption text-muted-foreground">{location}</p>
-      <pre className="overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-caption">
+      <p className="text-caption text-muted-foreground">
+        {translate(locationKey)}
+      </p>
+      <pre
+        translate="no"
+        className="overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-caption"
+      >
         {value}
       </pre>
     </div>
@@ -99,6 +102,7 @@ function AgentSnippets({
   id: string;
   snippets: ConnectSnippet[];
 }) {
+  const translate = useTranslations("workspace.integrations");
   const [selected, setSelected] = useQueryState("agent", mcpClientParser);
   const clients = MCP_CLIENTS.filter(
     (candidate) => snippetsFor(snippets, candidate).length > 0,
@@ -110,7 +114,7 @@ function AgentSnippets({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={id}>Agent</Label>
+        <Label htmlFor={id}>{translate("mcpAgent")}</Label>
         <Select
           value={client}
           onValueChange={(next) => {
@@ -123,7 +127,7 @@ function AgentSnippets({
           <SelectContent>
             {clients.map((option) => (
               <SelectItem key={option} value={option}>
-                {option}
+                {option === "Other" ? translate("mcpOtherAgent") : option}
               </SelectItem>
             ))}
           </SelectContent>
@@ -137,21 +141,24 @@ function AgentSnippets({
 }
 
 function ConnectionSnippets({ token }: { token: string }) {
+  const translate = useTranslations("workspace.integrations");
   return (
     <Tabs defaultValue="remote">
       <TabsList>
-        <TabsTrigger value="remote">Hosted endpoint</TabsTrigger>
-        <TabsTrigger value="stdio">Local server</TabsTrigger>
+        <TabsTrigger value="remote">
+          {translate("mcpHostedEndpoint")}
+        </TabsTrigger>
+        <TabsTrigger value="stdio">{translate("mcpLocalServer")}</TabsTrigger>
       </TabsList>
       <TabsContent value="remote" className="flex flex-col gap-4">
         <p className="text-dense text-muted-foreground">
-          Your client connects straight to this instance. Nothing to install.
+          {translate("mcpHostedDescription")}
         </p>
         <AgentSnippets id="mcp-hosted-agent" snippets={hostedSnippets(token)} />
       </TabsContent>
       <TabsContent value="stdio" className="flex flex-col gap-4">
         <p className="text-dense text-muted-foreground">
-          For a checkout of the repository. Hosted users need nothing here.
+          {translate("mcpLocalDescription")}
         </p>
         <AgentSnippets id="mcp-local-agent" snippets={localSnippets(token)} />
       </TabsContent>
@@ -185,7 +192,7 @@ function ConnectDialog() {
       setError(
         err instanceof ApiError
           ? err.envelope.message
-          : "Could not create the token.",
+          : translate("mcpCreateFailed"),
       );
     },
   });
@@ -202,7 +209,7 @@ function ConnectDialog() {
     event.preventDefault();
     setError(null);
     if (name.trim() === "") {
-      setError("Give the token a name.");
+      setError(translate("mcpNameRequired"));
       return;
     }
     armFocusHandoff(MINTED_DONE_FOCUS_KEY);
@@ -214,16 +221,16 @@ function ConnectDialog() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Plug />
-          {translate("connectAnAgent")}
+          <span>{translate("connectAnAgent")}</span>
         </Button>
       </DialogTrigger>
       <DialogContent size={created ? "lg" : "default"} onCloseAutoFocus={reset}>
         {created ? (
           <>
             <DialogHeader>
-              <DialogTitle>Connect AsoBeast</DialogTitle>
+              <DialogTitle>{translate("mcpConnect")}</DialogTitle>
               <DialogDescription>
-                {mcpTokenNotice(created.scope)}
+                {translate(mcpTokenNoticeKey(created.scope))}
               </DialogDescription>
             </DialogHeader>
             <DialogBody>
@@ -235,7 +242,7 @@ function ConnectDialog() {
                 type="button"
                 onClick={() => setOpen(false)}
               >
-                Done
+                {translate("done")}
               </Button>
             </DialogFooter>
           </>
@@ -244,13 +251,14 @@ function ConnectDialog() {
             <DialogHeader>
               <DialogTitle>{translate("connectAnAgent")}</DialogTitle>
               <DialogDescription>
-                Name a token for this agent. We mint it read-only unless you
-                allow changes, and show you the ready-to-paste connect snippets.
+                {translate("mcpConnectionDescription")}
               </DialogDescription>
             </DialogHeader>
             <DialogBody>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="mcp-token-name">Token name</Label>
+                <Label htmlFor="mcp-token-name">
+                  {translate("mcpTokenName")}
+                </Label>
                 <Input
                   id="mcp-token-name"
                   value={name}
@@ -277,7 +285,7 @@ function ConnectDialog() {
                     id="mcp-allow-changes-hint"
                     className="text-caption text-muted-foreground"
                   >
-                    {MCP_CHANGES_HINT}
+                    {translate("mcpChangesHint")}
                   </p>
                 </div>
               </div>
@@ -293,7 +301,7 @@ function ConnectDialog() {
                 {mutation.isPending ? (
                   <Loader2 className="animate-spin" />
                 ) : null}
-                Mint token
+                <span>{translate("mcpMintToken")}</span>
               </Button>
             </DialogFooter>
           </form>
@@ -313,15 +321,15 @@ function EndpointField() {
       if (!navigator.clipboard) throw new Error("clipboard unavailable");
       await navigator.clipboard.writeText(endpoint);
       setCopied(true);
-      toast.success("Endpoint copied");
+      toast.success(translate("mcpEndpointCopied"));
     } catch {
-      toast.error("Copy failed — select the text and copy it manually.");
+      toast.error(translate("mcpCopyFailed"));
     }
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-label">Endpoint</span>
+      <span className="text-label">{translate("mcpEndpoint")}</span>
       <div className="flex min-w-0 items-center gap-2 rounded-md border bg-muted py-1 pr-1 pl-3">
         <code
           translate="no"
@@ -337,7 +345,7 @@ function EndpointField() {
           onClick={() => void copy()}
         >
           {copied ? <Check /> : <Copy />}
-          Copy
+          <span>{translate("mcpCopy")}</span>
         </Button>
       </div>
     </div>
@@ -345,18 +353,19 @@ function EndpointField() {
 }
 
 export function McpServerCard() {
+  const translate = useTranslations("workspace.integrations");
   const { status, isLoading } = useAuth();
 
   if (isLoading || !status?.authenticated) return null;
 
   return (
     <SettingsPanel
-      title="MCP server"
+      title={translate("mcpServer")}
       action={<ConnectDialog />}
       footer={
         <>
           <p className="min-w-0 flex-1 basis-64">
-            Every connection is authenticated with a personal API token.
+            {translate("mcpTokenAuthentication")}
           </p>
           <a
             href={DOCS_URL}
@@ -364,16 +373,14 @@ export function McpServerCard() {
             rel="noreferrer"
             className={FOOTER_LINK}
           >
-            Read the setup guide
+            {translate("mcpSetupGuide")}
           </a>
         </>
       }
     >
       <PanelBody className="gap-4">
         <p className="max-w-[70ch] text-body text-muted-foreground">
-          Point any MCP client at this instance to ask about your apps,
-          keywords, rankings and audits in plain language. Tools are read-only
-          unless you allow an agent to make changes when you connect it.
+          {translate("mcpServerDescription")}
         </p>
         <EndpointField />
       </PanelBody>

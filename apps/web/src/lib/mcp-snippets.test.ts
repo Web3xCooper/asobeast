@@ -1,3 +1,5 @@
+import { createTranslator } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,6 +13,12 @@ import {
   snippetById,
   snippetsFor,
 } from "./mcp-snippets";
+
+const translate = createTranslator({
+  locale: "en",
+  messages: ENGLISH,
+  namespace: "workspace.integrations",
+});
 
 const ORIGIN = "https://aso.example.com";
 const TOKEN = "asob_abc";
@@ -84,8 +92,8 @@ describe("mcp snippets", () => {
         },
       },
     });
-    expect(project.location).toContain(".mcp.json");
-    expect(project.location).toContain("ASOBEAST_API_TOKEN");
+    expect(translate(project.locationKey)).toContain(".mcp.json");
+    expect(translate(project.locationKey)).toContain("ASOBEAST_API_TOKEN");
   });
 
   describe("claude desktop", () => {
@@ -146,7 +154,10 @@ describe("mcp snippets", () => {
 
     it("names the file it belongs in", () => {
       expect(
-        snippetById(hostedSnippets(TOKEN, ORIGIN), "claude-desktop").location,
+        translate(
+          snippetById(hostedSnippets(TOKEN, ORIGIN), "claude-desktop")
+            .locationKey,
+        ),
       ).toContain("claude_desktop_config.json");
     });
   });
@@ -156,7 +167,8 @@ describe("mcp snippets", () => {
     ["local", localSnippets(TOKEN, ORIGIN)],
   ])("says where every %s snippet goes", (_kind, snippets) => {
     for (const snippet of snippets) {
-      expect(snippet.location).not.toBe("");
+      expect(translate.has(snippet.locationKey)).toBe(true);
+      expect(translate.has(snippet.labelKey)).toBe(true);
     }
   });
 

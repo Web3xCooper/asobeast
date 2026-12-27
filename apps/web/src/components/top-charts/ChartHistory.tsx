@@ -30,7 +30,7 @@ import {
 } from "@/components/layout/InlineQueryError";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { armFocusHandoff, useFocusClaim } from "@/lib/focus-handoff";
-import { formatDayMonth } from "@/lib/format";
+import { formatDayMonth, formatNumber } from "@/lib/format";
 import { chartPageOptions } from "@/lib/queries";
 import { shownChartKey } from "./chart-params";
 import {
@@ -130,6 +130,7 @@ function HistoryTooltip({
   history: History;
 }) {
   const locale = useLocale();
+  const t = useTranslations("workspace.topCharts");
   const row = history.rows.find((candidate) => candidate.date === label);
   if (!active || !row) return null;
   const patterns = patternsOf(history.series);
@@ -140,7 +141,10 @@ function HistoryTooltip({
       index: patterns.get(series.id) ?? 0,
       color: lineOf(series).stroke,
       label: labelOf(series),
-      value: typeof position === "number" ? `#${position}` : "Not listed",
+      value:
+        typeof position === "number"
+          ? `#${formatNumber(position, locale)}`
+          : t("notListed"),
       sortBy: typeof position === "number" ? position : Infinity,
     };
   });
@@ -150,6 +154,8 @@ function HistoryTooltip({
 }
 
 function HistoryPlot({ history }: { history: History }) {
+  const locale = useLocale();
+  const t = useTranslations("workspace.topCharts");
   const last = history.rows.length - 1;
   const ordered = [...history.series].sort(
     (a, b) => Number(a.own) - Number(b.own),
@@ -163,7 +169,10 @@ function HistoryPlot({ history }: { history: History }) {
       config={{}}
       className={`${CHART_HEIGHT.hero} w-full`}
       role="region"
-      aria-label={`Positions of the top ${history.series.length} apps over ${history.rows.length} captured days`}
+      aria-label={t("historyRegion", {
+        apps: formatNumber(history.series.length, locale),
+        days: formatNumber(history.rows.length, locale),
+      })}
     >
       <LineChart accessibilityLayer data={history.rows} margin={HISTORY_MARGIN}>
         <CartesianGrid {...GRID_PROPS} />

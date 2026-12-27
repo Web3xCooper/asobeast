@@ -1,8 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ReviewItem, Store } from "@asobeast/shared";
+import { formatNumber } from "@/lib/format";
 import { LocalTime, PhraseText } from "@/components/layout/LocalTime";
 import { momentPart, type Phrase } from "@/lib/moment-phrase";
 import { useViewerZone } from "@/lib/use-viewer-zone";
@@ -22,11 +23,13 @@ const LINK_BUTTON =
   "rounded-sm text-caption font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:pointer-events-none";
 
 function Stars({ score }: { score: number }) {
+  const t = useTranslations("workspace.queue.row");
+  const locale = useLocale();
   return (
     <span
       className="shrink-0 text-label leading-6 tracking-wide text-foreground"
       role="img"
-      aria-label={`${score} out of 5 stars`}
+      aria-label={t("stars", { score: formatNumber(score, locale) })}
     >
       <span aria-hidden>
         {"★".repeat(score)}
@@ -54,6 +57,7 @@ function useOverflowing<T extends HTMLElement>() {
 }
 
 function ReviewText({ text, label }: { text: string; label: ActionLabel }) {
+  const t = useTranslations("workspace.queue.row");
   const [expanded, setExpanded] = useState(false);
   const [ref, overflowing] = useOverflowing<HTMLParagraphElement>();
 
@@ -77,7 +81,7 @@ function ReviewText({ text, label }: { text: string; label: ActionLabel }) {
           aria-label={label(expanded ? "Show less of" : "Show more of")}
           className={LINK_BUTTON}
         >
-          {expanded ? "Show less" : "Show more"}
+          <span>{t(expanded ? "showLess" : "showMore")}</span>
         </button>
       ) : null}
     </div>
@@ -116,17 +120,17 @@ function reviewFacts(review: ReviewItem): Phrase {
 type ReviewTranslationState = ReturnType<typeof useReviewTranslation>;
 
 function translateAction(translation: ReviewTranslationState): {
-  text: string;
+  text: "translating" | "showOriginal" | "showTranslation" | "translate";
   lead: string | null;
 } {
-  if (translation.pending) return { text: "Translating…", lead: null };
+  if (translation.pending) return { text: "translating", lead: null };
   if (translation.translation) {
-    return { text: "Show original", lead: "Show original of" };
+    return { text: "showOriginal", lead: "Show original of" };
   }
   if (translation.kept) {
-    return { text: "Show translation", lead: "Show translation of" };
+    return { text: "showTranslation", lead: "Show translation of" };
   }
-  return { text: "Translate", lead: "Translate" };
+  return { text: "translate", lead: "Translate" };
 }
 
 function TranslateButton({
@@ -136,6 +140,7 @@ function TranslateButton({
   translation: ReviewTranslationState;
   label: ActionLabel;
 }) {
+  const t = useTranslations("workspace.queue.row");
   if (!translation.offered) return null;
   const { text, lead } = translateAction(translation);
   return (
@@ -146,7 +151,7 @@ function TranslateButton({
       aria-label={lead ? label(lead) : undefined}
       className={LINK_BUTTON}
     >
-      {text}
+      {t(text)}
     </button>
   );
 }
@@ -178,6 +183,7 @@ export function ReviewCard({
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
   const translation = useReviewTranslation(appId, review, fallbackLanguage);
+  const row = useTranslations("workspace.queue.row");
   const shown = translation.translation;
   const title = shown ? shown.title : review.title;
   const text = shown ? shown.text : review.text;
@@ -229,7 +235,7 @@ export function ReviewCard({
       <DeveloperReply review={review} />
       <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1">
         <p className="text-caption text-faint-foreground wrap-anywhere">
-          <bdi>{review.userName ?? "Anonymous"}</bdi>
+          <bdi>{review.userName ?? row("anonymous")}</bdi>
           <PhraseText phrase={reviewFacts(review)} />
         </p>
         <TranslateButton translation={translation} label={label} />

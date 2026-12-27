@@ -20,17 +20,13 @@ const ISSUER_ID =
 const KEY_ID = /^[A-Za-z0-9]{10}$/;
 const PRIVATE_KEY_MARKER = "BEGIN PRIVATE KEY";
 
-function problemOf(
-  issuerId: string,
-  keyId: string,
-  privateKey: string,
-): string | null {
+function problemOf(issuerId: string, keyId: string, privateKey: string) {
   if (!ISSUER_ID.test(issuerId)) {
-    return "Paste the issuer ID shown above the team keys in App Store Connect.";
+    return "issuerIdInvalid" as const;
   }
-  if (!KEY_ID.test(keyId)) return "The key ID is ten letters and digits.";
+  if (!KEY_ID.test(keyId)) return "keyIdInvalid" as const;
   if (!privateKey.includes(PRIVATE_KEY_MARKER)) {
-    return "Paste the whole contents of the .p8 file, or choose the file.";
+    return "privateKeyInvalid" as const;
   }
   return null;
 }
@@ -42,7 +38,6 @@ export function ConnectAppStoreDialog({
   label: string;
   variant?: "default" | "outline";
 }) {
-  const tFeedback = useTranslations("workspace.integrations");
   const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -70,14 +65,14 @@ export function ConnectAppStoreDialog({
       }),
     onSuccess: () => {
       invalidateStoreConnectionMutation(queryClient);
-      toast.success(tFeedback("appStoreConnected"));
+      toast.success(translate("appStoreConnected"));
       reset(false);
     },
     onError: (failure) =>
       setError(
         failure instanceof ApiError
           ? failure.envelope.message
-          : "Could not connect App Store Connect.",
+          : translate("appStoreConnectFailed"),
       ),
   });
   const connectOnce = useSingleFlight(mutation);
@@ -85,7 +80,7 @@ export function ConnectAppStoreDialog({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const problem = problemOf(issuerId.trim(), keyId.trim(), privateKey);
-    setError(problem);
+    setError(problem ? translate(problem) : null);
     if (!problem) connectOnce();
   }
 
@@ -101,11 +96,9 @@ export function ConnectAppStoreDialog({
       label={label}
       description={
         <>
-          Create a team key with the Admin role in Users and Access,
-          Integrations, so AsoBeast can ask Apple for the reports. AsoBeast
-          checks it with Apple, stores it encrypted and never shows it again.{" "}
+          {translate("appStoreKeyDescription")}{" "}
           <GuideLink href={CONNECT_GUIDES.appStore} subject="App Store Connect">
-            Step by step guide
+            {translate("stepByStepGuide")}
           </GuideLink>
         </>
       }
@@ -119,7 +112,7 @@ export function ConnectAppStoreDialog({
       }
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="asc-issuer-id">Issuer ID</Label>
+        <Label htmlFor="asc-issuer-id">{translate("issuerId")}</Label>
         <Input
           id="asc-issuer-id"
           value={issuerId}
@@ -131,7 +124,7 @@ export function ConnectAppStoreDialog({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="asc-key-id">Key ID</Label>
+        <Label htmlFor="asc-key-id">{translate("keyId")}</Label>
         <Input
           id="asc-key-id"
           value={keyId}
@@ -149,7 +142,7 @@ export function ConnectAppStoreDialog({
           type="password"
           value={privateKey}
           onChange={(event) => setPrivateKey(event.target.value)}
-          placeholder="Contents of AuthKey_2X9R4HXF34.p8"
+          placeholder={translate("privateKeyPlaceholder")}
           autoComplete="off"
           spellCheck={false}
           data-1p-ignore="true"
@@ -157,7 +150,7 @@ export function ConnectAppStoreDialog({
           data-bwignore="true"
         />
         <Label htmlFor="asc-private-key-file" className="sr-only">
-          Private key file
+          {translate("privateKeyFile")}
         </Label>
         <Input
           id="asc-private-key-file"
@@ -167,9 +160,7 @@ export function ConnectAppStoreDialog({
           onChange={(event) => void choose(event.target.files?.[0])}
         />
         <p className="text-caption text-muted-foreground">
-          Paste the key or choose the .p8 file you downloaded. A team key with
-          the Admin role covers reports and replies; Sales and Reports reads
-          reports only, Customer Support reads and posts replies only.
+          {translate("appStoreKeyHelp")}
         </p>
       </div>
     </AlertChannelDialog>

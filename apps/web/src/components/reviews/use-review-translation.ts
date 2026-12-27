@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReviewItem } from "@asobeast/shared";
@@ -38,6 +40,7 @@ export function useReviewTranslation(
   review: ReviewItem,
   fallback: string | null,
 ) {
+  const words = useTranslations("workspace.queue.row");
   const viewer = useViewerLanguage();
   const queryClient = useQueryClient();
   const failAi = useAiFailureToast();
@@ -51,7 +54,7 @@ export function useReviewTranslation(
       seedReviewTranslation(queryClient, appId, review.id, translation);
       setShown(true);
     },
-    onError: (error) => failAi(error, "Could not translate the review"),
+    onError: (error) => failAi(error, words("translateFailed")),
     onSettled: () => invalidateAiUsage(queryClient),
   });
   const translate = useSingleFlight(translating);

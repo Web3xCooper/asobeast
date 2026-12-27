@@ -94,6 +94,7 @@ export function AlertFeedToolbar({
     }),
     search: translate("filterSearch", { title: title.toLowerCase() }),
     empty: translate("filterNoMatches"),
+    clear: translate("clearFilters"),
   });
 
   return (
