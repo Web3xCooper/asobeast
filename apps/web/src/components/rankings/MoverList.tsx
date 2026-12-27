@@ -4,7 +4,7 @@ import Link from "next/link";
 import { formatRankPosition } from "@asobeast/shared";
 import { LIST_HEAD, LIST_ROW } from "@/components/layout/panel-classes";
 import { DirectionArrow } from "@/components/ui/delta-chip";
-import { formatNumber } from "@/lib/format";
+import { formatDay, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   moverChange,
@@ -89,6 +89,32 @@ function useDashboardMoverCopy(
   }
 }
 
+function useComparedMoverCopy(
+  change: MoverChange,
+  days: MoverPeriod["comparedDays"],
+) {
+  const t = useTranslations("storeAnalysis.rankings");
+  const locale = useLocale();
+  if (!days) return null;
+  const from = t("moverFromNew");
+  if (change.kind === "added")
+    return { from, text: t("moverNew"), label: t("moverNewKeyword") };
+  if (change.kind === "new")
+    return { from, text: t("moverNew"), label: t("moverStarted") };
+  if (change.kind === "lost")
+    return { from, text: t("moverLost"), label: t("moverStopped") };
+  const value = formatNumber(change.size, locale);
+  return {
+    from,
+    text: value,
+    label: t(change.kind === "up" ? "moverComparedUp" : "moverComparedDown", {
+      value,
+      from: formatDay(days.from, locale),
+      to: formatDay(days.to, locale),
+    }),
+  };
+}
+
 function MoverLine({
   mover,
   href,
@@ -101,7 +127,21 @@ function MoverLine({
   children: ReactNode;
 }) {
   const change = moverChange(mover);
-  const copy = useDashboardMoverCopy(change, period.dashboardDays);
+  const dashboardCopy = useDashboardMoverCopy(change, period.dashboardDays);
+  const comparedCopy = useComparedMoverCopy(change, period.comparedDays);
+  const copy = dashboardCopy ?? comparedCopy;
+  const t = useTranslations("storeAnalysis.rankings");
+  const earlier =
+    period.comparedDays &&
+    mover.fromDepth !== null &&
+    mover.from === null &&
+    mover.fromResultCount === 0
+      ? t("moverNoApps")
+      : fromText(mover);
+  const later =
+    period.comparedDays && mover.to === null && mover.toResultCount === 0
+      ? t("moverNoApps")
+      : formatRankPosition(mover.to, mover.toDepth, mover.toResultCount);
   return (
     <Link href={href} className={cn(MOVER_COLUMNS, LIST_ROW)}>
       <span
@@ -114,10 +154,8 @@ function MoverLine({
         {children}
       </span>
       <span className="numeric relative text-right whitespace-nowrap text-muted-foreground">
-        <span>{`${mover.fromDepth === null && copy ? copy.from : fromText(mover)} → `}</span>
-        <span className="font-medium text-foreground">
-          {formatRankPosition(mover.to, mover.toDepth, mover.toResultCount)}
-        </span>
+        <span>{`${mover.fromDepth === null && copy ? copy.from : earlier} → `}</span>
+        <span className="font-medium text-foreground">{later}</span>
       </span>
       <span
         className={cn(
@@ -143,7 +181,7 @@ export function MoverList<Mover extends MoverRow>({
   movers,
   period,
   empty,
-  changeHeading = "Change",
+  changeHeading,
   hrefOf,
   lead,
 }: {
@@ -163,7 +201,9 @@ export function MoverList<Mover extends MoverRow>({
       <div aria-hidden className={cn(MOVER_COLUMNS, LIST_HEAD)}>
         <span>{translate("keyword")}</span>
         <span className="text-right">{translate("position")}</span>
-        <span className="text-right">{changeHeading}</span>
+        <span className="text-right">
+          {changeHeading ?? translate("moverChange")}
+        </span>
       </div>
       <ul className="flex flex-col">
         {movers.map((mover) => {

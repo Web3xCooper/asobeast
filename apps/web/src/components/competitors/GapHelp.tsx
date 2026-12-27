@@ -8,52 +8,49 @@ import {
 } from "@asobeast/shared";
 import { InfoTip } from "@/components/ui/info-tip";
 
-const RULES = [
-  {
-    name: "Keyword gaps.",
-    rule: `A competitor ranks in the top ${GAP_TOP} and you are unranked or below ${GAP_YOU_BELOW}.`,
-  },
-  {
-    name: "Winnable now.",
-    rule: `A gap where difficulty is below popularity, or the best competitor ranks ${WINNABLE_COMPETITOR_FROM} or lower.`,
-  },
-  {
-    name: "Threats.",
-    rule: `You rank in the top ${GAP_TOP} and a competitor 1 to ${THREAT_WITHIN} places below you moved up on its last check, or passed you in the last ${THREAT_WINDOW_DAYS} days.`,
-  },
-  {
-    name: "You lead.",
-    rule: "You are ahead of every competitor that ranks.",
-  },
-];
-
 export function GapHelp() {
   const t = useTranslations("storeAnalysis.competitors");
+  const rules = [
+    [
+      t("helpGap"),
+      t("helpGapRule", { top: String(GAP_TOP), below: String(GAP_YOU_BELOW) }),
+    ],
+    [
+      t("helpWinnable"),
+      t("helpWinnableRule", { from: String(WINNABLE_COMPETITOR_FROM) }),
+    ],
+    [
+      t("helpThreat"),
+      t("helpThreatRule", {
+        top: String(GAP_TOP),
+        within: String(THREAT_WITHIN),
+        days: String(THREAT_WINDOW_DAYS),
+      }),
+    ],
+    [t("helpLead"), t("helpLeadRule")],
+  ];
   return (
     <InfoTip
-      label="About gap analysis"
+      label={t("helpLabel")}
       title={t("gapHelpTitle")}
-      summary="Four lists over the keywords you track, each rule applied to the latest checks of your app and the competitors you track."
+      summary={t("helpSummary")}
     >
       <ul className="list-disc space-y-1 pl-4 text-muted-foreground">
-        {RULES.map(({ name, rule }) => (
+        {rules.map(([name, rule]) => (
           <li key={name}>
             <strong className="text-foreground">{name}</strong>{" "}
             <span>{rule}</span>
           </li>
         ))}
       </ul>
-      <p className="text-muted-foreground">
-        The Gap badge of the comparison matrix uses stricter numbers on purpose:
-        it marks only the keywords a competitor holds on the first page.
-      </p>
+      <p className="text-muted-foreground">{t("helpBadge")}</p>
       <a
         href="https://docs.asobeast.com/guides/competitors#gap-analysis"
         target="_blank"
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read how the lists are chosen
+        {t("helpGuide")}
       </a>
     </InfoTip>
   );

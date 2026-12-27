@@ -77,7 +77,10 @@ export function CompareLists({
       </Tabs>
       <MoverList
         movers={listRows(comparison, list)}
-        period={betweenPeriod(fromDay, toDay)}
+        period={{
+          ...betweenPeriod(fromDay, toDay),
+          comparedDays: { from: fromDay, to: toDay },
+        }}
         empty={t(moveKeys[list].empty)}
         hrefOf={(row) => keywordChartHref(id, row.keywordId, country)}
         lead={(row) => <KeywordLead row={row} showMarket={!country} />}

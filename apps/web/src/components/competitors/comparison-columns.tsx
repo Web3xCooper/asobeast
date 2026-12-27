@@ -1,11 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { formatRankPosition } from "@asobeast/shared";
 import type { KeywordComparisonRow } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { Badge } from "@/components/ui/badge";
+import { formatNumber } from "@/lib/format";
 import { positionChipClass } from "@/components/keywords/PositionReadout";
 import { GradedNumber } from "@/components/ui/graded";
 import { formatCountry } from "@/lib/format";
@@ -16,13 +17,7 @@ import { nullsLast } from "@/lib/table/sorting";
 import { cn } from "@/lib/utils";
 import type { DataTableFeatures } from "@/components/data-table/table-features";
 import { isChecked } from "./comparison-checks";
-import {
-  headToHead,
-  headToHeadText,
-  keywordCountText,
-  topTenCount,
-  type HeadToHead,
-} from "./comparison-totals";
+import { headToHead, topTenCount, type HeadToHead } from "./comparison-totals";
 import {
   comparisonScore,
   UNNAMED_COMPETITOR,
@@ -245,32 +240,49 @@ const shownRows = (
 ): KeywordComparisonRow[] => rows.map((row) => row.original);
 
 function TopTenTotal({ count }: { count: number }) {
+  const t = useTranslations("storeAnalysis.competitors");
+  const locale = useLocale();
   return (
     <span className="whitespace-nowrap">
-      <span className={TOTAL_FIGURE}>{String(count)}</span>{" "}
-      <span>in top 10</span>
+      {t.rich("matrixTopTen", {
+        count: formatNumber(count, locale),
+        figure: (text) => <span className={TOTAL_FIGURE}>{text}</span>,
+      })}
     </span>
   );
 }
 
 function HeadToHeadTotal({ totals }: { totals: HeadToHead }) {
+  const t = useTranslations("storeAnalysis.competitors");
+  const locale = useLocale();
+  const values = {
+    lead: formatNumber(totals.lead, locale),
+    trail: formatNumber(totals.trail, locale),
+  };
   return (
     <span>
       <span
         aria-hidden
         className="flex flex-wrap justify-end gap-x-1 whitespace-nowrap"
       >
-        <span>
-          <span>You lead </span>
-          <span className={TOTAL_FIGURE}>{String(totals.lead)}</span>
-          <span>,</span>
-        </span>
-        <span>
-          <span>trail </span>
-          <span className={TOTAL_FIGURE}>{String(totals.trail)}</span>
-        </span>
+        {t.rich("matrixTotalsVisual", {
+          ...values,
+          figure: (text) => <span className={TOTAL_FIGURE}>{text}</span>,
+          leadGroup: (text) => <span>{text}</span>,
+          trailGroup: (text) => <span>{text}</span>,
+        })}
       </span>
-      <span className="sr-only">{headToHeadText(totals)}</span>
+      <span className="sr-only">{t("matrixTotals", values)}</span>
+    </span>
+  );
+}
+
+function KeywordTotal({ count }: { count: number }) {
+  const t = useTranslations("storeAnalysis.competitors");
+  const locale = useLocale();
+  return (
+    <span>
+      {t("matrixKeywordCount", { count, value: formatNumber(count, locale) })}
     </span>
   );
 }
@@ -307,7 +319,7 @@ export function comparisonColumns(
         <SortableHeader column={column} label={t("matrixKeyword")} />
       ),
       footer: ({ table }) => (
-        <span>{keywordCountText(table.getRowModel().rows.length)}</span>
+        <KeywordTotal count={table.getRowModel().rows.length} />
       ),
       cell: ({ row, table }) => (
         <KeywordCell

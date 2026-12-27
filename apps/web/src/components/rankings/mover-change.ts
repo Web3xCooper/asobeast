@@ -39,6 +39,7 @@ export function byMagnitude<T extends MoverRow>(movers: T[]): T[] {
 
 export interface MoverPeriod {
   within: string;
+  comparedDays?: { from: string; to: string };
   dashboardDays?: number | null;
   span: string;
 }

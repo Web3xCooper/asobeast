@@ -18,7 +18,6 @@ import {
   formatDay,
   formatList,
   formatMeasure,
-  pluralize,
 } from "@/lib/format";
 import { METADATA_FIELD_LABELS } from "@/lib/metadata-display";
 
@@ -90,54 +89,93 @@ export function reportedSince(
 
 const TRAFFIC_ROSE_SHARE = 0.1;
 
-function dropSummary(evidence: RankInvestigateDropEvidence): string {
+function dropSummary(
+  evidence: RankInvestigateDropEvidence,
+  t: EvidenceTranslation,
+): string {
   const fields = formatList(
     evidence.fields.map((field) => CHANGE_FIELD_LABELS[field].toLowerCase()),
   );
   const day = formatDay(evidence.changedAt);
   const fell = evidence.droppedKeywords.length;
   if (fell === 0) {
-    return `You changed your ${fields} on ${day}, and visibility fell from ${measure(evidence.visibilityBefore)} to ${measure(evidence.visibilityAfter)}.`;
+    return t("changeVisibility", {
+      fields: fields,
+      day: day,
+      before: measure(evidence.visibilityBefore),
+      after: measure(evidence.visibilityAfter),
+    });
   }
-  return `You changed your ${fields} on ${day} and ${pluralize(fell, "tracked keyword")} fell.`;
+  return t("changeKeywords", {
+    fields: fields,
+    day: day,
+    count: fell,
+    value: measure(fell),
+  });
 }
 
 function ratingSummary(
   evidence: ReviewsInvestigateRatingDeclineEvidence,
+  t: EvidenceTranslation,
 ): string {
   const { recentDays, release } = evidence;
-  const recent = measure(evidence.recentAverage);
-  const baseline = measure(evidence.baselineAverage);
-  const fellIn = evidence.markets?.length ?? 0;
-  const markets =
-    fellIn > 0
-      ? ` The rating fell in ${pluralize(fellIn, "App Store market")} over the same days.`
-      : "";
+  const figures = {
+    days: String(recentDays),
+    recent: measure(evidence.recentAverage),
+    baseline: measure(evidence.baselineAverage),
+  };
+  const count = evidence.markets?.length ?? 0;
+  const markets = { count, value: measure(count) };
   if (release) {
-    return `Reviews from the last ${recentDays} days average ${recent} against ${baseline} before, since version ${release.version}, released ${formatDay(release.releasedOn)}.${markets}`;
+    const released = {
+      ...figures,
+      version: release.version,
+      day: formatDay(release.releasedOn),
+    };
+    return count > 0
+      ? t("ratingReleaseMarkets", { ...released, ...markets })
+      : t("ratingRelease", released);
   }
-  if (fellIn > 0) {
-    return `Reviews from the last ${recentDays} days average ${recent} against ${baseline} before.${markets}`;
-  }
-  return `Reviews from the last ${recentDays} days average ${recent} against ${baseline} before, with no single complaint theme behind it.`;
+  return count > 0
+    ? t("ratingMarkets", { ...figures, ...markets })
+    : t("ratingNoTheme", figures);
 }
 
 function conversionSummary(
   evidence: ConversionInvestigateDropEvidence,
+  t: EvidenceTranslation,
 ): string {
   const before = evidence.pageViewConversionBefore;
   const after = evidence.pageViewConversionAfter;
   if (typeof before !== "number" || typeof after !== "number") {
-    return `Get taps averaged ${measure(evidence.getsAfter)} a day over the last ${evidence.windowDays} complete days against ${measure(evidence.getsBefore)} before, while product page views held at ${measure(evidence.pageViewsAfter)} against ${measure(evidence.pageViewsBefore)}.`;
+    return t("conversionCounts", {
+      after: measure(evidence.getsAfter),
+      before: measure(evidence.getsBefore),
+      viewsAfter: measure(evidence.pageViewsAfter),
+      viewsBefore: measure(evidence.pageViewsBefore),
+      days: String(evidence.windowDays),
+    });
   }
-  const rate = `Get taps per product page view fell from ${percent(before)} to ${percent(after)} over the last ${evidence.windowDays} days.`;
+  const rate = {
+    before: percent(before),
+    after: percent(after),
+    days: String(evidence.windowDays),
+  };
   const rose =
     evidence.pageViewsAfter >
     evidence.pageViewsBefore * (1 + TRAFFIC_ROSE_SHARE);
   return rose
-    ? `${rate} Product page views rose from ${measure(evidence.pageViewsBefore)} to ${measure(evidence.pageViewsAfter)} a day in the same days.`
-    : rate;
+    ? t("conversionTraffic", {
+        ...rate,
+        viewsBefore: measure(evidence.pageViewsBefore),
+        viewsAfter: measure(evidence.pageViewsAfter),
+      })
+    : t("conversionRate", rate);
 }
+
+type EvidenceTranslation = ReturnType<
+  typeof useTranslations<"actions.evidenceSummary">
+>;
 
 const englishEvidenceSummary = createTranslator({
   locale: "en",
@@ -149,9 +187,7 @@ const englishEvidenceSummary = createTranslator({
 export function summarizeEvidence(
   evidence: ActionEvidence,
   seenAt?: string,
-  t: ReturnType<
-    typeof useTranslations<"actions.evidenceSummary">
-  > = englishEvidenceSummary,
+  t: EvidenceTranslation = englishEvidenceSummary,
 ): string {
   const since = reportedSince(evidence, seenAt);
   switch (evidence.rule) {
@@ -172,15 +208,29 @@ export function summarizeEvidence(
         requests: String(measure(evidence.dailyRequestsSaved)),
       });
     case "rank.investigate_drop":
-      return dropSummary(evidence);
+      return dropSummary(evidence, t);
     case "serp.hold_volatile":
       return t("volatile", {
         volatility: String(measure(evidence.volatility)),
       });
     case "audit.fix_factor":
-      return `${evidence.factorLabel} scored ${measure(evidence.score)}/10 at weight ${measure(evidence.weight)} in the audit of ${evidence.auditDate}.`;
-    case "reviews.investigate_theme":
-      return `"${evidence.theme}" appears in ${measure(evidence.mentions)} negative reviews of ${evidence.version ?? "the latest version"}, up from ${measure(evidence.previousMentions)}.`;
+      return t("auditFactor", {
+        factor: evidence.factorLabel,
+        score: measure(evidence.score),
+        weight: measure(evidence.weight),
+        day: evidence.auditDate,
+      });
+    case "reviews.investigate_theme": {
+      const { theme, version, mentions, previousMentions } = evidence;
+      const args = {
+        theme,
+        mentions: measure(mentions),
+        before: measure(previousMentions),
+      };
+      return version == null
+        ? t("themeLatest", args)
+        : t("themeVersion", { ...args, version });
+    }
     case "market.improve_country":
       return t("country", {
         market: String(evidence.country.toUpperCase()),
@@ -196,16 +246,41 @@ export function summarizeEvidence(
       });
     case "rank.investigate_unexplained_drop":
       if (since) {
-        return `Visibility in ${formatCountry(evidence.country)} has stayed down since ${formatDay(since)}: ${measure(evidence.visibilityBefore)} before the drop, ${measure(evidence.visibilityAfter)} now.`;
+        return t("visibilitySince", {
+          market: formatCountry(evidence.country),
+          day: formatDay(since),
+          before: measure(evidence.visibilityBefore),
+          after: measure(evidence.visibilityAfter),
+        });
       }
-      return `${evidence.country.toUpperCase()} visibility fell from ${measure(evidence.visibilityBefore)} to ${measure(evidence.visibilityAfter)} and ${pluralize(evidence.droppedKeywords.length, "keyword")} fell, with no change of yours to explain it.`;
-    case "competitor.investigate_overtake":
-      return `${evidence.competitorName ?? "A competitor"} changed its listing on ${formatDay(evidence.changedAt)} and has stayed ahead of you on ${pluralize(evidence.keywords.length, "keyword")} since.`;
+      return t("visibilityDrop", {
+        market: evidence.country.toUpperCase(),
+        before: measure(evidence.visibilityBefore),
+        after: measure(evidence.visibilityAfter),
+        count: evidence.droppedKeywords.length,
+        value: measure(evidence.droppedKeywords.length),
+      });
+    case "competitor.investigate_overtake": {
+      const { competitorName, changedAt, keywords } = evidence;
+      const args = {
+        day: formatDay(changedAt),
+        count: keywords.length,
+        value: measure(keywords.length),
+      };
+      return competitorName == null
+        ? t("overtakeUnnamed", args)
+        : t("overtakeNamed", { ...args, competitor: competitorName });
+    }
     case "reviews.investigate_rating_decline":
       if (since) {
-        return `Your rating has stayed down since ${formatDay(since)}: ${measure(evidence.baselineAverage)} before the drop, ${measure(evidence.recentAverage)} over the last ${evidence.recentDays} days.`;
+        return t("ratingSince", {
+          day: formatDay(since),
+          before: measure(evidence.baselineAverage),
+          recent: measure(evidence.recentAverage),
+          days: String(evidence.recentDays),
+        });
       }
-      return ratingSummary(evidence);
+      return ratingSummary(evidence, t);
     case "reviews.reply_negative":
       return t("reply", {
         unanswered: String(measure(evidence.unanswered)),
@@ -213,12 +288,22 @@ export function summarizeEvidence(
         days: String(evidence.windowDays),
       });
     case "listing.ship_update":
-      return `The store last showed an update ${measure(evidence.daysSinceUpdate)} days ago${evidence.competitorMedianDays === null ? "" : `, against a competitor median of ${measure(evidence.competitorMedianDays)} days`}.`;
+      return evidence.competitorMedianDays === null
+        ? t("shipOnly", { days: measure(evidence.daysSinceUpdate) })
+        : t("shipMedian", {
+            days: measure(evidence.daysSinceUpdate),
+            median: measure(evidence.competitorMedianDays),
+          });
     case "conversion.investigate_drop":
       if (since) {
-        return `Get taps have stayed down since ${formatDay(since)}: ${measure(evidence.getsBefore)} a day before the drop, ${measure(evidence.getsAfter)} a day over the last ${evidence.windowDays} days.`;
+        return t("conversionSince", {
+          day: formatDay(since),
+          before: measure(evidence.getsBefore),
+          after: measure(evidence.getsAfter),
+          days: String(evidence.windowDays),
+        });
       }
-      return conversionSummary(evidence);
+      return conversionSummary(evidence, t);
     case "listing.cpp_underperforms":
       return t("cpp", {
         page: String(evidence.pageTitle),
@@ -226,8 +311,16 @@ export function summarizeEvidence(
         defaultRate: String(percent(evidence.defaultConversion)),
         days: String(evidence.windowDays),
       });
-    case "metadata.fix_lint":
-      return `${METADATA_FIELD_LABELS[evidence.field]} has ${pluralize(evidence.issues.length, "store rule problem")} at ${measure(evidence.chars)} of ${measure(evidence.limit)} characters.`;
+    case "metadata.fix_lint": {
+      const { field, issues, chars, limit } = evidence;
+      return t("metadataLint", {
+        field: METADATA_FIELD_LABELS[field],
+        count: issues.length,
+        value: measure(issues.length),
+        chars: measure(chars),
+        limit: measure(limit),
+      });
+    }
     default: {
       const never: never = evidence;
       return never;

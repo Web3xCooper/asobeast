@@ -109,6 +109,14 @@ test("renders Chinese competitor, ranking and action controls", async ({
       .getByRole("table", { name: /比较你的应用/ })
       .getByRole("columnheader", { name: "关键词" }),
   ).toBeVisible();
+  await expect(
+    page.getByText(/领先 \d+ 个，落后 \d+ 个/).first(),
+  ).toBeAttached();
+  await page.getByRole("button", { name: "关于差距分析" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "如何选出差距列表" }),
+  ).toContainText("竞品位列前 30 名");
+  await page.keyboard.press("Escape");
   const result = page.getByRole("combobox", { name: "按结果筛选" });
   await expect(result).toHaveText("所有结果");
   await result.click();
@@ -130,6 +138,19 @@ test("renders Chinese competitor, ranking and action controls", async ({
   ).toBeVisible();
   await expect(page.getByText("未进入排名", { exact: true })).toBeVisible();
   await expect(page.getByText(/^对比 .+ 与 .+$/)).toBeVisible();
+
+  await expect(
+    page.getByRole("link", { name: /deep work.*新增.*9/ }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: /^跌出排名/ }).click();
+  await expect(
+    page.getByRole("link", { name: /productivity app.*55.*无应用/ }),
+  ).toBeVisible();
+
+  await page.goto("/actions?action=act-drop");
+  await expect(
+    page.getByRole("dialog").getByText(/你在 .*修改了.*个已追踪关键词排名下降/),
+  ).toBeVisible();
 
   await page.goto("/actions?action=act-uncovered");
   const evidence = page.getByRole("dialog");
