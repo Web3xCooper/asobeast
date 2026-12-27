@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMarket } from "@/components/app-detail/use-market";
 import { CollapsedSectionsProvider } from "@/components/layout/CollapsedSections";
@@ -34,14 +35,15 @@ export function StorePreviewCard({
   id: string;
   collapsed: readonly string[];
 }) {
+  const t = useTranslations("appManagement.overview");
   return (
     <CollapsedSectionsProvider initial={collapsed} known={KNOWN_SECTIONS}>
       <CollapsibleCard
         section={OVERVIEW_SECTION.storePreview}
-        title="In the store"
+        title={t("inStore")}
       >
         <OverviewSection
-          title="The store preview could not be loaded"
+          title={t("storePreviewLoad")}
           layout="embedded"
           skeleton={<StorePreviewSkeleton />}
         >

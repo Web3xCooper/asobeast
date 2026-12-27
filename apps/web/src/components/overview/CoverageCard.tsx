@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useKeywordScope } from "@/components/app-detail/use-market";
@@ -35,6 +36,8 @@ function CoverageField({
   found: number;
   tracked: number;
 }) {
+  const t = useTranslations("appManagement.overview");
+  const locale = useLocale();
   const share = tracked === 0 ? 0 : Math.min(found / tracked, 1);
   return (
     <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
@@ -51,8 +54,14 @@ function CoverageField({
           />
         </span>
         <span className="numeric text-right text-dense">
-          <span className="font-semibold">{formatNumber(found)}</span>
-          <span className="text-muted-foreground">{` of ${formatNumber(tracked)}`}</span>
+          {t.rich("coverageCount", {
+            found: formatNumber(found, locale),
+            tracked: formatNumber(tracked, locale),
+            strong: (text) => <span className="font-semibold">{text}</span>,
+            rest: (text) => (
+              <span className="text-muted-foreground">{text}</span>
+            ),
+          })}
         </span>
       </dd>
     </div>
@@ -60,6 +69,7 @@ function CoverageField({
 }
 
 export function CoverageCard({ id }: { id: string }) {
+  const t = useTranslations("appManagement.overview");
   const { country, switchable } = useKeywordScope(id);
   const { data: market } = useSuspenseQuery(appSummaryOptions(id, country));
   const { data: everyMarket } = useSuspenseQuery(appSummaryOptions(id));
@@ -68,23 +78,23 @@ export function CoverageCard({ id }: { id: string }) {
   const discoveries = discoveriesLine(market.discoveries);
 
   const fields = [
-    { label: "Title", found: coverage.inTitle },
+    { label: t("title"), found: coverage.inTitle },
     ...(detail.store === "APP_STORE"
-      ? [{ label: "Subtitle", found: coverage.inSubtitle }]
+      ? [{ label: t("subtitle"), found: coverage.inSubtitle }]
       : []),
-    { label: "Description", found: coverage.inDescription },
+    { label: t("description"), found: coverage.inDescription },
   ];
 
   return (
     <Card>
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Metadata coverage</h2>
+          <h2>{t("coverage")}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-2">
         <dl
-          aria-label="Tracked keywords found in each field"
+          aria-label={t("trackedFields")}
           className="flex flex-col gap-2 px-2"
         >
           {fields.map((field) => (
@@ -96,17 +106,14 @@ export function CoverageCard({ id }: { id: string }) {
           ))}
         </dl>
         {coverage.uncoveredHighOpportunity.length === 0 ? (
-          <EmptyState title="Your metadata covers your top opportunities." />
+          <EmptyState title={t("covered")} />
         ) : (
           <div className="flex flex-col gap-1">
             <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
-              <span>Not in your metadata</span>
-              <span className="text-right">Opportunity</span>
+              <span>{t("uncovered")}</span>
+              <span className="text-right">{t("opportunity")}</span>
             </div>
-            <ul
-              aria-label="High-opportunity keywords absent from your metadata"
-              className="flex flex-col"
-            >
+            <ul aria-label={t("uncoveredList")} className="flex flex-col">
               {coverage.uncoveredHighOpportunity.map((keyword) => (
                 <li key={keyword.keywordId}>
                   <Link
@@ -117,7 +124,7 @@ export function CoverageCard({ id }: { id: string }) {
                       {keyword.text}
                     </span>
                     <span className="numeric text-right">
-                      <span className="sr-only">Opportunity </span>
+                      <span className="sr-only">{t("opportunityPrefix")}</span>
                       <span>{Math.round(keyword.opportunity)}</span>
                     </span>
                   </Link>
@@ -129,9 +136,7 @@ export function CoverageCard({ id }: { id: string }) {
       </CardContent>
       {switchable || discoveries ? (
         <CardFooter className="flex-wrap justify-between gap-y-1">
-          {switchable ? (
-            <span>All markets, judged against the home listing</span>
-          ) : null}
+          {switchable ? <span>{t("allMarketsHome")}</span> : null}
           {discoveries ? (
             <Link href={discoveriesHref(id, country)} className={FOOTER_LINK}>
               {discoveries}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useKeywordScope } from "@/components/app-detail/use-market";
@@ -14,16 +15,12 @@ import { FOOTER_LINK } from "@/components/layout/panel-classes";
 import { GapHeadlineSkeleton } from "./skeletons";
 
 function GapHeadlineBody({ id, home }: { id: string; home: string }) {
+  const t = useTranslations("appManagement.overview");
   const { country } = useKeywordScope(id);
   const read = useQuery(competitorAnalysisOptions(id));
   const { data: competitors } = useQuery(competitorsOptions(id));
   if (failedRead(read)) {
-    return (
-      <InlineQueryError
-        message="The gap summary could not be loaded."
-        read={read}
-      />
-    );
+    return <InlineQueryError message={t("gapLoad")} read={read} />;
   }
   if (read.data === undefined) return <GapHeadlineSkeleton />;
   const market = country ?? "";
@@ -46,18 +43,19 @@ function GapHeadlineBody({ id, home }: { id: string; home: string }) {
 }
 
 export function GapHeadline({ id, home }: { id: string; home: string }) {
+  const t = useTranslations("appManagement.overview");
   return (
     <section
-      aria-label="Gaps against your competitors"
+      aria-label={t("gaps")}
       className="flex min-h-6 w-full items-center gap-2"
     >
       <div className="min-w-0 flex-1">
         <GapHeadlineBody id={id} home={home} />
       </div>
       <InfoTip
-        label="About the gap line"
-        title="How the gap line is counted"
-        summary="The line counts the same lists as the Gap analysis on the competitors page, for the market you are looking at."
+        label={t("gapHelp")}
+        title={t("gapTitle")}
+        summary={t("gapSummary")}
       >
         <a
           href="https://docs.asobeast.com/guides/competitors#gap-analysis"
@@ -65,7 +63,7 @@ export function GapHeadline({ id, home }: { id: string; home: string }) {
           rel="noreferrer"
           className="font-medium text-foreground link-underline"
         >
-          Read how the lists are chosen
+          {t("gapDocs")}
         </a>
       </InfoTip>
     </section>
