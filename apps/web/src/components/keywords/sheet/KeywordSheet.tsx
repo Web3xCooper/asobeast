@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChevronDown, ChevronUp, type LucideIcon } from "lucide-react";
 import {
@@ -90,12 +91,13 @@ function PositionHistorySection({
   keyword: TrackedKeywordItem;
   today: string;
 }) {
+  const translate = useTranslations("keywords.research");
   const [range, setRange] = useState<RangePreset>("30d");
   return (
-    <SheetSection title="Position history">
+    <SheetSection title={translate("positionHistory")}>
       {isChecking(keyword) ? (
         <p className="text-muted-foreground">
-          The first check is queued. The chart appears once it lands.
+          {translate("theFirstCheckIsQueuedTheChartAppearsOnceItLands")}
         </p>
       ) : (
         <>
@@ -138,6 +140,7 @@ function KeywordSheetBody({
   onStep: (keywordId: string) => void;
   onOpenSerp: () => void;
 }) {
+  const translate = useTranslations("keywords.research");
   return (
     <>
       <SheetHeader className="flex-row items-start justify-between gap-3 px-4 pt-4 pr-12">
@@ -157,13 +160,13 @@ function KeywordSheetBody({
         </div>
         <div className="flex shrink-0 items-center">
           <StepButton
-            label="Previous keyword"
+            label={translate("previousKeyword")}
             icon={ChevronUp}
             target={steps.previous}
             onStep={onStep}
           />
           <StepButton
-            label="Next keyword"
+            label={translate("nextKeyword")}
             icon={ChevronDown}
             target={steps.next}
             onStep={onStep}
@@ -231,6 +234,7 @@ export function KeywordSheet({
   onClose: () => void;
   onOpenSerp: (keywordId: string) => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const [shown, setShown] = useState<Shown>({
     keywordId: keyword?.keywordId ?? "",
     steps: NO_STEPS,
@@ -275,8 +279,10 @@ export function KeywordSheet({
           />
         ) : (
           <SheetHeader className="sr-only">
-            <SheetTitle>Keyword</SheetTitle>
-            <SheetDescription>Details of one tracked keyword.</SheetDescription>
+            <SheetTitle>{translate("keyword")}</SheetTitle>
+            <SheetDescription>
+              {translate("detailsOfOneTrackedKeyword")}
+            </SheetDescription>
           </SheetHeader>
         )}
       </SheetContent>

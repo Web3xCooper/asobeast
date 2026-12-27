@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useId,
   useMemo,
@@ -80,9 +81,10 @@ const keepUnless =
     current === keywordId ? null : current;
 
 function EmptyMap({ storefront }: { storefront: Storefront }) {
+  const translate = useTranslations("keywords.research");
   return (
     <EmptyState
-      title="Nothing on the map yet"
+      title={translate("nothingOnTheMapYet")}
       body={`Inspect a keyword in ${storeLabel(storefront.store)}, ${formatCountry(storefront.country)} and it lands here by its popularity and difficulty.`}
       className={`${CHART_HEIGHT.hero} justify-center px-6`}
     />
@@ -178,6 +180,7 @@ export function InspectionMap({
   onSelect: (point: InspectionPoint) => void;
   hops?: ReactNode;
 }) {
+  const translate = useTranslations("keywords.research");
   const { thresholds } = useZoneThresholds();
   const [freshSince] = useState(() => Date.now());
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -211,7 +214,7 @@ export function InspectionMap({
     >
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2 id="inspection-map-title">Keyword map</h2>
+          <h2 id="inspection-map-title">{translate("keywordMap")}</h2>
         </CardTitle>
         <CardAction className="flex items-center gap-3 self-center">
           {points.length > 0 ? (
@@ -234,14 +237,16 @@ export function InspectionMap({
               ref={surfaceRef}
               config={{}}
               role="region"
-              aria-label="Inspected keywords by difficulty and popularity"
+              aria-label={translate(
+                "inspectedKeywordsByDifficultyAndPopularity",
+              )}
               className={`aspect-auto ${CHART_HEIGHT.hero} w-full`}
             >
               <ScatterChart
                 accessibilityLayer
                 role="group"
                 tabIndex={-1}
-                aria-label="Inspected keywords"
+                aria-label={translate("inspectedKeywords")}
                 aria-describedby={helpId}
                 margin={{ ...CHART_MARGIN, right: 16, top: 12 }}
               >
@@ -250,7 +255,7 @@ export function InspectionMap({
                 <XAxis
                   {...SCORE_AXIS_PROPS}
                   dataKey="difficulty"
-                  name="Difficulty"
+                  name={translate("difficulty")}
                   height={44}
                   label={{
                     value: "Difficulty",
@@ -262,7 +267,7 @@ export function InspectionMap({
                 <YAxis
                   {...SCORE_AXIS_PROPS}
                   dataKey="popularity"
-                  name="Popularity"
+                  name={translate("popularity")}
                   width={48}
                   label={{
                     value: "Popularity",
@@ -293,7 +298,9 @@ export function InspectionMap({
         <span>
           <PhraseText phrase={mapFooter(points, storefront)} />
         </span>
-        {hops ? <span>A suggestion inspects in one click</span> : null}
+        {hops ? (
+          <span>{translate("aSuggestionInspectsInOneClick")}</span>
+        ) : null}
       </CardFooter>
     </Card>
   );

@@ -1,8 +1,18 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Store } from "@asobeast/shared";
 import type { PlacementSummary, PositionSummary } from "./serp-summary";
 import { SerpSummary, SerpSummarySkeleton } from "./SerpSummary";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToString(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const TEXT_SEPARATOR = "<!-- -->";
 
@@ -18,7 +28,7 @@ const summaryOf = (
   placements: PlacementSummary | null = PLACEMENTS,
   store: Store = "APP_STORE",
 ) =>
-  renderToString(
+  renderEnglish(
     <SerpSummary
       facts={{
         position,
@@ -122,9 +132,9 @@ describe("SerpSummary", () => {
 
   it("reserves the second line in the loading state of each store", () => {
     expect(
-      renderToString(<SerpSummarySkeleton store="GOOGLE_PLAY" />),
+      renderEnglish(<SerpSummarySkeleton store="GOOGLE_PLAY" />),
     ).toContain("0 of 0 in the short description");
-    expect(renderToString(<SerpSummarySkeleton store="APP_STORE" />)).toContain(
+    expect(renderEnglish(<SerpSummarySkeleton store="APP_STORE" />)).toContain(
       "0 of 0 in the subtitle",
     );
   });

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   formatCheckedPosition,
   type TrackedKeywordItem,
@@ -50,10 +51,11 @@ function Missing({ label }: { label: string }) {
 }
 
 function UncheckedPosition({ checking }: { checking: boolean }) {
+  const translate = useTranslations("keywords.research");
   return checking ? (
     <CheckingMark />
   ) : (
-    <Missing label="Position: not checked yet" />
+    <Missing label={translate("positionNotCheckedYet")} />
   );
 }
 
@@ -99,6 +101,7 @@ export function KeywordSheetFacts({
   keyword: TrackedKeywordItem;
   today: string;
 }) {
+  const translate = useTranslations("keywords.research");
   const label = formatCheckedPosition(
     keyword.latestPosition,
     keyword.latestDepth,
@@ -107,7 +110,7 @@ export function KeywordSheetFacts({
   const staleOn = staleCheckDay(keyword, today);
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 pt-4 pb-4 sm:grid-cols-4">
-      <Fact label="Position">
+      <Fact label={translate("position")}>
         {label === null ? (
           <UncheckedPosition checking={isChecking(keyword)} />
         ) : (
@@ -153,10 +156,11 @@ export function KeywordSheetInsights({
   keyword: TrackedKeywordItem;
   today: string;
 }) {
+  const translate = useTranslations("keywords.research");
   const insights = insightsOf(keyword, today);
   if (keyword.active && insights.length === 0) return null;
   return (
-    <SheetSection title="What to know">
+    <SheetSection title={translate("whatToKnow")}>
       {keyword.active ? null : (
         <p className="text-muted-foreground">
           Tracking is paused, so this keyword is no longer checked. Resume it
@@ -211,11 +215,12 @@ export function KeywordSheetScores({
 }: {
   keyword: TrackedKeywordItem;
 }) {
+  const translate = useTranslations("keywords.research");
   const opportunity = opportunityEvidence(keyword);
   const popularity = popularityEvidence(keyword);
   const difficulty = difficultyEvidence(keyword);
   return (
-    <SheetSection title="Scores and where they come from">
+    <SheetSection title={translate("scoresAndWhereTheyComeFrom")}>
       <EvidenceRow label={opportunity.label} value={opportunity.value}>
         <DerivedScoreDetails details={opportunity.details} />
       </EvidenceRow>
@@ -238,11 +243,12 @@ export function KeywordSheetNotes({
   keyword: TrackedKeywordItem;
   marketTags: () => string[];
 }) {
+  const translate = useTranslations("keywords.research");
   const [editing, setEditing] = useState(false);
   const edit = useRef<HTMLButtonElement>(null);
   const tags = keyword.tags ?? [];
   return (
-    <SheetSection title="Tags and note">
+    <SheetSection title={translate("tagsAndNote")}>
       {tags.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
@@ -261,7 +267,7 @@ export function KeywordSheetNotes({
         </p>
       ) : null}
       {tags.length === 0 && !keyword.note ? (
-        <p className="text-muted-foreground">No tags or note yet.</p>
+        <p className="text-muted-foreground">{translate("noTagsOrNoteYet")}</p>
       ) : null}
       <div>
         <Button
@@ -270,7 +276,7 @@ export function KeywordSheetNotes({
           size="sm"
           onClick={() => setEditing(true)}
         >
-          Edit tags and note
+          {translate("editTagsAndNote")}
         </Button>
       </div>
       <KeywordAnnotationsDialog

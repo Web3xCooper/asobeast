@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import {
   listsNoApps,
@@ -45,6 +46,7 @@ function CapturedResults({
   keyword: TrackedKeywordItem;
   onOpenAll: () => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const comparedTo = snapshot.comparedTo ?? null;
   const topTen = snapshot.entries.filter(
     (entry) => entry.position <= SERP_DEPTH,
@@ -86,7 +88,7 @@ function CapturedResults({
           data-serp-keyword={keyword.keywordId}
           onClick={onOpenAll}
         >
-          All results and earlier days
+          {translate("allResultsAndEarlierDays")}
         </Button>
       </div>
     </>
@@ -104,6 +106,7 @@ export function KeywordSheetResults({
   keyword: TrackedKeywordItem;
   onOpenAll: () => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const serp = useQuery(serpOptions(keyword.keywordId, null));
   const { data: app } = useQuery(appDetailOptions(appId));
   const viewer: SerpViewer = { appId, storeAppId: app?.storeAppId, store };
@@ -112,7 +115,7 @@ export function KeywordSheetResults({
 
   return (
     <SheetSection
-      title="Search results"
+      title={translate("searchResults")}
       aside={captured ? `Captured ${formatDay(captured.date)}` : undefined}
     >
       <ResultsBody
@@ -139,6 +142,7 @@ function ResultsBody({
   keyword: TrackedKeywordItem;
   onOpenAll: () => void;
 }) {
+  const translate = useTranslations("keywords.research");
   if (failedRead(read)) {
     return (
       <InlineQueryError
@@ -150,7 +154,7 @@ function ResultsBody({
   if (!read.data) {
     return (
       <div role="status" className="-mx-4">
-        <span className="sr-only">Loading search results</span>
+        <span className="sr-only">{translate("loadingSearchResults")}</span>
         <SerpSkeleton store={viewer.store} />
       </div>
     );
@@ -183,12 +187,13 @@ export function KeywordSheetListing({
   appId: string;
   keywordId: string;
 }) {
+  const translate = useTranslations("keywords.research");
   const read = useQuery(keywordBreakdownOptions(appId, keywordId));
   const own = read.data?.apps.find((app) => app.isYou);
   if (read.data && !own) return null;
 
   return (
-    <SheetSection title="In your listing">
+    <SheetSection title={translate("inYourListing")}>
       {failedRead(read) ? (
         <InlineQueryError
           message="Your listing fields could not be loaded."

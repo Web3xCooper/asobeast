@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
@@ -39,6 +40,7 @@ export function DeleteInspectionButton({
   subject: string;
   onDeleted: (id: string) => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -50,9 +52,9 @@ export function DeleteInspectionButton({
       forgetKeywordInspection(queryClient, id);
       setOpen(false);
       onDeleted(id);
-      toast.success("Inspection deleted");
+      toast.success(translate("inspectionDeleted"));
     },
-    onError: () => toast.error("Could not delete the inspection"),
+    onError: () => toast.error(translate("couldNotDeleteTheInspection")),
   });
   const removeOnce = useSingleFlight(remove);
 
@@ -80,7 +82,7 @@ export function DeleteInspectionButton({
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={remove.isPending}
-          label="Delete"
+          label={translate("delete")}
           pendingLabel="Deleting…"
           onConfirm={() => removeOnce(undefined)}
         />

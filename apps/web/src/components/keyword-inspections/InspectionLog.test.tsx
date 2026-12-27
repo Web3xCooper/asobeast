@@ -1,9 +1,19 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { KeywordInspectionSummary } from "@asobeast/shared";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { InspectionLog } from "./InspectionLog";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const done: KeywordInspectionSummary = {
   id: "insp-done",
@@ -32,7 +42,7 @@ const pending: KeywordInspectionSummary = {
 };
 
 const render = (zone: string, items: KeywordInspectionSummary[]) =>
-  renderToStaticMarkup(
+  renderEnglish(
     <QueryClientProvider client={new QueryClient()}>
       <ViewerZoneProvider clock="12h" zone={zone}>
         <InspectionLog

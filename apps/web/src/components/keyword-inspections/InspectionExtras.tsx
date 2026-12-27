@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
   KeywordInspection,
   KeywordInspectionDelta,
@@ -58,6 +59,7 @@ function InspectionDelta({
   inspection: KeywordInspection;
   previous: KeywordInspectionDelta;
 }) {
+  const translate = useTranslations("keywords.research");
   const moves = [
     { apps: previous.entered, verb: "entered the top 10" },
     { apps: previous.left, verb: "left the top 10" },
@@ -65,10 +67,10 @@ function InspectionDelta({
   return (
     <section aria-labelledby="inspection-delta" className={NOTE}>
       <h3 id="inspection-delta" className="sr-only">
-        Since the previous inspection
+        {translate("sinceThePreviousInspection")}
       </h3>
       <p>
-        <span>Since </span>
+        <span>{translate("since")}</span>
         <LocalTime value={previous.completedAt} />
         {moves.map((move) => (
           <span key={move.verb}>
@@ -83,12 +85,12 @@ function InspectionDelta({
       <p className="sr-only">
         {[
           spokenChange(
-            "Popularity",
+            translate("popularity"),
             scoreChange(inspection.volume, previous.volume),
             true,
           ),
           spokenChange(
-            "Difficulty",
+            translate("difficulty"),
             scoreChange(inspection.difficulty100, previous.difficulty100),
             false,
           ),
@@ -109,13 +111,16 @@ function SearchNotes({
   elsewhere: readonly KeywordInspectionSummary[];
   onSelect: (id: string) => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const autocomplete = autocompleteLine(inspection.signals);
   if (autocomplete === null && elsewhere.length === 0) return null;
   return (
     <p className={NOTE}>
       {autocomplete === null ? null : <span>{autocomplete}</span>}
       {autocomplete !== null && elsewhere.length > 0 ? <span> · </span> : null}
-      {elsewhere.length > 0 ? <span>Also inspected in </span> : null}
+      {elsewhere.length > 0 ? (
+        <span>{translate("alsoInspectedIn")}</span>
+      ) : null}
       {elsewhere.map((item, index) => (
         <span key={item.id}>
           {index > 0 ? <span>, </span> : null}

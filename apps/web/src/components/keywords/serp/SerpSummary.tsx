@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { NO_APPS_SENTENCE, type Store } from "@asobeast/shared";
 import { MovementCell } from "@/components/movement/MovementCell";
@@ -87,6 +88,7 @@ function PositionValue({
   position: PositionSummary;
   comparedTo: string | null;
 }) {
+  const translate = useTranslations("keywords.research");
   switch (position.kind) {
     case "listed":
       return (
@@ -121,7 +123,7 @@ function PositionValue({
     case "noApps":
       return <Note>{NO_APPS_SENTENCE}</Note>;
     default:
-      return <Note>Not in this list</Note>;
+      return <Note>{translate("notInThisList")}</Note>;
   }
 }
 
@@ -161,7 +163,8 @@ function PlacementsValue({
   placements: PlacementSummary | null;
   store: Store;
 }) {
-  if (!placements) return <Note>Not reported</Note>;
+  const translate = useTranslations("keywords.research");
+  if (!placements) return <Note>{translate("notReported")}</Note>;
   return (
     <>
       <Value>{`${placements.inTitle} of ${placements.of}`}</Value>
@@ -172,6 +175,7 @@ function PlacementsValue({
 }
 
 function RatingsValue({ ratings }: { ratings: RatingSummary }) {
+  const translate = useTranslations("keywords.research");
   if (ratings.kind === "median") {
     return (
       <>
@@ -188,7 +192,7 @@ function RatingsValue({ ratings }: { ratings: RatingSummary }) {
       </>
     );
   }
-  return <Note>No ratings</Note>;
+  return <Note>{translate("noRatings")}</Note>;
 }
 
 function SummaryGrid({
@@ -204,6 +208,7 @@ function SummaryGrid({
   tips: boolean;
   store: Store;
 }) {
+  const translate = useTranslations("keywords.research");
   const tip = (
     tipLabel: string,
     title: string,
@@ -222,9 +227,9 @@ function SummaryGrid({
       data-slot="serp-summary"
       className="mx-4 mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border bg-border"
     >
-      <Item label="Your position">{position}</Item>
+      <Item label={translate("yourPosition")}>{position}</Item>
       <Item
-        label="Keyword in"
+        label={translate("keywordIn")}
         tip={tip(
           "About where the keyword sits",
           "Where the keyword sits",
@@ -235,10 +240,10 @@ function SummaryGrid({
         {placements}
       </Item>
       <Item
-        label="Top 10 ratings"
+        label={translate("top10Ratings")}
         tip={tip(
           "About top 10 ratings",
-          "Top 10 ratings",
+          translate("top10Ratings"),
           "The median rating count of the top 10 apps, a rough measure of how established the top-ranked apps are. Google Play reports no counts, so its average rating shows instead.",
         )}
       >

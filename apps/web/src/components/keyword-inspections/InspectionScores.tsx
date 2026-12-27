@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
   KeywordInspection,
   KeywordInspectionDelta,
@@ -73,22 +74,23 @@ export function InspectionFigures({
   inspection: KeywordInspection;
   previous: KeywordInspectionDelta | null;
 }) {
+  const translate = useTranslations("keywords.research");
   return (
-    <dl aria-label="Scores" className="grid grid-cols-3 border-b">
+    <dl aria-label={translate("scores")} className="grid grid-cols-3 border-b">
       <ScoreFigure
-        label="Popularity"
+        label={translate("popularity")}
         metric="popularity"
         value={inspection.volume}
         was={previous?.volume}
       />
       <ScoreFigure
-        label="Difficulty"
+        label={translate("difficulty")}
         metric="difficulty"
         value={inspection.difficulty100}
         was={previous?.difficulty100}
       />
       <ScoreFigure
-        label="Opportunity"
+        label={translate("opportunity")}
         metric="opportunity"
         value={inspection.opportunity}
         was={undefined}
@@ -102,6 +104,7 @@ export function InspectionSource({
 }: {
   inspection: KeywordInspection;
 }) {
+  const translate = useTranslations("keywords.research");
   const { provenance, signals } = inspection;
   if (!provenance) return null;
   const explanation = [
@@ -117,8 +120,8 @@ export function InspectionSource({
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle">
         <span>{`${SCORING_CONFIDENCE_LABELS[provenance.confidence]} confidence`}</span>
         <InfoTip
-          label="How these scores are estimated"
-          title="How these scores are estimated"
+          label={translate("howTheseScoresAreEstimated")}
+          title={translate("howTheseScoresAreEstimated")}
           summary={explanation}
         />
       </span>

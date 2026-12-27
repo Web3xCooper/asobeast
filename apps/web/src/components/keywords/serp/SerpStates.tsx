@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { NO_APPS_SENTENCE, type Store } from "@asobeast/shared";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,9 +57,10 @@ export function SerpNewerNoApps({
 }
 
 export function SerpKeptShort() {
+  const translate = useTranslations("keywords.research");
   return (
     <p className="px-4 pt-3 text-caption text-muted-foreground">
-      Positions below the top 10 are not kept for this day.
+      {translate("positionsBelowTheTop10AreNotKeptForThisDay")}
     </p>
   );
 }

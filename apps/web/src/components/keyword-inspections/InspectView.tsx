@@ -40,6 +40,7 @@ function InspectWorkspace({
   formKeyword: string;
   onSelect: (target: InspectTarget | null) => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const { data } = useSuspenseQuery(keywordInspectionsOptions);
   const detail = useQuery({
     ...keywordInspectionOptions(selected ?? ""),
@@ -104,7 +105,7 @@ function InspectWorkspace({
           />
         ) : (
           <EmptyInspection
-            title="No inspection selected"
+            title={translate("noInspectionSelected")}
             body="Inspect a keyword above, or pick a point on the map, and its live results, autocomplete and scores open here."
           />
         )}

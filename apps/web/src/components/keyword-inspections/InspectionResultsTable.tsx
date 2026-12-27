@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type {
   KeywordInspectionApp,
@@ -33,6 +34,7 @@ function ResultName({
   isNew: boolean;
   at: string;
 }) {
+  const translate = useTranslations("keywords.research");
   const line = [result.developer, sinceUpdate(result.updatedAt, at)]
     .filter((part) => part !== null)
     .join(" · ");
@@ -50,7 +52,7 @@ function ResultName({
           </span>
           {isNew ? (
             <span className="shrink-0 text-label text-signal-up">
-              <span>New</span>
+              <span>{translate("new")}</span>
               <span className="sr-only"> in the top 10</span>
             </span>
           ) : null}
@@ -80,23 +82,26 @@ export function InspectionResultsTable({
   entered: readonly KeywordInspectionApp[];
   at: string;
 }) {
+  const translate = useTranslations("keywords.research");
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? results : results.slice(0, COLLAPSED_COUNT);
   const newcomers = new Set(entered.map((app) => app.storeAppId));
   return (
     <div className="flex flex-col">
-      <Table scrollLabel="Search results" scrollFocus="overflow">
+      <Table scrollLabel={translate("searchResults")} scrollFocus="overflow">
         <TableCaption className="sr-only">
           {`The top ${shown.length} results for “${keyword}”, in store order`}
         </TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10 pr-0 text-right">#</TableHead>
-            <TableHead className="md:pr-2">App</TableHead>
+            <TableHead className="md:pr-2">{translate("app")}</TableHead>
             <TableHead className="hidden w-26 md:px-2 sm:table-cell">
-              Title match
+              {translate("titleMatch")}
             </TableHead>
-            <TableHead className="w-20 text-right md:pl-2">Ratings</TableHead>
+            <TableHead className="w-20 text-right md:pl-2">
+              {translate("ratings")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

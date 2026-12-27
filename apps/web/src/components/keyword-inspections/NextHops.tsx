@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -97,6 +98,7 @@ export function NextHops({
   onSelect: (id: string) => void;
   onPreview: (term: string | null) => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const queryClient = useQueryClient();
   const storefront = { store: inspection.store, country: inspection.country };
   const [starting, setStarting] = useState<ReadonlySet<string>>(
@@ -133,7 +135,7 @@ export function NextHops({
       </h3>
       {terms.length === 0 ? (
         <p className="text-caption text-faint-foreground">
-          The store suggested nothing else for this keyword.
+          {translate("theStoreSuggestedNothingElseForThisKeyword")}
         </p>
       ) : (
         <ol className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">

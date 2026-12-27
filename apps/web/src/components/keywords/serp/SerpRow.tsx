@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Star } from "lucide-react";
 import type { SerpEntryItem, Store } from "@asobeast/shared";
@@ -49,11 +50,12 @@ function Rating({
 }
 
 function RoleBadge({ role }: { role: SerpRole }) {
+  const translate = useTranslations("keywords.research");
   if (role === "you") {
-    return <Badge variant="brand">You</Badge>;
+    return <Badge variant="brand">{translate("you")}</Badge>;
   }
   return role === "competitor" ? (
-    <Badge variant="secondary">Competitor</Badge>
+    <Badge variant="secondary">{translate("competitor")}</Badge>
   ) : null;
 }
 

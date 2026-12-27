@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import {
   keepPreviousData,
@@ -190,6 +191,7 @@ function SerpContent({
   keyword: TrackedKeywordItem | undefined;
   actionsFor: ActionsFor | undefined;
 }) {
+  const translate = useTranslations("keywords.research");
   if (failedRead(read)) {
     return (
       <div className="px-4 pt-4">
@@ -203,7 +205,7 @@ function SerpContent({
   if (!snapshot) {
     return (
       <div role="status">
-        <span className="sr-only">Loading search results</span>
+        <span className="sr-only">{translate("loadingSearchResults")}</span>
         <SerpSkeleton store={viewer.store} />
       </div>
     );
@@ -238,6 +240,7 @@ export function SerpSheet({
   keyword?: TrackedKeywordItem;
   serp: SerpSheetState;
 }) {
+  const translate = useTranslations("keywords.research");
   const { keywordId, serpDate, selectDay, close } = serp;
   const [shownId, setShownId] = useState(keywordId);
   if (keywordId !== "" && keywordId !== shownId) setShownId(keywordId);
@@ -261,9 +264,9 @@ export function SerpSheet({
         }}
       >
         <SheetHeader className="px-4 pt-4 pr-12">
-          <SheetTitle>Search results</SheetTitle>
+          <SheetTitle>{translate("searchResults")}</SheetTitle>
           <SheetDescription>
-            The apps the store showed for this keyword on a daily check.
+            {translate("theAppsTheStoreShowedForThisKeywordOnADailyCheck")}
           </SheetDescription>
         </SheetHeader>
         {open ? (

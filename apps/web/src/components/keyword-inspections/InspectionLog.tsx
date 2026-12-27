@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   KEYWORD_INSPECTION_LIST_LIMIT,
   type KeywordInspectionSummary,
@@ -51,15 +52,18 @@ function zoneWord(
 }
 
 function RunState({ item }: { item: KeywordInspectionSummary }) {
+  const translate = useTranslations("keywords.research");
   if (item.status === "PENDING") {
     return (
       <span className="inline-flex items-center gap-1.5 text-muted-foreground">
         <Loader2 aria-hidden className="size-3.5 animate-spin" />
-        <span>Running</span>
+        <span>{translate("running")}</span>
       </span>
     );
   }
-  return <span className="font-medium text-signal-down">Failed</span>;
+  return (
+    <span className="font-medium text-signal-down">{translate("failed")}</span>
+  );
 }
 
 function LogRow({
@@ -150,6 +154,7 @@ export function InspectionLog({
   onSelect: (id: string) => void;
   onDeleted: (id: string) => void;
 }) {
+  const translate = useTranslations("keywords.research");
   const { thresholds } = useZoneThresholds();
   return (
     <Card
@@ -159,7 +164,7 @@ export function InspectionLog({
     >
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2 id="inspection-log">All inspections</h2>
+          <h2 id="inspection-log">{translate("allInspections")}</h2>
         </CardTitle>
         {items.length > 0 ? (
           <CardAction className="numeric self-center text-label text-faint-foreground">
@@ -170,7 +175,7 @@ export function InspectionLog({
       <CardContent className={items.length === 0 ? undefined : PANEL_BLEED}>
         {items.length === 0 ? (
           <EmptyState
-            title="No inspections yet"
+            title={translate("noInspectionsYet")}
             body="Every keyword you inspect is kept here, across every store and country, so you can compare it later."
             className="py-8"
           />
@@ -183,12 +188,12 @@ export function InspectionLog({
                 "hidden min-h-9 border-b px-2 text-label text-faint-foreground @[38rem]/log:grid",
               )}
             >
-              <span>Keyword</span>
-              <span>Storefront</span>
-              <span className="text-right">Popularity</span>
-              <span className="text-right">Difficulty</span>
-              <span className="text-right">Opportunity</span>
-              <span className="pl-2">Inspected</span>
+              <span>{translate("keyword")}</span>
+              <span>{translate("storefront")}</span>
+              <span className="text-right">{translate("popularity")}</span>
+              <span className="text-right">{translate("difficulty")}</span>
+              <span className="text-right">{translate("opportunity")}</span>
+              <span className="pl-2">{translate("inspected")}</span>
               <span />
             </div>
             <ul className="flex flex-col pt-1">
