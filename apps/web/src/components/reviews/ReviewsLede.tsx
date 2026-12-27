@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RATING_CHANGE_RANGE } from "@/components/overview/rating-trend";
@@ -8,6 +10,7 @@ import { presetToRange } from "@/lib/ranges";
 import { reviewsLede } from "./review-lede";
 
 export function ReviewsLede({ id }: { id: string }) {
+  const t = useTranslations("navigation");
   const { data: list, dataUpdatedAt } = useSuspenseQuery(
     reviewsOptions(id, {}),
   );
@@ -22,7 +25,7 @@ export function ReviewsLede({ id }: { id: string }) {
 
   return (
     <PageHeader
-      title="Reviews"
+      title={t("reviews")}
       titleHidden
       lede={parts.map((part, index) => (
         <span

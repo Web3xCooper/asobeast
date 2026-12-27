@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { ApiTokensCard } from "@/components/integrations/ApiTokensCard";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/store-connection-copy";
 
 export default async function IntegrationsPage() {
+  const t = await getTranslations("navigation");
   const queryClient = getQueryClient();
   await queryClient.prefetchQuery(storeConnectionsOptions);
   const connections = queryClient.getQueryData(
@@ -26,7 +28,7 @@ export default async function IntegrationsPage() {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <div className="page-reading flex flex-col gap-8">
         <PageHeader
-          title="Integrations"
+          title={t("integrations")}
           lede={
             connections?.available === false ? undefined : (
               <Suspense fallback={null}>
@@ -46,14 +48,14 @@ export default async function IntegrationsPage() {
 
         <SettingsSection
           id={STORE_CONNECTIONS_SECTION_ID}
-          title="Store connections"
+          title={t("storeConnections")}
         >
           <Suspense fallback={<StoreConnectionsSkeleton />}>
             <StoreConnectionsCard />
           </Suspense>
         </SettingsSection>
 
-        <SettingsSection id="api-and-mcp" title="API and MCP">
+        <SettingsSection id="api-and-mcp" title={t("apiAndMcp")}>
           <ApiTokensCard />
           <McpServerCard />
         </SettingsSection>

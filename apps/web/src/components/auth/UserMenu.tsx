@@ -31,13 +31,14 @@ export function UserMenu() {
   const { user } = useAuth();
   const signOut = useSignOut();
   const t = useTranslations("common");
+  const nav = useTranslations("navigation");
 
   if (!user) return null;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Account menu">
+        <Button variant="ghost" size="icon-sm" aria-label={nav("accountMenu")}>
           <User />
         </Button>
       </DropdownMenuTrigger>
@@ -55,13 +56,13 @@ export function UserMenu() {
         <DropdownMenuItem asChild className="sm:hidden">
           <Link href="/settings">
             <Settings />
-            Settings
+            {nav("settings")}
           </Link>
         </DropdownMenuItem>
         <ChangePasswordDialog
           trigger={
             <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
-              Change password
+              {nav("changePassword")}
             </DropdownMenuItem>
           }
         />
@@ -69,12 +70,12 @@ export function UserMenu() {
           <>
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-tick font-normal text-faint-foreground">
-              Admin
+              {nav("admin")}
             </DropdownMenuLabel>
             <DropdownMenuItem asChild>
               <Link href={ADMIN_ENTRY.href}>
                 <ADMIN_ENTRY.icon />
-                Admin area
+                {nav("adminArea")}
               </Link>
             </DropdownMenuItem>
             {ADMIN_TOOLS.map(({ href, label, Icon }) => (

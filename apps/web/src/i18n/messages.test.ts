@@ -23,12 +23,17 @@ describe("messagesOf", () => {
   });
 
   it("words a released locale from its own catalog", async () => {
-    const load = vi.fn(async () => ({ signOut: "Wyloguj" }));
+    const load = vi.fn(
+      async (_locale: Locale, namespace: string): Promise<MessageCatalog> =>
+        namespace === "common" ? { signOut: "Wyloguj" } : {},
+    );
 
     expect(await messagesOf(LATER_LOCALE, load)).toMatchObject({
       common: { signOut: "Wyloguj" },
     });
-    expect(load).toHaveBeenCalledExactlyOnceWith(LATER_LOCALE, "common");
+    expect(load.mock.calls).toEqual(
+      Object.keys(ENGLISH).map((namespace) => [LATER_LOCALE, namespace]),
+    );
   });
 
   it("keeps English for a namespace the locale has not started", async () => {

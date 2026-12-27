@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type { KeywordInspectionSummary } from "@asobeast/shared";
@@ -137,6 +139,7 @@ function InspectCost() {
 }
 
 export function InspectView() {
+  const t = useTranslations("navigation");
   const [search, setSearch] = useQueryStates(inspectParsers);
   const show = (target: InspectTarget | null) =>
     void setSearch(
@@ -154,7 +157,7 @@ export function InspectView() {
   return (
     <>
       <PageHeader
-        title="Keyword inspector"
+        title={t("inspector")}
         controls={
           <div className="flex w-full flex-col gap-1.5 xl:w-auto xl:items-end">
             <InspectForm

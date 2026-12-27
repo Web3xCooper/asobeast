@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { INTEGRATIONS_PATH } from "@asobeast/shared";
 import {
@@ -19,7 +21,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import { ADMIN_ENTRY } from "@/components/admin/admin-links";
 import { useAuth } from "@/components/auth/use-auth";
-import { WHATS_NEW_LABEL, WHATS_NEW_PATH } from "./WhatsNewMenuItem";
+import { WHATS_NEW_PATH } from "./WhatsNewMenuItem";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,18 +49,19 @@ import { useOpenPage } from "@/lib/offline";
 import { appsOptions } from "@/lib/queries";
 
 const GENERAL = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/actions", label: "Action Center", icon: ListChecks },
-  { href: "/alerts", label: "Alerts", icon: Bell },
-  { href: "/reviews", label: "Reviews", icon: MessageSquareText },
-  { href: "/charts", label: "Top charts", icon: Trophy },
-  { href: "/inspect", label: "Keyword inspector", icon: ScanSearch },
-  { href: INTEGRATIONS_PATH, label: "Integrations", icon: Plug },
-  { href: WHATS_NEW_PATH, label: WHATS_NEW_LABEL, icon: Megaphone },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/", label: "dashboard", icon: LayoutDashboard },
+  { href: "/actions", label: "actionCenter", icon: ListChecks },
+  { href: "/alerts", label: "alerts", icon: Bell },
+  { href: "/reviews", label: "reviews", icon: MessageSquareText },
+  { href: "/charts", label: "charts", icon: Trophy },
+  { href: "/inspect", label: "inspector", icon: ScanSearch },
+  { href: INTEGRATIONS_PATH, label: "integrations", icon: Plug },
+  { href: WHATS_NEW_PATH, label: "whatsNew", icon: Megaphone },
+  { href: "/settings", label: "settings", icon: Settings },
 ] as const;
 
 export function CommandPalette() {
+  const t = useTranslations("navigation");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const openPage = useOpenPage();
@@ -67,7 +70,9 @@ export function CommandPalette() {
   const appId = route?.id;
   const { data: apps } = useQuery({ ...appsOptions, enabled: open });
   const { isOperator } = useAuth();
-  const general = isOperator ? [...GENERAL, ADMIN_ENTRY] : GENERAL;
+  const general = isOperator
+    ? [...GENERAL, { ...ADMIN_ENTRY, label: "admin" as const }]
+    : GENERAL;
 
   const openRef = useRef(open);
 
@@ -105,7 +110,7 @@ export function CommandPalette() {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Open command palette"
+            aria-label={t("openCommandPalette")}
             onClick={() => handleOpenChange(true)}
           >
             <Search />
@@ -117,24 +122,24 @@ export function CommandPalette() {
       <CommandDialog
         open={open}
         onOpenChange={handleOpenChange}
-        title="Command palette"
-        description="Jump to an app, a section or a page."
+        title={t("commandPalette")}
+        description={t("commandHelp")}
       >
         <Command>
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder="Search apps and sections…"
+            placeholder={t("commandSearch")}
           />
           <CommandList>
-            <CommandEmpty>No matches.</CommandEmpty>
+            <CommandEmpty>{t("noMatches")}</CommandEmpty>
 
             {apps && apps.length > 0 ? (
-              <CommandGroup heading="Apps">
+              <CommandGroup heading={t("apps")}>
                 {apps.map((item) => (
                   <CommandItem
                     key={item.id}
-                    value={`${item.name ?? "Untitled app"} ${storeLabel(item.store)} ${item.country}`}
+                    value={`${item.name ?? t("untitledApp")} ${storeLabel(item.store)} ${item.country}`}
                     onSelect={() =>
                       go(
                         sectionHref(
@@ -146,7 +151,7 @@ export function CommandPalette() {
                   >
                     <AppIcon src={item.iconUrl} size={20} />
                     <span className="truncate">
-                      {item.name ?? "Untitled app"}
+                      {item.name ?? t("untitledApp")}
                     </span>
                     <Badge variant="secondary" className="ml-auto">
                       {storeLabel(item.store)}
@@ -157,28 +162,28 @@ export function CommandPalette() {
             ) : null}
 
             {appId ? (
-              <CommandGroup heading="Sections">
+              <CommandGroup heading={t("sections")}>
                 {APP_SECTIONS.map((section) => (
                   <CommandItem
                     key={section.segment || "overview"}
-                    value={`section ${section.label}`}
+                    value={`section ${t(section.message)}`}
                     onSelect={() => go(sectionHref(appId, section.segment))}
                   >
-                    {section.label}
+                    {t(section.message)}
                   </CommandItem>
                 ))}
               </CommandGroup>
             ) : null}
 
-            <CommandGroup heading="General">
+            <CommandGroup heading={t("general")}>
               {general.map((entry) => (
                 <CommandItem
                   key={entry.href}
-                  value={entry.label}
+                  value={t(entry.label)}
                   onSelect={() => go(entry.href)}
                 >
                   <entry.icon />
-                  {entry.label}
+                  {t(entry.label)}
                 </CommandItem>
               ))}
             </CommandGroup>

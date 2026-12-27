@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useSuspenseInfiniteQuery } from "@tanstack/react-query";
@@ -38,9 +40,10 @@ import {
 const ALERT_SETTINGS = "/settings#alerts";
 
 function AlertFeedHeader({ lede }: { lede: FeedLede | null }) {
+  const t = useTranslations("navigation");
   return (
     <PageHeader
-      title="Alerts"
+      title={t("alerts")}
       controls={
         <Link href={ALERT_SETTINGS} className={cn(FOOTER_LINK, "text-dense")}>
           Alert settings

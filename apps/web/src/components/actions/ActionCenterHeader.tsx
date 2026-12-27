@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LEDE, META_LINE } from "@/components/layout/panel-classes";
@@ -14,6 +15,7 @@ export function ActionCenterHeader({
   generatedAt: string | null;
   showGenerate: boolean;
 }) {
+  const t = useTranslations("navigation");
   const generate = showGenerate ? (
     <GenerateNowButton generatedAt={generatedAt} variant="outline" />
   ) : null;
@@ -32,7 +34,7 @@ export function ActionCenterHeader({
     return (
       <header>
         <PageHeader
-          title="Action Center"
+          title={t("actionCenter")}
           controls={generate}
           lede={lede}
           meta={facts}

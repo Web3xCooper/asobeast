@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDeferredValue, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -43,10 +45,11 @@ function QueueHeader({
   waiting: number;
   since: ReviewQueueView["since"];
 }) {
+  const t = useTranslations("navigation");
   const sentence = waiting === 1 ? "review needs" : "reviews need";
   return (
     <PageHeader
-      title="Reviews"
+      title={t("reviews")}
       lede={
         <>
           {waiting > 0 ? (

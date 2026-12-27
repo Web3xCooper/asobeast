@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import type { LedePart } from "./chart-summary";
@@ -10,9 +11,10 @@ export function ChartsHeader({
   actions: ReactNode;
   lede: readonly LedePart[];
 }) {
+  const t = useTranslations("navigation");
   return (
     <PageHeader
-      title="Top charts"
+      title={t("charts")}
       controls={
         <>
           <FollowedCharts />

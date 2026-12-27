@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useId } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -89,10 +91,11 @@ export function ChangesHeader({
   id: string;
   homeCountry: string;
 }) {
+  const t = useTranslations("navigation");
   const [days, setDays] = useQueryState("days", changeDaysParser);
 
   return (
-    <PageHeader title="Changes" titleHidden>
+    <PageHeader title={t("changes")} titleHidden>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Tabs
           value={String(days)}

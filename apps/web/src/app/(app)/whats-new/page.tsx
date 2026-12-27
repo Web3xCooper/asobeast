@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { appVersion, RELEASES_URL } from "@/components/layout/app-version";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -6,12 +7,13 @@ import { releasesUpTo } from "@/lib/whats-new/release-notes";
 import { RELEASES } from "@/lib/whats-new/releases";
 
 export default function WhatsNewPage() {
+  const t = useTranslations("navigation");
   const releases = releasesUpTo(RELEASES, appVersion());
 
   return (
     <div className="page-reading flex flex-col gap-6">
       <PageHeader
-        title="What's New"
+        title={t("whatsNew")}
         controls={
           <a
             href={RELEASES_URL}

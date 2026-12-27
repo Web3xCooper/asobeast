@@ -1,13 +1,13 @@
 export const APP_SECTIONS = [
-  { segment: "", label: "Overview" },
-  { segment: "actions", label: "Actions" },
-  { segment: "keywords", label: "Keywords" },
-  { segment: "rankings", label: "Rankings" },
-  { segment: "competitors", label: "Competitors" },
-  { segment: "changes", label: "Changes" },
-  { segment: "reviews", label: "Reviews" },
-  { segment: "audit", label: "Audit" },
-  { segment: "metadata", label: "Metadata" },
+  { segment: "", label: "Overview", message: "overview" },
+  { segment: "actions", label: "Actions", message: "actions" },
+  { segment: "keywords", label: "Keywords", message: "keywords" },
+  { segment: "rankings", label: "Rankings", message: "rankings" },
+  { segment: "competitors", label: "Competitors", message: "competitors" },
+  { segment: "changes", label: "Changes", message: "changes" },
+  { segment: "reviews", label: "Reviews", message: "reviews" },
+  { segment: "audit", label: "Audit", message: "audit" },
+  { segment: "metadata", label: "Metadata", message: "metadata" },
 ] as const;
 
 export type AppSectionSegment = (typeof APP_SECTIONS)[number]["segment"];

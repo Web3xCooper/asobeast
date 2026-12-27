@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
 import "@fontsource-variable/geist/wght.css";
@@ -50,7 +50,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  const { common } = await getMessages();
+  const t = await getTranslations("navigation");
+  const { common, navigation } = await getMessages();
   const cookieStore = await cookies();
   const zone = cookieZone(cookieStore.get(VIEWER_ZONE_COOKIE)?.value);
   const clock = trustedClock(cookieStore.get(VIEWER_CLOCK_COOKIE)?.value);
@@ -65,9 +66,9 @@ export default async function RootLayout({
           href={`#${MAIN_CONTENT_ID}`}
           className="sr-only rounded-md bg-background px-4 py-2 text-dense font-medium focus-visible:not-sr-only focus-visible:absolute focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none print:hidden"
         >
-          Skip to content
+          {t("skipContent")}
         </a>
-        <NextIntlClientProvider messages={{ common }}>
+        <NextIntlClientProvider messages={{ common, navigation }}>
           <MessageErrorReporter>
             <ViewerZoneProvider
               zone={zone ?? "UTC"}

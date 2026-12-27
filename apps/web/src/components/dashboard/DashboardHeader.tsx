@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Suspense, type ReactNode } from "react";
 import { ImportAppDialog } from "@/components/apps/ImportAppDialog";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -12,9 +13,10 @@ export function DashboardHeader({
   lede?: ReactNode;
   children?: ReactNode;
 }) {
+  const t = useTranslations("navigation");
   return (
     <PageHeader
-      title="Dashboard"
+      title={t("dashboard")}
       controls={
         <>
           <Suspense fallback={<Skeleton className="h-9 w-36" />}>

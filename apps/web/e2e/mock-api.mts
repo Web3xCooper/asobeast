@@ -453,6 +453,8 @@ import {
   type AppStoreLocalization,
   type LocalizationReadRole,
   isAppStoreLocalization,
+  LOCALE_COOKIE,
+  RELEASED_LOCALES,
   SESSION_COOKIE,
   DEFAULT_PORTFOLIO_HISTORY_DAYS,
   PORTFOLIO_HISTORY_DAYS,
@@ -3757,6 +3759,20 @@ const routes: Route[] = [
         return json(res, 500, errorEnvelope(500, path));
       }
       withBody<unknown>(req, res, (body) => {
+        if (typeof body === "object" && body !== null && "locale" in body) {
+          const locale = RELEASED_LOCALES.find(
+            (choice) => choice === body.locale,
+          );
+          if (!locale) return json(res, 400, errorEnvelope(400, path));
+          return json(
+            res,
+            200,
+            { ...viewerOf(req), locale },
+            {
+              "set-cookie": `${LOCALE_COOKIE}=${locale}; Path=/; SameSite=Lax`,
+            },
+          );
+        }
         const current = storedTimeOf(cookieValue(req, TIME_PREFERENCE_COOKIE));
         const update = updatedTimePreference(current, body);
         if ("refusal" in update) {

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { InterfaceLanguageSelect } from "@/components/layout/InterfaceLanguageSelect";
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
@@ -38,6 +39,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getTranslations("navigation");
   const returnedFromCheckout = pageReturnedFromCheckout(await searchParams);
   const queryClient = getQueryClient();
   const [operator] = await Promise.all([
@@ -62,14 +64,14 @@ export default async function SettingsPage({
             className="hidden @[59rem]/settings:block"
           />
           <div className="page-reading flex flex-col gap-8">
-            <PageHeader title="Settings" />
+            <PageHeader title={t("settings")} />
 
             <PlanSection />
 
             {operator ? (
               <SettingsSection
                 id="daily-capacity"
-                title="Capacity"
+                title={t("capacity")}
                 headed={false}
               >
                 <Suspense fallback={<BudgetCardSkeleton />}>
@@ -80,13 +82,13 @@ export default async function SettingsPage({
 
             <SettingsSection
               id="getting-started"
-              title="Getting started"
+              title={t("getStarted")}
               headed={false}
             >
               <ChecklistSettingsCard />
             </SettingsSection>
 
-            <SettingsSection id="alerts" title="Alerts">
+            <SettingsSection id="alerts" title={t("alerts")}>
               <Suspense fallback={<DeliveryCardSkeleton />}>
                 <DeliveryCard />
               </Suspense>
@@ -104,26 +106,26 @@ export default async function SettingsPage({
 
             <SettingsSection
               id="reply-templates"
-              title="Reply templates"
+              title={t("replyTemplates")}
               headed={false}
             >
               <ReplyTemplatesCard />
             </SettingsSection>
 
-            <SettingsSection
-              id="time"
-              title="Time zone and clock"
-              headed={false}
-            >
+            <SettingsSection id="time" title={t("timeSettings")} headed={false}>
               <TimeCard />
               <InterfaceLanguageSelect signedIn />
             </SettingsSection>
 
-            <SettingsSection id="team" title="Team" headed={false}>
+            <SettingsSection id="team" title={t("team")} headed={false}>
               <TeamCard />
             </SettingsSection>
 
-            <SettingsSection id="workspace" title="Workspace" headed={false}>
+            <SettingsSection
+              id="workspace"
+              title={t("workspace")}
+              headed={false}
+            >
               <WorkspaceDeletionCard />
             </SettingsSection>
           </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { INTEGRATIONS_PATH, PLAY_SIGN_IN_PATH } from "@asobeast/shared";
@@ -17,32 +19,33 @@ import { ADMIN_ROOT, adminSectionFrom } from "@/lib/admin-sections";
 import { APP_SECTIONS, appRouteFrom, sectionHref } from "@/lib/app-sections";
 import { appDetailOptions } from "@/lib/queries";
 import { useCachedQueryData } from "@/lib/use-cached-query-data";
-import { WHATS_NEW_LABEL, WHATS_NEW_PATH } from "./WhatsNewMenuItem";
+import { WHATS_NEW_PATH } from "./WhatsNewMenuItem";
 
-const WORKSPACE_LABELS: Record<string, string> = {
-  "/": "Dashboard",
-  "/actions": "Action Center",
-  "/alerts": "Alerts",
-  "/reviews": "Reviews",
-  "/charts": "Top charts",
-  "/inspect": "Keyword inspector",
-  [INTEGRATIONS_PATH]: "Integrations",
-  [PLAY_SIGN_IN_PATH]: "Integrations",
-  "/settings": "Settings",
-  [WHATS_NEW_PATH]: WHATS_NEW_LABEL,
-};
+const WORKSPACE_LABELS = {
+  "/": "dashboard",
+  "/actions": "actionCenter",
+  "/alerts": "alerts",
+  "/reviews": "reviews",
+  "/charts": "charts",
+  "/inspect": "inspector",
+  [INTEGRATIONS_PATH]: "integrations",
+  [PLAY_SIGN_IN_PATH]: "integrations",
+  "/settings": "settings",
+  [WHATS_NEW_PATH]: "whatsNew",
+} as const;
 
-function sectionLabel(segment: string): string {
+function sectionLabel(segment: string) {
   return (
-    APP_SECTIONS.find((section) => section.segment === segment)?.label ??
-    "Setup"
+    APP_SECTIONS.find((section) => section.segment === segment)?.message ??
+    "setup"
   );
 }
 
 function AppCrumbs({ id, segment }: { id: string; segment: string }) {
   const data = useCachedQueryData(appDetailOptions(id).queryKey);
 
-  const name = data?.name ?? "Untitled app";
+  const t = useTranslations("navigation");
+  const name = data?.name ?? t("untitledApp");
 
   return (
     <>
@@ -67,7 +70,7 @@ function AppCrumbs({ id, segment }: { id: string; segment: string }) {
           <BreadcrumbSeparator className="hidden sm:block" />
           <BreadcrumbItem className="min-w-0">
             <BreadcrumbPage className="truncate">
-              {sectionLabel(segment)}
+              {t(sectionLabel(segment))}
             </BreadcrumbPage>
           </BreadcrumbItem>
         </>
@@ -77,11 +80,12 @@ function AppCrumbs({ id, segment }: { id: string; segment: string }) {
 }
 
 function AdminCrumbs({ label }: { label: string }) {
+  const t = useTranslations("navigation");
   return (
     <>
       <BreadcrumbItem className="hidden sm:inline-flex">
         <BreadcrumbLink asChild>
-          <Link href={ADMIN_ROOT}>Admin</Link>
+          <Link href={ADMIN_ROOT}>{t("admin")}</Link>
         </BreadcrumbLink>
       </BreadcrumbItem>
       <BreadcrumbSeparator className="hidden sm:block" />
@@ -93,6 +97,7 @@ function AdminCrumbs({ label }: { label: string }) {
 }
 
 export function Breadcrumbs() {
+  const t = useTranslations("navigation");
   const pathname = usePathname();
   const app = appRouteFrom(pathname);
   const { isOperator } = useAuth();
@@ -112,11 +117,15 @@ export function Breadcrumbs() {
             >
               {app ? (
                 <BreadcrumbLink asChild>
-                  <Link href="/">Apps</Link>
+                  <Link href="/">{t("apps")}</Link>
                 </BreadcrumbLink>
               ) : (
                 <BreadcrumbPage>
-                  {WORKSPACE_LABELS[pathname] ?? "Dashboard"}
+                  {t(
+                    WORKSPACE_LABELS[
+                      pathname as keyof typeof WORKSPACE_LABELS
+                    ] ?? "dashboard",
+                  )}
                 </BreadcrumbPage>
               )}
             </BreadcrumbItem>

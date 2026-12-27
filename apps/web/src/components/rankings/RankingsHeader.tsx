@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -124,9 +126,10 @@ function RankingsLede({ id }: { id: string }) {
 }
 
 export function RankingsHeader({ id }: { id: string }) {
+  const t = useTranslations("navigation");
   return (
     <PageHeader
-      title="Rankings"
+      title={t("rankings")}
       titleHidden
       controls={
         <>
