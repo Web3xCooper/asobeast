@@ -317,7 +317,7 @@ export function ManageFoldersDialog({
           {failedRead(foldersRead) ? (
             <div className="py-4">
               <InlineQueryError
-                message="Could not load folders."
+                message={translate("foldersLoadFailed")}
                 read={foldersRead}
               />
             </div>

@@ -5,6 +5,8 @@
   "retry": "重试",
   "delete": "删除",
   "removing": "正在移除…",
+  "today": "今天",
+  "yesterday": "昨天",
   "interfaceLanguage": "界面语言",
   "signIn": "登录",
   "createAccount": "创建账号",

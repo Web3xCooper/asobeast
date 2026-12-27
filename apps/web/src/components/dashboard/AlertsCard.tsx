@@ -11,7 +11,7 @@ import {
   failedRead,
   InlineQueryError,
 } from "@/components/layout/InlineQueryError";
-import { eventLabel } from "@/components/settings/alert-event-copy";
+import { EVENT_LABELS } from "@/components/settings/alert-event-copy";
 import {
   Card,
   CardAction,
@@ -27,6 +27,8 @@ import {
   FEED_ROW,
   FeedDay,
   momentDayLabel,
+  useDayLabels,
+  type DayLabels,
 } from "@/components/layout/feed-row";
 import { FeedRowsSkeleton } from "./skeletons";
 import { PANEL_COUNT, PANEL_HEADER } from "@/components/layout/panel-classes";
@@ -37,19 +39,29 @@ function AlertLine({
   item,
   now,
   zone,
+  dayLabels,
 }: {
   item: AlertEventItem;
   now: number;
   zone: string;
+  dayLabels: DayLabels;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const settings = useTranslations("workspace.settings");
   const href = alertEventHref(item);
+  const event =
+    EVENT_LABELS[item.event] === undefined
+      ? translate("alertEventFallback")
+      : settings(`alertRuleEvents.${item.event}.title`);
   const body = (
     <>
-      <FeedDay>{momentDayLabel(item.occurredAt, now, zone)}</FeedDay>
+      <FeedDay>{momentDayLabel(item.occurredAt, now, zone, dayLabels)}</FeedDay>
       <span className="flex min-w-0 items-center gap-2">
         <AppIcon src={item.iconUrl} size={16} />
         <span className="line-clamp-2 min-w-0">
-          <span className="sr-only">{`${eventLabel(item.event)}: `}</span>
+          <span className="sr-only">
+            {translate("alertEventPrefix", { event })}
+          </span>
           <span dir="ltr" className="wrap-anywhere">
             {item.sentence}
           </span>
@@ -70,12 +82,13 @@ function AlertLine({
 function AlertList({ now }: { now: number }) {
   const translate = useTranslations("dashboard.portfolio");
   const zone = useViewerZone();
+  const dayLabels = useDayLabels();
   const read = useQuery(alertRecentOptions(recentAlertsSince(now, zone)));
 
   if (failedRead(read)) {
     return (
       <div className="px-2">
-        <InlineQueryError message="Alerts could not be loaded." read={read} />
+        <InlineQueryError message={translate("alertsLoadFailed")} read={read} />
       </div>
     );
   }
@@ -94,7 +107,12 @@ function AlertList({ now }: { now: number }) {
     <ul className="flex flex-col">
       {read.data.events.map((item) => (
         <li key={item.id}>
-          <AlertLine item={item} now={read.dataUpdatedAt} zone={zone} />
+          <AlertLine
+            item={item}
+            now={read.dataUpdatedAt}
+            zone={zone}
+            dayLabels={dayLabels}
+          />
         </li>
       ))}
     </ul>

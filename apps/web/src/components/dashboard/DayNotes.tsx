@@ -1,7 +1,8 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { PortfolioApp, PortfolioHistory } from "@asobeast/shared";
 import { changedFieldsLabel } from "@/lib/change-labels";
+import { formatNumber } from "@/lib/format";
 import { TrendChip } from "@/components/ui/delta-chip";
 import { appLabel } from "./breakdown";
 import { dayChanges, dayMovements } from "./day-moves";
@@ -20,6 +21,7 @@ function movesOn(
   history: PortfolioHistory,
   date: string,
   metric: NotedMetric,
+  dayLabel: string,
 ): AppMove[] {
   const apps = history.apps ?? [];
   if (apps.length < 2) return [];
@@ -31,7 +33,7 @@ function movesOn(
   }
   return dayChanges(apps, date, metric).map(({ appId, change }) => ({
     appId,
-    value: <TrendChip label="that day" value={change} labelled={false} />,
+    value: <TrendChip label={dayLabel} value={change} labelled={false} />,
   }));
 }
 
@@ -47,7 +49,8 @@ export function DayNotes({
   date: string;
 }) {
   const translate = useTranslations("dashboard.portfolio");
-  const moves = movesOn(history, date, metric);
+  const locale = useLocale();
+  const moves = movesOn(history, date, metric, translate("thatDay"));
   const changes = (history.listingChanges ?? []).filter(
     (change) => change.date === date,
   );
@@ -55,7 +58,7 @@ export function DayNotes({
 
   const nameOf = (appId: string): string => {
     const app = apps.find((each) => each.id === appId);
-    return app ? appLabel(app, apps) : "Unknown app";
+    return app ? appLabel(app, apps) : translate("unknownApp");
   };
   const hidden = moves.length - MOVES_SHOWN;
 
@@ -83,11 +86,18 @@ export function DayNotes({
         </div>
       ))}
       {hidden > 0 ? (
-        <p className="text-faint-foreground">{`and ${hidden} more`}</p>
+        <p className="text-faint-foreground">
+          {translate("andMore", {
+            count: formatNumber(hidden, locale),
+          })}
+        </p>
       ) : null}
       {changes.map((change) => (
         <p key={change.appId} className="text-muted-foreground">
-          {`${nameOf(change.appId)} · ${changedFieldsLabel(change.fields)} changed`}
+          {translate("listingChanged", {
+            app: nameOf(change.appId),
+            fields: changedFieldsLabel(change.fields),
+          })}
         </p>
       ))}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type {
@@ -15,7 +15,7 @@ import {
   failedRead,
   InlineQueryError,
 } from "@/components/layout/InlineQueryError";
-import { storeLabel } from "@/lib/format";
+import { formatNumber, storeLabel } from "@/lib/format";
 import {
   appFoldersOptions,
   portfolioInsightsOptions,
@@ -60,29 +60,40 @@ function AppsBody({
   insights: ReadonlyMap<string, PortfolioAppInsight>;
   days: number;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   if (table === null) {
     return <PortfolioGrid rows={rows} groups={groups} insights={insights} />;
   }
+  const count = formatNumber(days, locale);
   return (
     <>
       <PortfolioTable table={table} />
       <p className={PANEL_FOOTER}>
-        {`Trend, ${days}d and Moved cover the last ${days} days, the range chosen above. The bar beside In top 10 splits every keyword by rank.`}
+        {translate("appsTableFootnote", { days: count })}
       </p>
     </>
   );
+}
+
+interface EmptyFilterWording {
+  noMatch: (query: string) => string;
+  noStore: (store: string) => string;
+  uncategorized: string;
+  folder: string;
 }
 
 function emptyFilterTitle(
   q: string,
   store: Store | null,
   folder: string | null,
+  wording: EmptyFilterWording,
 ): string {
-  if (q !== "") return `No apps match "${q}"`;
-  if (store !== null) return `No ${storeLabel(store)} apps`;
-  if (folder === FOLDER_FILTER_NONE) return "No uncategorized apps";
-  if (folder !== null) return "No apps in this folder";
-  return `No apps match "${q}"`;
+  if (q !== "") return wording.noMatch(q);
+  if (store !== null) return wording.noStore(storeLabel(store));
+  if (folder === FOLDER_FILTER_NONE) return wording.uncategorized;
+  if (folder !== null) return wording.folder;
+  return wording.noMatch(q);
 }
 
 export function AppsDashboard() {
@@ -145,6 +156,12 @@ export function AppsDashboard() {
   const tabular = view === "table";
   const frame = tabular ? APPS_PANEL : APPS_SECTION;
   const empty = cardRows.length === 0;
+  const emptyTitle = emptyFilterTitle(q, store, activeFolder, {
+    noMatch: (query) => translate("noAppsMatchQuery", { query }),
+    noStore: (storeName) => translate("noStoreApps", { store: storeName }),
+    uncategorized: translate("noUncategorizedApps"),
+    folder: translate("noAppsInFolder"),
+  });
 
   return (
     <section
@@ -165,14 +182,14 @@ export function AppsDashboard() {
       {failedRead(foldersRead) ? (
         <div className="mb-3">
           <InlineQueryError
-            message="Could not load folders."
+            message={translate("foldersLoadFailed")}
             read={foldersRead}
           />
         </div>
       ) : null}
       {empty ? (
         <FilteredEmpty
-          title={emptyFilterTitle(q, store, activeFolder)}
+          title={emptyTitle}
           onClear={() => void setList({ q: null, store: null, folder: null })}
         />
       ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { ActionItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
@@ -20,16 +21,22 @@ function ActionScope({
   item: ActionItem;
   iconUrl: string | null;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const { appName, store, country } = item.scope;
   return (
     <>
       <AppIcon src={iconUrl} size={16} />
       <span className="truncate">
         {[
-          appName ?? "Unknown app",
+          appName ?? translate("unknownApp"),
           storeLabel(store),
           country.toUpperCase(),
-          item.reopenCount > 0 ? `Reopened ${item.reopenCount}×` : null,
+          item.reopenCount > 0
+            ? translate("reopenedCount", {
+                count: formatNumber(item.reopenCount, locale),
+              })
+            : null,
         ]
           .filter((part) => part !== null)
           .join(" · ")}
@@ -67,13 +74,17 @@ function ActionList() {
 }
 
 export function DoNextCard() {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const { data: summary } = useSuspenseQuery(actionSummaryOptions);
   return (
     <DoNextPanel
       counts={
         summary.generatedAt === null
           ? null
-          : `${formatNumber(summary.open)} open`
+          : translate("openCount", {
+              count: formatNumber(summary.open, locale),
+            })
       }
       href="/actions"
       className="h-full"

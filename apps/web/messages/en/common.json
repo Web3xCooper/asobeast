@@ -5,6 +5,8 @@
   "retry": "Retry",
   "delete": "Delete",
   "removing": "Removing…",
+  "today": "Today",
+  "yesterday": "Yesterday",
   "interfaceLanguage": "Interface language",
   "signIn": "Sign in",
   "createAccount": "Create account",

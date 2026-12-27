@@ -1,8 +1,8 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { PortfolioApp, PortfolioAppInsight } from "@asobeast/shared";
 import { GradedNumber } from "@/components/ui/graded";
-import { formatCompact, formatRating, pluralize } from "@/lib/format";
+import { formatCompact, formatNumber, formatRating } from "@/lib/format";
 import { grade } from "@/lib/grade";
 import { discoveriesHref, discoveriesLine } from "@/lib/keyword-discoveries";
 
@@ -43,7 +43,14 @@ function AuditFact({ audit }: { audit: PortfolioAppInsight["audit"] }) {
 }
 
 function ForApp({ app }: { app: PortfolioApp }) {
-  return <span className="sr-only"> for {app.name ?? "this app"}</span>;
+  const translate = useTranslations("dashboard.portfolio");
+  return (
+    <span className="sr-only">
+      {translate("forApp", {
+        app: app.name ?? translate("thisApp"),
+      })}
+    </span>
+  );
 }
 
 function ActionsFact({
@@ -53,15 +60,21 @@ function ActionsFact({
   app: PortfolioApp;
   actions: PortfolioAppInsight["actions"];
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   if (!actions || actions.open === 0) return null;
   return (
     <Link href={`/apps/${app.id}/actions`} className={FACT_LINK}>
-      {pluralize(actions.open, "open action")}
+      {translate(actions.open === 1 ? "openActionOne" : "openActionOther", {
+        count: formatNumber(actions.open, locale),
+      })}
       <ForApp app={app} />
       {actions.critical > 0 ? (
         <span className="text-priority-critical">
-          {" "}
-          · {actions.critical} critical
+          {" · "}
+          {translate("criticalCount", {
+            count: formatNumber(actions.critical, locale),
+          })}
         </span>
       ) : null}
     </Link>
@@ -80,10 +93,14 @@ function DiscoveriesFact({ app }: { app: PortfolioApp }) {
 }
 
 function ReviewsFact({ app, count }: { app: PortfolioApp; count: number }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   if (count === 0) return null;
   return (
     <Link href={`/apps/${app.id}/reviews`} className={FACT_LINK}>
-      {pluralize(count, "new low rating")}
+      {translate(count === 1 ? "newLowRatingOne" : "newLowRatingOther", {
+        count: formatNumber(count, locale),
+      })}
       <ForApp app={app} />
     </Link>
   );
