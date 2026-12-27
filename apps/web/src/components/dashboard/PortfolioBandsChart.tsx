@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RankDistributionPoint } from "@asobeast/shared";
 import { ChartKey } from "@/components/charts/ChartKey";
 import { ChartNotice, trendState } from "@/components/charts/ChartStates";
@@ -64,9 +65,10 @@ export function BandsLegend({
   points: RankDistributionPoint[];
   marked: boolean;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   return (
     <ChartKey
-      label="Rank bands"
+      label={translate("rankBands")}
       items={
         points.length === 0
           ? []

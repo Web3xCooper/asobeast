@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
   PortfolioApp,
   PortfolioAppInsight,
@@ -10,6 +11,7 @@ import { orderMembers, type GroupVariant } from "./portfolio-rows";
 import { Sparkline } from "@/components/charts/Sparkline";
 
 function GroupVisibility({ group }: { group: PortfolioGroup | undefined }) {
+  const translate = useTranslations("dashboard.portfolio");
   if (!group) {
     return <span className="numeric text-metric text-muted-foreground">—</span>;
   }
@@ -24,9 +26,9 @@ function GroupVisibility({ group }: { group: PortfolioGroup | undefined }) {
           blended visibility
         </span>
       </div>
-      <TrendChip label="7d" value={group.visibility.delta7d} />
+      <TrendChip label={translate("7d")} value={group.visibility.delta7d} />
       <p className="text-caption text-muted-foreground">
-        Blended across stores, whose scores are not directly comparable.
+        {translate("blendedAcrossStoresWhoseScoresAreNotDirectlyComparable")}
       </p>
       <Sparkline points={group.sparkline} />
     </div>

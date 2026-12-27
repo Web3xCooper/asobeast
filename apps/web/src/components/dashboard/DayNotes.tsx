@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { PortfolioApp, PortfolioHistory } from "@asobeast/shared";
 import { changedFieldsLabel } from "@/lib/change-labels";
@@ -45,6 +46,7 @@ export function DayNotes({
   metric: NotedMetric;
   date: string;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   const moves = movesOn(history, date, metric);
   const changes = (history.listingChanges ?? []).filter(
     (change) => change.date === date,
@@ -63,7 +65,9 @@ export function DayNotes({
       className="grid gap-1.5 border-t border-border-subtle pt-1.5"
     >
       {moves.length > 0 ? (
-        <p className="text-faint-foreground">Largest moves that day</p>
+        <p className="text-faint-foreground">
+          {translate("largestMovesThatDay")}
+        </p>
       ) : null}
       {moves.slice(0, MOVES_SHOWN).map((move) => (
         <div

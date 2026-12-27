@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { flexRender, useTable } from "@tanstack/react-table";
 import { useQueryStates } from "nuqs";
 import { dataTableFeatures } from "@/components/data-table/table-features";
@@ -61,9 +62,12 @@ export function PortfolioTable({
 }: {
   table: ReturnType<typeof usePortfolioTable>;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   return (
     <Table>
-      <TableCaption className="sr-only">Apps in this workspace</TableCaption>
+      <TableCaption className="sr-only">
+        {translate("appsInThisWorkspace")}
+      </TableCaption>
       <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>

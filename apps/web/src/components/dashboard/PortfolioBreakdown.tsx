@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
@@ -66,15 +67,18 @@ const ORDER: Record<DashboardMetric, (days: number) => string> = {
 };
 
 function Heads({ metric, unit }: { metric: DashboardMetric; unit: string }) {
+  const translate = useTranslations("dashboard.portfolio");
   if (metric === "moved") {
     return <span className="col-span-2 text-right">{`Moved ${unit}`}</span>;
   }
   if (metric === "actions") {
-    return <span className="col-span-2 text-right">Open actions</span>;
+    return (
+      <span className="col-span-2 text-right">{translate("openActions")}</span>
+    );
   }
   return (
     <>
-      <span className="text-right">Now</span>
+      <span className="text-right">{translate("now")}</span>
       <span className="text-right">{unit}</span>
     </>
   );
@@ -126,6 +130,7 @@ function Figures({
 }
 
 export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
+  const translate = useTranslations("dashboard.portfolio");
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const { data: insights } = useSuspenseQuery(portfolioInsightsOptions);
   const { days, history } = useRangeHistory();
@@ -169,12 +174,12 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
               })
             }
           >
-            <TabsList aria-label="Break the figure down by">
+            <TabsList aria-label={translate("breakTheFigureDownBy")}>
               <TabsOption value="app">
-                <span>Apps</span>
+                <span>{translate("apps")}</span>
               </TabsOption>
               <TabsOption value="store">
-                <span>Stores</span>
+                <span>{translate("stores")}</span>
               </TabsOption>
             </TabsList>
           </Tabs>

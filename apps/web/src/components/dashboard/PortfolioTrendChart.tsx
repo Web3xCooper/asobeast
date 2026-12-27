@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   Area,
@@ -130,6 +131,7 @@ export function TrendLegend({
   trend: HistoryTrend;
   marked: boolean;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   const items: ChartKeyItem[] =
     trend.checked === 0
       ? []
@@ -155,7 +157,7 @@ export function TrendLegend({
             : []),
           ...(marked ? [LISTING_CHANGE_KEY] : []),
         ];
-  return <ChartKey label="Chart lines" items={items} />;
+  return <ChartKey label={translate("chartLines")} items={items} />;
 }
 
 const NO_NOTES: DayNoter = () => null;

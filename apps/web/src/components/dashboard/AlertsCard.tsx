@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { AlertEventItem } from "@asobeast/shared";
@@ -67,6 +68,7 @@ function AlertLine({
 }
 
 function AlertList({ now }: { now: number }) {
+  const translate = useTranslations("dashboard.portfolio");
   const zone = useViewerZone();
   const read = useQuery(alertRecentOptions(recentAlertsSince(now, zone)));
 
@@ -80,13 +82,13 @@ function AlertList({ now }: { now: number }) {
   if (read.data === undefined) {
     return (
       <div role="status">
-        <span className="sr-only">Loading alerts</span>
+        <span className="sr-only">{translate("loadingAlerts")}</span>
         <FeedRowsSkeleton />
       </div>
     );
   }
   if (read.data.events.length === 0) {
-    return <EmptyState title="No alerts in the last 7 days." />;
+    return <EmptyState title={translate("noAlertsInTheLast7Days")} />;
   }
   return (
     <ul className="flex flex-col">
@@ -100,13 +102,16 @@ function AlertList({ now }: { now: number }) {
 }
 
 export function AlertsCard({ now }: { now: number }) {
+  const translate = useTranslations("dashboard.portfolio");
   return (
     <Card className="h-full">
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h2>Alerts</h2>
+          <h2>{translate("alerts")}</h2>
         </CardTitle>
-        <CardAction className={PANEL_COUNT}>Last 7 days</CardAction>
+        <CardAction className={PANEL_COUNT}>
+          {translate("last7Days")}
+        </CardAction>
       </CardHeader>
       <CardContent className="px-2">
         <AlertList now={now} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type RefObject } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AppFolder } from "@asobeast/shared";
@@ -64,6 +65,7 @@ function FolderRow({
   registerRenameButton: (node: HTMLButtonElement | null) => void;
   registerDeleteButton: (node: HTMLButtonElement | null) => void;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   const claimRenameFocus = useFocusClaim(`folder-rename:${folder.id}`);
 
   if (isEditing) {
@@ -74,7 +76,7 @@ function FolderRow({
             value={editingName}
             maxLength={100}
             onChange={(e) => onEditingNameChange(e.target.value)}
-            aria-label="Folder name"
+            aria-label={translate("folderName")}
             readOnly={isRenaming}
             aria-disabled={isRenaming || undefined}
             autoFocus
@@ -90,7 +92,7 @@ function FolderRow({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Save name"
+            aria-label={translate("saveName")}
             aria-disabled={isRenaming || !editingName.trim() || undefined}
             onClick={onSaveRename}
           >
@@ -100,7 +102,7 @@ function FolderRow({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Cancel editing"
+            aria-label={translate("cancelEditing")}
             onClick={onCancelRename}
           >
             <X className="h-4 w-4" />
@@ -158,6 +160,7 @@ export function ManageFoldersDialog({
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   const queryClient = useQueryClient();
   const foldersRead = useQuery(appFoldersOptions);
   const folders = foldersRead.data ?? [];
@@ -175,10 +178,10 @@ export function ManageFoldersDialog({
     onSuccess: () => {
       invalidateAppFoldersMutation(queryClient);
       setNewFolderName("");
-      toast.success("Folder created");
+      toast.success(translate("folderCreated"));
     },
     onError: (err) => {
-      toast.error(apiErrorMessage(err, "Could not create folder"));
+      toast.error(apiErrorMessage(err, translate("couldNotCreateFolder")));
     },
   });
 
@@ -192,10 +195,10 @@ export function ManageFoldersDialog({
         setEditingId(null);
         setEditingName("");
       }
-      toast.success("Folder renamed");
+      toast.success(translate("folderRenamed"));
     },
     onError: (err) => {
-      toast.error(apiErrorMessage(err, "Could not rename folder"));
+      toast.error(apiErrorMessage(err, translate("couldNotRenameFolder")));
     },
   });
 
@@ -213,10 +216,10 @@ export function ManageFoldersDialog({
       const leaving = deleteButtonsRef.current.get(deletedId) ?? null;
       focusAfterCommit(target, leaving);
       invalidateAppFolderAssignment(queryClient);
-      toast.success("Folder deleted");
+      toast.success(translate("folderDeleted"));
     },
     onError: (err) => {
-      toast.error(apiErrorMessage(err, "Could not delete folder"));
+      toast.error(apiErrorMessage(err, translate("couldNotDeleteFolder")));
     },
   });
 
@@ -278,18 +281,19 @@ export function ManageFoldersDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Manage folders</DialogTitle>
+          <DialogTitle>{translate("manageFolders")}</DialogTitle>
           <DialogDescription>
-            Organize apps into categories. Linked apps across stores share the
-            same folder.
+            {translate(
+              "organizeAppsIntoCategoriesLinkedAppsAcrossStoresShareTheSameFolder",
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleCreate} className="flex items-center gap-2 pt-2">
           <Input
             ref={createInputRef}
-            aria-label="New folder name"
-            placeholder="New folder name"
+            aria-label={translate("newFolderName")}
+            placeholder={translate("newFolderName")}
             value={newFolderName}
             maxLength={100}
             onChange={(e) => setNewFolderName(e.target.value)}
@@ -305,7 +309,7 @@ export function ManageFoldersDialog({
             }
           >
             <Plus />
-            <span>Add</span>
+            <span>{translate("add")}</span>
           </Button>
         </form>
 
@@ -319,11 +323,11 @@ export function ManageFoldersDialog({
             </div>
           ) : foldersRead.isPending ? (
             <p className="py-6 text-center text-dense text-muted-foreground">
-              Loading folders…
+              {translate("loadingFolders")}
             </p>
           ) : folders.length === 0 ? (
             <p className="py-6 text-center text-dense text-muted-foreground">
-              No folders yet. Create your first folder above.
+              {translate("noFoldersYetCreateYourFirstFolderAbove")}
             </p>
           ) : (
             folders.map((folder) => (

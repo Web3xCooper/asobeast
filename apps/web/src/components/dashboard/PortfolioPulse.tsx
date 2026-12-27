@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import type {
@@ -88,6 +89,7 @@ function visibilityNote(apps: PortfolioApp[]): string {
 }
 
 export function PortfolioPulse() {
+  const translate = useTranslations("dashboard.portfolio");
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const { data: insights } = useSuspenseQuery(portfolioInsightsOptions);
   const { data: actions } = useSuspenseQuery(actionSummaryOptions);
@@ -114,7 +116,7 @@ export function PortfolioPulse() {
         {visibility ? (
           <StatTile
             {...tab("visibility")}
-            label="Visibility"
+            label={translate("visibility")}
             value={formatNumber(Math.round(visibility.current))}
             delta={
               <TrendChip label={unit} value={visibilityDelta} form="pill" />
@@ -124,7 +126,7 @@ export function PortfolioPulse() {
         ) : null}
         <StatTile
           {...tab("top10")}
-          label="Keywords in top 10"
+          label={translate("keywordsInTop10")}
           value={formatNumber(top10)}
           delta={<TrendChip label={unit} value={top10Delta} form="pill" />}
           note={`of ${formatNumber(portfolio.totals.trackedKeywords)} tracked`}
@@ -138,7 +140,7 @@ export function PortfolioPulse() {
         />
         <StatTile
           {...tab("actions")}
-          label="Open actions"
+          label={translate("openActions")}
           value={actionsValue(actions)}
           delta={<ActionsDelta summary={actions} />}
           note={actionsNote(actions)}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { PortfolioApp, PortfolioAppInsight } from "@asobeast/shared";
 import { GradedNumber } from "@/components/ui/graded";
@@ -9,14 +10,15 @@ const FACT_LINK =
   "relative z-20 inline-flex min-h-6 items-center underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 function RatingFact({ rating }: { rating: PortfolioAppInsight["rating"] }) {
+  const translate = useTranslations("dashboard.portfolio");
   if (rating.average === null) return null;
   return (
     <span className="inline-flex items-center gap-1">
-      <span aria-hidden>Rating</span>
+      <span aria-hidden>{translate("rating")}</span>
       <GradedNumber
         value={formatRating(rating.average)}
         grade={grade("rating", rating.average)}
-        label="Rating"
+        label={translate("rating")}
       />
       {rating.count === null ? null : (
         <span>({formatCompact(rating.count)})</span>
@@ -26,14 +28,15 @@ function RatingFact({ rating }: { rating: PortfolioAppInsight["rating"] }) {
 }
 
 function AuditFact({ audit }: { audit: PortfolioAppInsight["audit"] }) {
+  const translate = useTranslations("dashboard.portfolio");
   if (audit?.current == null) return null;
   return (
     <span className="inline-flex items-center gap-1">
-      <span aria-hidden>Audit</span>
+      <span aria-hidden>{translate("audit")}</span>
       <GradedNumber
         value={String(audit.current)}
         grade={grade("audit", audit.current)}
-        label="Audit"
+        label={translate("audit")}
       />
     </span>
   );

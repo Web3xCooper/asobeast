@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { AppView } from "@/lib/search-params";
 import { ChartSkeleton } from "@/components/charts/ChartStates";
 import { CHART_HEIGHT } from "@/components/charts/theme";
@@ -166,12 +167,13 @@ function AppCardSkeleton() {
 }
 
 export function AppsDashboardSkeleton({ view = "table" }: { view?: AppView }) {
+  const translate = useTranslations("dashboard.portfolio");
   const tabular = view === "table";
   const frame = tabular ? APPS_PANEL : APPS_SECTION;
   return (
     <div className={frame.section}>
       <div className={frame.header}>
-        <h2 className="text-heading">Apps</h2>
+        <h2 className="text-heading">{translate("apps")}</h2>
         <Skeleton className="h-8 w-44" />
       </div>
       {tabular ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useDeferredValue } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type {
@@ -85,6 +86,7 @@ function emptyFilterTitle(
 }
 
 export function AppsDashboard() {
+  const translate = useTranslations("dashboard.portfolio");
   const { data } = useSuspenseQuery(portfolioOptions);
   const { data: insights } = useSuspenseQuery(portfolioInsightsOptions);
   const foldersRead = useQuery(appFoldersOptions);
@@ -152,7 +154,7 @@ export function AppsDashboard() {
     >
       <div className={frame.header}>
         <h2 id={APPS_HEADING_ID} className="text-heading">
-          Apps
+          {translate("apps")}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <AppsToolbar

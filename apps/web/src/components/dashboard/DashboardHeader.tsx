@@ -13,6 +13,7 @@ export function DashboardHeader({
   lede?: ReactNode;
   children?: ReactNode;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   const t = useTranslations("navigation");
   return (
     <PageHeader
@@ -23,7 +24,7 @@ export function DashboardHeader({
             <DashboardRange />
           </Suspense>
           <ImportAppDialog>
-            <Button>Import app</Button>
+            <Button>{translate("importApp")}</Button>
           </ImportAppDialog>
         </>
       }
