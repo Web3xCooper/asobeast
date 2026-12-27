@@ -1,15 +1,42 @@
+import { useTranslations } from "next-intl";
 import type { ActionEvidence } from "@asobeast/shared";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { UtcDaysNote } from "@/components/layout/UtcDaysNote";
 import { Badge } from "@/components/ui/badge";
 import { GradedNumber } from "@/components/ui/graded";
 import { grade } from "@/lib/grade";
-import { ACTION_EVIDENCE_UNAVAILABLE } from "./action-copy";
 import {
   evidenceSections,
   type EvidenceFact,
   type EvidenceList,
 } from "./evidence-sections";
+
+const evidenceLabels = [
+  ["Opportunity", "opportunity"],
+  ["Volume", "volume"],
+  ["Difficulty", "difficulty"],
+  ["Best position", "bestPosition"],
+  ["Market", "market"],
+  ["Competitor", "competitor"],
+  ["Ranked days", "rankedDays"],
+  ["Checked days", "checkedDays"],
+  ["Indexed fields", "indexedFields"],
+  ["Uncovered in", "uncoveredIn"],
+  ["Changed fields", "changedFields"],
+  ["Keywords that fell", "keywordsThatFell"],
+  ["Checks to fix", "checksToFix"],
+  ["New in the top 10", "newInTopTen"],
+  ["Also fell in", "alsoFellIn"],
+  ["Problems to fix", "problemsToFix"],
+  ["Strong fields", "strongFields"],
+  ["Covered only by", "coveredOnlyBy"],
+  ["Rules held back", "rulesHeldBack"],
+  ["Keywords they passed you on", "overtakenKeywords"],
+] as const;
+
+const evidenceLabelKeys = new Map<string, (typeof evidenceLabels)[number][1]>(
+  evidenceLabels,
+);
 
 function FactValue({ fact }: { fact: EvidenceFact }) {
   const { value } = fact;
@@ -55,15 +82,18 @@ export function ActionEvidencePanel({
   evidence: ActionEvidence | null;
   seenAt?: string;
 }) {
+  const t = useTranslations("actions.evidenceLabels");
   if (!evidence) {
     return (
-      <p className="text-dense text-muted-foreground">
-        {ACTION_EVIDENCE_UNAVAILABLE}
-      </p>
+      <p className="text-dense text-muted-foreground">{t("unavailable")}</p>
     );
   }
 
   const { facts, lists, summary, utcDays } = evidenceSections(evidence, seenAt);
+  const localizeLabel = (label: string) => {
+    const key = evidenceLabelKeys.get(label);
+    return key ? t(key) : label;
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -73,15 +103,22 @@ export function ActionEvidencePanel({
             key={fact.label}
             className="flex flex-col gap-0.5 border-b border-dashed border-border/60 pb-1"
           >
-            <dt className="text-caption text-muted-foreground">{fact.label}</dt>
+            <dt className="text-caption text-muted-foreground">
+              {localizeLabel(fact.label)}
+            </dt>
             <dd className="numeric font-medium">
-              <FactValue fact={fact} />
+              <FactValue fact={{ ...fact, label: localizeLabel(fact.label) }} />
             </dd>
           </div>
         ))}
       </dl>
       {utcDays ? <UtcDaysNote /> : null}
-      <EvidenceLists lists={lists} />
+      <EvidenceLists
+        lists={lists.map((list) => ({
+          ...list,
+          label: localizeLabel(list.label),
+        }))}
+      />
       <p className="text-body">{summary}</p>
     </div>
   );

@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import actions from "../../../messages/en/actions.json";
 import type { ActionEvidence } from "@asobeast/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -14,9 +16,11 @@ function evidenceOf(id: string): ActionEvidence {
 
 const panel = (evidence: ActionEvidence, seenAt?: string) =>
   renderToStaticMarkup(
-    <ViewerZoneProvider clock="12h" zone="Pacific/Kiritimati">
-      <ActionEvidencePanel evidence={evidence} seenAt={seenAt} />
-    </ViewerZoneProvider>,
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ actions }}>
+      <ViewerZoneProvider clock="12h" zone="Pacific/Kiritimati">
+        <ActionEvidencePanel evidence={evidence} seenAt={seenAt} />
+      </ViewerZoneProvider>
+    </NextIntlClientProvider>,
   );
 
 describe("ActionEvidencePanel", () => {

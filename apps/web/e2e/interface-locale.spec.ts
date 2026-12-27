@@ -96,12 +96,26 @@ test("renders Chinese competitor, ranking and action controls", async ({
   ).toBeVisible();
   await expect(page.getByRole("switch", { name: "仅显示差距" })).toBeVisible();
 
+  await expect(page.getByText("尚未追踪的应用", { exact: true })).toBeVisible();
+  const result = page.getByRole("combobox", { name: "按结果筛选" });
+  await expect(result).toHaveText("所有结果");
+  await result.click();
+  await page.getByRole("option", { name: "领先" }).click();
+  await expect(result).toHaveText("领先");
+
   await page.goto("/apps/app-1/rankings?view=compare");
   await expect(
     page.getByRole("button", { name: "对比如何读取每日数据" }),
   ).toBeVisible();
 
-  await page.goto("/actions");
+  await expect(page.getByText("未进入排名", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^对比 .+ 与 .+$/)).toBeVisible();
+
+  await page.goto("/actions?action=act-uncovered");
+  const evidence = page.getByRole("dialog");
+  await expect(evidence.getByText("机会分数", { exact: true })).toBeVisible();
+  await expect(evidence.getByText("66.5", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
   const tabs = page.getByRole("tablist", { name: "行动状态" });
   await expect(tabs.getByRole("tab", { name: /^待办/ })).toHaveAttribute(
     "aria-selected",

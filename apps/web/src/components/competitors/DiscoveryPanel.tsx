@@ -108,8 +108,8 @@ function DiscoveryTable({
     return (
       <EmptyState
         className={SECTION_EMPTY}
-        title={`Nothing discovered in the last ${days} days`}
-        body="As daily checks accumulate, apps that keep appearing in your keyword results but you do not track surface here. Widen the window to look further back."
+        title={translate("discoverEmpty", { days: String(days) })}
+        body={translate("discoverEmptyBody")}
       />
     );
   }
@@ -130,7 +130,10 @@ function DiscoveryTable({
       <div className={cn(SECTION_SHEET, PHONE_HIDES_IDLE_SORT)}>
         <Table>
           <TableCaption className="sr-only">
-            {`Untracked ${storeName} apps appearing in your keyword search results over the last ${days} days.`}
+            {translate("discoverDescription", {
+              store: storeName,
+              days: String(days),
+            })}
           </TableCaption>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -175,7 +178,12 @@ function DiscoveryTable({
         </Table>
         <p className={SECTION_FOOTER}>
           <span>
-            <span>{storeName}</span> <span>{`results over ${days} days`}</span>
+            <span>
+              {translate("discoverResults", {
+                store: storeName,
+                days: String(days),
+              })}
+            </span>
           </span>
         </p>
       </div>
@@ -184,6 +192,7 @@ function DiscoveryTable({
 }
 
 export function DiscoveryPanel({ id }: { id: string }) {
+  const translate = useTranslations("storeAnalysis.competitors");
   const [days, setDays] = useQueryState("days", discoveryDaysParser);
   const { data: detail } = useSuspenseQuery(appDetailOptions(id));
   const storeName = storeLabel(detail.store);
@@ -191,14 +200,14 @@ export function DiscoveryPanel({ id }: { id: string }) {
   return (
     <CollapsibleCard
       section={COMPETITOR_SECTION.discovery}
-      title="Apps you don’t track yet"
+      title={translate("discoverTitle")}
       actions={
         <>
           <Tabs
             value={String(days)}
             onValueChange={(next) => void setDays(Number(next) as typeof days)}
           >
-            <TabsList aria-label="Discovery window">
+            <TabsList aria-label={translate("discoverWindow")}>
               {DISCOVERY_WINDOWS.map((window) => (
                 <TabsOption key={window} value={String(window)}>
                   {window}d

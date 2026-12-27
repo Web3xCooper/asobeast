@@ -10,11 +10,13 @@ import {
 
 export function SelectFilter<T extends string>({
   title,
+  accessibilityLabel,
   value,
   options,
   onChange,
 }: {
   title: string;
+  accessibilityLabel?: string;
   value: T;
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (next: T) => void;
@@ -27,7 +29,10 @@ export function SelectFilter<T extends string>({
         if (option) onChange(option.value);
       }}
     >
-      <SelectTrigger size="sm" aria-label={`Filter by ${title.toLowerCase()}`}>
+      <SelectTrigger
+        size="sm"
+        aria-label={accessibilityLabel ?? `Filter by ${title.toLowerCase()}`}
+      >
         <SelectValue>
           {options.find((option) => option.value === value)?.label}
         </SelectValue>

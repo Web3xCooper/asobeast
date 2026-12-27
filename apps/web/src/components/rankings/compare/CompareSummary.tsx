@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type {
   RankingsComparison,
   RankingsComparisonSide,
@@ -13,7 +13,6 @@ import {
   formatDayMonth,
   formatMeasureFixed,
   formatNumber,
-  pluralize,
 } from "@/lib/format";
 import { grade } from "@/lib/grade";
 import { compareFigures, type CompareFigure } from "./compare-figures";
@@ -33,37 +32,43 @@ const NO_VALUE_REASON: Record<CompareFigure["key"], string> = {
 const figureText = (value: number, digits: number): string =>
   digits === 0 ? formatNumber(value) : formatMeasureFixed(value);
 
-function substitution(side: RankingsComparisonSide): string | null {
-  return side.day === null || side.day === side.requested
-    ? null
-    : `${formatDay(side.requested)} had no check, so ${formatDay(side.day)} is shown`;
-}
-
-function nearbyReads(
-  side: RankingsComparisonSide,
-  readDay: string,
-): string | null {
-  return side.day === null || !side.nearbyChecks
-    ? null
-    : `${pluralize(side.nearbyChecks, "keyword")} had no check on ${formatDay(side.day)}, so ${readDay} is shown`;
-}
-
 function DayLine({ comparison }: { comparison: RankingsComparison }) {
   const t = useTranslations("storeAnalysis.rankings");
+  const locale = useLocale();
   const { from, to } = comparison;
-  const notes = [
-    substitution(from),
-    nearbyReads(from, "the day after or before"),
-    substitution(to),
-    nearbyReads(to, "the day before"),
-  ].filter((note): note is string => note !== null);
+  const notes = [from, to].flatMap((side, index) => {
+    if (side.day === null) return [];
+    const day = formatDay(side.day, locale);
+    return [
+      ...(side.day !== side.requested
+        ? [
+            t("compareSubstitution", {
+              requested: formatDay(side.requested, locale),
+              day,
+            }),
+          ]
+        : []),
+      ...(side.nearbyChecks
+        ? [
+            t(index === 0 ? "compareNearbyFrom" : "compareNearbyTo", {
+              day,
+              count: side.nearbyChecks,
+              value: formatNumber(side.nearbyChecks, locale),
+            }),
+          ]
+        : []),
+    ];
+  });
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
         <p className="text-body font-medium">
           {from.day === null
-            ? `Comparing with ${formatDay(to.day)}`
-            : `Comparing ${formatDay(from.day)} with ${formatDay(to.day)}`}
+            ? t("compareOnlyTo", { to: formatDay(to.day, locale) })
+            : t("compareFromTo", {
+                from: formatDay(from.day, locale),
+                to: formatDay(to.day, locale),
+              })}
         </p>
         <InfoTip
           label={t("compareDayHelp")}
@@ -71,9 +76,7 @@ function DayLine({ comparison }: { comparison: RankingsComparison }) {
           summary={t("compareDaySummary")}
         >
           <p className="text-body text-muted-foreground">
-            A keyword tracked after the earlier day counts as new. A keyword
-            without a check near a day counts as unchecked on that side and
-            stays out of its bands and figures.
+            {t("compareDayDetails")}
           </p>
           <a
             href={COMPARE_GUIDE}
@@ -81,7 +84,7 @@ function DayLine({ comparison }: { comparison: RankingsComparison }) {
             rel="noreferrer"
             className="font-medium text-foreground link-underline"
           >
-            Read how two dates are compared
+            {t("compareGuide")}
           </a>
         </InfoTip>
       </div>
@@ -94,16 +97,6 @@ function DayLine({ comparison }: { comparison: RankingsComparison }) {
   );
 }
 
-function sideCounts(side: RankingsComparisonSide, newKeywords: number): string {
-  return [
-    pluralize(side.keywords, "keyword"),
-    ...(side.unchecked > 0
-      ? [`${formatNumber(side.unchecked)} unchecked`]
-      : []),
-    ...(newKeywords > 0 ? [`${formatNumber(newKeywords)} new`] : []),
-  ].join(" · ");
-}
-
 function SideBar({
   side,
   newKeywords,
@@ -111,20 +104,40 @@ function SideBar({
   side: RankingsComparisonSide;
   newKeywords: number;
 }) {
+  const t = useTranslations("storeAnalysis.rankings");
+  const locale = useLocale();
+  const counts = [
+    t("compareKeywordCount", {
+      count: side.keywords,
+      value: formatNumber(side.keywords, locale),
+    }),
+    ...(side.unchecked > 0
+      ? [
+          t("compareUncheckedCount", {
+            value: formatNumber(side.unchecked, locale),
+          }),
+        ]
+      : []),
+    ...(newKeywords > 0
+      ? [t("compareNewCount", { value: formatNumber(newKeywords, locale) })]
+      : []),
+  ];
   return (
     <>
       <span className="text-label text-muted-foreground">
-        {formatDayMonth(side.day ?? side.requested)}
+        {formatDayMonth(side.day ?? side.requested, locale)}
       </span>
       {side.day === null ? (
         <span className="text-caption text-faint-foreground">
-          {`No check on or before ${formatDay(side.requested)}`}
+          {t("compareNoCheckBefore", {
+            day: formatDay(side.requested, locale),
+          })}
         </span>
       ) : (
         <div className="flex min-w-0 flex-col">
           <RankBandBar distribution={side.distribution} />
           <span className="numeric text-caption text-faint-foreground">
-            {sideCounts(side, newKeywords)}
+            {counts.join(" · ")}
           </span>
         </div>
       )}
@@ -142,7 +155,9 @@ function BandKey() {
       {KEY_BANDS.map((band) => (
         <li key={band.key} className="flex items-center gap-1.5">
           <span aria-hidden className={`size-2 rounded-[2px] ${band.fill}`} />
-          <span>{band.label}</span>
+          <span>
+            {band.key === "unranked" ? t("compareUnranked") : band.label}
+          </span>
         </li>
       ))}
     </ul>

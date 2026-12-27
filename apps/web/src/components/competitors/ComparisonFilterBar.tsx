@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import type { inferParserType, SetValues } from "nuqs";
 import { ColumnMenu } from "@/components/data-table/ColumnMenu";
@@ -9,23 +9,18 @@ import { RowCount } from "@/components/data-table/RowCount";
 import { SearchInput } from "@/components/data-table/SearchInput";
 import { SelectFilter } from "@/components/data-table/SelectFilter";
 import { ExportCsvButton } from "@/components/ExportCsvButton";
-import { formatCountry } from "@/lib/format";
+import { formatCountryForLocale } from "@/lib/format";
 import { VERSUS_FILTERS, type matrixFilterParsers } from "@/lib/search-params";
-import { ALL_MARKETS, marketOptions } from "./comparison-markets";
+import { ALL_MARKETS } from "./comparison-markets";
 
 type MatrixFilters = inferParserType<typeof matrixFilterParsers>;
 
-const RESULT_LABELS: Record<MatrixFilters["vs"], string> = {
-  all: "All results",
-  winning: "Winning",
-  losing: "Losing",
-  tied: "Tied",
-};
-
-const RESULT_OPTIONS = VERSUS_FILTERS.map((value) => ({
-  value,
-  label: RESULT_LABELS[value],
-}));
+const resultKeys = {
+  all: "resultAll",
+  winning: "resultWinning",
+  losing: "resultLosing",
+  tied: "resultTied",
+} as const;
 
 export function ComparisonFilterBar({
   filters,
@@ -45,26 +40,31 @@ export function ComparisonFilterBar({
   onExport: () => void;
 }) {
   const translate = useTranslations("storeAnalysis.competitors");
+  const locale = useLocale();
   const multiMarket = markets.length > 1;
   const chips = [
     filters.q
       ? {
           key: "q",
-          label: `Search: ${filters.q}`,
+          label: translate("searchChip", { query: filters.q }),
           onRemove: () => void setFilters({ q: null }),
         }
       : null,
     filters.vs !== "all"
       ? {
           key: "vs",
-          label: `Result: ${RESULT_LABELS[filters.vs]}`,
+          label: translate("resultChip", {
+            result: translate(resultKeys[filters.vs]),
+          }),
           onRemove: () => void setFilters({ vs: null }),
         }
       : null,
     multiMarket && filters.country
       ? {
           key: "country",
-          label: `Market: ${formatCountry(filters.country)}`,
+          label: translate("marketChip", {
+            market: formatCountryForLocale(filters.country, locale),
+          }),
           onRemove: () => void setFilters({ country: null }),
         }
       : null,
@@ -79,16 +79,27 @@ export function ComparisonFilterBar({
           onSearch={(q, options) => void setFilters({ q }, options)}
         />
         <SelectFilter
-          title="Result"
+          title={translate("resultFilter")}
+          accessibilityLabel={translate("resultFilterName")}
           value={filters.vs}
-          options={RESULT_OPTIONS}
+          options={VERSUS_FILTERS.map((value) => ({
+            value,
+            label: translate(resultKeys[value]),
+          }))}
           onChange={(vs) => void setFilters({ vs })}
         />
         {multiMarket ? (
           <SelectFilter
-            title="Market"
+            title={translate("marketFilter")}
+            accessibilityLabel={translate("marketFilterName")}
             value={filters.country || ALL_MARKETS}
-            options={marketOptions(markets)}
+            options={[
+              { value: ALL_MARKETS, label: translate("marketAll") },
+              ...markets.map((value) => ({
+                value,
+                label: formatCountryForLocale(value, locale),
+              })),
+            ]}
             onChange={(country) =>
               void setFilters({
                 country: country === ALL_MARKETS ? null : country,
@@ -100,7 +111,7 @@ export function ComparisonFilterBar({
         <div className="ml-auto flex items-center gap-2">
           <ColumnMenu columns={columns} />
           <ExportCsvButton
-            subject="the comparison"
+            subject={translate("matrixExportSubject")}
             disabled={shown === 0}
             onClick={onExport}
           />
