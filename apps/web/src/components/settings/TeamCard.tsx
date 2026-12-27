@@ -1,26 +1,13 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import type { FormEvent, MouseEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Trash2, UserPlus } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type { WorkspaceInviteCreated, WorkspaceTeam } from "@asobeast/shared";
+import type { WorkspaceTeam } from "@asobeast/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -35,30 +22,36 @@ import {
   InlineQueryError,
   failedRead,
 } from "@/components/layout/InlineQueryError";
-import {
-  inviteMember,
-  removeMember,
-  revokeInvite,
-  apiErrorMessage,
-} from "@/lib/api";
+import { removeMember, revokeInvite, apiErrorMessage } from "@/lib/api";
 import {
   cardAction,
   siblingControl,
   useFocusAfterCommit,
 } from "@/lib/focus-handoff";
 import { LocalTime } from "@/components/layout/LocalTime";
-import { pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import {
   invalidateWorkspaceTeamMutation,
   workspaceTeamOptions,
 } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
-import { inviteOutcome } from "./invite-outcome";
+import { InviteMemberDialog } from "./InviteMemberDialog";
 import { PanelSubhead } from "./PanelSubhead";
 import { PanelBody, SettingsPanel } from "./SettingsPanel";
 import { PanelSkeleton } from "./skeletons";
 
 const DATE_COLUMN = "hidden sm:table-cell";
+
+type TeamRole = WorkspaceTeam["members"][number]["role"];
+
+function RoleName({ role }: { role: TeamRole }) {
+  const translate = useTranslations("workspace.settings");
+  return (
+    <span>
+      {role === "owner" ? translate("roleOwner") : translate("roleMember")}
+    </span>
+  );
+}
 
 function TeamColumns({ isOwner }: { isOwner: boolean }) {
   return (
@@ -71,101 +64,14 @@ function TeamColumns({ isOwner }: { isOwner: boolean }) {
   );
 }
 
-function InviteDialog() {
+function ExpiresAt({ value }: { value: string }) {
   const translate = useTranslations("workspace.settings");
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [created, setCreated] = useState<WorkspaceInviteCreated | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const mutation = useMutation({
-    mutationFn: () => inviteMember(email.trim()),
-    onSuccess: (invite) => {
-      setCreated(invite);
-      setEmail("");
-      invalidateWorkspaceTeamMutation(queryClient);
-    },
-    onError: (err) => setError(apiErrorMessage(err, translate("inviteFailed"))),
-  });
-  const inviteOnce = useSingleFlight(mutation);
-
-  const outcome = created ? inviteOutcome(created) : null;
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    inviteOnce();
-  }
-
-  function change(next: boolean) {
-    setOpen(next);
-    if (!next) {
-      setCreated(null);
-      setError(null);
-    }
-  }
-
   return (
-    <Dialog open={open} onOpenChange={change}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
-          <UserPlus />
-          {translate("inviteMember")}
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{translate("inviteAMember")}</DialogTitle>
-          <DialogDescription>
-            They join this workspace and see everything in it except billing.
-          </DialogDescription>
-        </DialogHeader>
-        {outcome ? (
-          <DialogBody className="gap-2">
-            <p className="text-body">{outcome.message}</p>
-            {outcome.link ? (
-              <code className="rounded-md bg-muted px-2 py-1.5 text-caption break-all">
-                {outcome.link}
-              </code>
-            ) : null}
-          </DialogBody>
-        ) : (
-          <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
-            <DialogBody>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="invite-email">Email</Label>
-                <Input
-                  id="invite-email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  spellCheck={false}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  aria-invalid={error !== null}
-                  required
-                />
-              </div>
-              {error ? (
-                <p className="text-body text-destructive">{error}</p>
-              ) : null}
-            </DialogBody>
-            <DialogFooter>
-              <Button
-                type="submit"
-                aria-disabled={mutation.isPending || undefined}
-              >
-                {mutation.isPending ? (
-                  <Loader2 className="animate-spin" />
-                ) : null}
-                Send invitation
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
+    <span>
+      {translate.rich("expires", {
+        when: () => <LocalTime value={value} form="date" />,
+      })}
+    </span>
   );
 }
 
@@ -186,21 +92,23 @@ function Invitations({
       <PanelSubhead
         title={translate("invitations")}
         count={invites.length}
-        note="Waiting to be accepted"
+        note={translate("waitingToBeAccepted")}
       />
       <Table className="table-fixed">
         <TableCaption className="sr-only">
-          Invitations waiting to be accepted
+          {translate("invitationsTableCaption")}
         </TableCaption>
         <TeamColumns isOwner={isOwner} />
         <TableHeader className="sr-only">
           <TableRow>
-            <TableHead>Email</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead className={DATE_COLUMN}>Expires</TableHead>
+            <TableHead>{translate("email")}</TableHead>
+            <TableHead>{translate("role")}</TableHead>
+            <TableHead className={DATE_COLUMN}>
+              {translate("expiresColumn")}
+            </TableHead>
             {isOwner ? (
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{translate("actions")}</span>
               </TableHead>
             ) : null}
           </TableRow>
@@ -211,23 +119,23 @@ function Invitations({
               <TableCell className="whitespace-normal">
                 <span className="wrap-anywhere">{invite.email}</span>
                 <span className="block text-caption text-faint-foreground sm:hidden">
-                  <span>Expires </span>
-                  <LocalTime value={invite.expiresAt} form="date" />
+                  <ExpiresAt value={invite.expiresAt} />
                 </span>
               </TableCell>
               <TableCell className="text-muted-foreground capitalize">
-                <span>{invite.role}</span>
+                <RoleName role={invite.role} />
               </TableCell>
               <TableCell className={`${DATE_COLUMN} text-muted-foreground`}>
-                <span>Expires </span>
-                <LocalTime value={invite.expiresAt} form="date" />
+                <ExpiresAt value={invite.expiresAt} />
               </TableCell>
               {isOwner ? (
                 <TableCell>
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={`Revoke the invitation for ${invite.email}`}
+                    aria-label={translate("revokeInvitationFor", {
+                      email: invite.email,
+                    })}
                     aria-disabled={busy || undefined}
                     onClick={(event) => onRevoke(event, invite.id)}
                   >
@@ -241,6 +149,32 @@ function Invitations({
       </Table>
     </>
   );
+}
+
+function TeamSummary({
+  members,
+  invites,
+}: {
+  members: number;
+  invites: number;
+}) {
+  const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
+  const counts = [
+    translate("memberCount", {
+      count: members,
+      value: formatNumber(members, locale),
+    }),
+    ...(invites > 0
+      ? [
+          translate("invitationCount", {
+            count: invites,
+            value: formatNumber(invites, locale),
+          }),
+        ]
+      : []),
+  ];
+  return <p className="numeric">{counts.join(" · ")}</p>;
 }
 
 export function TeamCard() {
@@ -290,12 +224,12 @@ export function TeamCard() {
       return (
         <SettingsPanel
           as="h2"
-          title="Team"
-          action={isOwner ? <InviteDialog /> : null}
+          title={translate("teamTitle")}
+          action={isOwner ? <InviteMemberDialog /> : null}
         >
           <PanelBody>
             <InlineQueryError
-              message="Team members could not be loaded."
+              message={translate("teamLoadFailed")}
               read={read}
             />
           </PanelBody>
@@ -310,17 +244,13 @@ export function TeamCard() {
   return (
     <SettingsPanel
       as="h2"
-      title="Team"
-      action={isOwner ? <InviteDialog /> : null}
+      title={translate("teamTitle")}
+      action={isOwner ? <InviteMemberDialog /> : null}
       footer={
-        <p className="numeric">
-          {[
-            pluralize(team.members.length, "member"),
-            ...(team.invites.length > 0
-              ? [pluralize(team.invites.length, "invitation")]
-              : []),
-          ].join(" · ")}
-        </p>
+        <TeamSummary
+          members={team.members.length}
+          invites={team.invites.length}
+        />
       }
     >
       <Table className="table-fixed">
@@ -330,12 +260,12 @@ export function TeamCard() {
         <TeamColumns isOwner={isOwner} />
         <TableHeader>
           <TableRow>
-            <TableHead>Email</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead className={DATE_COLUMN}>Joined</TableHead>
+            <TableHead>{translate("email")}</TableHead>
+            <TableHead>{translate("role")}</TableHead>
+            <TableHead className={DATE_COLUMN}>{translate("joined")}</TableHead>
             {isOwner ? (
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{translate("actions")}</span>
               </TableHead>
             ) : null}
           </TableRow>
@@ -347,12 +277,12 @@ export function TeamCard() {
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 wrap-anywhere">{member.email}</span>
                   {member.email === user?.email ? (
-                    <Badge variant="brand">You</Badge>
+                    <Badge variant="brand">{translate("you")}</Badge>
                   ) : null}
                 </span>
               </TableCell>
               <TableCell className="capitalize">
-                <span>{member.role}</span>
+                <RoleName role={member.role} />
               </TableCell>
               <TableCell className={DATE_COLUMN}>
                 <LocalTime value={member.createdAt} form="date" />
@@ -363,7 +293,9 @@ export function TeamCard() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label={`Remove ${member.email}`}
+                      aria-label={translate("removeMemberFor", {
+                        email: member.email,
+                      })}
                       aria-disabled={busy || undefined}
                       onClick={(event) =>
                         removeRow(event, () => removeOnce(member.id))

@@ -5,18 +5,27 @@ export interface InviteOutcome {
   link: string | null;
 }
 
-export function inviteOutcome(invite: WorkspaceInviteCreated): InviteOutcome {
+export interface InviteOutcomeCopy {
+  sent: (email: string) => string;
+  link: (email: string) => string;
+  failed: (email: string) => string;
+}
+
+export function inviteOutcome(
+  invite: WorkspaceInviteCreated,
+  copy: InviteOutcomeCopy,
+): InviteOutcome {
   if (invite.delivered) {
-    return { message: `Invitation sent to ${invite.email}.`, link: null };
+    return { message: copy.sent(invite.email), link: null };
   }
   if (invite.acceptPath !== INVITE_PATH) {
     return {
-      message: `The invitation could not be emailed, so send ${invite.email} this link yourself.`,
+      message: copy.link(invite.email),
       link: invite.acceptPath,
     };
   }
   return {
-    message: `The invitation to ${invite.email} could not be emailed. Check the email settings, then invite them again.`,
+    message: copy.failed(invite.email),
     link: null,
   };
 }

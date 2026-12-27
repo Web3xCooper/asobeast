@@ -1,5 +1,7 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { TIME_ZONES } from "@asobeast/shared";
+import workspace from "../../../messages/en/workspace.json";
 import {
   clockFromSelectValue,
   clockOptions,
@@ -10,13 +12,25 @@ import {
 
 const JULY = new Date("2026-07-15T12:00:00.000Z");
 
+const translate = createTranslator({
+  locale: "en",
+  messages: { workspace },
+  namespace: "workspace.settings",
+});
+
+const CLOCK_WORDS = {
+  automatic: (clock: string) => translate("automaticClock", { clock }),
+  twelveHour: translate("clock12"),
+  twentyFourHour: translate("clock24"),
+};
+
 describe("zoneOptions", () => {
   it("starts with Automatic naming the browser's zone, then UTC, then the table", () => {
     const options = zoneOptions(null, "Europe/Warsaw", JULY);
 
     expect(options[0]).toEqual({
       value: null,
-      name: "Automatic",
+      name: "automatic",
       offset: "UTC+2",
       keywords: ["Europe/Warsaw", "europe warsaw"],
     });
@@ -97,15 +111,17 @@ describe("zoneOptions", () => {
 
 describe("clockOptions", () => {
   it("names the browser's clock in Automatic", () => {
-    expect(clockOptions("24h")[0]).toEqual({
+    expect(clockOptions("24h", CLOCK_WORDS)[0]).toEqual({
       value: null,
       label: "Automatic (24 hour)",
     });
-    expect(clockOptions("12h")[0].label).toBe("Automatic (12 hour)");
+    expect(clockOptions("12h", CLOCK_WORDS)[0].label).toBe(
+      "Automatic (12 hour)",
+    );
   });
 
   it("offers both clocks after Automatic", () => {
-    expect(clockOptions("12h").slice(1)).toEqual([
+    expect(clockOptions("12h", CLOCK_WORDS).slice(1)).toEqual([
       { value: "12h", label: "12 hour" },
       { value: "24h", label: "24 hour" },
     ]);
@@ -154,7 +170,7 @@ describe("zoneFilter", () => {
   });
 
   it("finds Automatic by the browser's zone", () => {
-    expect(match("Automatic", "warsaw")).toBe(1);
+    expect(match("automatic", "warsaw")).toBe(1);
   });
 
   it("leaves out a zone whose letters only appear scattered", () => {

@@ -19,7 +19,7 @@ export interface ClockOption {
   label: string;
 }
 
-export const AUTOMATIC = "Automatic";
+export const AUTOMATIC = "automatic";
 
 const UTC = "UTC";
 
@@ -75,10 +75,11 @@ export function zoneFilter(
     : 0;
 }
 
-const CLOCK_WORDS: Record<ClockFormat, string> = {
-  "12h": "12 hour",
-  "24h": "24 hour",
-};
+export interface ClockWords {
+  automatic: (clock: string) => string;
+  twelveHour: string;
+  twentyFourHour: string;
+}
 
 const AUTOMATIC_CLOCK = "automatic";
 
@@ -90,10 +91,15 @@ export function clockFromSelectValue(value: string): ClockFormat | null {
   return isClockFormat(value) ? value : null;
 }
 
-export function clockOptions(browser: ClockFormat): ClockOption[] {
+export function clockOptions(
+  browser: ClockFormat,
+  words: ClockWords,
+): ClockOption[] {
+  const browserWord =
+    browser === TWELVE_HOUR ? words.twelveHour : words.twentyFourHour;
   return [
-    { value: null, label: `${AUTOMATIC} (${CLOCK_WORDS[browser]})` },
-    { value: TWELVE_HOUR, label: CLOCK_WORDS[TWELVE_HOUR] },
-    { value: TWENTY_FOUR_HOUR, label: CLOCK_WORDS[TWENTY_FOUR_HOUR] },
+    { value: null, label: words.automatic(browserWord) },
+    { value: TWELVE_HOUR, label: words.twelveHour },
+    { value: TWENTY_FOUR_HOUR, label: words.twentyFourHour },
   ];
 }

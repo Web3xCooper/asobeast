@@ -20,11 +20,6 @@ import {
 import { formatZoneOffset } from "@/lib/format";
 import { AUTOMATIC, zoneFilter, zoneOptions } from "./time-options";
 
-function automaticLabel(browser: string | null, now: Date): string {
-  if (browser === null) return AUTOMATIC;
-  return `${AUTOMATIC} (${browser}, ${formatZoneOffset(browser, now)})`;
-}
-
 export function ZonePicker({
   id,
   labelId,
@@ -49,7 +44,15 @@ export function ZonePicker({
     [open, value, browser, now],
   );
   const valueId = `${id}-value`;
-  const shown = value ?? automaticLabel(browser, now);
+  const automatic = translate("automatic");
+  const shown =
+    value ??
+    (browser === null
+      ? automatic
+      : translate("automaticZone", {
+          zone: browser,
+          offset: formatZoneOffset(browser, now),
+        }));
 
   const choose = (next: string | null) => {
     setOpen(false);
@@ -80,22 +83,26 @@ export function ZonePicker({
         className="w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] min-w-72 p-0"
       >
         <Command filter={zoneFilter}>
-          <CommandInput placeholder="Search time zones" />
+          <CommandInput placeholder={translate("searchTimeZones")} />
           <CommandList>
             <CommandEmpty>{translate("noTimeZoneMatches")}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
                   key={option.value ?? AUTOMATIC}
-                  value={option.name}
+                  value={option.value === null ? automatic : option.name}
                   keywords={option.keywords}
                   data-checked={option.value === value}
                   onSelect={() => choose(option.value)}
                 >
                   <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
-                    <span className="truncate">{option.name}</span>
+                    <span className="truncate">
+                      {option.value === null ? automatic : option.name}
+                    </span>
                     {option.value === value ? (
-                      <span className="sr-only">Current</span>
+                      <span className="sr-only">
+                        {translate("currentZone")}
+                      </span>
                     ) : null}
                     <span className="shrink-0 text-faint-foreground">
                       {option.offset}

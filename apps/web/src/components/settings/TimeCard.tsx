@@ -33,7 +33,6 @@ import { ZonePicker } from "./ZonePicker";
 
 const ZONE_ID = "time-zone";
 const CLOCK_ID = "time-clock";
-const SAVE_FAILED = "Could not save the time settings.";
 
 function TimeRow({
   label,
@@ -57,11 +56,16 @@ function TimeRow({
 }
 
 function TimePreview({ now }: { now: Date }) {
+  const translate = useTranslations("workspace.settings");
   const hydrated = useHydrated();
   return (
     <p className="text-body text-muted-foreground">
-      <span>Times read like this: </span>
-      {hydrated ? <LocalTime value={now.toISOString()} /> : null}
+      <span>
+        {translate.rich("timePreview", {
+          when: () =>
+            hydrated ? <LocalTime value={now.toISOString()} /> : null,
+        })}
+      </span>
     </p>
   );
 }
@@ -80,19 +84,20 @@ export function TimeCard() {
     mutationFn: updateTimePreference,
     onSuccess: async (user) => {
       await seedAuthUser(queryClient, user);
-      toast.success("Saved");
+      toast.success(translate("timeSaved"));
     },
-    onError: (error) => toast.error(apiErrorMessage(error, SAVE_FAILED)),
+    onError: (error) =>
+      toast.error(apiErrorMessage(error, translate("timeSaveFailed"))),
   });
   const saveOnce = useSingleFlight(save);
   const pending = save.isPending;
 
   if (!account.data && account.isError) {
     return (
-      <SettingsPanel title="Time zone and clock">
+      <SettingsPanel title={translate("timeTitle")}>
         <PanelBody>
           <InlineQueryError
-            message="The time settings could not be loaded."
+            message={translate("timeLoadFailed")}
             read={account}
           />
         </PanelBody>
@@ -101,16 +106,21 @@ export function TimeCard() {
   }
 
   const clock = clockSelectValue(stored.clockFormat);
+  const clockWords = {
+    automatic: (clock: string) => translate("automaticClock", { clock }),
+    twelveHour: translate("clock12"),
+    twentyFourHour: translate("clock24"),
+  };
   const chooseClock = (next: string) => {
     if (pending || next === clock) return;
     saveOnce({ clockFormat: clockFromSelectValue(next) });
   };
 
   return (
-    <SettingsPanel title="Time zone and clock">
+    <SettingsPanel title={translate("timeTitle")}>
       <PanelBody className="gap-4">
         <TimeRow
-          label="Time zone"
+          label={translate("timeZone")}
           labelId={`${ZONE_ID}-label`}
           htmlFor={ZONE_ID}
         >
@@ -143,7 +153,7 @@ export function TimeCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {clockOptions(browserClock).map((option) => (
+              {clockOptions(browserClock, clockWords).map((option) => (
                 <SelectItem
                   key={clockSelectValue(option.value)}
                   value={clockSelectValue(option.value)}
