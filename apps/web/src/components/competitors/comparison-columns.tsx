@@ -111,7 +111,7 @@ export function PositionCell({
     <GradedNumber
       value={formatRankPosition(value)}
       grade={graded}
-      label="Position"
+      label={translate("matrixPosition")}
       marker={false}
       className={cn(positionChipClass(graded), best && BEST_POSITION)}
     />
@@ -279,6 +279,7 @@ export function comparisonColumns(
   competitors: readonly MatrixCompetitor[],
   onOpenBreakdown: (keywordId: string, opener: HTMLElement) => void,
   scope: MatrixScope,
+  t: ReturnType<typeof useTranslations<"storeAnalysis.competitors">>,
 ) {
   const competitorIds = competitors.map((competitor) => competitor.id);
   const isBest = (row: KeywordComparisonRow, value: number | null) =>
@@ -289,8 +290,10 @@ export function comparisonColumns(
       id: "market",
       sortFn: "text",
       sortDescFirst: false,
-      meta: { label: "Market" },
-      header: ({ column }) => <SortableHeader column={column} label="Market" />,
+      meta: { label: t("matrixMarket") },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("matrixMarket")} />
+      ),
       cell: ({ row }) => <MarketCell country={row.original.country} />,
       filterFn: (row, id, country: string) =>
         row.getValue<string>(id) === country,
@@ -301,7 +304,7 @@ export function comparisonColumns(
       sortDescFirst: false,
       enableHiding: false,
       header: ({ column }) => (
-        <SortableHeader column={column} label="Keyword" />
+        <SortableHeader column={column} label={t("matrixKeyword")} />
       ),
       footer: ({ table }) => (
         <span>{keywordCountText(table.getRowModel().rows.length)}</span>
@@ -324,18 +327,18 @@ export function comparisonColumns(
     columnHelper.accessor((row) => nullsLast(row.traffic), {
       id: "traffic",
       ...SCORE_SORT,
-      meta: { label: "Popularity", numeric: true },
+      meta: { label: t("matrixPopularity"), numeric: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="Popularity" />
+        <SortableHeader column={column} label={t("matrixPopularity")} />
       ),
       cell: ({ row }) => <ScoreCell row={row.original} score="traffic" />,
     }),
     columnHelper.accessor((row) => nullsLast(row.difficulty), {
       id: "difficulty",
       ...SCORE_SORT,
-      meta: { label: "Difficulty", numeric: true },
+      meta: { label: t("matrixDifficulty"), numeric: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="Difficulty" />
+        <SortableHeader column={column} label={t("matrixDifficulty")} />
       ),
       cell: ({ row }) => <ScoreCell row={row.original} score="difficulty" />,
     }),
@@ -344,7 +347,9 @@ export function comparisonColumns(
       ...POSITION_SORT,
       enableHiding: false,
       meta: { numeric: true },
-      header: ({ column }) => <SortableHeader column={column} label="You" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("matrixYou")} />
+      ),
       footer: ({ table }) => (
         <TopTenTotal
           count={topTenCount(shownRows(table.getRowModel().rows), scope.appId)}

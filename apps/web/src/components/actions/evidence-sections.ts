@@ -633,6 +633,7 @@ function sections(evidence: ActionEvidence, since: string | null): Sections {
 export function evidenceSections(
   evidence: ActionEvidence,
   seenAt?: string,
+  translate?: Parameters<typeof summarizeEvidence>[2],
 ): EvidenceSections {
   const since = reportedSince(evidence, seenAt);
   const { facts, lists } = sections(evidence, since);
@@ -642,7 +643,7 @@ export function evidenceSections(
   return {
     facts: shown,
     lists: lists.filter((list) => list.items.length > 0),
-    summary: summarizeEvidence(evidence, seenAt),
+    summary: summarizeEvidence(evidence, seenAt, translate),
     utcDays: shown.some((shownFact) => shownFact.utcDay === true),
   };
 }

@@ -1,4 +1,14 @@
 {
+  "evidenceSummary": {
+    "uncovered": "Opportunity {opportunity} with volume {volume}, and no indexed field contains it.",
+    "defend": "{entrants} new apps entered the top 10, {ahead} of them at or above you.",
+    "prune": "Ranked on {ranked} of {checked} checks and costs {requests} request per day.",
+    "volatile": "These results churn at {volatility}/100, so today's movement is not a reliable signal.",
+    "country": "{market} sits {gap} visibility points behind {home}. Investigate this market.",
+    "push": "Ranks #{position} with volume {volume} and sat between 11 and 20 on {inBand} of {days} days, but only a weaker field contains it.",
+    "reply": "{unanswered} of {checked} low reviews checked in the last {days} days have no reply yet.",
+    "cpp": "\"{page}\" turns {rate} of its product page views into Get taps against {defaultRate} on the default product page over {days} complete days."
+  },
   "evidenceLabels": {
     "opportunity": "Opportunity",
     "volume": "Volume",

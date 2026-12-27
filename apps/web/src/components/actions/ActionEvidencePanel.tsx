@@ -83,13 +83,18 @@ export function ActionEvidencePanel({
   seenAt?: string;
 }) {
   const t = useTranslations("actions.evidenceLabels");
+  const summaryText = useTranslations("actions.evidenceSummary");
   if (!evidence) {
     return (
       <p className="text-dense text-muted-foreground">{t("unavailable")}</p>
     );
   }
 
-  const { facts, lists, summary, utcDays } = evidenceSections(evidence, seenAt);
+  const { facts, lists, summary, utcDays } = evidenceSections(
+    evidence,
+    seenAt,
+    summaryText,
+  );
   const localizeLabel = (label: string) => {
     const key = evidenceLabelKeys.get(label);
     return key ? t(key) : label;

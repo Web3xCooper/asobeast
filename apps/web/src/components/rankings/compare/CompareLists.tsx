@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryState } from "nuqs";
 import type { ComparedKeyword, RankingsComparison } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -8,12 +8,7 @@ import { formatDay, formatNumber } from "@/lib/format";
 import { COMPARE_LISTS, compareListParser } from "@/lib/search-params";
 import { betweenPeriod } from "../mover-change";
 import { MoverList } from "../MoverList";
-import {
-  COMPARE_LIST_EMPTY,
-  COMPARE_LIST_LABELS,
-  keywordChartHref,
-  listRows,
-} from "./compare-lists";
+import { keywordChartHref, listRows } from "./compare-lists";
 
 function KeywordLead({
   row,
@@ -32,6 +27,13 @@ function KeywordLead({
   );
 }
 
+const moveKeys = {
+  entered: { label: "moveEnteredLabel", empty: "moveEnteredEmpty" },
+  left: { label: "moveLeftLabel", empty: "moveLeftEmpty" },
+  ranked: { label: "moveRankedLabel", empty: "moveRankedEmpty" },
+  unranked: { label: "moveUnrankedLabel", empty: "moveUnrankedEmpty" },
+} as const;
+
 export function CompareLists({
   id,
   country,
@@ -46,12 +48,13 @@ export function CompareLists({
   toDay: string;
 }) {
   const t = useTranslations("storeAnalysis.rankings");
+  const locale = useLocale();
   const [list, setList] = useQueryState("compareList", compareListParser);
 
   if (fromDay === toDay) {
     return (
       <p className="text-body text-muted-foreground">
-        {`Both dates read the check of ${formatDay(toDay)}. Pick an earlier From day.`}
+        {t("compareSameDay", { day: formatDay(toDay, locale) })}
       </p>
     );
   }
@@ -67,7 +70,7 @@ export function CompareLists({
         <TabsList aria-label={t("compareMovedTabs")} scrollable>
           {COMPARE_LISTS.map((value) => (
             <TabsOption key={value} value={value}>
-              {`${COMPARE_LIST_LABELS[value]} · ${formatNumber(listRows(comparison, value).length)}`}
+              {`${t(moveKeys[value].label)} · ${formatNumber(listRows(comparison, value).length, locale)}`}
             </TabsOption>
           ))}
         </TabsList>
@@ -75,7 +78,7 @@ export function CompareLists({
       <MoverList
         movers={listRows(comparison, list)}
         period={betweenPeriod(fromDay, toDay)}
-        empty={COMPARE_LIST_EMPTY[list]}
+        empty={t(moveKeys[list].empty)}
         hrefOf={(row) => keywordChartHref(id, row.keywordId, country)}
         lead={(row) => <KeywordLead row={row} showMarket={!country} />}
       />

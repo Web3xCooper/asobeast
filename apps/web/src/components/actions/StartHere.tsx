@@ -90,6 +90,7 @@ export function StartHere({
   onOpen: (id: string) => void;
 }) {
   const translate = useTranslations("actions");
+  const summaryText = useTranslations("actions.evidenceSummary");
   const headline = useRef<HTMLParagraphElement>(null);
   const handOffFocus = useFocusAfterCommit();
   const open = items.filter((item) => item.status === "OPEN");
@@ -145,7 +146,11 @@ export function StartHere({
                   </span>
                   <span>
                     {top.evidence
-                      ? summarizeEvidence(top.evidence, top.lastSeenAt)
+                      ? summarizeEvidence(
+                          top.evidence,
+                          top.lastSeenAt,
+                          summaryText,
+                        )
                       : ACTION_EVIDENCE_UNAVAILABLE}
                   </span>
                 </div>

@@ -97,6 +97,18 @@ test("renders Chinese competitor, ranking and action controls", async ({
   await expect(page.getByRole("switch", { name: "仅显示差距" })).toBeVisible();
 
   await expect(page.getByText("尚未追踪的应用", { exact: true })).toBeVisible();
+  const discoveryTable = page.getByRole("table", { name: /尚未追踪的/ });
+  await expect(
+    discoveryTable.getByRole("columnheader", { name: "出现次数" }),
+  ).toBeVisible();
+  await expect(
+    discoveryTable.getByRole("button", { name: "追踪", exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("table", { name: /比较你的应用/ })
+      .getByRole("columnheader", { name: "关键词" }),
+  ).toBeVisible();
   const result = page.getByRole("combobox", { name: "按结果筛选" });
   await expect(result).toHaveText("所有结果");
   await result.click();
@@ -108,6 +120,14 @@ test("renders Chinese competitor, ranking and action controls", async ({
     page.getByRole("button", { name: "对比如何读取每日数据" }),
   ).toBeVisible();
 
+  await expect(page.getByText("平均排名", { exact: true })).toBeVisible();
+  await expect(page.getByText("31.2", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "进入前 10 名 · 3" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /focus timer.*14 → 3/ }),
+  ).toBeVisible();
   await expect(page.getByText("未进入排名", { exact: true })).toBeVisible();
   await expect(page.getByText(/^对比 .+ 与 .+$/)).toBeVisible();
 
@@ -115,6 +135,11 @@ test("renders Chinese competitor, ranking and action controls", async ({
   const evidence = page.getByRole("dialog");
   await expect(evidence.getByText("机会分数", { exact: true })).toBeVisible();
   await expect(evidence.getByText("66.5", { exact: true })).toBeVisible();
+  await expect(
+    evidence.getByText(
+      /^机会分数为 66\.5，搜索量为 .+，所有已索引字段均未包含该关键词。$/,
+    ),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   const tabs = page.getByRole("tablist", { name: "行动状态" });
   await expect(tabs.getByRole("tab", { name: /^待办/ })).toHaveAttribute(

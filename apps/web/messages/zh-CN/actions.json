@@ -1,4 +1,14 @@
 {
+  "evidenceSummary": {
+    "uncovered": "机会分数为 {opportunity}，搜索量为 {volume}，所有已索引字段均未包含该关键词。",
+    "defend": "有 {entrants} 个新应用进入前 10 名，其中 {ahead} 个排名高于或等于你的应用。",
+    "prune": "{checked} 次检查中有 {ranked} 次上榜，每天消耗 {requests} 次请求。",
+    "volatile": "搜索结果波动度为 {volatility}/100，今天的排名变动不足以判断趋势。",
+    "country": "{market} 市场的可见度比 {home} 低 {gap} 分。请调查此市场。",
+    "push": "排名第 {position}，搜索量为 {volume}。过去 {days} 天中有 {inBand} 天排名第 11 至 20 位，且只有权重较低的字段包含该关键词。",
+    "reply": "过去 {days} 天检查了 {checked} 条低分评论，其中 {unanswered} 条仍未回复。",
+    "cpp": "过去 {days} 个完整日中，“{page}”的产品页浏览转化为获取点击的比例为 {rate}，默认产品页为 {defaultRate}。"
+  },
   "evidenceLabels": {
     "opportunity": "机会分数",
     "volume": "搜索量",

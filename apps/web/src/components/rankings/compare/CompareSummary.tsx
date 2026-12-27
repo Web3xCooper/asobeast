@@ -22,12 +22,12 @@ const COMPARE_GUIDE =
 
 const KEY_BANDS = [...RANK_BANDS, UNRANKED_BAND];
 
-const NO_VALUE_REASON: Record<CompareFigure["key"], string> = {
-  ranked: "No keyword checked",
-  top10: "No keyword checked",
-  visibility: "No keyword checked",
-  averagePosition: "No keyword ranked",
-};
+const figureKeys = {
+  ranked: "figureRanked",
+  top10: "figureTop10",
+  visibility: "figureVisibility",
+  averagePosition: "figureAveragePosition",
+} as const;
 
 const figureText = (value: number, digits: number): string =>
   digits === 0 ? formatNumber(value) : formatMeasureFixed(value);
@@ -165,13 +165,18 @@ function BandKey() {
 }
 
 function FigureValue({ figure }: { figure: CompareFigure }) {
+  const t = useTranslations("storeAnalysis.rankings");
   if (figure.to === null) {
     return (
       <span
-        title={NO_VALUE_REASON[figure.key]}
+        title={t(
+          figure.key === "averagePosition"
+            ? "compareNoKeywordRanked"
+            : "compareNoKeywordChecked",
+        )}
         className="text-metric text-faint-foreground"
       >
-        n/a
+        {t("compareUnavailable")}
       </span>
     );
   }
@@ -180,7 +185,7 @@ function FigureValue({ figure }: { figure: CompareFigure }) {
     <GradedNumber
       value={text}
       grade={grade("position", figure.to)}
-      label={figure.label}
+      label={t(figureKeys[figure.key])}
       className="text-metric"
     />
   ) : (
@@ -195,9 +200,12 @@ function Figure({
   figure: CompareFigure;
   since: string | null;
 }) {
+  const t = useTranslations("storeAnalysis.rankings");
   return (
     <div className="flex flex-col gap-1 border-border-subtle sm:border-l sm:px-4 sm:first:border-l-0 sm:first:pl-0">
-      <dt className="text-label text-muted-foreground">{figure.label}</dt>
+      <dt className="text-label text-muted-foreground">
+        {t(figureKeys[figure.key])}
+      </dt>
       <dd>
         <FigureValue figure={figure} />
       </dd>
@@ -205,14 +213,16 @@ function Figure({
         <dd className="flex items-center gap-2 text-caption text-faint-foreground">
           <span className="numeric">
             {figure.from === null
-              ? "from n/a"
-              : `from ${figureText(figure.from, figure.digits)}`}
+              ? t("compareFromUnavailable")
+              : t("compareFromValue", {
+                  value: figureText(figure.from, figure.digits),
+                })}
           </span>
           <DeltaChip
             value={figure.change}
             polarity={figure.polarity}
             digits={figure.digits}
-            period={`since ${since}`}
+            period={t("compareSince", { day: since })}
             form="pill"
           />
         </dd>

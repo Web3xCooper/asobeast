@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import { createColumnHelper } from "@tanstack/react-table";
 import type { CompetitorDiscoveryItem } from "@asobeast/shared";
 import { SortableHeader } from "@/components/data-table/SortableHeader";
@@ -24,14 +26,19 @@ const columnHelper = createColumnHelper<
 
 const NUMBER_SORT = { sortFn: "basic", sortUndefined: "last" } as const;
 
-export function discoveryColumns(appId: string) {
+export function discoveryColumns(
+  appId: string,
+  t: ReturnType<typeof useTranslations<"storeAnalysis.competitors">>,
+) {
   return columnHelper.columns([
     columnHelper.accessor("title", {
       id: "app",
       sortFn: "text",
       sortDescFirst: false,
       enableHiding: false,
-      header: ({ column }) => <SortableHeader column={column} label="App" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("discoveryApp")} />
+      ),
       cell: ({ row }) => (
         <div className="flex min-w-0 items-center gap-3">
           <span aria-hidden className="hidden shrink-0 sm:block">
@@ -54,9 +61,9 @@ export function discoveryColumns(appId: string) {
       id: "appearances",
       ...NUMBER_SORT,
       sortDescFirst: true,
-      meta: { label: "Appearances", phone: true, numeric: true },
+      meta: { label: t("discoveryAppearances"), phone: true, numeric: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="Appearances" />
+        <SortableHeader column={column} label={t("discoveryAppearances")} />
       ),
       cell: ({ row }) => (
         <span className="numeric">{row.original.appearances}</span>
@@ -66,9 +73,9 @@ export function discoveryColumns(appId: string) {
       id: "keywords",
       ...NUMBER_SORT,
       sortDescFirst: true,
-      meta: { label: "Keywords", numeric: true },
+      meta: { label: t("discoveryKeywords"), numeric: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="Keywords" />
+        <SortableHeader column={column} label={t("discoveryKeywords")} />
       ),
       cell: ({ row }) => <KeywordsPopover item={row.original} />,
     }),
@@ -76,13 +83,15 @@ export function discoveryColumns(appId: string) {
       id: "best",
       ...NUMBER_SORT,
       sortDescFirst: false,
-      meta: { label: "Best", phone: true, numeric: true },
-      header: ({ column }) => <SortableHeader column={column} label="Best" />,
+      meta: { label: t("discoveryBest"), phone: true, numeric: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("discoveryBest")} />
+      ),
       cell: ({ row }) => (
         <GradedNumber
           value={String(row.original.bestPosition)}
           grade={grade("position", row.original.bestPosition)}
-          label="Best position"
+          label={t("discoveryBestPosition")}
           marker={false}
           className={positionChipClass(
             grade("position", row.original.bestPosition),
@@ -94,13 +103,15 @@ export function discoveryColumns(appId: string) {
       id: "avg",
       ...NUMBER_SORT,
       sortDescFirst: false,
-      meta: { label: "Avg", numeric: true },
-      header: ({ column }) => <SortableHeader column={column} label="Avg" />,
+      meta: { label: t("discoveryAverage"), numeric: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("discoveryAverage")} />
+      ),
       cell: ({ row }) => (
         <GradedNumber
           value={String(row.original.avgPosition)}
           grade={grade("position", row.original.avgPosition)}
-          label="Average position"
+          label={t("discoveryAveragePosition")}
           aligned
         />
       ),
@@ -109,14 +120,16 @@ export function discoveryColumns(appId: string) {
       id: "rating",
       ...NUMBER_SORT,
       sortDescFirst: true,
-      meta: { label: "Rating", phone: true, numeric: true },
-      header: ({ column }) => <SortableHeader column={column} label="Rating" />,
+      meta: { label: t("discoveryRating"), phone: true, numeric: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("discoveryRating")} />
+      ),
       cell: ({ row }) => <RatingCell item={row.original} />,
     }),
     columnHelper.display({
       id: "track",
       enableHiding: false,
-      header: () => <span className="sr-only">Track</span>,
+      header: () => <span className="sr-only">{t("discoveryTrack")}</span>,
       cell: ({ row }) => (
         <div className="flex justify-end">
           <TrackButton
@@ -131,9 +144,14 @@ export function discoveryColumns(appId: string) {
 }
 
 function KeywordsPopover({ item }: { item: CompetitorDiscoveryItem }) {
-  const title = `${item.keywordCount} ${
-    item.keywordCount === 1 ? "keyword" : "keywords"
-  } where ${item.title} appears`;
+  const t = useTranslations("storeAnalysis.competitors");
+  const locale = useLocale();
+  const value = formatNumber(item.keywordCount, locale);
+  const title = t("discoveryKeywordCount", {
+    count: item.keywordCount,
+    value,
+    app: item.title,
+  });
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -142,7 +160,7 @@ function KeywordsPopover({ item }: { item: CompetitorDiscoveryItem }) {
           aria-label={title}
           className="numeric rounded-sm underline decoration-muted-foreground decoration-dotted underline-offset-4 hover:decoration-foreground"
         >
-          <span>{item.keywordCount}</span>
+          <span>{value}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" aria-label={title} className="w-64">
@@ -160,6 +178,7 @@ function KeywordsPopover({ item }: { item: CompetitorDiscoveryItem }) {
 }
 
 function RatingCell({ item }: { item: CompetitorDiscoveryItem }) {
+  const t = useTranslations("storeAnalysis.competitors");
   if (item.ratingAvg === null) {
     return <span className="text-muted-foreground">—</span>;
   }
@@ -168,7 +187,7 @@ function RatingCell({ item }: { item: CompetitorDiscoveryItem }) {
       <GradedNumber
         value={formatRating(item.ratingAvg)}
         grade={grade("rating", item.ratingAvg)}
-        label="Rating"
+        label={t("discoveryRating")}
         aligned
       />
       {item.ratingCount !== null ? (

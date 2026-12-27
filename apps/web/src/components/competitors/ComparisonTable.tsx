@@ -91,11 +91,7 @@ function MatrixSheet({
     <div className={SECTION_SHEET}>
       <Table aria-rowcount={rows.length + (rows.length > 0 ? 2 : 1)}>
         <TableCaption className="sr-only">
-          Your keyword positions compared with each tracked competitor. Gap rows
-          are keywords a competitor ranks for and you do not.
-          {multiMarket
-            ? " The market column names the storefront of each row."
-            : null}
+          {translate(multiMarket ? "matrixCaptionMarkets" : "matrixCaption")}
         </TableCaption>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -174,6 +170,7 @@ export function ComparisonTable({
     dir: sortDirectionParser,
   });
   const [filters, setFilters] = useQueryStates(matrixFilterParsers);
+  const translate = useTranslations("storeAnalysis.competitors");
   const openBreakdown = useOpenBreakdown();
   const { data: app } = useSuspenseQuery(appDetailOptions(appId));
   const markets = useMemo(
@@ -191,8 +188,16 @@ export function ComparisonTable({
       })),
       openBreakdown,
       { appId, multiMarket },
+      translate,
     );
-  }, [appId, competitors, data.competitors, openBreakdown, multiMarket]);
+  }, [
+    appId,
+    competitors,
+    data.competitors,
+    openBreakdown,
+    multiMarket,
+    translate,
+  ]);
 
   const [visibility, setVisibility] = useStoredColumnVisibility(
     "comparison",

@@ -70,7 +70,10 @@ function DiscoveryTable({
   const [params, setParams] = useQueryStates(DISCOVERY_PARAMS, {
     urlKeys: DISCOVERY_URL_KEYS,
   });
-  const columns = useMemo(() => discoveryColumns(id), [id]);
+  const columns = useMemo(
+    () => discoveryColumns(id, translate),
+    [id, translate],
+  );
   const [visibility, setVisibility] = useStoredColumnVisibility(
     "discovery",
     columns,
@@ -210,7 +213,7 @@ export function DiscoveryPanel({ id }: { id: string }) {
             <TabsList aria-label={translate("discoverWindow")}>
               {DISCOVERY_WINDOWS.map((window) => (
                 <TabsOption key={window} value={String(window)}>
-                  {window}d
+                  {translate("discoveryDays", { days: String(window) })}
                 </TabsOption>
               ))}
             </TabsList>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +27,7 @@ export function TrackButton({
   focusKey?: string;
   className?: string;
 }) {
+  const t = useTranslations("storeAnalysis.competitors");
   const queryClient = useQueryClient();
   const mutation = useMutation({
     ...busyRetry,
@@ -32,13 +35,13 @@ export function TrackButton({
     onSuccess: (competitor) => {
       if (focusKey) renewFocusHandoff(focusKey);
       invalidateCompetitorMutation(queryClient, id);
-      toast.success(`Now tracking ${competitor.name ?? title}`);
+      toast.success(t("trackSuccess", { app: competitor.name ?? title }));
     },
     onError: (error) => {
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : `Could not track ${title}`,
+          : t("trackFailure", { app: title }),
       );
     },
   });
@@ -57,7 +60,7 @@ export function TrackButton({
       }}
     >
       {mutation.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
-      Track
+      {t("discoveryTrack")}
     </Button>
   );
 }

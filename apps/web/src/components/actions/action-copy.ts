@@ -1,3 +1,5 @@
+import { createTranslator, type useTranslations } from "next-intl";
+import actions from "../../../messages/en/actions.json";
 import {
   CHANGE_FIELD_LABELS,
   RANK_DEPTH,
@@ -137,30 +139,61 @@ function conversionSummary(
     : rate;
 }
 
+const englishEvidenceSummary = createTranslator({
+  locale: "en",
+  timeZone: "UTC",
+  messages: { actions },
+  namespace: "actions.evidenceSummary",
+});
+
 export function summarizeEvidence(
   evidence: ActionEvidence,
   seenAt?: string,
+  t: ReturnType<
+    typeof useTranslations<"actions.evidenceSummary">
+  > = englishEvidenceSummary,
 ): string {
   const since = reportedSince(evidence, seenAt);
   switch (evidence.rule) {
     case "keyword.add_uncovered":
-      return `Opportunity ${measure(evidence.opportunity)} with volume ${measure(evidence.volume)}, and no indexed field contains it.`;
+      return t("uncovered", {
+        opportunity: String(measure(evidence.opportunity)),
+        volume: String(measure(evidence.volume)),
+      });
     case "keyword.defend":
-      return `${measure(evidence.entrants.length)} new apps entered the top 10, ${measure(evidence.entrantsAtOrAbove)} of them at or above you.`;
+      return t("defend", {
+        entrants: String(measure(evidence.entrants.length)),
+        ahead: String(measure(evidence.entrantsAtOrAbove)),
+      });
     case "keyword.prune":
-      return `Ranked on ${measure(evidence.rankedDays)} of ${measure(evidence.checkedDays)} checks and costs ${measure(evidence.dailyRequestsSaved)} request per day.`;
+      return t("prune", {
+        ranked: String(measure(evidence.rankedDays)),
+        checked: String(measure(evidence.checkedDays)),
+        requests: String(measure(evidence.dailyRequestsSaved)),
+      });
     case "rank.investigate_drop":
       return dropSummary(evidence);
     case "serp.hold_volatile":
-      return `These results churn at ${measure(evidence.volatility)}/100, so today's movement is not a reliable signal.`;
+      return t("volatile", {
+        volatility: String(measure(evidence.volatility)),
+      });
     case "audit.fix_factor":
       return `${evidence.factorLabel} scored ${measure(evidence.score)}/10 at weight ${measure(evidence.weight)} in the audit of ${evidence.auditDate}.`;
     case "reviews.investigate_theme":
       return `"${evidence.theme}" appears in ${measure(evidence.mentions)} negative reviews of ${evidence.version ?? "the latest version"}, up from ${measure(evidence.previousMentions)}.`;
     case "market.improve_country":
-      return `${evidence.country.toUpperCase()} sits ${measure(evidence.gap)} visibility points behind ${evidence.homeCountry.toUpperCase()}. Investigate this market.`;
+      return t("country", {
+        market: String(evidence.country.toUpperCase()),
+        gap: String(measure(evidence.gap)),
+        home: String(evidence.homeCountry.toUpperCase()),
+      });
     case "keyword.push_to_top10":
-      return `Ranks #${evidence.latestPosition} with volume ${measure(evidence.volume)} and sat between 11 and 20 on ${measure(evidence.daysInBand)} of ${measure(evidence.windowDays)} days, but only a weaker field contains it.`;
+      return t("push", {
+        position: String(evidence.latestPosition),
+        volume: String(measure(evidence.volume)),
+        inBand: String(measure(evidence.daysInBand)),
+        days: String(measure(evidence.windowDays)),
+      });
     case "rank.investigate_unexplained_drop":
       if (since) {
         return `Visibility in ${formatCountry(evidence.country)} has stayed down since ${formatDay(since)}: ${measure(evidence.visibilityBefore)} before the drop, ${measure(evidence.visibilityAfter)} now.`;
@@ -174,7 +207,11 @@ export function summarizeEvidence(
       }
       return ratingSummary(evidence);
     case "reviews.reply_negative":
-      return `${measure(evidence.unanswered)} of ${measure(evidence.checked)} low reviews checked in the last ${evidence.windowDays} days have no reply yet.`;
+      return t("reply", {
+        unanswered: String(measure(evidence.unanswered)),
+        checked: String(measure(evidence.checked)),
+        days: String(evidence.windowDays),
+      });
     case "listing.ship_update":
       return `The store last showed an update ${measure(evidence.daysSinceUpdate)} days ago${evidence.competitorMedianDays === null ? "" : `, against a competitor median of ${measure(evidence.competitorMedianDays)} days`}.`;
     case "conversion.investigate_drop":
@@ -183,7 +220,12 @@ export function summarizeEvidence(
       }
       return conversionSummary(evidence);
     case "listing.cpp_underperforms":
-      return `"${evidence.pageTitle}" turns ${percent(evidence.pageConversion)} of its product page views into Get taps against ${percent(evidence.defaultConversion)} on the default product page over ${evidence.windowDays} complete days.`;
+      return t("cpp", {
+        page: String(evidence.pageTitle),
+        rate: String(percent(evidence.pageConversion)),
+        defaultRate: String(percent(evidence.defaultConversion)),
+        days: String(evidence.windowDays),
+      });
     case "metadata.fix_lint":
       return `${METADATA_FIELD_LABELS[evidence.field]} has ${pluralize(evidence.issues.length, "store rule problem")} at ${measure(evidence.chars)} of ${measure(evidence.limit)} characters.`;
     default: {
