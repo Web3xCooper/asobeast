@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Loader2, Pencil } from "lucide-react";
@@ -52,6 +53,7 @@ export function EditEventsDialog({
   pending: boolean;
   onSave: (change: AlertSubscriptionChange) => Promise<unknown>;
 }) {
+  const t = useTranslations("workspace.settings");
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<WebhookEvent[]>(events);
   const [stars, setStars] = useState<number[]>(
@@ -100,16 +102,20 @@ export function EditEventsDialog({
       <DialogTrigger asChild>
         <Button variant="ghost" size="xs">
           <Pencil />
-          Edit rules
+          {t("editRules")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Edit rules</DialogTitle>
+            <DialogTitle>{t("editRules")}</DialogTitle>
             <DialogDescription>
-              Choose the rules that deliver alerts to{" "}
-              <span className="break-all text-foreground">{label}</span>.
+              {t.rich("editRulesDescription", {
+                label,
+                recipient: (chunks) => (
+                  <span className="break-all text-foreground">{chunks}</span>
+                ),
+              })}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
@@ -126,7 +132,7 @@ export function EditEventsDialog({
             <ConfirmDropsField checked={confirming} onChange={setConfirming} />
             {selected.length === 0 ? (
               <p className="text-dense text-muted-foreground">
-                Switch on at least one rule to save.
+                {t("enableRuleToSave")}
               </p>
             ) : null}
           </DialogBody>
@@ -136,7 +142,7 @@ export function EditEventsDialog({
               aria-disabled={pending || blocked || undefined}
             >
               {pending ? <Loader2 className="animate-spin" /> : null}
-              Save rules
+              {t("saveRules")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { ENGLISH } from "@/i18n/english";
 import {
-  channelHint,
+  channelHintKey,
   deliversToChat,
   webhookRowLabel,
 } from "./webhook-channel-copy";
@@ -51,14 +52,16 @@ describe("channelHint", () => {
       "https://hooks.zapier.com/hooks/catch/1/2/",
       "Recognised as a JSON webhook. It receives the documented payload.",
     ],
-  ])("describes %s", (url, hint) => {
-    expect(channelHint(url)).toBe(hint);
+  ])("describes %s", (url, expected) => {
+    const key = channelHintKey(url);
+    const hint = key === null ? null : ENGLISH.workspace.settings[key];
+    expect(hint?.replace("{id}", "<id>") ?? null).toBe(expected);
   });
 
   it("says nothing until the text is an http url", () => {
-    expect(channelHint("")).toBeNull();
-    expect(channelHint("https://")).toBeNull();
-    expect(channelHint("ftp://files.example.com/x")).toBeNull();
+    expect(channelHintKey("")).toBeNull();
+    expect(channelHintKey("https://")).toBeNull();
+    expect(channelHintKey("ftp://files.example.com/x")).toBeNull();
   });
 });
 

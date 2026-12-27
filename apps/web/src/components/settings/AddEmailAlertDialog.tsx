@@ -56,14 +56,16 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
       invalidateEmailAlertMutation(queryClient);
       if (saved.confirmationSent === false) {
         toast.warning(
-          `Email alert added. The confirmation email to ${saved.email} could not be sent, so use Resend confirmation to try again.`,
+          translate("emailAlertAddedConfirmationFailed", {
+            email: saved.email,
+          }),
           recipientToast(saved),
         );
       } else {
         toast.success(
           awaitsConfirmation(saved)
-            ? `Confirmation email sent to ${saved.email}`
-            : "Email alert added",
+            ? translate("confirmationEmailSent", { email: saved.email })
+            : translate("emailAlertAdded"),
           recipientToast(saved),
         );
       }
@@ -73,7 +75,7 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
       setError(
         err instanceof ApiError
           ? err.envelope.message
-          : "Could not add email alert",
+          : translate("addEmailAlertFailed"),
       );
     },
   });
@@ -125,14 +127,16 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
       open={open}
       onOpenChange={onOpenChange}
       label={translate("addEmailAlert")}
-      description="AsoBeast emails this recipient when a subscribed event fires, using your configured SMTP server. Unless it is the verified account email of a member of this workspace, the recipient confirms the address from the link in a first email."
+      description={translate("emailAlertDescription")}
       error={error}
       pending={mutation.isPending}
       onSubmit={submit}
       trigger={trigger}
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="email-alert-address">Recipient email</Label>
+        <Label htmlFor="email-alert-address">
+          {translate("recipientEmail")}
+        </Label>
         <Input
           id="email-alert-address"
           type="email"

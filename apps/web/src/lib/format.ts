@@ -146,13 +146,16 @@ export function formatPlanLimit(value: PlanLimit): string {
 export function formatList(
   values: readonly string[],
   locale?: string,
-  form: "conjunction" | "plain" = "conjunction",
+  form: "conjunction" | "plain" | "short" = "conjunction",
 ): string {
   if (form === "plain") {
     return values.join(locale === SIMPLIFIED_CHINESE_LOCALE ? "、" : ", ");
   }
   if (locale === SIMPLIFIED_CHINESE_LOCALE) return values.join("、");
   if (values.length <= 2) return values.join(" and ");
+  if (form === "short") {
+    return `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`;
+  }
   return `${values.slice(0, -1).join(", ")}, and ${values.at(-1)}`;
 }
 

@@ -14,9 +14,19 @@ export const WEBHOOK_CHANNEL_NAMES: Record<WebhookChannel, string> = {
   google_chat: "Google Chat",
 };
 
+export type WebhookHintKey =
+  | "webhookHintRetiredTeams"
+  | "webhookHintSlackWorkflow"
+  | "webhookHintN8n"
+  | "webhookHintJson"
+  | "webhookHintDiscord"
+  | "webhookHintSlack"
+  | "webhookHintTeams"
+  | "webhookHintTelegram"
+  | "webhookHintTelegramChat"
+  | "webhookHintGoogleChat";
+
 const SLACK_HOSTS = new Set(["hooks.slack.com", "hooks.slack-gov.com"]);
-const RETIRED_CONNECTOR_HINT =
-  'Office 365 connector urls stopped delivering in May 2026. Create a workflow with the "Send webhook alerts to a channel" template and paste its url.';
 
 function parse(url: string): URL | null {
   try {
@@ -26,38 +36,36 @@ function parse(url: string): URL | null {
   }
 }
 
-function genericHint(url: URL): string {
+function genericHint(url: URL): WebhookHintKey {
   if (SLACK_HOSTS.has(url.hostname)) {
-    return "Recognised as a Slack workflow trigger. It receives the JSON payload; map its fields in Workflow Builder.";
+    return "webhookHintSlackWorkflow";
   }
   if (url.pathname.includes("/webhook-test/")) {
-    return "This is an n8n test url. It works only while the editor listens; use the production url.";
+    return "webhookHintN8n";
   }
-  return "Recognised as a JSON webhook. It receives the documented payload.";
+  return "webhookHintJson";
 }
 
 const CHANNEL_HINTS: Record<
   Exclude<WebhookChannel, "generic">,
-  (url: URL) => string
+  (url: URL) => WebhookHintKey
 > = {
-  discord: () =>
-    "Recognised as Discord. Reports arrive as embeds with the app icon.",
-  slack: () => "Recognised as Slack. Reports arrive as Block Kit messages.",
-  teams: () =>
-    "Recognised as Microsoft Teams. Reports arrive as an Adaptive Card; Teams confirms acceptance, not delivery.",
+  discord: () => "webhookHintDiscord",
+  slack: () => "webhookHintSlack",
+  teams: () => "webhookHintTeams",
   telegram: (url) =>
     url.searchParams.get("chat_id")
-      ? "Recognised as Telegram. Reports arrive as a message from your bot."
-      : "Recognised as Telegram. Add ?chat_id=<id> after sendMessage.",
-  google_chat: () => "Recognised as Google Chat. Reports arrive as a card.",
+      ? "webhookHintTelegram"
+      : "webhookHintTelegramChat",
+  google_chat: () => "webhookHintGoogleChat",
 };
 
-export function channelHint(raw: string): string | null {
+export function channelHintKey(raw: string): WebhookHintKey | null {
   const url = parse(raw);
   if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) {
     return null;
   }
-  if (isRetiredTeamsConnector(url.href)) return RETIRED_CONNECTOR_HINT;
+  if (isRetiredTeamsConnector(url.href)) return "webhookHintRetiredTeams";
   const channel = webhookChannelOf(url.href);
   return channel === "generic" ? genericHint(url) : CHANNEL_HINTS[channel](url);
 }

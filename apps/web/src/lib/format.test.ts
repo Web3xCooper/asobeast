@@ -592,6 +592,7 @@ describe("formatList", () => {
     expect(
       formatList(["免费", "付费", "畅销"], SIMPLIFIED_CHINESE_LOCALE, "plain"),
     ).toBe("免费、付费、畅销");
+    expect(formatList(["a", "b", "c"], undefined, "short")).toBe("a, b and c");
   });
 });
 describe("formatList whatever the engine", () => {

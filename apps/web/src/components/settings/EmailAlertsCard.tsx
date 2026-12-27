@@ -30,10 +30,6 @@ import {
 import { AddEmailAlertDialog } from "./AddEmailAlertDialog";
 import type { AlertSubscriptionChange } from "./alert-event-copy";
 import { AlertChannelRow } from "./alert-channel/AlertChannelRow";
-import {
-  ESSENTIAL_ALERTS_EMPTY,
-  essentialNeedCopy,
-} from "./essential-alerts-copy";
 import { EssentialAlertsNotice } from "./essential-alerts-notice";
 import { PanelBody } from "./SettingsPanel";
 import { useSharedFlight, useSingleFlight } from "@/lib/single-flight";
@@ -48,12 +44,13 @@ const SMTP_VARS = [
 ];
 
 function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
+  const t = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
 
   const toggle = useMutation({
     mutationFn: (active: boolean) => updateEmailAlert(alert.id, { active }),
     onSuccess: () => invalidateEmailAlertMutation(queryClient),
-    onError: () => toast.error("Could not update email alert"),
+    onError: () => toast.error(t("emailAlertUpdateFailed")),
   });
   const toggleOnce = useSingleFlight(toggle);
 
@@ -63,9 +60,9 @@ function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
     onSuccess: (saved) => {
       seedEmailAlert(queryClient, saved);
       invalidateEmailAlertMutation(queryClient);
-      toast.success("Email alert rules saved");
+      toast.success(t("emailAlertRulesSaved"));
     },
-    onError: () => toast.error("Could not save the email alert events"),
+    onError: () => toast.error(t("emailAlertRulesSaveFailed")),
   });
   const saveEvents = useSharedFlight(editEvents.mutateAsync);
 
@@ -73,19 +70,19 @@ function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
     mutationFn: () => testEmailAlert(alert.id),
     onSuccess: (result) => {
       if (result.delivered) {
-        toast.success("Test email sent");
+        toast.success(t("testEmailSent"));
       } else {
-        toast.error("Could not send the test email");
+        toast.error(t("testEmailFailed"));
       }
     },
-    onError: () => toast.error("Could not send the test email"),
+    onError: () => toast.error(t("testEmailFailed")),
   });
 
   const resend = useMutation({
     mutationFn: () => resendEmailAlertConfirmation(alert.id),
     onSuccess: () =>
       toast.success(
-        `Confirmation email sent to ${alert.email}`,
+        t("confirmationEmailSent", { email: alert.email }),
         recipientToast(alert),
       ),
     onSettled: () => invalidateEmailAlertMutation(queryClient),
@@ -93,7 +90,7 @@ function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
       toast.error(
         err instanceof ApiError
           ? err.envelope.message
-          : "Could not send the confirmation email",
+          : t("confirmationEmailFailed"),
         recipientToast(alert),
       ),
   });
@@ -105,9 +102,9 @@ function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
     mutationFn: () => deleteEmailAlert(alert.id),
     onSuccess: () => {
       invalidateEmailAlertMutation(queryClient);
-      toast.success("Email alert removed");
+      toast.success(t("emailAlertRemoved"));
     },
-    onError: () => toast.error("Could not remove email alert"),
+    onError: () => toast.error(t("emailAlertRemoveFailed")),
   });
   const removeOnce = useSharedFlight(remove.mutateAsync);
 
@@ -134,8 +131,10 @@ function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
       active={alert.active}
       activePending={toggle.isPending}
       onActiveChange={toggleOnce}
-      confirmTitle="Delete this email alert?"
-      confirmDescription={`AsoBeast will stop emailing ${alert.email}. This cannot be undone.`}
+      confirmTitle={t("deleteEmailAlertTitle")}
+      confirmDescription={t("deleteEmailAlertDescription", {
+        email: alert.email,
+      })}
       testPending={test.isPending}
       onTest={testOnce}
       deletePending={remove.isPending}
@@ -153,13 +152,19 @@ function SetupHint({ need }: { need: EssentialAlertsNeed | null | undefined }) {
       <p className="font-medium text-foreground">
         {translate("emailAlertsAreDisabled")}
       </p>
-      <p>Set the SMTP environment variables on the API to enable them:</p>
+      <p>{translate("smtpSetupHelp")}</p>
       <p translate="no" className="font-mono text-caption text-foreground">
         {SMTP_VARS.join(" ")}
       </p>
       <p>
-        <code className="font-mono text-caption">SMTP_HOST</code> and{" "}
-        <code className="font-mono text-caption">SMTP_FROM</code> are required.
+        {translate.rich("smtpRequired", {
+          host: (chunks) => (
+            <code className="font-mono text-caption">{chunks}</code>
+          ),
+          from: (chunks) => (
+            <code className="font-mono text-caption">{chunks}</code>
+          ),
+        })}
       </p>
       <EssentialAlertsNotice need={need} />
     </PanelBody>
@@ -167,6 +172,7 @@ function SetupHint({ need }: { need: EssentialAlertsNeed | null | undefined }) {
 }
 
 export function EmailAlertsCard() {
+  const t = useTranslations("workspace.settings");
   const { data: config } = useSuspenseQuery(alertsConfigOptions);
   const { data } = useSuspenseQuery(emailAlertsOptions);
   const essentialNeed =
@@ -176,10 +182,10 @@ export function EmailAlertsCard() {
 
   return (
     <AlertChannelCard
-      title="Email"
+      title={t("emailChannel")}
       action={config.emailEnabled ? <AddEmailAlertDialog /> : null}
     >
-      {config.emailEnabled && essentialNeedCopy(essentialNeed) ? (
+      {config.emailEnabled && essentialNeed ? (
         <PanelBody className="border-b border-border-subtle">
           <EssentialAlertsNotice need={essentialNeed} />
         </PanelBody>
@@ -189,11 +195,11 @@ export function EmailAlertsCard() {
       ) : data.length === 0 ? (
         <AlertChannelEmpty>
           {essentialNeed === null
-            ? ESSENTIAL_ALERTS_EMPTY
-            : "No email alerts yet. Add a recipient to receive metadata and rank alerts by email."}
+            ? t("essentialAlertsEmpty")
+            : t("noEmailAlerts")}
         </AlertChannelEmpty>
       ) : (
-        <AlertChannelList label="Configured email alerts and their subscribed events.">
+        <AlertChannelList label={t("configuredEmailAlerts")}>
           {data.map((alert) => (
             <EmailAlertRow key={alert.id} alert={alert} />
           ))}

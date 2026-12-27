@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
 import { Clock, Loader2, MailCheck, MailX, Send } from "lucide-react";
 import type { WebhookEvent } from "@asobeast/shared";
@@ -7,17 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
-  eventBadgeLabel,
+  localizedEventBadgeLabel,
   type AlertSubscriptionChange,
 } from "../alert-event-copy";
-import { CONFIRM_DROPS_BADGE } from "../ConfirmDropsField";
 import { DeliveriesSection } from "../DeliveriesSection";
 import { DeleteChannelDialog } from "./DeleteChannelDialog";
 import { EditEventsDialog } from "./EditEventsDialog";
-import {
-  ESSENTIAL_ALERTS_BADGE,
-  ESSENTIAL_ALERTS_LINE,
-} from "../essential-alerts-copy";
 
 export interface AwaitingConfirmation {
   pending: boolean;
@@ -34,6 +30,7 @@ function RowAction({
   testPending: boolean;
   onTest: () => void;
 }) {
+  const t = useTranslations("workspace.settings");
   if (awaiting?.unsubscribed) return null;
   if (awaiting) {
     return (
@@ -48,7 +45,7 @@ function RowAction({
         ) : (
           <MailCheck />
         )}
-        Resend confirmation
+        {t("resendConfirmation")}
       </Button>
     );
   }
@@ -60,24 +57,17 @@ function RowAction({
       onClick={onTest}
     >
       {testPending ? <Loader2 className="animate-spin" /> : <Send />}
-      Send test
+      {t("sendTest")}
     </Button>
   );
 }
 
 function ConfirmationNotice({ awaiting }: { awaiting?: AwaitingConfirmation }) {
+  const t = useTranslations("workspace.settings");
   if (!awaiting) return null;
   const [Icon, title, detail] = awaiting.unsubscribed
-    ? [
-        MailX,
-        "Unsubscribed.",
-        "The recipient asked not to receive these alerts, so they are not asked to confirm again.",
-      ]
-    : [
-        Clock,
-        "Awaiting confirmation.",
-        "No alerts are sent until the recipient follows the link in the email.",
-      ];
+    ? [MailX, t("unsubscribedTitle"), t("unsubscribedDetail")]
+    : [Clock, t("awaitingConfirmationTitle"), t("awaitingConfirmationDetail")];
   return (
     <p className="flex items-start gap-2 text-caption text-muted-foreground">
       <Icon className="mt-px size-4 shrink-0" aria-hidden />
@@ -105,10 +95,11 @@ function RuleLine({
   confirmDrops: boolean;
   rules: readonly Rule[];
 }) {
+  const t = useTranslations("workspace.settings");
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       {essential ? (
-        <Badge variant="info">{ESSENTIAL_ALERTS_BADGE}</Badge>
+        <Badge variant="info">{t("essentialAlertsBadge")}</Badge>
       ) : null}
       <p className="min-w-0 text-caption text-muted-foreground">
         {facts.map((fact) => (
@@ -119,17 +110,23 @@ function RuleLine({
         ))}
         {confirmDrops ? (
           <>
-            <span data-slot="alert-rule">{CONFIRM_DROPS_BADGE}</span>
+            <span data-slot="alert-rule">{t("confirmDropsBadge")}</span>
             <span> · </span>
           </>
         ) : null}
-        {rules.length > 0 ? <span>Sends </span> : <span>Sends nothing</span>}
-        {rules.map((rule, index) => (
-          <Fragment key={rule.event}>
-            {index > 0 ? <span>, </span> : null}
-            <span data-slot="alert-rule">{rule.label}</span>
-          </Fragment>
-        ))}
+        {rules.length === 0 ? (
+          <span>{t("sendsNothing")}</span>
+        ) : (
+          t.rich("sendsEvents", {
+            events: () =>
+              rules.map((rule, index) => (
+                <Fragment key={rule.event}>
+                  {index > 0 ? <span>{t("listSeparator")}</span> : null}
+                  <span data-slot="alert-rule">{rule.label}</span>
+                </Fragment>
+              )),
+          })
+        )}
       </p>
     </div>
   );
@@ -182,6 +179,8 @@ export function AlertChannelRow({
   eventsPending: boolean;
   onEventsSave: (change: AlertSubscriptionChange) => Promise<unknown>;
 }) {
+  const t = useTranslations("workspace.settings");
+  const locale = useLocale();
   return (
     <li className="flex flex-col gap-2 border-b border-border-subtle px-(--card-spacing) py-3 last:border-b-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -192,7 +191,7 @@ export function AlertChannelRow({
           <Switch
             checked={active}
             aria-disabled={activePending || undefined}
-            aria-label={`Toggle ${label}`}
+            aria-label={t("toggleChannel", { label })}
             onCheckedChange={(next) => {
               if (!activePending) onActiveChange(next);
             }}
@@ -214,7 +213,7 @@ export function AlertChannelRow({
 
       {essential ? (
         <p className="text-caption text-muted-foreground">
-          {ESSENTIAL_ALERTS_LINE}
+          {t("essentialAlertsLine")}
         </p>
       ) : null}
 
@@ -226,9 +225,11 @@ export function AlertChannelRow({
         confirmDrops={confirmDrops}
         rules={events.map((event) => ({
           event,
-          label: eventBadgeLabel(event, reviewScores, {
+          label: localizedEventBadgeLabel(event, reviewScores, {
             ratingDropTenths,
             rankDropThreshold,
+            translate: t,
+            locale,
           }),
         }))}
       />

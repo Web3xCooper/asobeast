@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { EssentialAlertsNeed } from "@asobeast/shared";
 import { essentialNeedCopy, HTTPS_VARIABLE } from "./essential-alerts-copy";
 
@@ -6,7 +7,11 @@ export function EssentialAlertsNotice({
 }: {
   need: EssentialAlertsNeed | null | undefined;
 }) {
-  const copy = essentialNeedCopy(need);
+  const translate = useTranslations("workspace.settings");
+  const copy = essentialNeedCopy(need, {
+    smtp: () => translate("essentialNeedSmtp"),
+    https: (url) => translate("essentialNeedHttps", { url }),
+  });
   if (!copy) return null;
   const [before, after] = copy.split(HTTPS_VARIABLE);
   return (

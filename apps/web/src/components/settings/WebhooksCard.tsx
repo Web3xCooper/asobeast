@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useMutation,
   useQueryClient,
@@ -25,6 +26,7 @@ import { useSharedFlight, useSingleFlight } from "@/lib/single-flight";
 import { WEBHOOK_CHANNEL_NAMES, webhookRowLabel } from "./webhook-channel-copy";
 
 function WebhookRow({ webhook }: { webhook: WebhookItem }) {
+  const t = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const channel = webhook.channel ?? webhookChannelOf(webhook.url);
   const label = webhookRowLabel(webhook.url, channel);
@@ -32,7 +34,7 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
   const toggle = useMutation({
     mutationFn: (active: boolean) => updateWebhook(webhook.id, { active }),
     onSuccess: () => invalidateWebhookMutation(queryClient),
-    onError: () => toast.error("Could not update webhook"),
+    onError: () => toast.error(t("webhookUpdateFailed")),
   });
   const toggleOnce = useSingleFlight(toggle);
 
@@ -42,9 +44,9 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
     onSuccess: (saved) => {
       seedWebhook(queryClient, saved);
       invalidateWebhookMutation(queryClient);
-      toast.success("Webhook rules saved");
+      toast.success(t("webhookRulesSaved"));
     },
-    onError: () => toast.error("Could not save the webhook events"),
+    onError: () => toast.error(t("webhookRulesSaveFailed")),
   });
   const saveEvents = useSharedFlight(editEvents.mutateAsync);
 
@@ -52,14 +54,19 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
     mutationFn: () => testWebhook(webhook.id),
     onSuccess: (result) => {
       if (result.delivered) {
-        toast.success(`Delivered (status ${result.status ?? "—"})`);
+        toast.success(
+          t("webhookDelivered", { status: String(result.status ?? "—") }),
+        );
       } else {
         toast.error(
-          `Not delivered${result.status !== null ? ` (status ${result.status})` : ""}`,
+          t("webhookNotDelivered", {
+            withStatus: result.status !== null ? "yes" : "other",
+            status: String(result.status ?? "—"),
+          }),
         );
       }
     },
-    onError: () => toast.error("Could not reach the webhook"),
+    onError: () => toast.error(t("webhookUnreachable")),
   });
 
   const testOnce = useSingleFlight(test);
@@ -68,9 +75,9 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
     mutationFn: () => deleteWebhook(webhook.id),
     onSuccess: () => {
       invalidateWebhookMutation(queryClient);
-      toast.success("Webhook removed");
+      toast.success(t("webhookRemoved"));
     },
-    onError: () => toast.error("Could not remove webhook"),
+    onError: () => toast.error(t("webhookRemoveFailed")),
   });
   const removeOnce = useSharedFlight(remove.mutateAsync);
 
@@ -86,13 +93,13 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
       rankDropThreshold={webhook.rankDropThreshold}
       facts={[
         ...(channel === "generic" ? [] : [WEBHOOK_CHANNEL_NAMES[channel]]),
-        ...(webhook.hasSecret ? ["Signed"] : []),
+        ...(webhook.hasSecret ? [t("signedChannel")] : []),
       ]}
       active={webhook.active}
       activePending={toggle.isPending}
       onActiveChange={toggleOnce}
-      confirmTitle="Delete this webhook?"
-      confirmDescription={`AsoBeast will stop delivering alerts to ${label}. This cannot be undone.`}
+      confirmTitle={t("deleteWebhookTitle")}
+      confirmDescription={t("deleteWebhookDescription", { label })}
       testPending={test.isPending}
       onTest={testOnce}
       deletePending={remove.isPending}
@@ -104,18 +111,15 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
 }
 
 export function WebhooksCard() {
+  const t = useTranslations("workspace.settings");
   const { data } = useSuspenseQuery(webhooksOptions);
 
   return (
-    <AlertChannelCard title="Webhooks" action={<AddWebhookDialog />}>
+    <AlertChannelCard title={t("webhooksTitle")} action={<AddWebhookDialog />}>
       {data.length === 0 ? (
-        <AlertChannelEmpty>
-          No webhooks yet. Add one to receive metadata and rank alerts in
-          Discord, Slack, Microsoft Teams, Telegram, Google Chat or your own
-          endpoint.
-        </AlertChannelEmpty>
+        <AlertChannelEmpty>{t("noWebhooks")}</AlertChannelEmpty>
       ) : (
-        <AlertChannelList label="Configured alert webhooks and their subscribed events.">
+        <AlertChannelList label={t("configuredWebhooks")}>
           {data.map((webhook) => (
             <WebhookRow key={webhook.id} webhook={webhook} />
           ))}

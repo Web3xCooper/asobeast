@@ -22,7 +22,7 @@ import { useRankDropThresholdError } from "./alert-events";
 import { AlertRules } from "./alert-rules/AlertRules";
 import { ConfirmDropsField } from "./ConfirmDropsField";
 import { AlertChannelDialog } from "./alert-channel/AlertChannelDialog";
-import { channelHint, deliversToChat } from "./webhook-channel-copy";
+import { channelHintKey, deliversToChat } from "./webhook-channel-copy";
 
 const HINT_ID = "webhook-channel-hint";
 
@@ -61,12 +61,18 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       setError(
         err instanceof ApiError
           ? err.envelope.message
-          : "Could not add webhook",
+          : translate("addWebhookFailed"),
       );
     },
   });
   const createOnce = useSingleFlight(mutation);
-  const hint = channelHint(url);
+  const hintKey = channelHintKey(url);
+  const hint =
+    hintKey === "webhookHintTelegramChat"
+      ? translate(hintKey, { id: "<id>" })
+      : hintKey
+        ? translate(hintKey)
+        : null;
   const confirmDrops = confirmChoice ?? deliversToChat(url);
 
   function onOpenChange(next: boolean) {
@@ -125,7 +131,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       open={open}
       onOpenChange={onOpenChange}
       label={translate("addWebhook")}
-      description="AsoBeast POSTs a JSON payload to this URL when a subscribed event fires. Add a secret to receive an HMAC signature header."
+      description={translate("webhookDescription")}
       error={error}
       pending={mutation.isPending}
       onSubmit={submit}
@@ -162,7 +168,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       <ConfirmDropsField checked={confirmDrops} onChange={setConfirmChoice} />
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="webhook-secret">Secret (optional)</Label>
+        <Label htmlFor="webhook-secret">{translate("secretOptional")}</Label>
         <Input
           id="webhook-secret"
           type="password"

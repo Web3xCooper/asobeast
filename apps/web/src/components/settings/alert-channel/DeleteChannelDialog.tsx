@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 import {
@@ -21,7 +22,7 @@ import {
   useCloseFocusHandoff,
 } from "@/lib/focus-handoff";
 
-const DELETE_CONTROL = 'button[aria-label^="Delete "]';
+const DELETE_CONTROL = "button[data-delete-channel]";
 
 function deleteSuccessor(trigger: HTMLElement | null): HTMLElement | null {
   const row = trigger?.closest("li") ?? null;
@@ -43,6 +44,8 @@ export function DeleteChannelDialog({
   pending: boolean;
   onDelete: () => Promise<unknown>;
 }) {
+  const t = useTranslations("common");
+  const settings = useTranslations("workspace.settings");
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const { handOff, onCloseAutoFocus } = useCloseFocusHandoff();
@@ -55,9 +58,10 @@ export function DeleteChannelDialog({
       <AlertDialogTrigger asChild>
         <Button
           ref={trigger}
+          data-delete-channel=""
           variant="ghost"
           size="icon-sm"
-          aria-label={`Delete ${label}`}
+          aria-label={settings("deleteChannel", { label })}
         >
           <Trash2 />
         </Button>
@@ -69,8 +73,8 @@ export function DeleteChannelDialog({
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={pending}
-          label="Delete"
-          pendingLabel="Removing…"
+          label={t("delete")}
+          pendingLabel={t("removing")}
           cancelLabel={cancelLabel}
           onConfirm={() => {
             const successor = deleteSuccessor(trigger.current);
