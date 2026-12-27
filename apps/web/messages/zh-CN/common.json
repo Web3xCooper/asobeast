@@ -29,6 +29,14 @@
   "passwordShort": "请至少输入 {min} 个字符。",
   "passwordLong": "请输入不超过 {max} 个字符。",
   "passwordSpaces": "请至少输入 {min} 个字符，空格不计入。",
+  "trend": {
+    "insufficient": "历史数据不足",
+    "insufficientVisibility": "历史数据不足",
+    "up": "{label}：上升，当前 {now}",
+    "down": "{label}：下降，当前 {now}",
+    "flat": "{label}：持平，当前 {now}",
+    "visibilityPeriod": "过去 30 天的可见度"
+  },
   "system": {
     "deletionTitle": "此工作区已安排删除",
     "deletionDetail": "其中的每个应用、关键词及历史数据将于 <due></due> 或之后被清除。在此之前，所有者可以取消删除。",

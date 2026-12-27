@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
 import type { VisibilityPoint } from "@asobeast/shared";
 import { cn } from "@/lib/utils";
 import { seriesColor } from "./theme";
@@ -28,6 +30,7 @@ export function TrendLine({
   marked?: readonly number[];
   className?: string;
 }) {
+  const t = useTranslations("common.trend");
   if (values.length < 2) {
     return (
       <span
@@ -36,7 +39,7 @@ export function TrendLine({
           className,
         )}
       >
-        Not enough history
+        {t("insufficient")}
       </span>
     );
   }
@@ -45,7 +48,7 @@ export function TrendLine({
   return (
     <svg
       role="img"
-      aria-label={`${label}: ${direction}, now ${now}`}
+      aria-label={t(direction, { label, now })}
       width={TREND_BOX.width}
       height={TREND_BOX.height}
       viewBox={`0 0 ${TREND_BOX.width} ${TREND_BOX.height}`}
@@ -73,10 +76,12 @@ export function TrendLine({
 }
 
 export function Sparkline({ points }: { points: VisibilityPoint[] }) {
+  const t = useTranslations("common.trend");
+  const locale = useLocale();
   if (points.length < 2) {
     return (
       <div className="flex h-12 items-center text-caption text-muted-foreground">
-        Not enough history yet
+        {t("insufficientVisibility")}
       </div>
     );
   }
@@ -99,7 +104,10 @@ export function Sparkline({ points }: { points: VisibilityPoint[] }) {
     >
       <svg
         role="img"
-        aria-label={`visibility, last 30 days: ${direction}, now ${Math.round(last)}`}
+        aria-label={t(direction, {
+          label: t("visibilityPeriod"),
+          now: formatNumber(Math.round(last), locale),
+        })}
         viewBox={`0 0 ${BOX.width} ${BOX.height}`}
         preserveAspectRatio="none"
         className="block h-full w-full"

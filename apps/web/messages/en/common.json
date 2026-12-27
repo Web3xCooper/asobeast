@@ -29,6 +29,14 @@
   "passwordShort": "Use at least {min} characters.",
   "passwordLong": "Use {max} characters or fewer.",
   "passwordSpaces": "Use at least {min} characters, not counting spaces.",
+  "trend": {
+    "insufficient": "Not enough history",
+    "insufficientVisibility": "Not enough history yet",
+    "up": "{label}: up, now {now}",
+    "down": "{label}: down, now {now}",
+    "flat": "{label}: flat, now {now}",
+    "visibilityPeriod": "visibility, last 30 days"
+  },
   "system": {
     "deletionTitle": "This workspace is scheduled for deletion",
     "deletionDetail": "Every app, keyword and history in it is erased on or after <due></due>. The owner can cancel it until then.",
