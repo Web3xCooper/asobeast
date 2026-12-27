@@ -58,7 +58,9 @@ export function DayNotes({
 
   const nameOf = (appId: string): string => {
     const app = apps.find((each) => each.id === appId);
-    return app ? appLabel(app, apps) : translate("unknownApp");
+    return app
+      ? appLabel(app, apps, translate("untitledApp"))
+      : translate("unknownApp");
   };
   const hidden = moves.length - MOVES_SHOWN;
 

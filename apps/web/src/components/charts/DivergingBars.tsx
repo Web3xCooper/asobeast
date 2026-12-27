@@ -39,6 +39,11 @@ export interface DivergingSubject {
   waiting: string;
   up: { label: string; color: string };
   down: { label: string; color: string };
+  keyLabel?: string;
+  emptyTitle?: string;
+  insufficientTitle?: string;
+  accessibilityLabel?: string;
+  locale?: string;
 }
 
 export type DivergingDetails = (row: DivergingRow) => SeriesTooltipItem[];
@@ -69,7 +74,7 @@ function DivergingTooltip({
   if (!row) return null;
   return (
     <SeriesTooltip
-      title={formatDayMonth(String(label))}
+      title={formatDayMonth(String(label), subject.locale)}
       items={
         row.checked
           ? [
@@ -78,7 +83,7 @@ function DivergingTooltip({
                 index: 0,
                 color: subject.up.color,
                 label: subject.up.label,
-                value: formatNumber(row.up),
+                value: formatNumber(row.up, subject.locale),
                 sortBy: 0,
               },
               {
@@ -86,7 +91,7 @@ function DivergingTooltip({
                 index: 0,
                 color: subject.down.color,
                 label: subject.down.label,
-                value: formatNumber(fallen(row)),
+                value: formatNumber(fallen(row), subject.locale),
                 sortBy: 1,
               },
               ...details(row),
@@ -124,7 +129,7 @@ export function DivergingKey({
 }) {
   return (
     <ChartKey
-      label="Chart bars"
+      label={subject.keyLabel ?? "Chart bars"}
       items={
         trend.checked === 0
           ? []
@@ -155,7 +160,9 @@ export function DivergingBars({
       <ChartNotice
         height={height}
         title={
-          state === "empty" ? "Nothing recorded yet" : "Not enough history yet"
+          state === "empty"
+            ? (subject.emptyTitle ?? "Nothing recorded yet")
+            : (subject.insufficientTitle ?? "Not enough history yet")
         }
         body={subject.waiting}
       />
@@ -172,7 +179,10 @@ export function DivergingBars({
       config={config}
       className={`${height} w-full`}
       role="region"
-      aria-label={`${subject.region} over the last ${trend.days} days`}
+      aria-label={
+        subject.accessibilityLabel ??
+        `${subject.region} over the last ${trend.days} days`
+      }
     >
       <BarChart
         accessibilityLayer
@@ -187,7 +197,9 @@ export function DivergingBars({
           domain={trend.domain}
           ticks={trend.valueTicks}
           allowDecimals={false}
-          tickFormatter={(value: number) => formatNumber(Math.abs(value))}
+          tickFormatter={(value: number) =>
+            formatNumber(Math.abs(value), subject.locale)
+          }
         />
         <ReferenceLine y={0} {...ZERO_LINE_PROPS} />
         <ChartTooltip

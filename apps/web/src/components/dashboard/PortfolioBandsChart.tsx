@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RankDistributionPoint } from "@asobeast/shared";
 import { ChartKey } from "@/components/charts/ChartKey";
 import { ChartNotice, trendState } from "@/components/charts/ChartStates";
@@ -13,9 +13,7 @@ import { SeriesTooltip } from "@/components/charts/SeriesTooltip";
 import { dayTicks } from "@/components/charts/trend-axis";
 import { CHART_HEIGHT, TOP_TEN_EDGE_PROPS } from "@/components/charts/theme";
 import { formatDayMonth, formatNumber } from "@/lib/format";
-import { LISTING_CHANGE_KEY, type DayNoter } from "./PortfolioTrendChart";
-
-const TOP_TEN_LABEL = "In the top 10";
+import { listingChangeKey, type DayNoter } from "./PortfolioTrendChart";
 
 function BandsTooltip({
   active,
@@ -28,20 +26,22 @@ function BandsTooltip({
   points: RankDistributionPoint[];
   notes: DayNoter;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   if (!active || label === undefined) return null;
   const day = String(label);
   const point = points.find((candidate) => candidate.date === day);
   if (!point) return null;
   return (
     <SeriesTooltip
-      title={formatDayMonth(day)}
+      title={formatDayMonth(day, locale)}
       items={[
         {
           key: "top10",
           index: 0,
           color: TOP_TEN_EDGE_PROPS.stroke,
-          label: TOP_TEN_LABEL,
-          value: formatNumber(topTenOf(point)),
+          label: translate("topTenLabel"),
+          value: formatNumber(topTenOf(point), locale),
           sortBy: 0,
         },
         ...PLOTTED_BANDS.map((band, index) => ({
@@ -49,7 +49,7 @@ function BandsTooltip({
           index: 0,
           color: band.color,
           label: band.label,
-          value: formatNumber(point[band.key]),
+          value: formatNumber(point[band.key], locale),
           sortBy: index + 1,
         })),
       ]}
@@ -78,7 +78,7 @@ export function BandsLegend({
                 color: band.color,
                 mark: "square" as const,
               })),
-              ...(marked ? [LISTING_CHANGE_KEY] : []),
+              ...(marked ? [listingChangeKey(translate("listingChange"))] : []),
             ]
       }
     />
@@ -96,15 +96,18 @@ export function PortfolioBandsChart({
   markers: readonly string[];
   notes: DayNoter;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
   const state = trendState(points.length);
   if (state !== "ready") {
     return (
       <ChartNotice
         height={CHART_HEIGHT.tall}
         title={
-          state === "empty" ? "Nothing recorded yet" : "Not enough history yet"
+          state === "empty"
+            ? translate("nothingRecorded")
+            : translate("notEnoughHistory")
         }
-        body="The rank bands appear after a few daily runs."
+        body={translate("rankBandsBody")}
       />
     );
   }

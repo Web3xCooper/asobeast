@@ -62,8 +62,9 @@ export const scopeId = (scope: PortfolioHistoryScope): string | null =>
 export function appLabel(
   app: PortfolioApp,
   apps: readonly PortfolioApp[],
+  untitled = "Untitled app",
 ): string {
-  const name = app.name ?? "Untitled app";
+  const name = app.name ?? untitled;
   const shared = apps.some(
     (other) => other.id !== app.id && other.name === app.name,
   );
@@ -81,18 +82,26 @@ function actionsOf(
   };
 }
 
+export interface BreakdownRowsWording {
+  untitledApp?: string;
+  appCount?: (count: number) => string;
+}
+
 export function breakdownRows(
   history: PortfolioHistory,
   apps: readonly PortfolioApp[],
   insights: ReadonlyMap<string, PortfolioAppInsight>,
   by: DashboardBreakdown,
+  wording: BreakdownRowsWording = {},
 ): BreakdownRow[] {
+  const appCount =
+    wording.appCount ?? ((count: number) => pluralize(count, "app"));
   if (by === "store") {
     return (history.stores ?? []).map((part) => ({
       id: part.store,
       name: storeLabel(part.store),
-      mark: pluralize(part.apps, "app"),
-      shortMark: pluralize(part.apps, "app"),
+      mark: appCount(part.apps),
+      shortMark: appCount(part.apps),
       change: part.change,
       ...actionsOf(
         apps.filter((app) => app.store === part.store),
@@ -106,7 +115,7 @@ export function breakdownRows(
     return [
       {
         id: app.id,
-        name: app.name ?? "Untitled app",
+        name: app.name ?? wording.untitledApp ?? "Untitled app",
         mark: `${storeLabel(app.store)} · ${app.country.toUpperCase()}`,
         shortMark: `${storeShortLabel(app.store)} · ${app.country.toUpperCase()}`,
         iconUrl: app.iconUrl,
@@ -117,30 +126,52 @@ export function breakdownRows(
   });
 }
 
-const signed = (value: number): string =>
-  value > 0 ? `+${value}` : String(value);
+export interface BreakdownRowWording {
+  format: (value: number) => string;
+  climbing: (up: string, down: string) => string;
+  open: (open: string) => string;
+  openCritical: (open: string, critical: string) => string;
+  noData: (now: string, unit: string) => string;
+  delta: (now: string, delta: string, unit: string) => string;
+  row: (name: string, mark: string, figures: string) => string;
+}
+
+const ENGLISH_ROW_WORDING: BreakdownRowWording = {
+  format: String,
+  climbing: (up, down) => `${up} climbing, ${down} falling`,
+  open: (open) => `${open} open`,
+  openCritical: (open, critical) => `${open} open, ${critical} critical`,
+  noData: (now, unit) => `${now} now, no ${unit} data`,
+  delta: (now, delta, unit) => `${now} now, ${delta} ${unit}`,
+  row: (name, mark, figures) => `${name} ${mark}, ${figures}`,
+};
+
+const signed = (value: number, format: (value: number) => string): string =>
+  value > 0 ? `+${format(value)}` : format(value);
 
 function figuresOf(
   row: BreakdownRow,
   metric: DashboardMetric,
   unit: string,
+  wording: BreakdownRowWording,
 ): string {
+  const { format } = wording;
   if (metric === "moved") {
     const { up, down } = row.change.movement;
-    return `${up} climbing, ${down} falling`;
+    return wording.climbing(format(up), format(down));
   }
   if (metric === "actions") {
     return row.critical > 0
-      ? `${row.open} open, ${row.critical} critical`
-      : `${row.open} open`;
+      ? wording.openCritical(format(row.open), format(row.critical))
+      : wording.open(format(row.open));
   }
   const [now, delta] =
     metric === "visibility"
       ? [Math.round(row.change.visibility), row.change.visibilityDelta]
       : [row.change.top10, row.change.top10Delta];
   return delta === null
-    ? `${now} now, no ${unit} data`
-    : `${now} now, ${signed(Math.round(delta))} ${unit}`;
+    ? wording.noData(format(now), unit)
+    : wording.delta(format(now), signed(Math.round(delta), format), unit);
 }
 
 const spokenMark = (row: BreakdownRow): string =>
@@ -150,7 +181,9 @@ export const rowLabel = (
   row: BreakdownRow,
   metric: DashboardMetric,
   unit: string,
-): string => `${row.name} ${spokenMark(row)}, ${figuresOf(row, metric, unit)}`;
+  wording: BreakdownRowWording = ENGLISH_ROW_WORDING,
+): string =>
+  wording.row(row.name, spokenMark(row), figuresOf(row, metric, unit, wording));
 
 export const BREAKDOWN_MIN_APPS = 2;
 

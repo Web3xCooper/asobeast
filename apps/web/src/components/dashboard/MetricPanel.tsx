@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useDeferredValue, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
@@ -14,7 +15,7 @@ import { newestMissed, NoDailyRunNote } from "@/components/charts/daily-runs";
 import { ACTION_COLORS, MOVEMENT_COLORS } from "@/components/charts/theme";
 import { useMissedDays } from "@/components/charts/use-missed-days";
 import { Button } from "@/components/ui/button";
-import { storeLabel } from "@/lib/format";
+import { formatNumber, storeLabel } from "@/lib/format";
 import { presetToRange } from "@/lib/ranges";
 import {
   actionActivityOptions,
@@ -53,23 +54,6 @@ import { useDashboardRange, useDashboardScope } from "./use-range-history";
 
 type HistoryMetric = Exclude<DashboardMetric, "actions">;
 
-const VISIBILITY: TrendSubject = {
-  label: "Visibility",
-  region: "Visibility",
-  counted: false,
-};
-
-const TOP_TEN: TrendSubject = {
-  label: "In the top 10",
-  region: "Keywords in the top 10",
-  counted: true,
-};
-
-const EVERY_APP = " across your apps";
-
-const MOVEMENT_NOTE =
-  "A keyword that moves on several days counts on each. The tile compares the first and the last day.";
-
 function Frame({
   title,
   scoped,
@@ -102,20 +86,6 @@ function Frame({
   );
 }
 
-const MOVEMENT: DivergingSubject = {
-  region: "Keywords that climbed and fell each day",
-  waiting: "Daily movement appears after a few daily runs.",
-  up: { label: "Climbed", color: MOVEMENT_COLORS.climbed },
-  down: { label: "Fell", color: MOVEMENT_COLORS.fell },
-};
-
-const ACTIONS: DivergingSubject = {
-  region: "Actions opened and closed each day",
-  waiting: "The chart fills in as actions open and close.",
-  up: { label: "Opened", color: ACTION_COLORS.opened },
-  down: { label: "Closed", color: ACTION_COLORS.closed },
-};
-
 const actionPairs = (activity: ActionActivity): DailyPair[] =>
   activityRows(activity).map((row) => ({
     date: row.date,
@@ -124,13 +94,15 @@ const actionPairs = (activity: ActionActivity): DailyPair[] =>
   }));
 
 function useScopeName(scope: PortfolioHistoryScope): string | null {
+  const translate = useTranslations("dashboard.portfolio");
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   if (scope.store) return storeLabel(scope.store);
   const app = portfolio.apps.find((each) => each.id === scope.appId);
-  return app ? appLabel(app, portfolio.apps) : null;
+  return app ? appLabel(app, portfolio.apps, translate("untitledApp")) : null;
 }
 
 function ScopeChip({ scope }: { scope: PortfolioHistoryScope }) {
+  const translate = useTranslations("dashboard.portfolio");
   const [, setBreakdown] = useQueryStates(dashboardBreakdownParsers);
   const name = useScopeName(scope);
   const id = scopeId(scope);
@@ -139,7 +111,7 @@ function ScopeChip({ scope }: { scope: PortfolioHistoryScope }) {
     <Button
       variant="outline"
       size="xs"
-      aria-label={`${name}, show every app`}
+      aria-label={translate("showEveryApp", { name })}
       onClick={() => {
         focusScopeSurvivor(id);
         void setBreakdown({ scope: null });
@@ -185,6 +157,9 @@ function HistoryPanel({
   days: PortfolioHistoryDays;
   scope: PortfolioHistoryScope;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  const dayCount = formatNumber(days, locale);
   const { data: history } = useSuspenseQuery(
     portfolioHistoryOptions(days, scope),
   );
@@ -207,17 +182,29 @@ function HistoryPanel({
       );
     };
   const named = useScopeName(scope);
-  const everywhere = named === null ? EVERY_APP : "";
-  const reach = named === null ? EVERY_APP : ` of ${named}`;
+  const global = named === null;
   const chip = <ScopeChip scope={scope} />;
 
   if (metric === "moved") {
+    const movement: DivergingSubject = {
+      region: translate("movementRegion"),
+      waiting: translate("movementWaiting"),
+      up: { label: translate("climbed"), color: MOVEMENT_COLORS.climbed },
+      down: { label: translate("fell"), color: MOVEMENT_COLORS.fell },
+      keyLabel: translate("chartBars"),
+      emptyTitle: translate("nothingRecorded"),
+      insufficientTitle: translate("notEnoughHistory"),
+      accessibilityLabel: translate("movementChartLabel", {
+        days: dayCount,
+      }),
+      locale,
+    };
     return (
       <DivergingPanel
         trend={divergingTrend(movementPairs(history), days, undefined, through)}
-        subject={MOVEMENT}
+        subject={movement}
         scope={scope}
-        note={MOVEMENT_NOTE}
+        note={translate("movementNote")}
         notes={noted("moved")}
       />
     );
@@ -227,7 +214,11 @@ function HistoryPanel({
     const markers = markedDays(history, history.bands);
     return (
       <Frame
-        title={`Keywords by rank${everywhere}`}
+        title={
+          global
+            ? translate("keywordsByRankEvery")
+            : translate("keywordsByRank")
+        }
         scoped={chip}
         legend={
           <BandsLegend points={history.bands} marked={markers.length > 0} />
@@ -235,7 +226,10 @@ function HistoryPanel({
       >
         <PortfolioBandsChart
           points={history.bands}
-          label={`Keywords by rank${reach} over the last ${days} days`}
+          label={translate(
+            global ? "rankBandsChartEvery" : "rankBandsChartScoped",
+            { days: dayCount, name: named ?? "" },
+          )}
           markers={markers}
           notes={noted("top10")}
         />
@@ -243,18 +237,49 @@ function HistoryPanel({
     );
   }
 
-  const subject = metric === "top10" ? TOP_TEN : VISIBILITY;
+  const topTen = metric === "top10";
+  const subject: TrendSubject = topTen
+    ? {
+        label: translate("topTenLabel"),
+        region: translate("topTenRegion"),
+        counted: true,
+        labelSoFar: translate("topTenSoFar"),
+        pendingNote: translate("todayChecksRunning"),
+        uncheckedNote: translate("notChecked"),
+        accessibilityLabel: translate(
+          global ? "topTenChartEvery" : "topTenChartScoped",
+          { days: dayCount, name: named ?? "" },
+        ),
+        locale,
+      }
+    : {
+        label: translate("visibility"),
+        region: translate("visibility"),
+        counted: false,
+        labelSoFar: translate("visibilitySoFar"),
+        pendingNote: translate("todayChecksRunning"),
+        uncheckedNote: translate("notChecked"),
+        accessibilityLabel: translate(
+          global ? "visibilityChartEvery" : "visibilityChartScoped",
+          { days: dayCount, name: named ?? "" },
+        ),
+        locale,
+      };
   const trend = historyTrend(history, metric, unfinishedSince(run), through);
   const shown = markedDays(history, trend.rows);
   return (
     <Frame
-      title={`${subject.region}${everywhere}`}
+      title={
+        global
+          ? translate(topTen ? "topTenRegionEvery" : "visibilityRegionEvery")
+          : subject.region
+      }
       scoped={chip}
       legend={<TrendLegend trend={trend} marked={shown.length > 0} />}
     >
       <PortfolioTrendChart
         trend={trend}
-        subject={{ ...subject, region: `${subject.region}${reach}` }}
+        subject={subject}
         markers={shown}
         notes={noted(metric)}
       />
@@ -269,13 +294,28 @@ function ActionsPanel({
   days: PortfolioHistoryDays;
   scope: PortfolioHistoryScope;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   const { data: activity } = useSuspenseQuery(
     actionActivityOptions({ days, ...scope }),
   );
+  const subject: DivergingSubject = {
+    region: translate("actionsRegion"),
+    waiting: translate("actionsWaiting"),
+    up: { label: translate("opened"), color: ACTION_COLORS.opened },
+    down: { label: translate("closed"), color: ACTION_COLORS.closed },
+    keyLabel: translate("chartBars"),
+    emptyTitle: translate("nothingRecorded"),
+    insufficientTitle: translate("notEnoughHistory"),
+    accessibilityLabel: translate("actionsChartLabel", {
+      days: formatNumber(days, locale),
+    }),
+    locale,
+  };
   return (
     <DivergingPanel
       trend={divergingTrend(actionPairs(activity), days, activeDays(activity))}
-      subject={ACTIONS}
+      subject={subject}
       scope={scope}
     />
   );

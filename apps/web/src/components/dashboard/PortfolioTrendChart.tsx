@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   Area,
@@ -46,21 +46,33 @@ export interface TrendSubject {
   label: string;
   region: string;
   counted: boolean;
+  labelSoFar?: string;
+  pendingNote?: string;
+  uncheckedNote?: string;
+  accessibilityLabel?: string;
+  locale?: string;
 }
 
 export type DayNoter = (date: string) => ReactNode;
 
-export const LISTING_CHANGE_KEY: ChartKeyItem = {
-  label: "Listing change",
+export const listingChangeKey = (label: string): ChartKeyItem => ({
+  label,
   color: CHANGE_MARKER_PROPS.stroke,
   mark: "dash",
-};
+});
 
-const figure = (value: number): string => formatNumber(Math.round(value));
+const figure = (value: number, locale?: string): string =>
+  formatNumber(Math.round(value), locale);
 
-function trendNote(unfinished: boolean, unchecked: boolean): string | null {
-  if (unfinished) return "Today's checks are still running";
-  return unchecked ? "Not checked" : null;
+function trendNote(
+  unfinished: boolean,
+  unchecked: boolean,
+  subject: TrendSubject,
+): string | null {
+  if (unfinished) {
+    return subject.pendingNote ?? "Today's checks are still running";
+  }
+  return unchecked ? (subject.uncheckedNote ?? "Not checked") : null;
 }
 
 function TrendTooltip({
@@ -82,10 +94,14 @@ function TrendTooltip({
   if (!row) return null;
   const unfinished = day === trend.pendingDay;
   const value = unfinished ? row.pending : row.value;
-  const note = trendNote(unfinished, value === null && row.previous === null);
+  const note = trendNote(
+    unfinished,
+    value === null && row.previous === null,
+    subject,
+  );
   return (
     <SeriesTooltip
-      title={formatDayMonth(day)}
+      title={formatDayMonth(day, subject.locale)}
       items={[
         ...(value === null
           ? []
@@ -94,8 +110,10 @@ function TrendTooltip({
                 key: "value",
                 index: 0,
                 color: SERIES,
-                label: unfinished ? `${subject.label} so far` : subject.label,
-                value: figure(value),
+                label: unfinished
+                  ? (subject.labelSoFar ?? `${subject.label} so far`)
+                  : subject.label,
+                value: figure(value, subject.locale),
                 sortBy: 0,
               },
             ]),
@@ -106,8 +124,11 @@ function TrendTooltip({
                 key: "previous",
                 index: 0,
                 color: PREVIOUS,
-                label: formatDayMonth(dayBefore(day, trend.days)),
-                value: figure(row.previous),
+                label: formatDayMonth(
+                  dayBefore(day, trend.days),
+                  subject.locale,
+                ),
+                value: figure(row.previous, subject.locale),
                 sortBy: 1,
               },
             ]),
@@ -132,16 +153,22 @@ export function TrendLegend({
   marked: boolean;
 }) {
   const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  const days = formatNumber(trend.days, locale);
   const items: ChartKeyItem[] =
     trend.checked === 0
       ? []
       : [
-          { label: `Last ${trend.days} days`, color: SERIES, mark: "line" },
+          {
+            label: translate("lastDays", { days }),
+            color: SERIES,
+            mark: "line",
+          },
           ...(trend.pendingDay === null
             ? []
             : [
                 {
-                  label: "Still checking",
+                  label: translate("stillChecking"),
                   color: SERIES,
                   mark: "dash",
                 } as const,
@@ -149,13 +176,13 @@ export function TrendLegend({
           ...(trend.compared
             ? [
                 {
-                  label: `Previous ${trend.days} days`,
+                  label: translate("previousDays", { days }),
                   color: PREVIOUS,
                   mark: "line",
                 } as const,
               ]
             : []),
-          ...(marked ? [LISTING_CHANGE_KEY] : []),
+          ...(marked ? [listingChangeKey(translate("listingChange"))] : []),
         ];
   return <ChartKey label={translate("chartLines")} items={items} />;
 }
@@ -173,6 +200,9 @@ export function PortfolioTrendChart({
   markers?: readonly string[];
   notes?: DayNoter;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  const days = formatNumber(trend.days, locale);
   const fadeId = useFadeId();
   const height = CHART_HEIGHT.tall;
 
@@ -182,17 +212,19 @@ export function PortfolioTrendChart({
       <ChartNotice
         height={height}
         title={
-          state === "empty" ? "Nothing recorded yet" : "Not enough history yet"
+          state === "empty"
+            ? translate("nothingRecorded")
+            : translate("notEnoughHistory")
         }
-        body="The trend appears after a few daily runs."
+        body={translate("trendBody")}
       />
     );
   }
 
   const config: ChartConfig = {
-    value: { label: `Last ${trend.days} days`, color: SERIES },
-    pending: { label: "Still checking", color: SERIES },
-    previous: { label: `Previous ${trend.days} days`, color: PREVIOUS },
+    value: { label: translate("lastDays", { days }), color: SERIES },
+    pending: { label: translate("stillChecking"), color: SERIES },
+    previous: { label: translate("previousDays", { days }), color: PREVIOUS },
   };
   const line = subject.counted ? COUNT_LINE_PROPS : LINE_PROPS;
   const pendingRow = trend.rows.find((row) => row.date === trend.pendingDay);
@@ -202,7 +234,10 @@ export function PortfolioTrendChart({
       config={config}
       className={`${height} w-full`}
       role="region"
-      aria-label={`${subject.region} over the last ${trend.days} days`}
+      aria-label={
+        subject.accessibilityLabel ??
+        `${subject.region} over the last ${trend.days} days`
+      }
     >
       <ComposedChart accessibilityLayer data={trend.rows} margin={CHART_MARGIN}>
         <SeriesFade id={fadeId} color={SERIES} />

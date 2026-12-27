@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
@@ -16,7 +16,6 @@ import { formatNumber } from "@/lib/format";
 import { portfolioInsightsOptions, portfolioOptions } from "@/lib/queries";
 import {
   dashboardBreakdownParsers,
-  type DashboardBreakdown,
   type DashboardMetric,
 } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
@@ -33,6 +32,7 @@ import {
   shownRows,
   sortRows,
   type BreakdownRow,
+  type BreakdownRowWording,
 } from "./breakdown";
 import {
   APPS_HEADING_ID,
@@ -49,27 +49,14 @@ const COLUMNS = "grid grid-cols-[minmax(0,1fr)_2.5rem_4rem] gap-2 px-2";
 
 const WIDE = "relative col-span-2 justify-self-end";
 
-const HEADING: Record<DashboardBreakdown, string> = {
-  app: "By app",
-  store: "By store",
-};
-
-const SUBJECT: Record<DashboardBreakdown, string> = {
-  app: "App",
-  store: "Store",
-};
-
-const ORDER: Record<DashboardMetric, (days: number) => string> = {
-  visibility: (days) => `Sorted by change over ${days} days`,
-  top10: (days) => `Sorted by change over ${days} days`,
-  moved: (days) => `Sorted by keywords moved in ${days} days`,
-  actions: () => "Sorted by priority",
-};
-
 function Heads({ metric, unit }: { metric: DashboardMetric; unit: string }) {
   const translate = useTranslations("dashboard.portfolio");
   if (metric === "moved") {
-    return <span className="col-span-2 text-right">{`Moved ${unit}`}</span>;
+    return (
+      <span className="col-span-2 text-right">
+        {translate("movedHeader", { unit })}
+      </span>
+    );
   }
   if (metric === "actions") {
     return (
@@ -93,6 +80,8 @@ function Figures({
   metric: DashboardMetric;
   unit: string;
 }) {
+  const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
   if (metric === "moved") {
     return (
       <span className={cn(WIDE, "numeric")}>
@@ -103,9 +92,14 @@ function Figures({
   if (metric === "actions") {
     return (
       <span className={cn(WIDE, "numeric inline-flex gap-1")}>
-        <span>{formatNumber(row.open)}</span>
+        <span>{formatNumber(row.open, locale)}</span>
         {row.critical > 0 ? (
-          <span className="text-signal-down">{`· ${formatNumber(row.critical)} critical`}</span>
+          <span className="text-signal-down">
+            {"· "}
+            {translate("criticalCount", {
+              count: formatNumber(row.critical, locale),
+            })}
+          </span>
         ) : null}
       </span>
     );
@@ -116,6 +110,7 @@ function Figures({
       <span className="numeric relative text-right">
         {formatNumber(
           visible ? Math.round(row.change.visibility) : row.change.top10,
+          locale,
         )}
       </span>
       <span className="relative justify-self-end">
@@ -131,6 +126,19 @@ function Figures({
 
 export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
   const translate = useTranslations("dashboard.portfolio");
+  const locale = useLocale();
+  const format = (value: number) => formatNumber(value, locale);
+  const rowWording: BreakdownRowWording = {
+    format,
+    climbing: (up, down) => translate("rowClimbing", { up, down }),
+    open: (open) => translate("rowOpen", { open }),
+    openCritical: (open, critical) =>
+      translate("rowOpenCritical", { open, critical }),
+    noData: (now, unit) => translate("rowNoData", { now, unit }),
+    delta: (now, delta, unit) => translate("rowDelta", { now, delta, unit }),
+    row: (name, mark, figures) =>
+      translate("breakdownRowLabel", { name, mark, figures }),
+  };
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const { data: insights } = useSuspenseQuery(portfolioInsightsOptions);
   const { days, history } = useRangeHistory();
@@ -145,6 +153,13 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
       portfolio.apps,
       new Map(insights.apps.map((insight) => [insight.appId, insight])),
       shownBy,
+      {
+        untitledApp: translate("untitledApp"),
+        appCount: (count) =>
+          translate(count === 1 ? "appCountOne" : "appCountOther", {
+            count: format(count),
+          }),
+      },
     ),
     metric,
   );
@@ -152,7 +167,13 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
 
   const rows = shownRows(sorted, scope);
   const largest = Math.max(1, ...sorted.map((row) => rowSize(row, metric)));
-  const unit = `${days}d`;
+  const unit = translate("daysShort", { days: format(days) });
+  const order =
+    metric === "actions"
+      ? translate("sortedByPriority")
+      : translate(metric === "moved" ? "sortedByMoved" : "sortedByChange", {
+          days: format(days),
+        });
   const headingId = "breakdown-heading";
 
   return (
@@ -162,7 +183,7 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
           id={headingId}
           className="text-label font-medium text-muted-foreground"
         >
-          {HEADING[shownBy]}
+          {translate(shownBy === "app" ? "byApp" : "byStore")}
         </h2>
         {switchable ? (
           <Tabs
@@ -186,7 +207,9 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
         ) : null}
       </div>
       <div aria-hidden className={cn(COLUMNS, LIST_HEAD, "pt-1")}>
-        <span>{SUBJECT[shownBy]}</span>
+        <span>
+          {translate(shownBy === "app" ? "subjectApp" : "subjectStore")}
+        </span>
         <Heads metric={metric} unit={unit} />
       </div>
       <ul className="flex flex-col">
@@ -198,7 +221,7 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
                 type="button"
                 id={breakdownRowId(row.id)}
                 {...leavingProps(leavesWithScope(sorted, row.id))}
-                aria-label={rowLabel(row, metric, unit)}
+                aria-label={rowLabel(row, metric, unit, rowWording)}
                 aria-pressed={selected}
                 onClick={() => {
                   if (selected) focusScopeSurvivor(row.id);
@@ -242,14 +265,16 @@ export function PortfolioBreakdown({ metric }: { metric: DashboardMetric }) {
         })}
       </ul>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 pt-2 text-caption text-faint-foreground">
-        <span>{ORDER[metric](days)}</span>
+        <span>{order}</span>
         {sorted.length > rows.length ? (
           <Link
             id={BREAKDOWN_MORE_ID}
             href={`#${APPS_HEADING_ID}`}
             className={FOOTER_LINK}
           >
-            {`${formatNumber(sorted.length - rows.length)} more below`}
+            {translate("moreBelow", {
+              count: format(sorted.length - rows.length),
+            })}
           </Link>
         ) : null}
       </div>
