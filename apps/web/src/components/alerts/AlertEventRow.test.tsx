@@ -1,8 +1,18 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { AlertEventItem } from "@asobeast/shared";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { AlertEventRow } from "./AlertEventRow";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const OCCURRED_AT = "2026-07-04T04:00:00.000Z";
 const FOCUS_TIMER = {
@@ -44,7 +54,7 @@ const item: AlertEventItem = {
 
 describe("AlertEventRow", () => {
   it("shows a bare clock and names the full moment once", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderEnglish(
       <ViewerZoneProvider clock="12h" zone="America/Los_Angeles">
         <ul>
           <AlertEventRow item={item} isNew={false} />
@@ -63,7 +73,7 @@ describe("AlertEventRow", () => {
   });
 
   it("shows a dash for a time it cannot read and keeps the row", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderEnglish(
       <ViewerZoneProvider clock="12h" zone="America/Los_Angeles">
         <ul>
           <AlertEventRow item={{ ...item, occurredAt: "" }} isNew={false} />

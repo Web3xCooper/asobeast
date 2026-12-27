@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useMutation,
   useQueryClient,
@@ -146,9 +147,12 @@ function EmailAlertRow({ alert }: { alert: EmailAlertItem }) {
 }
 
 function SetupHint({ need }: { need: EssentialAlertsNeed | null | undefined }) {
+  const translate = useTranslations("workspace.settings");
   return (
     <PanelBody className="text-body text-muted-foreground">
-      <p className="font-medium text-foreground">Email alerts are disabled.</p>
+      <p className="font-medium text-foreground">
+        {translate("emailAlertsAreDisabled")}
+      </p>
       <p>Set the SMTP environment variables on the API to enable them:</p>
       <p translate="no" className="font-mono text-caption text-foreground">
         {SMTP_VARS.join(" ")}

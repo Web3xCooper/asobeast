@@ -1,3 +1,4 @@
+import workspace from "../../messages/en/workspace.json";
 import storeAnalysis from "../../messages/en/storeAnalysis.json";
 import actions from "../../messages/en/actions.json";
 import audit from "../../messages/en/audit.json";
@@ -22,6 +23,7 @@ export const ENGLISH = {
   navigation,
   setup,
   storeAnalysis,
+  workspace,
 };
 
 export type WebMessages = typeof ENGLISH;

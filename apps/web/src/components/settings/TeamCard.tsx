@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,6 +72,7 @@ function TeamColumns({ isOwner }: { isOwner: boolean }) {
 }
 
 function InviteDialog() {
+  const translate = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -110,12 +112,12 @@ function InviteDialog() {
       <DialogTrigger asChild>
         <Button size="sm" variant="outline">
           <UserPlus />
-          Invite member
+          {translate("inviteMember")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite a member</DialogTitle>
+          <DialogTitle>{translate("inviteAMember")}</DialogTitle>
           <DialogDescription>
             They join this workspace and see everything in it except billing.
           </DialogDescription>
@@ -179,10 +181,11 @@ function Invitations({
   busy: boolean;
   onRevoke: (event: MouseEvent<HTMLButtonElement>, id: string) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   return (
     <>
       <PanelSubhead
-        title="Invitations"
+        title={translate("invitations")}
         count={invites.length}
         note="Waiting to be accepted"
       />
@@ -242,6 +245,7 @@ function Invitations({
 }
 
 export function TeamCard() {
+  const translate = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const read = useQuery(workspaceTeamOptions);
@@ -322,7 +326,7 @@ export function TeamCard() {
     >
       <Table className="table-fixed">
         <TableCaption className="sr-only">
-          Members of this workspace
+          {translate("membersOfThisWorkspace")}
         </TableCaption>
         <TeamColumns isOwner={isOwner} />
         <TableHeader>

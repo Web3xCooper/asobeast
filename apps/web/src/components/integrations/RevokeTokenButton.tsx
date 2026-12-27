@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
@@ -34,6 +35,8 @@ const revokeSuccessor = (trigger: HTMLElement | null): HTMLElement | null => {
 };
 
 export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
+  const tFeedback = useTranslations("workspace.integrations");
+  const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -45,9 +48,9 @@ export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
       invalidateApiTokenMutation(queryClient);
       handOff(revokeSuccessor(trigger.current));
       setOpen(false);
-      toast.success("Token revoked");
+      toast.success(tFeedback("tokenRevoked"));
     },
-    onError: () => toast.error("Could not revoke the token"),
+    onError: () => toast.error(tFeedback("revokeTokenFailed")),
   });
   const revokeOnce = useSingleFlight(revoke);
 
@@ -76,7 +79,7 @@ export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={revoke.isPending}
-          label="Revoke"
+          label={translate("revoke")}
           pendingLabel="Revoking…"
           onConfirm={revokeOnce}
         />

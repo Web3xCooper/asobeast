@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { accountPlanOptions } from "@/lib/queries";
@@ -113,6 +114,7 @@ export function SettingsIndex({
   operator: boolean;
   className?: string;
 }) {
+  const translate = useTranslations("workspace.settings");
   const { data: plan } = useQuery(accountPlanOptions);
   const ids = Object.keys(SETTINGS_SECTIONS)
     .filter(isSectionId)
@@ -125,10 +127,12 @@ export function SettingsIndex({
 
   return (
     <nav
-      aria-label="On this page"
+      aria-label={translate("onThisPage")}
       className={cn("sticky top-20 self-start", className)}
     >
-      <p className="px-3 pb-2 text-tick text-faint-foreground">On this page</p>
+      <p className="px-3 pb-2 text-tick text-faint-foreground">
+        {translate("onThisPage")}
+      </p>
       <ul className="flex flex-col gap-1">
         {ids.map((id) => (
           <li key={id}>

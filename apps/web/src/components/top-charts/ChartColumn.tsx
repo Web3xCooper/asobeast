@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import type { AppListItem, ChartEntryItem, ChartPage } from "@asobeast/shared";
@@ -85,6 +86,7 @@ export function ChartColumn({
   apps: readonly AppListItem[];
   search: Pick<ChartSearch, "compare" | "date">;
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const headingId = useId();
   const context = useMemo(
     () => rowContextOf({ chart: page.chart, apps: page.apps }, apps),
@@ -151,7 +153,7 @@ export function ChartColumn({
         >
           {page.capture ? capture : null}
           <Link href={tableHref(chart, search)} className={FOOTER_LINK}>
-            <span>Open table</span>
+            <span>{translate("openTable")}</span>
             <span className="sr-only">{` of ${label}`}</span>
           </Link>
         </div>

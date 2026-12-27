@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
@@ -190,6 +191,7 @@ export function ChartHistory({
 }: {
   page: ChartPage & { capture: ChartCaptureSummary };
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const dates = useMemo(
     () => historyDates(page.dates, page.capture.date),
     [page.dates, page.capture.date],
@@ -230,7 +232,7 @@ export function ChartHistory({
     return (
       <ChartNotice
         height={CHART_HEIGHT.hero}
-        title="History needs four captured days"
+        title={translate("historyNeedsFourCapturedDays")}
         body={`${dates.length} captured so far. Follow the category so the daily run captures it.`}
       />
     );

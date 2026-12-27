@@ -40,13 +40,14 @@ import {
 const ALERT_SETTINGS = "/settings#alerts";
 
 function AlertFeedHeader({ lede }: { lede: FeedLede | null }) {
+  const translate = useTranslations("workspace.alerts");
   const t = useTranslations("navigation");
   return (
     <PageHeader
       title={t("alerts")}
       controls={
         <Link href={ALERT_SETTINGS} className={cn(FOOTER_LINK, "text-dense")}>
-          Alert settings
+          {translate("alertSettings")}
         </Link>
       }
       lede={
@@ -93,6 +94,7 @@ function useVisitMark(): string | null {
 }
 
 export function AlertFeed() {
+  const translate = useTranslations("workspace.alerts");
   const seenAt = useVisitMark();
   const zone = useViewerZone();
   const { filters, query, setView } = useFeedFilters();
@@ -136,7 +138,7 @@ export function AlertFeed() {
             }
             action={
               <Button variant="outline" onClick={clearAll}>
-                Clear filters
+                {translate("clearFilters")}
               </Button>
             }
           />

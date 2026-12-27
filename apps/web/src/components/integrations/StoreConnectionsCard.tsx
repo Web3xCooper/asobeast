@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   useMutation,
@@ -107,6 +108,7 @@ function useConnectionAction<T>(
 }
 
 function DisconnectButton({ store }: { store: Store }) {
+  const translate = useTranslations("workspace.integrations");
   const [open, setOpen] = useState(false);
   const copy = STORE_CONSOLES[store];
   const disconnect = useConnectionAction(
@@ -123,17 +125,20 @@ function DisconnectButton({ store }: { store: Store }) {
     >
       <AlertDialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Disconnect
+          {translate("disconnect")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Disconnect {copy.name}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {translate("disconnect")}
+            {copy.name}?
+          </AlertDialogTitle>
           <AlertDialogDescription>{copy.disconnect}</AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={disconnect.pending}
-          label="Disconnect"
+          label={translate("disconnect")}
           pendingLabel="Disconnecting…"
           onConfirm={disconnect.run}
         />
@@ -371,6 +376,7 @@ function useScrollIntoViewOnHash() {
 }
 
 export function StoreConnectionsCard() {
+  const translate = useTranslations("workspace.integrations");
   const { user, isOwner } = useAuth();
   const { data } = useSuspenseQuery(storeConnectionsOptions);
   useScrollIntoViewOnHash();
@@ -378,7 +384,7 @@ export function StoreConnectionsCard() {
   if (!data.available) {
     return (
       <SettingsPanel
-        title="Store connections are off"
+        title={translate("storeConnectionsAreOff")}
         footer={
           <span className="ml-auto">
             <GuideLink

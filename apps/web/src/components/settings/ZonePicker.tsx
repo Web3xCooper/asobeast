@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function ZonePicker({
   pending: boolean;
   onChange: (next: string | null) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   const [open, setOpen] = useState(false);
   const options = useMemo(
     () => (open && browser !== null ? zoneOptions(value, browser, now) : []),
@@ -73,14 +75,14 @@ export function ZonePicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        aria-label="Choose a time zone"
+        aria-label={translate("chooseATimeZone")}
         align="start"
         className="w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] min-w-72 p-0"
       >
         <Command filter={zoneFilter}>
           <CommandInput placeholder="Search time zones" />
           <CommandList>
-            <CommandEmpty>No time zone matches.</CommandEmpty>
+            <CommandEmpty>{translate("noTimeZoneMatches")}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem

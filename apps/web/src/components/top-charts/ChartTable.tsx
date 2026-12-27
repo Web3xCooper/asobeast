@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
   flexRender,
@@ -97,6 +98,7 @@ function ChartRows({
   isOwn: (storeAppId: string) => boolean;
   onClear: () => void;
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const rows = table.getRowModel().rows;
   return (
     <Table>
@@ -124,7 +126,7 @@ function ChartRows({
           <TableRow>
             <TableCell colSpan={table.getVisibleLeafColumns().length}>
               <FilteredEmpty
-                title="No apps match this search"
+                title={translate("noAppsMatchThisSearch")}
                 onClear={onClear}
               />
             </TableCell>
@@ -157,6 +159,7 @@ export function ChartTable({
   page: ChartPage & { capture: ChartCaptureSummary };
   apps: readonly AppListItem[];
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const [params, setParams] = useQueryStates(chartTableParsers);
   const period = compareLabel(page.compare, page.comparison);
   const context = useMemo(
@@ -223,7 +226,7 @@ export function ChartTable({
               }
             }}
           >
-            <TabsList aria-label="Chart display">
+            <TabsList aria-label={translate("chartDisplay")}>
               {TABLE_VIEWS.map(({ id, label }) => (
                 <TabsOption key={id} value={id}>
                   {label}
@@ -241,7 +244,7 @@ export function ChartTable({
         <>
           <CardContent className="flex flex-wrap items-center gap-2">
             <SearchInput
-              label="Search apps"
+              label={translate("searchApps")}
               value={params.q}
               onSearch={(q, options) => void setParams({ q }, options)}
             />

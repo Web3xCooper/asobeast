@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { Store, StoreConnectionApp } from "@asobeast/shared";
 import { PanelSubhead } from "@/components/settings/PanelSubhead";
 import { formatDay, formatNumber } from "@/lib/format";
@@ -28,6 +29,7 @@ function AppRow({
   app: StoreConnectionApp;
   scale: CoverageScale | null;
 }) {
+  const translate = useTranslations("workspace.integrations");
   const span = coverageSpan(app, scale);
 
   return (
@@ -79,7 +81,7 @@ function AppRow({
         </div>
       ) : (
         <span className="text-right text-caption text-faint-foreground">
-          No data yet
+          {translate("noDataYet")}
         </span>
       )}
     </li>

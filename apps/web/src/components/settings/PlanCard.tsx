@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -110,6 +111,7 @@ function BillingActions({ plan }: { plan: AccountPlan }) {
 }
 
 export function PlanCard() {
+  const translate = useTranslations("workspace.settings");
   const { data: plan } = useSuspenseQuery(accountPlanOptions);
   const { data: catalog } = useQuery({
     ...billingCatalogOptions,
@@ -152,7 +154,7 @@ export function PlanCard() {
         ))}
         {plan.usage.aiCalls ? (
           <UsageRow
-            label="AI calls this month"
+            label={translate("aiCallsThisMonth")}
             usage={plan.usage.aiCalls}
             counted="used"
             note={aiUsageNote(plan.usage.aiCalls, plan.trialing === true)}

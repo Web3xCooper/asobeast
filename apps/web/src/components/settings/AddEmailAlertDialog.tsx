@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ import { awaitsConfirmation, recipientToast } from "./email-alert-recipient";
 const INVALID_ADDRESS = "Enter a valid email address";
 
 export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
+  const translate = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -117,7 +119,7 @@ export function AddEmailAlertDialog({ trigger }: { trigger?: ReactNode }) {
     <AlertChannelDialog
       open={open}
       onOpenChange={onOpenChange}
-      label="Add email alert"
+      label={translate("addEmailAlert")}
       description="AsoBeast emails this recipient when a subscribed event fires, using your configured SMTP server. Unless it is the verified account email of a member of this workspace, the recipient confirms the address from the link in a first email."
       error={error}
       pending={mutation.isPending}

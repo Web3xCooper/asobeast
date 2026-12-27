@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ApiTokenItem } from "@asobeast/shared";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -31,11 +32,12 @@ export function phoneLine(token: ApiTokenItem, zone: string): string {
 }
 
 function Expiry({ token }: { token: ApiTokenItem }) {
+  const translate = useTranslations("workspace.integrations");
   if (token.expiresAt === null) {
     return <span className="text-muted-foreground">Never</span>;
   }
   return token.expired ? (
-    <Badge variant="destructive">Expired</Badge>
+    <Badge variant="destructive">{translate("expired")}</Badge>
   ) : (
     <LocalTime value={token.expiresAt} form="date" />
   );
@@ -106,19 +108,20 @@ function TokenRow({
 }
 
 export function TokensTable({ tokens }: { tokens: ApiTokenItem[] }) {
+  const translate = useTranslations("workspace.integrations");
   const busiest = Math.max(0, ...tokens.map((token) => token.usageCount));
 
   return (
     <Table>
       <TableCaption className="sr-only">
-        Personal API tokens for automation.
+        {translate("personalAPITokensForAutomation")}
       </TableCaption>
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
-          <TableHead>Scope</TableHead>
-          <TableHead className={WIDE_ONLY}>Expires</TableHead>
-          <TableHead className={WIDE_ONLY}>Last used</TableHead>
+          <TableHead>{translate("scope")}</TableHead>
+          <TableHead className={WIDE_ONLY}>{translate("expires")}</TableHead>
+          <TableHead className={WIDE_ONLY}>{translate("lastUsed")}</TableHead>
           <TableHead className="numeric text-right">Requests</TableHead>
           <TableHead className="w-0">
             <span className="sr-only">Actions</span>

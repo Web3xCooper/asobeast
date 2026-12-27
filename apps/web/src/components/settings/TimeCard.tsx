@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -66,6 +67,7 @@ function TimePreview({ now }: { now: Date }) {
 }
 
 export function TimeCard() {
+  const translate = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const account = useQuery(authMeOptions);
   const stored = useStoredTime();
@@ -122,7 +124,11 @@ export function TimeCard() {
             onChange={(timeZone) => saveOnce({ timeZone })}
           />
         </TimeRow>
-        <TimeRow label="Clock" labelId={`${CLOCK_ID}-label`} htmlFor={CLOCK_ID}>
+        <TimeRow
+          label={translate("clock")}
+          labelId={`${CLOCK_ID}-label`}
+          htmlFor={CLOCK_ID}
+        >
           <Select
             value={clock}
             onValueChange={chooseClock}
@@ -150,7 +156,7 @@ export function TimeCard() {
         </TimeRow>
         <TimePreview now={now} />
         <p className="text-label text-faint-foreground">
-          <span>Emails keep showing times in UTC.</span>
+          <span>{translate("emailsKeepShowingTimesInUTC")}</span>
         </p>
       </PanelBody>
     </SettingsPanel>

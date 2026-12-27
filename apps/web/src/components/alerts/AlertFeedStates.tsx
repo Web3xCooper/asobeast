@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -62,11 +63,12 @@ function RowSkeleton({ sentence }: { sentence: string }) {
 }
 
 export function AlertFeedSkeleton() {
+  const translate = useTranslations("workspace.alerts");
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading alerts"
+      aria-label={translate("loadingAlerts")}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-2">
@@ -104,11 +106,12 @@ export function AlertFeedEmpty({
   searchedOnly: number | null;
   action?: React.ReactNode;
 }) {
+  const translate = useTranslations("workspace.alerts");
   if (searchedOnly !== null) {
     return (
       <EmptyState
         className={EMPTY_STATE}
-        title="No loaded events match"
+        title={translate("noLoadedEventsMatch")}
         body={`Only the ${searchedOnly} loaded events were searched. Load more to search further back, or clear the filters.`}
         action={action}
       />
@@ -118,7 +121,7 @@ export function AlertFeedEmpty({
     return (
       <EmptyState
         className={EMPTY_STATE}
-        title="No events match"
+        title={translate("noEventsMatch")}
         body="Nothing recorded in the last 30 days matches the current app, event type and search."
         action={action}
       />
@@ -127,11 +130,11 @@ export function AlertFeedEmpty({
   return (
     <EmptyState
       className={EMPTY_STATE}
-      title="Nothing recorded yet"
+      title={translate("nothingRecordedYet")}
       body="The daily run records what it detects here, whether or not you have set up alerts. Come back after the next run, or set up delivery in Settings."
       action={
         <Button asChild variant="outline">
-          <Link href="/settings">Open Settings</Link>
+          <Link href="/settings">{translate("openSettings")}</Link>
         </Button>
       }
     />

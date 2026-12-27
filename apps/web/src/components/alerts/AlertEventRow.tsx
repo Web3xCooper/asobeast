@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { AlertEventItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
@@ -88,6 +89,7 @@ export function AlertEventRow({
   item: AlertEventItem;
   isNew: boolean;
 }) {
+  const translate = useTranslations("workspace.alerts");
   const { icon: Icon, tone } = alertEventIcon(item.event);
   const href = alertEventHref(item);
 
@@ -106,7 +108,7 @@ export function AlertEventRow({
         <Sentence item={item} href={href} />
         {isNew ? (
           <Badge variant="info" className={ALERT_ROW_NEW}>
-            New
+            {translate("new")}
           </Badge>
         ) : null}
       </div>

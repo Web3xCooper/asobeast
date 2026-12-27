@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type {
   CategoryCollection,
@@ -135,12 +136,13 @@ function MoverList({
 }
 
 function TrendingLists({ page }: { page: ChartPage }) {
+  const translate = useTranslations("workspace.topCharts");
   const period = compareLabel(page.compare, page.comparison);
 
   return page.comparison ? (
     <Tabs defaultValue="climbers" className="@container/trending gap-2">
       <TabsList
-        aria-label="Trending list"
+        aria-label={translate("trendingList")}
         className="mx-2 w-auto self-stretch @xl/trending:self-start"
       >
         {LISTS.map(({ id, label, short }) => (
@@ -173,7 +175,7 @@ function TrendingLists({ page }: { page: ChartPage }) {
       ))}
     </Tabs>
   ) : (
-    <EmptyState title="Capture more days to see movement." />
+    <EmptyState title={translate("captureMoreDaysToSeeMovement")} />
   );
 }
 
@@ -182,6 +184,7 @@ function firstCompared(pages: readonly ChartPage[]): CategoryCollection {
 }
 
 export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
+  const translate = useTranslations("workspace.topCharts");
   const [kind, setKind] = useState(() => firstCompared(pages));
   const page =
     pages.find((candidate) => candidate.chart.collection === kind) ?? pages[0];
@@ -206,7 +209,7 @@ export function TrendingPanel({ pages }: { pages: readonly ChartPage[] }) {
                 if (chosen) setKind(chosen.chart.collection);
               }}
             >
-              <TabsList aria-label="Chart kind">
+              <TabsList aria-label={translate("chartKind")}>
                 {pages.map(({ chart }) => (
                   <TabsOption key={chart.collection} value={chart.collection}>
                     {COLLECTION_LABELS[chart.collection]}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,6 +23,7 @@ function ReturnCard({
   description: string;
   pending?: boolean;
 }) {
+  const translate = useTranslations("workspace.integrations");
   return (
     <Card>
       <CardHeader className={PANEL_HEADER}>
@@ -43,7 +45,9 @@ function ReturnCard({
           />
         ) : (
           <Button asChild variant="outline">
-            <Link href={STORE_CONNECTIONS_PATH}>Back to store connections</Link>
+            <Link href={STORE_CONNECTIONS_PATH}>
+              {translate("backToStoreConnections")}
+            </Link>
           </Button>
         )}
       </CardContent>
@@ -52,6 +56,8 @@ function ReturnCard({
 }
 
 export function PlaySignInReturn() {
+  const tFeedback = useTranslations("workspace.integrations");
+  const translate = useTranslations("workspace.integrations");
   const params = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -64,7 +70,7 @@ export function PlaySignInReturn() {
     mutationFn: () => completePlaySignIn({ code, state }),
     onSuccess: () => {
       invalidateStoreConnectionMutation(queryClient);
-      toast.success("Google Play Console connected");
+      toast.success(tFeedback("playConnected"));
       router.replace(STORE_CONNECTIONS_PATH);
     },
   });
@@ -78,7 +84,7 @@ export function PlaySignInReturn() {
   if (denied) {
     return (
       <ReturnCard
-        title="Google sign in was cancelled"
+        title={translate("googleSignInWasCancelled")}
         description="Nothing was connected. Start again from store connections when you are ready."
       />
     );
@@ -94,7 +100,7 @@ export function PlaySignInReturn() {
   if (isError) {
     return (
       <ReturnCard
-        title="Google Play was not connected"
+        title={translate("googlePlayWasNotConnected")}
         description={
           error instanceof ApiError
             ? error.envelope.message
@@ -105,7 +111,7 @@ export function PlaySignInReturn() {
   }
   return (
     <ReturnCard
-      title="Connecting Google Play"
+      title={translate("connectingGooglePlay")}
       description="Checking the bucket with your Google account."
       pending
     />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Pencil, Plus } from "lucide-react";
@@ -119,6 +120,7 @@ function TemplateList({
 }
 
 export function ReplyTemplatesCard() {
+  const translate = useTranslations("workspace.settings");
   const read = useQuery(replyTemplatesOptions);
   const { user, isLoading } = useAuth();
   const owner = user?.role === "owner";
@@ -164,7 +166,7 @@ export function ReplyTemplatesCard() {
               onClick={(event) => openForm(event, BLANK)}
             >
               <Plus />
-              Add template
+              {translate("addTemplate")}
             </Button>
           ) : null
         }

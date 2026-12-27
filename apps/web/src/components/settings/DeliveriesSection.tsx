@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ChevronRight, Loader2, XCircle } from "lucide-react";
@@ -84,6 +85,7 @@ export function DeliveriesSection({
   channel: "webhook" | "email";
   id: string;
 }) {
+  const translate = useTranslations("workspace.settings");
   const [open, setOpen] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: deliveryKeys.list(channel, id),
@@ -108,7 +110,7 @@ export function DeliveriesSection({
             open && "rotate-90",
           )}
         />
-        Recent deliveries
+        {translate("recentDeliveries")}
       </Button>
 
       {open ? (
@@ -116,7 +118,7 @@ export function DeliveriesSection({
           {isLoading ? (
             <p className="flex items-center gap-2 py-2 text-caption text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              <span>Loading…</span>
+              <span>{translate("loading")}</span>
             </p>
           ) : data && data.length > 0 ? (
             <>
@@ -129,7 +131,7 @@ export function DeliveriesSection({
             </>
           ) : (
             <p className="py-2 text-caption text-muted-foreground">
-              No deliveries yet.
+              {translate("noDeliveriesYet")}
             </p>
           )}
         </div>

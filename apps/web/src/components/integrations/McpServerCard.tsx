@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -161,6 +162,7 @@ function ConnectionSnippets({ token }: { token: string }) {
 const MINTED_DONE_FOCUS_KEY = "mcp-token-done";
 
 function ConnectDialog() {
+  const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -212,7 +214,7 @@ function ConnectDialog() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Plug />
-          Connect an agent
+          {translate("connectAnAgent")}
         </Button>
       </DialogTrigger>
       <DialogContent size={created ? "lg" : "default"} onCloseAutoFocus={reset}>
@@ -240,7 +242,7 @@ function ConnectDialog() {
         ) : (
           <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
             <DialogHeader>
-              <DialogTitle>Connect an agent</DialogTitle>
+              <DialogTitle>{translate("connectAnAgent")}</DialogTitle>
               <DialogDescription>
                 Name a token for this agent. We mint it read-only unless you
                 allow changes, and show you the ready-to-paste connect snippets.
@@ -269,7 +271,7 @@ function ConnectDialog() {
                 />
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="mcp-allow-changes">
-                    Allow this agent to make changes
+                    {translate("allowThisAgentToMakeChanges")}
                   </Label>
                   <p
                     id="mcp-allow-changes-hint"
@@ -302,6 +304,7 @@ function ConnectDialog() {
 }
 
 function EndpointField() {
+  const translate = useTranslations("workspace.integrations");
   const endpoint = remoteEndpoint();
   const [copied, setCopied] = useState(false);
 
@@ -330,7 +333,7 @@ function EndpointField() {
           type="button"
           variant="ghost"
           size="sm"
-          aria-label="Copy endpoint"
+          aria-label={translate("copyEndpoint")}
           onClick={() => void copy()}
         >
           {copied ? <Check /> : <Copy />}

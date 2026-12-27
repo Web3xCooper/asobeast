@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { CheckIcon } from "lucide-react";
 import {
@@ -54,6 +55,7 @@ export function ReviewStarSelection({
   value: readonly number[];
   onChange: (next: number[]) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   const labelId = useId();
   const helpId = useId();
 
@@ -67,7 +69,7 @@ export function ReviewStarSelection({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label id={labelId}>New review stars</Label>
+      <Label id={labelId}>{translate("newReviewStars")}</Label>
       <div
         role="group"
         aria-labelledby={labelId}
@@ -106,12 +108,13 @@ export function RatingDropSelection({
   value: number;
   onChange: (next: number) => void;
 }) {
+  const translate = useTranslations("workspace.settings");
   const triggerId = useId();
   const helpId = useId();
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={triggerId}>Rating drop threshold</Label>
+      <Label htmlFor={triggerId}>{translate("ratingDropThreshold")}</Label>
       <Select
         value={String(value)}
         onValueChange={(next) => onChange(Number(next))}
@@ -152,6 +155,7 @@ export function RankDropField({
   onChange: (next: string) => void;
   instance: number | null;
 }) {
+  const translate = useTranslations("workspace.settings");
   const inputId = useId();
   const helpId = useId();
   const errorId = useId();
@@ -159,7 +163,7 @@ export function RankDropField({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={inputId}>Rank drop positions</Label>
+      <Label htmlFor={inputId}>{translate("rankDropPositions")}</Label>
       <div className="flex items-center gap-2">
         <Input
           id={inputId}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -41,6 +42,8 @@ export function ConnectAppStoreDialog({
   label: string;
   variant?: "default" | "outline";
 }) {
+  const tFeedback = useTranslations("workspace.integrations");
+  const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [issuerId, setIssuerId] = useState("");
@@ -67,7 +70,7 @@ export function ConnectAppStoreDialog({
       }),
     onSuccess: () => {
       invalidateStoreConnectionMutation(queryClient);
-      toast.success("App Store Connect connected");
+      toast.success(tFeedback("appStoreConnected"));
       reset(false);
     },
     onError: (failure) =>
@@ -140,7 +143,7 @@ export function ConnectAppStoreDialog({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="asc-private-key">Private key</Label>
+        <Label htmlFor="asc-private-key">{translate("privateKey")}</Label>
         <Input
           id="asc-private-key"
           type="password"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { STORES, type AppFolder } from "@asobeast/shared";
 import { FacetFilter } from "@/components/data-table/FacetFilter";
@@ -68,6 +69,7 @@ export function ReviewQueueToolbar({
   view: ReviewQueueView;
   setView: SetQueueView;
 }) {
+  const translate = useTranslations("workspace.queue");
   const hydrated = useHydrated();
   const { data: cachedApps } = useQuery(appsOptions);
   const { data: cachedFolders } = useQuery(appFoldersOptions);
@@ -111,7 +113,7 @@ export function ReviewQueueToolbar({
         ) : null}
         {folders && folders.length > 0 ? (
           <FacetFilter
-            title="Folder"
+            title={translate("folder")}
             options={folders.map(({ id, name }) => ({
               value: id,
               label: name,

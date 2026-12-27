@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -55,6 +56,7 @@ import { momentPart, type Phrase } from "@/lib/moment-phrase";
 const DELETION_FOCUS_KEY = "workspace-deletion";
 
 function ScheduleDeletionDialog({ graceDays }: { graceDays: number }) {
+  const translate = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -85,7 +87,7 @@ function ScheduleDeletionDialog({ graceDays }: { graceDays: number }) {
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogTrigger asChild>
         <Button ref={claimFocus} variant="destructive" size="sm">
-          Delete workspace
+          {translate("deleteWorkspace")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -127,7 +129,7 @@ function ScheduleDeletionDialog({ graceDays }: { graceDays: number }) {
         </div>
         <ConfirmActionFooter
           pending={pending}
-          label="Delete workspace"
+          label={translate("deleteWorkspace")}
           pendingLabel="Scheduling…"
           cancelLabel="Keep workspace"
           blocked={typed !== DELETION_CONFIRMATION}
@@ -213,6 +215,7 @@ function DeletionControl({ deletion }: { deletion: WorkspaceDeletionStatus }) {
 }
 
 export function WorkspaceDeletionCard() {
+  const translate = useTranslations("workspace.settings");
   const { user, isOperator, isLoading } = useAuth();
   const { data: deletion, isPending } = useQuery(workspaceDeletionOptions);
 
@@ -226,7 +229,7 @@ export function WorkspaceDeletionCard() {
   return (
     <SettingsPanel
       as="h2"
-      title="Delete workspace"
+      title={translate("deleteWorkspace")}
       action={isOwner ? <DeletionControl deletion={deletion} /> : null}
     >
       <PanelBody>

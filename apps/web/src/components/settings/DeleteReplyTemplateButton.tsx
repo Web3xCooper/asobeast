@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { ReviewReplyTemplate } from "@asobeast/shared";
@@ -12,15 +13,16 @@ export function DeleteReplyTemplateButton({
 }: {
   template: ReviewReplyTemplate;
 }) {
+  const tFeedback = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const removing = useMutation({
     mutationFn: () =>
       deleteReplyTemplate(id).catch((error: unknown) => {
         if (!isNotFound(error)) throw error;
       }),
-    onSuccess: () => toast.success("Template deleted"),
+    onSuccess: () => toast.success(tFeedback("templateDeleted")),
     onError: (error) =>
-      toast.error(apiErrorMessage(error, "Could not delete the template")),
+      toast.error(apiErrorMessage(error, tFeedback("deleteTemplateFailed"))),
     onSettled: () => invalidateReplyTemplates(queryClient),
   });
 

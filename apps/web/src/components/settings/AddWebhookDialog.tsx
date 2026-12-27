@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ const HINT_ID = "webhook-channel-hint";
 const INVALID_URL = "Enter a valid http(s) URL";
 
 export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
+  const translate = useTranslations("workspace.settings");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
@@ -117,7 +119,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
     <AlertChannelDialog
       open={open}
       onOpenChange={onOpenChange}
-      label="Add webhook"
+      label={translate("addWebhook")}
       description="AsoBeast POSTs a JSON payload to this URL when a subscribed event fires. Add a secret to receive an HMAC signature header."
       error={error}
       pending={mutation.isPending}
@@ -125,7 +127,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
       trigger={trigger}
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="webhook-url">Endpoint URL</Label>
+        <Label htmlFor="webhook-url">{translate("endpointURL")}</Label>
         <Input
           id="webhook-url"
           value={url}
@@ -161,7 +163,7 @@ export function AddWebhookDialog({ trigger }: { trigger?: ReactNode }) {
           type="password"
           value={secret}
           onChange={(event) => setSecret(event.target.value)}
-          placeholder="At least 8 characters"
+          placeholder={translate("atLeast8Characters")}
         />
       </div>
     </AlertChannelDialog>

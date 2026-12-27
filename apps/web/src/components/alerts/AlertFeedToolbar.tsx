@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
@@ -78,6 +79,7 @@ export function AlertFeedToolbar({
   searchBox: RefObject<HTMLDivElement | null>;
   onClearAll: () => void;
 }) {
+  const translate = useTranslations("workspace.alerts");
   const [view, setView] = useAlertFeedView();
   const hydrated = useHydrated();
   const { data: apps } = useQuery(appsOptions);
@@ -89,7 +91,7 @@ export function AlertFeedToolbar({
       <div className="flex flex-wrap items-center gap-2">
         <div ref={searchBox} className="w-full sm:w-64">
           <SearchInput
-            label="Search alerts"
+            label={translate("searchAlerts")}
             value={view.q}
             onSearch={(q, options) =>
               void setView({ q: q === "" ? null : q }, options)
@@ -105,7 +107,7 @@ export function AlertFeedToolbar({
           }
         />
         <FacetFilter
-          title="Event type"
+          title={translate("eventType")}
           options={TYPE_OPTIONS}
           selected={view.type}
           onChange={(type) => void setView({ type })}

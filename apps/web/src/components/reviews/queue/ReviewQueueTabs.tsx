@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import type { ReviewReplyCounts } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -26,6 +27,7 @@ export function ReviewQueueTabs({
   counts: ReviewReplyCounts;
   onSelect: (queue: ReviewQueueName) => void;
 }) {
+  const translate = useTranslations("workspace.queue");
   const totals = queueCounts(counts);
 
   return (
@@ -40,7 +42,7 @@ export function ReviewQueueTabs({
       }}
     >
       <TabsList
-        aria-label="Reply status"
+        aria-label={translate("replyStatus")}
         className="max-sm:w-full max-[22.5rem]:h-auto max-[22.5rem]:flex-wrap"
       >
         {REVIEW_QUEUES.map((name) => (

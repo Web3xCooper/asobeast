@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { CardFooter } from "@/components/ui/card";
 import { FeedEnd, useLoadMore } from "@/components/layout/LoadMore";
@@ -61,6 +62,7 @@ export function AlertFeedFooter({
   children: ReactNode;
   action?: ReactNode;
 }) {
+  const translate = useTranslations("workspace.alerts");
   return (
     <CardFooter className="flex-wrap justify-between gap-x-4 gap-y-2">
       {children}
@@ -71,7 +73,7 @@ export function AlertFeedFooter({
           rel="noreferrer"
           className={FOOTER_LINK}
         >
-          How alerts work
+          {translate("howAlertsWork")}
         </a>
         {action}
       </div>

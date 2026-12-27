@@ -1,9 +1,19 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import type { ApiTokenItem } from "@asobeast/shared";
 import { ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { phoneLine, TokensTable } from "./TokensTable";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const TOKEN: ApiTokenItem = {
   id: "token-1",
@@ -44,7 +54,7 @@ describe("phoneLine", () => {
 
 describe("TokensTable", () => {
   it("dates the expiry, the last use and the creation in the viewer's zone", () => {
-    const markup = renderToStaticMarkup(
+    const markup = renderEnglish(
       <QueryClientProvider client={new QueryClient()}>
         <ViewerZoneProvider clock="12h" zone="America/Los_Angeles">
           <TokensTable tokens={[TOKEN]} />

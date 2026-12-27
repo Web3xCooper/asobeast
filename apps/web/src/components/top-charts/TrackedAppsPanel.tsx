@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { AppListItem, ChartPage } from "@asobeast/shared";
@@ -140,6 +141,7 @@ export function TrackedAppsPanel({
   pages: readonly ChartPage[];
   apps: readonly AppListItem[];
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const rows = trackedRows(pages);
   if (rows.length === 0) return null;
   const [{ chart }] = pages;
@@ -171,7 +173,7 @@ export function TrackedAppsPanel({
                 </TableHead>
               ))}
               <TableHead numeric className={WIDE_ONLY}>
-                Last 30 days
+                {translate("last30Days")}
               </TableHead>
             </TableRow>
           </TableHeader>

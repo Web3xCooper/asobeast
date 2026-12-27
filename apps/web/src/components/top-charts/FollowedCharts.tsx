@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -111,6 +112,7 @@ function FollowList({ onNavigate }: { onNavigate: () => void }) {
 }
 
 export function FollowedCharts() {
+  const translate = useTranslations("workspace.topCharts");
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
@@ -120,7 +122,7 @@ export function FollowedCharts() {
       <PopoverTrigger asChild>
         <Button variant="outline">
           <ListChecks aria-hidden />
-          Followed charts
+          {translate("followedCharts")}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -130,9 +132,11 @@ export function FollowedCharts() {
         aria-describedby={descriptionId}
       >
         <PopoverHeader>
-          <PopoverTitle id={titleId}>Followed charts</PopoverTitle>
+          <PopoverTitle id={titleId}>
+            {translate("followedCharts")}
+          </PopoverTitle>
           <PopoverDescription id={descriptionId}>
-            The daily run captures these every day.
+            {translate("theDailyRunCapturesTheseEveryDay")}
           </PopoverDescription>
         </PopoverHeader>
         <Suspense fallback={<Skeleton className="h-16 w-full" />}>

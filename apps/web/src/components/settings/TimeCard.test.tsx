@@ -1,3 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import { ENGLISH } from "@/i18n/english";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AuthUser } from "@asobeast/shared";
@@ -6,6 +9,13 @@ import { authMeKey } from "@/lib/queries";
 import { NO_TIME_PREFERENCE, type TimePreference } from "@/lib/time-preference";
 import { StoredTimeProvider, ViewerZoneProvider } from "@/lib/use-viewer-zone";
 import { TimeCard } from "./TimeCard";
+
+const renderEnglish = (children: ReactNode) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const AUTH_USER: AuthUser = {
   id: "u1",
@@ -29,7 +39,7 @@ function firstRender(
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   if (cached) client.setQueryData(authMeKey, cached);
-  return renderToStaticMarkup(
+  return renderEnglish(
     <ViewerZoneProvider
       zone={zoneKnown ? "America/Los_Angeles" : "UTC"}
       zoneKnown={zoneKnown}

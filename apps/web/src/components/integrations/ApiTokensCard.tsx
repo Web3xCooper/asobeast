@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -69,6 +70,7 @@ function TokenSecret({
   created: ApiTokenCreated;
   onDone: () => void;
 }) {
+  const translate = useTranslations("workspace.integrations");
   const [copied, setCopied] = useState(false);
   const claimFocus = useFocusClaim(TOKEN_DONE_FOCUS_KEY);
 
@@ -88,7 +90,7 @@ function TokenSecret({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Copy your token</DialogTitle>
+        <DialogTitle>{translate("copyYourToken")}</DialogTitle>
         <DialogDescription>
           This is the only time the token is shown. Store it somewhere safe —
           you will not see it again.
@@ -106,7 +108,7 @@ function TokenSecret({
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="Copy token"
+            aria-label={translate("copyToken")}
             onClick={() => void copy()}
           >
             {copied ? <Check /> : <Copy />}
@@ -123,6 +125,7 @@ function TokenSecret({
 }
 
 function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
+  const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [scope, setScope] = useState<ApiTokenScope>(DEFAULT_API_TOKEN_SCOPE);
@@ -164,7 +167,7 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
   return (
     <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
       <DialogHeader>
-        <DialogTitle>New API token</DialogTitle>
+        <DialogTitle>{translate("newAPIToken")}</DialogTitle>
         <DialogDescription>
           Use a token to authenticate scripts and the MCP server with a Bearer
           header. Limits are per workspace, so a second token adds no capacity.
@@ -182,7 +185,7 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="token-scope">Scope</Label>
+          <Label htmlFor="token-scope">{translate("scope")}</Label>
           <Select
             value={scope}
             onValueChange={(next) => setScope(next as ApiTokenScope)}
@@ -232,6 +235,7 @@ function TokenForm({ onCreated }: { onCreated: (t: ApiTokenCreated) => void }) {
 }
 
 function CreateTokenDialog() {
+  const translate = useTranslations("workspace.integrations");
   const [open, setOpen] = useState(false);
   const [created, setCreated] = useState<ApiTokenCreated | null>(null);
 
@@ -240,7 +244,7 @@ function CreateTokenDialog() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Plus />
-          New token
+          {translate("newToken")}
         </Button>
       </DialogTrigger>
       <DialogContent onCloseAutoFocus={() => setCreated(null)}>
@@ -284,6 +288,7 @@ function TokensBody({ read }: { read: UseQueryResult<ApiTokenItem[]> }) {
 }
 
 export function ApiTokensCard() {
+  const translate = useTranslations("workspace.integrations");
   const { status, isLoading } = useAuth();
   const authenticated = Boolean(status?.authenticated);
   const read = useQuery({ ...apiTokensOptions, enabled: authenticated });
@@ -294,7 +299,7 @@ export function ApiTokensCard() {
 
   return (
     <SettingsPanel
-      title="API tokens"
+      title={translate("apiTokens")}
       action={<CreateTokenDialog />}
       footer={tokens.length > 0 ? <p>{tokensNote(tokens)}</p> : null}
     >

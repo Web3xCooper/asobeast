@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type RefCallback } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BellPlus, Check, Loader2 } from "lucide-react";
@@ -39,6 +40,7 @@ function Following({
   claimRef: RefCallback<HTMLElement>;
   onActivate: () => void;
 }) {
+  const translate = useTranslations("workspace.topCharts");
   const [confirming, setConfirming] = useState(false);
   const stopped = useRef(false);
   const mutation = useUnfollowChart(() => {
@@ -52,7 +54,7 @@ function Following({
       <AlertDialogTrigger asChild>
         <Button ref={claimRef} variant="outline">
           <Check aria-hidden />
-          Following
+          {translate("following")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent
@@ -79,7 +81,7 @@ function Following({
               unfollowOnce(follows.map((follow) => follow.id));
             }}
           >
-            Stop following
+            {translate("stopFollowing")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
 import { UtilizationMeter } from "@/components/capacity/UtilizationMeter";
@@ -24,6 +25,7 @@ const WARNING_COPY =
   "Daily jobs may not finish within store rate limits; remove keywords or countries, or raise SCRAPE_ITUNES_RPM at your own risk.";
 
 export function BudgetCard() {
+  const translate = useTranslations("workspace.settings");
   const { data: budget } = useSuspenseQuery(budgetOptions);
   const level = utilizationLevel(budget.utilization);
   const completion = budgetCompletionSentence(budget.completion, budget.total);
@@ -36,7 +38,7 @@ export function BudgetCard() {
   return (
     <SettingsPanel
       as="h2"
-      title="Daily request budget"
+      title={translate("dailyRequestBudget")}
       action={
         <StateWord tone={level === "ok" ? "on" : "warning"}>
           {`${utilizationStatus(budget.utilization)} · ${utilizationPercent(budget.utilization)}%`}

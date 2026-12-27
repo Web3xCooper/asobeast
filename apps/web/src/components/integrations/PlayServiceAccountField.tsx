@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -28,6 +29,7 @@ export function PlayServiceAccountField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const translate = useTranslations("workspace.integrations");
   async function choose(file: File | undefined) {
     if (!file) return;
     onChange(await file.text());
@@ -35,7 +37,9 @@ export function PlayServiceAccountField({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="play-service-account">Service account key</Label>
+      <Label htmlFor="play-service-account">
+        {translate("serviceAccountKey")}
+      </Label>
       <Input
         id="play-service-account"
         type="password"

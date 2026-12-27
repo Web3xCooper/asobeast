@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { PANEL_HEADER } from "@/components/layout/panel-classes";
 import { Button } from "@/components/ui/button";
@@ -42,11 +43,12 @@ const EMPTY_TAB_WORDS: Record<EmptyTab, { title: string; body: string }> = {
 };
 
 export function ReviewQueueSkeleton() {
+  const translate = useTranslations("workspace.queue");
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading reviews"
+      aria-label={translate("loadingReviews")}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-2">
@@ -77,16 +79,17 @@ export function ReviewQueueEmpty({
   since: ReviewQueueView["since"];
   onChange: LeaveEmptyQueue;
 }) {
+  const translate = useTranslations("workspace.queue");
   switch (reason) {
     case "no-apps":
       return (
         <EmptyState
           className={EMPTY_STATE}
-          title="No apps yet"
+          title={translate("noAppsYet")}
           body="Reviews show up here once you track an app."
           action={
             <Button asChild variant="outline">
-              <Link href="/">Add an app</Link>
+              <Link href="/">{translate("addAnApp")}</Link>
             </Button>
           }
         />
@@ -95,7 +98,7 @@ export function ReviewQueueEmpty({
       return (
         <EmptyState
           className={EMPTY_STATE}
-          title="No reviews stored yet"
+          title={translate("noReviewsStoredYet")}
           body="Reviews appear after the next daily sync."
         />
       );
@@ -112,7 +115,7 @@ export function ReviewQueueEmpty({
                 onChange({ since: ANY_TIME }, event.currentTarget)
               }
             >
-              Look at any time
+              {translate("lookAtAnyTime")}
             </Button>
           }
         />
@@ -121,14 +124,14 @@ export function ReviewQueueEmpty({
       return (
         <EmptyState
           className={EMPTY_STATE}
-          title="No reviews match these filters"
+          title={translate("noReviewsMatchTheseFilters")}
           body="Nothing stored matches the chosen app, store, folder, rating, period and status."
           action={
             <Button
               variant="outline"
               onClick={(event) => onChange(CLEARED_QUEUE, event.currentTarget)}
             >
-              Clear filters
+              {translate("clearFilters")}
             </Button>
           }
         />
@@ -145,7 +148,7 @@ export function ReviewQueueEmpty({
                 onChange({ queue: "all" }, event.currentTarget)
               }
             >
-              Show all reviews
+              {translate("showAllReviews")}
             </Button>
           }
         />
