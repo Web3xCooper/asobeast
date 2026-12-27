@@ -1,7 +1,10 @@
+import { createTranslator } from "next-intl";
+import zhWorkspace from "../../../messages/zh-CN/workspace.json";
 import { describe, expect, it } from "vitest";
 import {
   type ApiErrorEnvelope,
   KEPT_REPLY_CHANGED,
+  SIMPLIFIED_CHINESE_LOCALE,
   type KeptReplyChangedDetail,
   STORE_REPLY_CHANGED,
   type StoreReplyChangedDetail,
@@ -121,4 +124,22 @@ describe("changedReplyWords", () => {
       changedReplyWords("APP_STORE", { ...KEPT, text: null }, false),
     ).toMatchObject({ keep: "Keep editing", replace: "Save mine" });
   });
+});
+
+it("distinguishes a save conflict from a posting conflict in Chinese", () => {
+  const copyText = createTranslator({
+    locale: SIMPLIFIED_CHINESE_LOCALE,
+    messages: { workspace: zhWorkspace },
+    namespace: "workspace.queue.composer",
+  });
+  expect(changedReplyWords("APP_STORE", KEPT, false, copyText)).toEqual({
+    title: "已保存的回复已更改",
+    description:
+      "未保存回复。团队成员或另一个标签页已为此评论保存了不同的回复文本。",
+    keep: "使用已保存的文本",
+    replace: "保存我的回复",
+  });
+  expect(changedReplyWords("APP_STORE", KEPT, true, copyText).description).toBe(
+    "未发布回复。团队成员或另一个标签页已为此评论保存了不同的回复文本。",
+  );
 });

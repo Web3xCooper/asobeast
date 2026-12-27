@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   storefrontLanguage,
@@ -13,7 +13,11 @@ import { useViewerZone } from "@/lib/use-viewer-zone";
 import { ReplyComposer } from "./ReplyComposer";
 import { ReviewCard } from "./ReviewCard";
 import { SELECT_CELL } from "./layout-classes";
-import { reviewActionLabel, type ReviewTwin } from "./review-subject";
+import {
+  reviewActionLabel,
+  reviewSubject,
+  type ReviewTwin,
+} from "./review-subject";
 
 export interface ReviewRowApp {
   id: string;
@@ -55,6 +59,8 @@ export function ReviewRow({
 }: ReviewRowProps) {
   const translate = useTranslations("workspace.queue.row");
   const zone = useViewerZone();
+  const locale = useLocale();
+  const subject = reviewSubject(translate, locale, review, zone, twin);
   const replied = Boolean(review.reply?.text);
   return (
     <ReviewCard
@@ -75,7 +81,11 @@ export function ReviewRow({
                 selection.onChange(checked === true)
               }
               data-select-review={review.id}
-              aria-label={reviewActionLabel("Select", review, zone, twin)}
+              aria-label={reviewActionLabel(
+                translate,
+                "selectReviewLabel",
+                subject,
+              )}
             />
           </label>
         ) : null
@@ -89,10 +99,9 @@ export function ReviewRow({
             autoFocus={focusReply}
             data-reply-to={review.id}
             aria-label={reviewActionLabel(
-              replied ? "Edit reply to" : "Reply to",
-              review,
-              zone,
-              twin,
+              translate,
+              replied ? "editReplyLabel" : "replyLabel",
+              subject,
             )}
             onClick={onOpen}
           >

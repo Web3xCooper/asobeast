@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/use-auth";
 import { useAlertsSeen } from "@/components/layout/AlertsSeen";
@@ -7,6 +8,7 @@ import { hasUnread } from "@/lib/alerts-seen";
 import { alertNewestOptions } from "@/lib/queries";
 
 export function AlertsUnreadDot() {
+  const t = useTranslations("navigation");
   const { status } = useAuth();
   const { seenAt } = useAlertsSeen();
   const { data } = useQuery({
@@ -17,7 +19,7 @@ export function AlertsUnreadDot() {
 
   return (
     <>
-      <span className="sr-only">, new alerts</span>
+      <span className="sr-only">{t("alertsUnread")}</span>
       <span
         data-slot="alerts-unread"
         aria-hidden

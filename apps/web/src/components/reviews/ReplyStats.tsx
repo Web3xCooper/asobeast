@@ -118,7 +118,7 @@ export function ReplyStats({
           }
           value={
             data.medianReplySeconds === null
-              ? "Not enough replies yet"
+              ? translate("notEnoughReplies")
               : replyTimeWords(data.medianReplySeconds, translate, locale)
           }
           note={replyTimeNote(data.timedReplies, translate, locale)}

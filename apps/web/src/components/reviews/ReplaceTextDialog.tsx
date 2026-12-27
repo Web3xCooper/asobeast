@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +25,7 @@ export function ReplaceTextDialog({
   onReplace: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
+  const copyText = useTranslations("workspace.queue.composer");
   return (
     <AlertDialog
       open={open}
@@ -33,20 +35,20 @@ export function ReplaceTextDialog({
     >
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Replace your text?</AlertDialogTitle>
+          <AlertDialogTitle>{copyText("replaceText")}</AlertDialogTitle>
           <AlertDialogDescription className="wrap-anywhere">
-            {`The template ${name} takes the place of the text in the field.`}
+            {copyText("replaceTextDescription", { name })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep my text</AlertDialogCancel>
+          <AlertDialogCancel>{copyText("keepText")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(event) => {
               event.preventDefault();
               onReplace();
             }}
           >
-            Replace
+            {copyText("replace")}{" "}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -50,9 +51,6 @@ const failWith = (fallback: string) => (error: Error) =>
 
 const GATEWAY_TIMEOUT = 504;
 
-const POST_UNANSWERED =
-  "No answer arrived in time, so the reply may be posted already. Reload the page before you post again.";
-
 const isUnanswered = (error: Error) =>
   error instanceof ApiError && error.envelope.statusCode === GATEWAY_TIMEOUT;
 
@@ -69,6 +67,7 @@ const shownAfter = (
   ) ?? shownText;
 
 export function useReviewReply(appId: string, review: ReviewItem) {
+  const copyText = useTranslations("workspace.queue.composer");
   const queryClient = useQueryClient();
   const saveQueued = useSyncExternalStore(
     subscribeReplySaves,
@@ -92,7 +91,7 @@ export function useReviewReply(appId: string, review: ReviewItem) {
   const failSaving = (error: Error) => {
     const change = replyChange(error);
     if (change) replace(change);
-    else failWith("Could not save the reply")(error);
+    else failWith(copyText("saveFailed"))(error);
   };
 
   const saving = useMutation({
@@ -133,8 +132,8 @@ export function useReviewReply(appId: string, review: ReviewItem) {
     onError: (error) => {
       const change = replyChange(error);
       if (change) replace(change);
-      else if (isUnanswered(error)) toast.error(POST_UNANSWERED);
-      else failWith("Could not post the reply")(error);
+      else if (isUnanswered(error)) toast.error(copyText("postUnanswered"));
+      else failWith(copyText("postFailed"))(error);
     },
   });
   const withdrawing = useMutation({
@@ -142,7 +141,7 @@ export function useReviewReply(appId: string, review: ReviewItem) {
     mutationFn: () => withdrawReviewReply(appId, review.id),
     onSuccess: replace,
     onSettled: onStoreSettled,
-    onError: failWith("Could not withdraw the reply"),
+    onError: failWith(copyText("withdrawFailed")),
   });
   const discarding = useMutation({
     mutationKey: REVIEW_REPLY_SAVE,
@@ -152,7 +151,7 @@ export function useReviewReply(appId: string, review: ReviewItem) {
     },
     onSuccess: () => seed(null),
     onSettled,
-    onError: failWith("Could not discard the reply"),
+    onError: failWith(copyText("discardFailed")),
   });
   const save = useCallback(
     (text: string, shownText: string, atOnce = false) => {

@@ -1,19 +1,25 @@
+import { createTranslator, type useTranslations } from "next-intl";
 import {
   isPostEdited,
   REVIEW_REPLY_STATES,
+  SOURCE_LOCALE,
   replyStateOf,
   type ReviewReplyCounts,
   type ReviewReplyState,
   type Store,
 } from "@asobeast/shared";
 import { storeLabel } from "@/lib/format";
+import workspace from "../../../messages/en/workspace.json";
 
-const STATE_LABELS: Record<ReviewReplyState, string> = {
-  needs_reply: "Needs reply",
-  drafted: "Draft saved",
-  replied: "Replied",
-  updated: "Updated after reply",
-};
+type ReplyStateTranslate = ReturnType<
+  typeof useTranslations<"workspace.queue.replyState">
+>;
+
+const englishTranslate = createTranslator({
+  locale: SOURCE_LOCALE,
+  messages: { workspace },
+  namespace: "workspace.queue.replyState",
+});
 
 const STATE_VARIANTS = {
   needs_reply: "outline",
@@ -25,15 +31,11 @@ const STATE_VARIANTS = {
 export const REPLY_STATES_GUIDE =
   "https://docs.asobeast.com/guides/reviews#reply-to-reviews";
 
-const SWITCH_LABELS: Record<ReviewReplyState, string> = {
-  needs_reply: "Needs reply",
-  drafted: "Draft",
-  replied: "Replied",
-  updated: "Updated",
-};
-
-export function replyStateLabel(state: ReviewReplyState): string {
-  return STATE_LABELS[state];
+export function replyStateLabel(
+  state: ReviewReplyState,
+  translate: ReplyStateTranslate = englishTranslate,
+): string {
+  return translate(state);
 }
 
 export function replyStateVariant(
@@ -45,17 +47,20 @@ export function replyStateVariant(
 export function replyBadgeLabel(
   review: Parameters<typeof replyStateOf>[0],
   store: Store,
+  translate: ReplyStateTranslate = englishTranslate,
 ): string {
   const state = replyStateOf(review);
-  if (state !== "replied") return replyStateLabel(state);
+  if (state !== "replied") return replyStateLabel(state, translate);
   const { reply } = review;
   if (reply?.post) {
-    if (isPostEdited(reply)) return "Edited since posting";
-    return reply.post.state === "pending" ? "Pending publication" : "Posted";
+    if (isPostEdited(reply)) return translate("editedSincePosting");
+    return reply.post.state === "pending"
+      ? translate("pendingPublication")
+      : translate("posted");
   }
   return review.repliedAt
-    ? `Replied on ${storeLabel(store)}`
-    : "Marked replied";
+    ? translate("repliedOn", { store: storeLabel(store) })
+    : translate("markedReplied");
 }
 
 export function replyBadgeVariant(
@@ -71,7 +76,6 @@ export function replyBadgeVariant(
 
 const REPLY_STATE_OPTIONS = REVIEW_REPLY_STATES.map((state) => ({
   value: state,
-  short: SWITCH_LABELS[state],
 }));
 
 export function shownReplyStates(

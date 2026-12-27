@@ -1,4 +1,9 @@
-import { PLAY_REPLIES_NEED_CONSENT } from "@asobeast/shared";
+import { createTranslator } from "next-intl";
+import zhWorkspace from "../../../messages/zh-CN/workspace.json";
+import {
+  PLAY_REPLIES_NEED_CONSENT,
+  SIMPLIFIED_CHINESE_LOCALE,
+} from "@asobeast/shared";
 import type {
   ReviewReplyItem,
   StoreConnectionItem,
@@ -259,4 +264,35 @@ describe("composerActions", () => {
       ).withdraw,
     ).toBe(false);
   });
+});
+
+const chineseComposerText = createTranslator({
+  locale: SIMPLIFIED_CHINESE_LOCALE,
+  messages: { workspace: zhWorkspace },
+  namespace: "workspace.queue.composer",
+});
+
+it("localizes a rejected connection without changing the provider error", () => {
+  const lastError = "Provider denied access: invalid {key}";
+  const access = storeReplyAccess(
+    stateWith({ ...CONNECTION, status: "rejected", lastError }),
+    CONNECTION.store,
+    chineseComposerText,
+  );
+  expect(access).toEqual({
+    kind: "rejected",
+    note: `${lastError} 在解决此问题之前，无法在此发布回复。`,
+  });
+});
+
+it("localizes posting actions and feedback for the selected store", () => {
+  expect(postActionLabel("GOOGLE_PLAY", null, chineseComposerText)).toBe(
+    "发布到 Google Play",
+  );
+  expect(markLabel(false, true, chineseComposerText)).toBe(
+    "仅标记为已回复，不发布",
+  );
+  expect(postedToast("GOOGLE_PLAY", POST, chineseComposerText)).toBe(
+    "已发布到 Google Play。",
+  );
 });

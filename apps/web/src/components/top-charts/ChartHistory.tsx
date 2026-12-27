@@ -42,7 +42,6 @@ import {
   type HistorySeries,
 } from "./chart-summary";
 
-const OWN_SUFFIX = " · yours";
 const END_LABEL_ROOM = 168;
 const HISTORY_MARGIN = { ...CHART_MARGIN, right: END_LABEL_ROOM } as const;
 const OWN_LINE = { ...LINE_PROPS, stroke: seriesColor(0) } as const;
@@ -79,15 +78,17 @@ const inTopOf =
 
 const LABEL_LENGTH = 20;
 
-const labelOf = (series: HistorySeries) =>
-  series.own ? `${series.title}${OWN_SUFFIX}` : series.title;
+type OwnLabel = (title: string) => string;
 
-function endLabelOf(series: HistorySeries): string {
+const labelOf = (series: HistorySeries, ownLabel: OwnLabel) =>
+  series.own ? ownLabel(series.title) : series.title;
+
+function endLabelOf(series: HistorySeries, ownLabel: OwnLabel): string {
   const title =
     series.title.length > LABEL_LENGTH
       ? `${series.title.slice(0, LABEL_LENGTH - 1).trimEnd()}…`
       : series.title;
-  return labelOf({ ...series, title });
+  return labelOf({ ...series, title }, ownLabel);
 }
 
 function EndLabel({
@@ -103,6 +104,7 @@ function EndLabel({
   last: number;
   series: HistorySeries;
 }) {
+  const t = useTranslations("workspace.topCharts");
   if (index !== last || x === undefined || y === undefined) return null;
   return (
     <text
@@ -115,7 +117,7 @@ function EndLabel({
           : "fill-muted-foreground text-caption"
       }
     >
-      {endLabelOf(series)}
+      {endLabelOf(series, (title) => t("historyOwnLabel", { title }))}
     </text>
   );
 }
@@ -140,7 +142,7 @@ function HistoryTooltip({
       key: series.id,
       index: patterns.get(series.id) ?? 0,
       color: lineOf(series).stroke,
-      label: labelOf(series),
+      label: labelOf(series, (title) => t("historyOwnLabel", { title })),
       value:
         typeof position === "number"
           ? `#${formatNumber(position, locale)}`
@@ -206,6 +208,7 @@ export function ChartHistory({
   page: ChartPage & { capture: ChartCaptureSummary };
 }) {
   const translate = useTranslations("workspace.topCharts");
+  const locale = useLocale();
   const dates = useMemo(
     () => historyDates(page.dates, page.capture.date),
     [page.dates, page.capture.date],
@@ -247,7 +250,9 @@ export function ChartHistory({
       <ChartNotice
         height={CHART_HEIGHT.hero}
         title={translate("historyNeedsFourCapturedDays")}
-        body={`${dates.length} captured so far. Follow the category so the daily run captures it.`}
+        body={translate("historyCapturedSoFar", {
+          captured: formatNumber(dates.length, locale),
+        })}
       />
     );
   }

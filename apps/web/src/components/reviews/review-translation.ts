@@ -1,3 +1,4 @@
+import type { useTranslations } from "next-intl";
 import {
   REVIEW_TRANSLATION_LANGUAGE,
   UNKNOWN_LANGUAGE,
@@ -5,10 +6,14 @@ import {
 } from "@asobeast/shared";
 import { replyLanguageName } from "./reply-language";
 
-export function translationCaption(sourceLanguage: string): string {
-  return sourceLanguage === UNKNOWN_LANGUAGE
-    ? "Translated by AI"
-    : `Translated from ${replyLanguageName(sourceLanguage)} by AI`;
+export function translationCaption(
+  t: ReturnType<typeof useTranslations<"workspace.queue.row">>,
+  locale: string,
+  sourceLanguage: string,
+): string {
+  if (sourceLanguage === UNKNOWN_LANGUAGE) return t("translatedByAi");
+  const language = replyLanguageName(sourceLanguage, locale);
+  return t("translatedFromByAi", { language });
 }
 
 export function primaryLanguage(tag: string | null | undefined): string | null {

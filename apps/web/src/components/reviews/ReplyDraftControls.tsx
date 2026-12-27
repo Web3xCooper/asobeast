@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Sparkles } from "lucide-react";
@@ -29,12 +29,6 @@ import { aiStatusOptions } from "@/lib/queries";
 import { replyLanguageName } from "./reply-language";
 import type { ReplyDraft } from "./use-reply-draft";
 
-const TONE_LABELS: Record<ReviewReplyTone, string> = {
-  friendly: "Friendly",
-  neutral: "Neutral",
-  formal: "Formal",
-};
-
 function DraftNotice({
   result,
   store,
@@ -42,16 +36,24 @@ function DraftNotice({
   result: ReviewReplyDraftResult | undefined;
   store: Store;
 }) {
+  const copyText = useTranslations("workspace.queue.composer");
+  const locale = useLocale();
   return (
     <div aria-live="polite" className="flex flex-col gap-1">
       {result ? (
         <p className="text-caption text-muted-foreground">
-          {`Drafted in ${replyLanguageName(result.language)}`}
+          {copyText("draftLanguage", {
+            code: result.language.split(/[-_]/)[0]?.toLowerCase() ?? "",
+            language: replyLanguageName(result.language, locale),
+          })}
         </p>
       ) : null}
       {result?.truncated ? (
         <p className="text-caption text-warning">
-          {`Shortened to fit ${storeLabel(store)}'s ${REVIEW_REPLY_LIMITS[store]} characters; read it before you copy.`}
+          {copyText("draftShortened", {
+            store: storeLabel(store),
+            limit: String(REVIEW_REPLY_LIMITS[store]),
+          })}
         </p>
       ) : null}
     </div>
@@ -72,6 +74,7 @@ export function ReplyDraftControls({
   text: string;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   const { data: status } = useQuery(aiStatusOptions);
   const spent = useAiAllowanceSpent();
   const [tone, setTone] = useState<ReviewReplyTone>(
@@ -101,14 +104,14 @@ export function ReplyDraftControls({
           <SelectContent>
             {REVIEW_REPLY_TONES.map((option) => (
               <SelectItem key={option} value={option}>
-                {TONE_LABELS[option]}
+                {copyText("tone", { tone: option })}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Input
-          aria-label="Instructions (optional)"
-          placeholder="Instructions (optional), e.g. mention the new widgets"
+          aria-label={copyText("instructions")}
+          placeholder={copyText("instructionsPlaceholder")}
           value={instructions}
           maxLength={REVIEW_REPLY_INSTRUCTIONS_MAX}
           onChange={(event) => setInstructions(event.target.value)}
@@ -124,7 +127,7 @@ export function ReplyDraftControls({
           disabled={drafting || spent || busy}
         >
           {drafting ? <Loader2 className="animate-spin" /> : <Sparkles />}
-          {review.reply?.text ? "Draft again" : "Draft with AI"}
+          {review.reply?.text ? copyText("draftAgain") : copyText("draftAI")}
         </Button>
       </div>
       <AiCallsLeft />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReplyComposerText } from "./reply-composer-text";
 import { useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -38,11 +39,13 @@ import {
 
 const REPLY_TEMPLATES_PATH = "/settings#reply-templates";
 
-function emptyNote(loading: boolean, owner: boolean): string {
-  if (loading) return "Loading templates…";
-  return owner
-    ? "No templates for this store yet"
-    : "No templates for this store yet. The workspace owner can add them in Settings.";
+function emptyNote(
+  loading: boolean,
+  owner: boolean,
+  copyText: ReplyComposerText,
+): string {
+  if (loading) return copyText("templatesLoading");
+  return owner ? copyText("noTemplates") : copyText("noTemplatesMember");
 }
 
 function TemplateItem({
@@ -86,6 +89,7 @@ export function ReplyTemplatesMenu({
   onFill: (text: string) => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   const read = useQuery(replyTemplatesOptions);
   const owner = useAuth().user?.role === "owner";
   const menu = useBusyMenu(busy);
@@ -143,12 +147,13 @@ export function ReplyTemplatesMenu({
 
   if (failedRead(read)) {
     return (
-      <InlineQueryError message="Templates could not be loaded." read={read} />
+      <InlineQueryError message={copyText("templatesError")} read={read} />
     );
   }
 
   const listed = templatesFor(read.data?.templates ?? [], store);
-  const note = listed.length === 0 ? emptyNote(!read.data, owner) : null;
+  const note =
+    listed.length === 0 ? emptyNote(!read.data, owner, copyText) : null;
 
   return (
     <div>

@@ -43,6 +43,7 @@ function ReplyCounter({
   store: Store;
 }) {
   const { length, limit, over } = measure;
+  const copyText = useTranslations("workspace.queue.composer");
   return (
     <p
       id={id}
@@ -51,10 +52,15 @@ function ReplyCounter({
         over ? "text-destructive" : "text-muted-foreground",
       )}
     >
-      <span>{`${length} / ${limit}`}</span>
+      <span>
+        {copyText("counter", { used: String(length), limit: String(limit) })}
+      </span>
       <span aria-live="polite">
         {over
-          ? ` · ${storeLabel(store)} allows at most ${limit} characters`
+          ? copyText("limit", {
+              store: storeLabel(store),
+              limit: String(limit),
+            })
           : null}
       </span>
     </p>
@@ -73,13 +79,14 @@ function ClearedReplyHint({
   discardable: boolean;
 }) {
   const kept = text === "" && saved !== "" && !drafting;
+  const copyText = useTranslations("workspace.queue.composer");
   return (
     <p
       aria-live="polite"
       className="text-caption text-muted-foreground empty:hidden"
     >
       {kept
-        ? `Emptying the field keeps the saved reply. ${discardable ? "Press Discard" : "Withdraw it from the store first"} to remove it.`
+        ? copyText("cleared", { discardable: discardable ? "yes" : "no" })
         : null}
     </p>
   );
@@ -97,6 +104,7 @@ function DiscardReplyButton({
   onDiscard: () => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   return (
     <ReplyConfirmDialog
       trigger={
@@ -105,8 +113,8 @@ function DiscardReplyButton({
         </Button>
       }
       title={translate("discardThisReply")}
-      description={`The text and the replied mark kept for this review are removed. ${notice}`}
-      cancelLabel="Keep it"
+      description={copyText("discardDescription", { notice })}
+      cancelLabel={copyText("keep")}
       actionLabel={translate("discard")}
       destructive
       textRef={textRef}
@@ -142,6 +150,7 @@ function ReplyTextField({
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
   const counterId = useId();
+  const copyText = useTranslations("workspace.queue.composer");
   const unfilledId = useId();
   return (
     <div className="flex flex-col gap-1">
@@ -157,11 +166,7 @@ function ReplyTextField({
         value={text}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
-        placeholder={
-          drafting
-            ? "Drafting a reply…"
-            : "Write the reply the store will show under this review"
-        }
+        placeholder={drafting ? copyText("drafting") : copyText("placeholder")}
         className="min-h-24 bg-card"
       />
       <ReplyCounter id={counterId} measure={measure} store={store} />
@@ -213,6 +218,7 @@ export function ReplyComposer({
   } = useReplyComposer({ appId, review, store });
   const { going, go } = useSaveAndNext(saveIfChanged, onNext);
   const consoleName = consoleLabel(store);
+  const copyText = useTranslations("workspace.queue.composer");
   const ready = access.kind === "ready";
   const { trimmed, over } = measure;
 
@@ -279,7 +285,7 @@ export function ReplyComposer({
             rel="noreferrer"
           >
             <ExternalLink />
-            Open {consoleName}
+            {copyText("openConsole", { console: consoleName })}
           </a>
         </Button>
         {actions.mark ? (
@@ -290,7 +296,7 @@ export function ReplyComposer({
             aria-disabled={busy || undefined}
             onClick={toggleMark}
           >
-            {markLabel(marked, ready)}
+            {markLabel(marked, ready, copyText)}
           </Button>
         ) : null}
         {actions.withdraw ? (
@@ -302,7 +308,7 @@ export function ReplyComposer({
         ) : null}
         {actions.discard ? (
           <DiscardReplyButton
-            notice={discardNotice(store, review.reply)}
+            notice={discardNotice(store, review.reply, copyText)}
             disabled={busy || (!review.reply && text === "")}
             textRef={textRef}
             onDiscard={discard}
@@ -317,7 +323,7 @@ export function ReplyComposer({
           />
         ) : null}
         <Button variant="ghost" size="sm" className="ml-auto" onClick={onClose}>
-          Close
+          {copyText("close")}{" "}
         </Button>
       </div>
       <ReplyFooter access={access} store={store} posted={posted} />

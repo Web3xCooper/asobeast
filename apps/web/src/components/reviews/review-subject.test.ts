@@ -1,3 +1,5 @@
+import { createTranslator } from "next-intl";
+import workspace from "../../../messages/en/workspace.json";
 import { describe, expect, it } from "vitest";
 import type { ReviewItem } from "@asobeast/shared";
 import {
@@ -5,6 +7,13 @@ import {
   reviewSubject,
   reviewTwins,
 } from "./review-subject";
+
+const locale = "en";
+const t = createTranslator({
+  locale,
+  messages: { workspace },
+  namespace: "workspace.queue.row",
+});
 
 const jordan = {
   score: 2,
@@ -14,21 +23,21 @@ const jordan = {
 
 describe("reviewSubject", () => {
   it("names a review by its stars, its author and its day", () => {
-    expect(reviewSubject(jordan, "UTC")).toBe(
+    expect(reviewSubject(t, locale, jordan, "UTC")).toBe(
       "2 star review by Jordan on Oct 3, 2026",
     );
   });
 
   it("calls a review without an author anonymous, as the card does", () => {
-    expect(reviewSubject({ ...jordan, userName: null }, "UTC")).toBe(
+    expect(reviewSubject(t, locale, { ...jordan, userName: null }, "UTC")).toBe(
       "2 star review by Anonymous on Oct 3, 2026",
     );
   });
 
   it("leaves the day out when the store sent none", () => {
-    expect(reviewSubject({ ...jordan, reviewedAt: null }, "UTC")).toBe(
-      "2 star review by Jordan",
-    );
+    expect(
+      reviewSubject(t, locale, { ...jordan, reviewedAt: null }, "UTC"),
+    ).toBe("2 star review by Jordan");
   });
 });
 
@@ -38,7 +47,7 @@ describe("reviewSubject in the viewer's zone", () => {
     ["Pacific/Kiritimati", "2026-07-10T11:00:00.000Z", "Jul 11, 2026"],
     ["UTC", "2026-07-11T03:00:00.000Z", "Jul 11, 2026"],
   ])("names the day in %s", (zone, reviewedAt, day) => {
-    expect(reviewSubject({ ...jordan, reviewedAt }, zone)).toBe(
+    expect(reviewSubject(t, locale, { ...jordan, reviewedAt }, zone)).toBe(
       `2 star review by Jordan on ${day}`,
     );
   });
@@ -46,9 +55,13 @@ describe("reviewSubject in the viewer's zone", () => {
 
 describe("reviewActionLabel", () => {
   it("starts with the action so the visible text is part of the name", () => {
-    expect(reviewActionLabel("Reply to", jordan, "UTC")).toBe(
-      "Reply to the 2 star review by Jordan on Oct 3, 2026",
-    );
+    expect(
+      reviewActionLabel(
+        t,
+        "replyLabel",
+        reviewSubject(t, locale, jordan, "UTC"),
+      ),
+    ).toBe("Reply to the 2 star review by Jordan on Oct 3, 2026");
   });
 });
 
@@ -68,16 +81,20 @@ const review = (id: string, fields: Partial<Subject> = {}) => ({
 
 describe("reviewSubject with a twin", () => {
   it("adds the position among reviews that share the name", () => {
-    expect(reviewSubject(googleUser, "UTC", { rank: 2, of: 3 })).toBe(
-      "1 star review by A Google user on Oct 12, 2026 (2 of 3)",
-    );
+    expect(
+      reviewSubject(t, locale, googleUser, "UTC", { rank: 2, of: 3 }),
+    ).toBe("1 star review by A Google user on Oct 12, 2026 (2 of 3)");
   });
 });
 
 describe("reviewActionLabel with a twin", () => {
   it("keeps the action first and puts the position last", () => {
     expect(
-      reviewActionLabel("Reply to", googleUser, "UTC", { rank: 1, of: 2 }),
+      reviewActionLabel(
+        t,
+        "replyLabel",
+        reviewSubject(t, locale, googleUser, "UTC", { rank: 1, of: 2 }),
+      ),
     ).toBe(
       "Reply to the 1 star review by A Google user on Oct 12, 2026 (1 of 2)",
     );
@@ -157,7 +174,7 @@ describe("reviewTwins", () => {
     const list = [review("a"), review("b"), review("c", { userName: "Casey" })];
     const twins = reviewTwins(list, "UTC");
     const names = list.map((item) =>
-      reviewSubject(item, "UTC", twins.get(item.id)),
+      reviewSubject(t, locale, item, "UTC", twins.get(item.id)),
     );
 
     expect(new Set(names).size).toBe(list.length);

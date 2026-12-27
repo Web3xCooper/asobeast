@@ -32,10 +32,11 @@ import {
   replyGuidelinesOptions,
 } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
-import { limitCounterText, textLimit } from "@/lib/text-limit";
+import { textLimit } from "@/lib/text-limit";
 
 function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   const { data } = useSuspenseQuery(replyGuidelinesOptions(id));
   const [text, setText] = useState(data.guidelines);
   const limit = textLimit(text, REVIEW_REPLY_GUIDELINES_MAX);
@@ -44,14 +45,14 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
     mutationFn: () => putReviewReplyGuidelines(id, { guidelines: text }),
     onSuccess: (saved) => {
       queryClient.setQueryData(appKeys.replyGuidelines(id), saved);
-      toast.success("Reply guidelines saved");
+      toast.success(copyText("guidelinesSaved"));
       onSaved();
     },
     onError: (error) =>
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : "Could not save the reply guidelines",
+          : copyText("guidelinesFailed"),
       ),
   });
   const saveOnce = useSingleFlight(saving);
@@ -64,7 +65,7 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
           value={text}
           aria-invalid={limit.over > 0 || undefined}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Sign as the Tomato team. Support: help@example.com. Never promise a release date."
+          placeholder={copyText("guidelinesPlaceholder")}
           className="min-h-32"
         />
         <p
@@ -74,7 +75,16 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
             limit.over > 0 ? "text-destructive" : "text-muted-foreground",
           )}
         >
-          {limitCounterText(limit, REVIEW_REPLY_GUIDELINES_MAX)}
+          {limit.over > 0
+            ? copyText("guidelinesOver", {
+                used: String(limit.used),
+                limit: String(REVIEW_REPLY_GUIDELINES_MAX),
+                over: String(limit.over),
+              })
+            : copyText("counter", {
+                used: String(limit.used),
+                limit: String(REVIEW_REPLY_GUIDELINES_MAX),
+              })}
         </p>
       </DialogBody>
       <DialogFooter>
@@ -94,6 +104,7 @@ function GuidelinesForm({ id, onSaved }: { id: string; onSaved: () => void }) {
 
 export function ReplyGuidelinesDialog({ id }: { id: string }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   const { data: status } = useQuery(aiStatusOptions);
   const [open, setOpen] = useState(false);
   if (!status?.configured) return null;
@@ -109,8 +120,7 @@ export function ReplyGuidelinesDialog({ id }: { id: string }) {
         <DialogHeader>
           <DialogTitle>{translate("replyGuidelines")}</DialogTitle>
           <DialogDescription>
-            Every AI draft for this app follows these lines: who signs, the
-            support address, what never to promise.
+            {copyText("guidelinesDescription")}
           </DialogDescription>
         </DialogHeader>
         <Suspense fallback={<Skeleton className="h-32 w-full" />}>

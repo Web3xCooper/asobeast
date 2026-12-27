@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import {
@@ -26,9 +27,6 @@ import { useReviewReply } from "./use-review-reply";
 import { useStorePosting } from "./use-store-posting";
 import { useStoreReplyAccess } from "./use-store-reply-access";
 
-const tooLongToSave = (store: Store): string =>
-  `The reply is too long for ${storeLabel(store)}, so it was not saved. Open it again to shorten it.`;
-
 const markBody = (
   marked: boolean,
   unsaved: boolean,
@@ -48,6 +46,7 @@ export function useReplyComposer({
   review: ReviewItem;
   store: Store;
 }) {
+  const copyText = useTranslations("workspace.queue.composer");
   const saved = review.reply?.text ?? "";
   const {
     save,
@@ -73,7 +72,13 @@ export function useReplyComposer({
   const { trimmed, over } = measure;
   const marked = Boolean(review.reply?.repliedAt);
   const posted = Boolean(review.reply?.post);
-  const actions = composerActions(access, store, review.reply, trimmed);
+  const actions = composerActions(
+    access,
+    store,
+    review.reply,
+    trimmed,
+    copyText,
+  );
   const unfilled = replyVariablesIn(text);
   const held = over || unfilled.length > 0;
   const unsavable = over || trimmed === "" || draft.drafting;
@@ -106,9 +111,9 @@ export function useReplyComposer({
     void saveIfChanged().catch(() => null);
     try {
       await copied;
-      toast.success(`Reply copied. Paste it in ${consoleLabel(store)}.`);
+      toast.success(copyText("copied", { console: consoleLabel(store) }));
     } catch {
-      toast.error("Couldn't copy — select and copy it manually");
+      toast.error(copyText("copyFailed"));
     }
   };
 
@@ -167,7 +172,7 @@ export function useReplyComposer({
       keepUnsavedReply(review.id, typed);
       if (conflict || draft.drafting) return;
       if (over) {
-        toast.error(tooLongToSave(store));
+        toast.error(copyText("tooLong", { store: storeLabel(store) }));
         return;
       }
       void saveOrAsk(base, atOnce)

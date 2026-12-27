@@ -1,3 +1,5 @@
+import { createTranslator } from "next-intl";
+import workspace from "../../../messages/en/workspace.json";
 import { describe, expect, it } from "vitest";
 import type { ReviewItem, ReviewTranslation } from "@asobeast/shared";
 import {
@@ -6,6 +8,13 @@ import {
   primaryLanguage,
   translationCaption,
 } from "./review-translation";
+
+const locale = "en";
+const t = createTranslator({
+  locale,
+  messages: { workspace },
+  namespace: "workspace.queue.row",
+});
 
 const TRANSLATION: ReviewTranslation = {
   language: "en",
@@ -94,7 +103,9 @@ describe("keptTranslation", () => {
 
 describe("translationCaption", () => {
   it("names the source language and leaves out one the model could not tell", () => {
-    expect(translationCaption("de")).toBe("Translated from German by AI");
-    expect(translationCaption("und")).toBe("Translated by AI");
+    expect(translationCaption(t, locale, "de")).toBe(
+      "Translated from German by AI",
+    );
+    expect(translationCaption(t, locale, "und")).toBe("Translated by AI");
   });
 });

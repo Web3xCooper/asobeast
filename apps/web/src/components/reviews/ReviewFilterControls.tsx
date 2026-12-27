@@ -24,11 +24,6 @@ export const SELECT_WIDTH =
 
 const SORT_OPTIONS = ["newest", "lowest"] as const;
 
-export const SORT_WORDS: Record<ReviewSort, string> = {
-  newest: "newest first",
-  lowest: "lowest first",
-};
-
 export function StarFilter({
   score,
   onScore,

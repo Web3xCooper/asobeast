@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/api";
@@ -25,6 +26,7 @@ export function useReplyConflict(
   reviewId: string,
   { holdText, showSaved, startFrom }: ReplyText,
 ) {
+  const copyText = useTranslations("workspace.queue.composer");
   const mounted = useMounted();
   const [conflict, setConflict] = useState<ReplyConflict | null>(null);
 
@@ -36,7 +38,7 @@ export function useReplyConflict(
       setConflict({ ...attempt, change });
       return;
     }
-    toast.error(apiErrorMessage(error, "The reply changed meanwhile"), {
+    toast.error(apiErrorMessage(error, copyText("changed")), {
       id: `reply-${reviewId}`,
     });
   };

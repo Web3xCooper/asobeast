@@ -1,26 +1,24 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReviewItem, Store } from "@asobeast/shared";
 import { storeLabel } from "@/lib/format";
 import { STORE_CONNECTIONS_PATH } from "@/lib/store-connection-copy";
 import { cn } from "@/lib/utils";
 import { consoleLabel } from "./store-console";
-import {
-  PLAY_NO_WITHDRAW,
-  RECONNECT_TO_WITHDRAW,
-  type StoreReplyAccess,
-} from "./store-reply-access";
+import type { StoreReplyAccess } from "./store-reply-access";
 
 export function StoreConnectionsLink({
-  label = "Open store connections",
+  label,
 }: {
   label?: string;
 } = {}) {
+  const queue = useTranslations("workspace.queue");
   return (
     <Link
       href={STORE_CONNECTIONS_PATH}
       className="font-medium text-foreground link-underline"
     >
-      <span>{label}</span>
+      <span>{label ?? queue("openStoreConnections")}</span>
     </Link>
   );
 }
@@ -34,12 +32,13 @@ export function ReplyFooter({
   store: Store;
   posted: boolean;
 }) {
+  const copyText = useTranslations("workspace.queue.composer");
   if (access.kind === "off") {
     return (
       <p className="text-caption text-muted-foreground">
         {posted
-          ? `The reply posted from here stays in ${consoleLabel(store)}. Change or remove it there.`
-          : `AsoBeast never writes to the store. Paste the reply in ${consoleLabel(store)}.`}
+          ? copyText("footerPosted", { console: consoleLabel(store) })
+          : copyText("footerManual", { console: consoleLabel(store) })}
       </p>
     );
   }
@@ -61,10 +60,12 @@ export function ReplyFooter({
         )}
       </p>
       {access.kind === "ready" && posted && store === "GOOGLE_PLAY" ? (
-        <p className="text-muted-foreground">{PLAY_NO_WITHDRAW}</p>
+        <p className="text-muted-foreground">
+          {copyText("playCannotWithdraw")}
+        </p>
       ) : null}
       {access.kind !== "ready" && posted && store === "APP_STORE" ? (
-        <p className="text-muted-foreground">{RECONNECT_TO_WITHDRAW}</p>
+        <p className="text-muted-foreground">{copyText("reconnectWithdraw")}</p>
       ) : null}
     </div>
   );
@@ -77,11 +78,11 @@ export function StoreReplyNotice({
   review: ReviewItem;
   store: Store;
 }) {
+  const copyText = useTranslations("workspace.queue.composer");
   if (!review.replyText || review.reply?.post) return null;
   return (
     <p className="text-caption text-muted-foreground">
-      {storeLabel(store)} already shows a reply. A new text here replaces it
-      once posted.
+      <span>{copyText("existing", { store: storeLabel(store) })}</span>
     </p>
   );
 }

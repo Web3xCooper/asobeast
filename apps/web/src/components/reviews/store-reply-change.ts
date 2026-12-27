@@ -6,10 +6,10 @@ import {
 } from "@asobeast/shared";
 import { ApiError } from "@/lib/api";
 
-const ON_STORE: Record<Store, string> = {
-  APP_STORE: "on the App Store",
-  GOOGLE_PLAY: "on Google Play",
-};
+import {
+  englishReplyComposerText,
+  type ReplyComposerText,
+} from "./reply-composer-text";
 
 export type ReplyChange = StoreReplyChangedDetail | KeptReplyChangedDetail;
 
@@ -32,20 +32,24 @@ export const isKeptChange = (
 const keptReplyWords = (
   text: string | null,
   posting: boolean,
+  copyText: ReplyComposerText,
 ): ChangedReplyWords => {
-  const undone = posting ? "Nothing was posted." : "Nothing was saved.";
-  const replace = posting ? "Post mine" : "Save mine";
+  const replace = posting ? copyText("postMine") : copyText("saveMine");
   return text === null
     ? {
-        title: "The saved reply was discarded",
-        description: `${undone} A teammate or another tab discarded the reply kept for this review.`,
-        keep: posting ? "Do not post" : "Keep editing",
+        title: copyText("savedDiscarded"),
+        description: copyText("savedDiscardedDescription", {
+          action: posting ? "post" : "save",
+        }),
+        keep: posting ? copyText("doNotPost") : copyText("keepEditing"),
         replace,
       }
     : {
-        title: "The saved reply was changed",
-        description: `${undone} A teammate or another tab saved a different text for this review.`,
-        keep: "Use the saved text",
+        title: copyText("savedChanged"),
+        description: copyText("savedChangedDescription", {
+          action: posting ? "post" : "save",
+        }),
+        keep: copyText("useSaved"),
         replace,
       };
 };
@@ -54,20 +58,22 @@ export function changedReplyWords(
   store: Store,
   change: ReplyChange,
   posting = true,
+  copyText: ReplyComposerText = englishReplyComposerText,
 ): ChangedReplyWords {
-  if (isKeptChange(change)) return keptReplyWords(change.text, posting);
+  if (isKeptChange(change))
+    return keptReplyWords(change.text, posting, copyText);
   if (change.text === null) {
     return {
-      title: "The reply was removed",
-      description: `Nothing was posted. The reply this page showed is no longer ${ON_STORE[store]}.`,
-      keep: "Do not post",
-      replace: "Post it",
+      title: copyText("removed"),
+      description: copyText("removedDescription", { store }),
+      keep: copyText("doNotPost"),
+      replace: copyText("postIt"),
     };
   }
   return {
-    title: "This review has a newer reply",
-    description: `Nothing was posted. Somebody answered ${ON_STORE[store]}, and this page did not show it yet.`,
-    keep: "Keep it",
-    replace: "Replace it",
+    title: copyText("newer"),
+    description: copyText("newerDescription", { store }),
+    keep: copyText("keep"),
+    replace: copyText("replaceIt"),
   };
 }

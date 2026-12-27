@@ -27,6 +27,7 @@ export function PostReplyDialog({
   onPost: () => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   return (
     <ReplyConfirmDialog
       trigger={
@@ -43,14 +44,16 @@ export function PostReplyDialog({
         </Button>
       }
       title={translate("postThisReplyPublicly")}
-      description={`AsoBeast sends this text to ${consoleLabel(store)} as the reply to this review.`}
-      cancelLabel="Keep editing"
-      actionLabel="Post"
+      description={copyText("postDescription", {
+        console: consoleLabel(store),
+      })}
+      cancelLabel={copyText("keepEditing")}
+      actionLabel={copyText("post")}
       textRef={textRef}
       onConfirm={onPost}
     >
       <ul className="w-full list-disc space-y-1 pl-4 text-start text-body text-muted-foreground">
-        {postRules(store).map((rule) => (
+        {postRules(store, copyText).map((rule) => (
           <li key={rule}>{rule}</li>
         ))}
       </ul>

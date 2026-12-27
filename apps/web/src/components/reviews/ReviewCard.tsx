@@ -13,11 +13,13 @@ import {
   reviewActionLabel,
   reviewSubject,
   type ReviewTwin,
+  type ReviewAction,
 } from "./review-subject";
 
-type ActionLabel = (action: string) => string;
 import { translationCaption } from "./review-translation";
 import { useReviewTranslation } from "./use-review-translation";
+
+type ActionLabel = (action: ReviewAction) => string;
 
 const LINK_BUTTON =
   "rounded-sm text-caption font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:pointer-events-none";
@@ -78,7 +80,7 @@ function ReviewText({ text, label }: { text: string; label: ActionLabel }) {
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          aria-label={label(expanded ? "Show less of" : "Show more of")}
+          aria-label={label(expanded ? "showLessLabel" : "showMoreLabel")}
           className={LINK_BUTTON}
         >
           <span>{t(expanded ? "showLess" : "showMore")}</span>
@@ -121,16 +123,16 @@ type ReviewTranslationState = ReturnType<typeof useReviewTranslation>;
 
 function translateAction(translation: ReviewTranslationState): {
   text: "translating" | "showOriginal" | "showTranslation" | "translate";
-  lead: string | null;
+  lead: ReviewAction | null;
 } {
   if (translation.pending) return { text: "translating", lead: null };
   if (translation.translation) {
-    return { text: "showOriginal", lead: "Show original of" };
+    return { text: "showOriginal", lead: "showOriginalLabel" };
   }
   if (translation.kept) {
-    return { text: "showTranslation", lead: "Show translation of" };
+    return { text: "showTranslation", lead: "showTranslationLabel" };
   }
-  return { text: "translate", lead: "Translate" };
+  return { text: "translate", lead: "translateLabel" };
 }
 
 function TranslateButton({
@@ -151,7 +153,7 @@ function TranslateButton({
       aria-label={lead ? label(lead) : undefined}
       className={LINK_BUTTON}
     >
-      {t(text)}
+      <span>{t(text)}</span>
     </button>
   );
 }
@@ -188,11 +190,13 @@ export function ReviewCard({
   const title = shown ? shown.title : review.title;
   const text = shown ? shown.text : review.text;
   const zone = useViewerZone();
+  const locale = useLocale();
+  const subject = reviewSubject(row, locale, review, zone, twin);
   const label: ActionLabel = (action) =>
-    reviewActionLabel(action, review, zone, twin);
+    reviewActionLabel(row, action, subject);
   return (
     <article
-      aria-label={reviewSubject(review, zone, twin)}
+      aria-label={subject}
       data-open={open || undefined}
       data-selected={selected || undefined}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 8rem" }}
@@ -229,7 +233,7 @@ export function ReviewCard({
       )}
       {shown ? (
         <p className="text-caption text-muted-foreground">
-          {translationCaption(shown.sourceLanguage)}
+          {translationCaption(row, locale, shown.sourceLanguage)}
         </p>
       ) : null}
       <DeveloperReply review={review} />

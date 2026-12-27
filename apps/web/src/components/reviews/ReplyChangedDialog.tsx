@@ -62,12 +62,13 @@ export function ReplyChangedDialog({
   onReplace: () => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   const [last, setLast] = useState(conflict);
   if (conflict && conflict !== last) setLast(conflict);
   if (!last) return null;
   const { change: shown, doing } = last;
   const kept = isKeptChange(shown);
-  const words = changedReplyWords(store, shown, doing === "post");
+  const words = changedReplyWords(store, shown, doing === "post", copyText);
   const inStore = kept ? unseenStoreReply(last) : shown.text;
 
   return (
@@ -99,14 +100,14 @@ export function ReplyChangedDialog({
             <ReplyFigure
               label={
                 <>
-                  <span>In the store · </span>
+                  <span>{copyText("inStore")}</span>
                   <LocalTime value={shown.review.repliedAt ?? null} />
                 </>
               }
               text={inStore}
             />
           )}
-          <ReplyFigure label="Yours" text={text} />
+          <ReplyFigure label={copyText("yours")} text={text} />
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onKeep}>{words.keep}</AlertDialogCancel>

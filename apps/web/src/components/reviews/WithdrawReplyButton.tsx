@@ -15,6 +15,7 @@ export function WithdrawReplyButton({
   onWithdraw: () => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   return (
     <ReplyConfirmDialog
       trigger={
@@ -30,9 +31,9 @@ export function WithdrawReplyButton({
         </Button>
       }
       title={translate("withdrawThisResponse")}
-      description="Apple removes it within a day. The text stays here."
-      cancelLabel="Keep it"
-      actionLabel="Withdraw"
+      description={copyText("withdrawDescription")}
+      cancelLabel={copyText("keep")}
+      actionLabel={copyText("withdraw")}
       destructive
       textRef={textRef}
       onConfirm={onWithdraw}

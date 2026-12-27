@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { REVIEW_REPLY_STATES, type ReviewReplyState } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -25,7 +25,9 @@ export function ReplyStateSwitch({
   onSelect: (state: ReviewReplyState | null) => void;
 }) {
   const translate = useTranslations("storeAnalysis.reviews");
+  const copyText = useTranslations("workspace.queue.composer");
   const { data } = useSuspenseQuery(reviewsOptions(id, countsFilters(view)));
+  const locale = useLocale();
   const counts = data.counts;
   if (!counts) return null;
 
@@ -43,14 +45,14 @@ export function ReplyStateSwitch({
         className="max-sm:w-full max-[22.5rem]:h-auto max-[22.5rem]:flex-wrap"
       >
         <TabsOption value={EVERY} className={OPTION}>
-          <span>All</span>
-          <span className={COUNT}>{formatNumber(data.total)}</span>
+          <span>{copyText("all")}</span>
+          <span className={COUNT}>{formatNumber(data.total, locale)}</span>
         </TabsOption>
-        {shownReplyStates(counts, view.replyState).map(({ value, short }) => (
+        {shownReplyStates(counts, view.replyState).map(({ value }) => (
           <TabsOption key={value} value={value} className={OPTION}>
-            <span>{short}</span>
+            <span>{copyText("state", { state: value })}</span>
             <span className={COUNT}>
-              {formatNumber(counts[COUNT_OF[value]])}
+              {formatNumber(counts[COUNT_OF[value]], locale)}
             </span>
           </TabsOption>
         ))}

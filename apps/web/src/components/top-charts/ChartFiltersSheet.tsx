@@ -45,7 +45,7 @@ export function ChartFiltersSheet({
       <SheetTrigger asChild>
         <Button variant="outline" size="sm">
           <ListFilter aria-hidden />
-          Filters
+          {t("filters")}
           {active > 0 ? (
             <Badge variant="secondary" className="numeric">
               {active}

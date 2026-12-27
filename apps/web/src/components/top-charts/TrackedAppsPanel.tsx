@@ -31,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatNumber } from "@/lib/format";
 import { categoryRanksOptions } from "@/lib/queries";
 import { presetToRange } from "@/lib/ranges";
 import { cn } from "@/lib/utils";
@@ -47,20 +48,22 @@ const TREND_RANGE = "30d";
 const WIDE_ONLY = "hidden @2xl/charts:table-cell";
 
 function Place({ place, period }: { place: TrackedPlace; period: string }) {
-  const number = new Intl.NumberFormat(useLocale()).format;
+  const locale = useLocale();
   if (place.entry) {
     return (
       <span className="inline-flex items-center justify-end gap-2">
         <span className="hidden text-label @2xl/charts:inline">
           <ChartMovementCell entry={place.entry} period={period} compact />
         </span>
-        <span className="font-medium">{`#${number(place.entry.position)}`}</span>
+        <span className="font-medium">
+          {`#${formatNumber(place.entry.position, locale)}`}
+        </span>
       </span>
     );
   }
   return (
     <span className="text-muted-foreground">
-      {place.depth === null ? "—" : `>${number(place.depth)}`}
+      {place.depth === null ? "—" : `>${formatNumber(place.depth, locale)}`}
     </span>
   );
 }
@@ -75,6 +78,7 @@ function RankTrend({
   genre: string;
 }) {
   const translate = useTranslations("workspace.topCharts");
+  const locale = useLocale();
   const listed = row.places.find((place) => place.entry);
   const { data, isError } = useQuery(
     categoryRanksOptions(appId, presetToRange(TREND_RANGE)),
@@ -104,7 +108,11 @@ function RankTrend({
         title: row.title,
         collection: translate(listed.collection),
       })}
-      now={latest === null ? "not listed" : `#${latest}`}
+      now={
+        latest === null
+          ? translate("rankNotListed")
+          : `#${formatNumber(latest, locale)}`
+      }
     />
   );
 }
@@ -150,7 +158,8 @@ export function TrackedAppsPanel({
   apps: readonly AppListItem[];
 }) {
   const translate = useTranslations("workspace.topCharts");
-  const copy = chartCopyFor(translate, useLocale());
+  const locale = useLocale();
+  const copy = chartCopyFor(translate, locale);
   const rows = trackedRows(pages);
   if (rows.length === 0) return null;
   const [{ chart }] = pages;
@@ -167,7 +176,11 @@ export function TrackedAppsPanel({
           <h2>{title}</h2>
         </CardTitle>
         <CardAction className={PANEL_COUNT}>
-          <span className="numeric">{`${rows.length} listed`}</span>
+          <span className="numeric">
+            {translate("listedCount", {
+              shown: formatNumber(rows.length, locale),
+            })}
+          </span>
         </CardAction>
       </CardHeader>
       <CardContent className={PANEL_BLEED}>

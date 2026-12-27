@@ -16,9 +16,8 @@ import {
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFocusAfterCommit } from "@/lib/focus-handoff";
-import { formatList, storeLabel } from "@/lib/format";
+import { formatList, formatNumber, storeLabel } from "@/lib/format";
 import { accountPlanOptions, chartFollowsOptions } from "@/lib/queries";
-import { formatQuotaUsage } from "@/lib/quota-usage";
 import { useSingleFlight } from "@/lib/single-flight";
 import { followedCategories, type FollowedCategory } from "./chart-follows";
 import { categoryTitle, chartHref } from "./chart-params";
@@ -80,22 +79,33 @@ function FollowRow({
 }
 
 function FollowList({ onNavigate }: { onNavigate: () => void }) {
+  const t = useTranslations("workspace.topCharts");
+  const locale = useLocale();
   const { data: follows } = useSuspenseQuery(chartFollowsOptions);
   const handOffFocus = useFocusAfterCommit();
   const categories = followedCategories(follows);
   const limit = useQuery(accountPlanOptions).data?.limits.chartFollows;
+  const used = formatNumber(categories.length, locale);
+  const quota =
+    limit === undefined
+      ? null
+      : limit === 0
+        ? t("followedNoCapacity", { used })
+        : limit === null
+          ? t("followedUnlimitedUsage", { used })
+          : t("followedUsage", {
+              used,
+              limit: formatNumber(limit, locale),
+            });
 
   return (
     <div className="flex flex-col gap-2">
-      {limit === undefined ? null : (
-        <p className="text-caption text-muted-foreground">
-          {formatQuotaUsage({ used: categories.length, limit }, "followed")}
-        </p>
+      {quota === null ? null : (
+        <p className="text-caption text-muted-foreground">{quota}</p>
       )}
       {categories.length === 0 ? (
         <p className="text-dense text-muted-foreground">
-          No categories followed yet. Follow a category to have the daily run
-          capture its charts.
+          {t("noFollowedCategories")}
         </p>
       ) : (
         <ul className="-mx-2 flex max-h-80 flex-col gap-0.5 overflow-y-auto">
