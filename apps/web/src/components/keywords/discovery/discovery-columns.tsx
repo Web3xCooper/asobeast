@@ -1,9 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import {
   listsNoApps,
-  NO_APPS_SENTENCE,
   type KeywordDiscoveryItem,
   type Store,
 } from "@asobeast/shared";
@@ -19,12 +19,7 @@ import type { KeywordTableFeatures } from "../keyword-table-features";
 import { positionChipClass } from "../PositionReadout";
 import { ScoreReadout } from "../score-cells";
 import { DiscoveryRowActions } from "./discovery-row-actions";
-import {
-  rankLabel,
-  rankText,
-  shownDifficulty,
-  shownScore,
-} from "./discovery-rows";
+import { rankText, shownDifficulty, shownScore } from "./discovery-rows";
 
 const DISCOVERY_GUIDE =
   "https://docs.asobeast.com/guides/keyword-discovery#how-the-rank-is-found";
@@ -93,11 +88,12 @@ function NarrowOpportunity({ value }: { value: number | null }) {
 }
 
 function PositionValue({ item }: { item: KeywordDiscoveryItem }) {
+  const t = useTranslations("keywords");
   const text = rankText(item);
   if (text === null) {
     return (
-      <span title="Not checked yet. The next weekly run or a refresh checks it.">
-        <Missing label="Not checked yet" />
+      <span title={t("discoveryUncheckedHint")}>
+        <Missing label={t("discoveryUnchecked")} />
       </span>
     );
   }
@@ -106,10 +102,14 @@ function PositionValue({ item }: { item: KeywordDiscoveryItem }) {
     return (
       <span
         className="numeric text-muted-foreground"
-        title={noApps ? NO_APPS_SENTENCE : undefined}
+        title={noApps ? t("discoveryNoAppsHint") : undefined}
       >
-        <span aria-hidden>{text}</span>
-        <span className="sr-only">{rankLabel(item)}</span>
+        <span aria-hidden>{noApps ? t("discoveryNoApps") : text}</span>
+        <span className="sr-only">
+          {noApps
+            ? t("discoveryNoAppsLabel")
+            : t("discoveryRankBound", { depth: String(item.depth) })}
+        </span>
       </span>
     );
   }

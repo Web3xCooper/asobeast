@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import type { DefaultingListing, MetadataAuditResult } from "@asobeast/shared";
 import { InlineQueryError } from "@/components/layout/InlineQueryError";
@@ -44,13 +45,11 @@ const DRAFT_RAIL =
   "col-span-12 flex min-w-0 flex-col gap-6 @4xl/metadata:sticky @4xl/metadata:top-20 @4xl/metadata:col-span-5";
 
 function KeywordFieldNotice({ field }: { field: DraftKeywordField }) {
+  const t = useTranslations("metadata");
   if (field.managed) return <StoreFieldNotice sync={field.sync} />;
   if (field.settled || !field.read.isError) return null;
   return (
-    <InlineQueryError
-      message="Could not read whether App Store Connect manages this keyword field."
-      read={field.read}
-    />
+    <InlineQueryError message={t("draftFieldReadError")} read={field.read} />
   );
 }
 
@@ -69,6 +68,7 @@ export function ListingDraftEditor({
   localization: string | undefined;
   density: DensityContext;
 }) {
+  const t = useTranslations("metadata");
   const store = audit.store;
   const { country, defaultLocalization } = app;
   useEffect(() => {
@@ -129,7 +129,7 @@ export function ListingDraftEditor({
     draft.setField(name, liveOf(name));
     revertedField()?.focus();
     undoToast(
-      `${METADATA_FIELD_LABELS[name]} reverted to the live listing`,
+      t("draftFieldReverted", { field: METADATA_FIELD_LABELS[name] }),
       () => draft.setField(name, before),
       { focus: revertedField },
     );

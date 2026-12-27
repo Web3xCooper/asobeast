@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flexRender, type Table as TanstackTable } from "@tanstack/react-table";
 import type { KeywordDiscoveryItem } from "@asobeast/shared";
@@ -41,6 +42,7 @@ export function DiscoveryRows({
   footer: ReactNode;
   onClearSearch: () => void;
 }) {
+  const t = useTranslations("keywords");
   const [pages, setPages] = useState(1);
   const rows = table.getRowModel().rows;
   const shown = rows.slice(0, pages * DISCOVERY_PAGE_SIZE);
@@ -94,8 +96,8 @@ export function DiscoveryRows({
               <TableRow>
                 <TableCell colSpan={table.getVisibleLeafColumns().length}>
                   <FilteredEmpty
-                    title="No discovered keywords match this search"
-                    body="Change or clear the search to see the rows again."
+                    title={t("discoveryNoMatch")}
+                    body={t("discoveryClearSearch")}
                     onClear={onClearSearch}
                   />
                 </TableCell>

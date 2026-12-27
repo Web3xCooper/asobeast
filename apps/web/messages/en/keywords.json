@@ -1,4 +1,12 @@
 {
+  "discoveryNoMatch": "No discovered keywords match this search",
+  "discoveryClearSearch": "Change or clear the search to see the rows again.",
+  "discoveryUncheckedHint": "Not checked yet. The next weekly run or a refresh checks it.",
+  "discoveryUnchecked": "Not checked yet",
+  "discoveryRankBound": "Not found in the top {depth}",
+  "discoveryNoApps": "No apps",
+  "discoveryNoAppsHint": "The store lists no apps for this search",
+  "discoveryNoAppsLabel": "No apps: The store lists no apps for this search",
   "trackedEmpty": "No keywords tracked in {market} yet",
   "trackedEmptyBody": "Add the phrases you want this app to rank for and AsoBeast starts capturing positions on the next daily run.",
   "findKeywordsToTrack": "Find keywords to track",

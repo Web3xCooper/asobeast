@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type Ref } from "react";
 import { ChevronsUpDown, Plus } from "lucide-react";
 import {
@@ -78,13 +79,14 @@ export function TargetSlotPicker({
   onPick: (text: string) => void;
   ref?: Ref<HTMLButtonElement>;
 }) {
+  const t = useTranslations("metadata");
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const label = slotLabel(index);
   const offered = openCandidates(candidates, slots);
   const phrase = targetPhrase(typed);
   const known = phrase !== null && offered.some(({ text }) => text === phrase);
-  const shown = value ?? "Choose a keyword";
+  const shown = value ?? t("targetChoose");
 
   const toggle = (next: boolean) => {
     setOpen(next);
@@ -101,7 +103,7 @@ export function TargetSlotPicker({
         <Button
           ref={ref}
           variant="outline"
-          aria-label={`${shown} for ${label}`}
+          aria-label={t("targetChoice", { choice: shown, slot: label })}
           className="min-w-0 flex-1 justify-between gap-2"
         >
           <span
@@ -115,7 +117,7 @@ export function TargetSlotPicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        aria-label={`Choose the ${label} keyword`}
+        aria-label={t("targetPicker", { slot: label })}
         className="w-80 p-0"
         align="start"
       >
@@ -123,15 +125,15 @@ export function TargetSlotPicker({
           <CommandInput
             value={typed}
             onValueChange={setTyped}
-            placeholder="Search or type a keyword…"
+            placeholder={t("targetSearch")}
           />
           <CommandList>
             {phrase === null ? (
               <CommandEmpty>
                 <span>
                   {tooManyWords(typed)
-                    ? `Keywords have at most ${MAX_KEYWORD_WORDS} words.`
-                    : "No tracked keyword matches."}
+                    ? t("targetWordLimit", { limit: String(MAX_KEYWORD_WORDS) })
+                    : t("targetNoMatch")}
                 </span>
               </CommandEmpty>
             ) : null}

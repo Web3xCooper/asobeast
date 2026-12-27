@@ -179,20 +179,27 @@ function knownMarkets(result: ListingTargetsResult): Map<string, Set<string>> {
   return known;
 }
 
-export function savedSentence(
+export function newlyTrackedTargets(
   before: ListingTargetsResult | undefined,
   after: ListingTargetsSaveResult,
-): string {
-  if (after.tracked === 0) return "Targets saved.";
+) {
+  if (after.tracked === 0) return [];
   const earlier = before
     ? knownMarkets(before)
     : new Map<string, Set<string>>();
-  const started = slotMarkets(after).flatMap(([text, countries]) => {
+  return slotMarkets(after).flatMap(([text, countries]) => {
     const added = countries.filter(
       (country) => !earlier.get(text)?.has(country),
     );
     return added.length > 0 ? [{ text, added }] : [];
   });
+}
+
+export function savedSentence(
+  before: ListingTargetsResult | undefined,
+  after: ListingTargetsSaveResult,
+): string {
+  const started = newlyTrackedTargets(before, after);
   if (started.length === 0) return "Targets saved.";
   if (started.length > 1) {
     return `Targets saved. ${started.length} keywords are now tracked.`;

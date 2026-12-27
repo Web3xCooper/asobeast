@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ import {
   editsAfterSave,
   isEdited,
   saveRequestOf,
-  savedSentence,
+  newlyTrackedTargets,
   savedSlots,
   type TargetSlots,
 } from "@/lib/listing-targets";
@@ -24,6 +25,7 @@ import {
   invalidateListingTargetsMutation,
   listingTargetsOptions,
 } from "@/lib/queries";
+import { formatCountryForLocale, formatList, formatNumber } from "@/lib/format";
 import { useSingleFlight } from "@/lib/single-flight";
 
 const NO_SLOTS: TargetSlots = Array<null>(LISTING_TARGET_LIMIT).fill(null);
@@ -33,6 +35,8 @@ export function useTargetEdits(
   localization: AppStoreLocalization,
   onSaved: (result: ListingTargetsSaveResult) => void,
 ) {
+  const locale = useLocale();
+  const t = useTranslations("metadata");
   const queryClient = useQueryClient();
   const read = useQuery(listingTargetsOptions(id, localization));
   const [edits, setEdits] = useState<TargetSlots | null>(null);
@@ -55,7 +59,25 @@ export function useTargetEdits(
       setEdits((current) => editsAfterSave(current, request.slots));
       setOutcome(result);
       invalidateListingTargetsMutation(queryClient, id);
-      toast.success(savedSentence(before, result));
+      const tracked = newlyTrackedTargets(before, result);
+      const first = tracked[0];
+      const message =
+        tracked.length > 1
+          ? t("targetSavedMany", {
+              count: formatNumber(tracked.length, locale),
+            })
+          : first
+            ? t("targetSavedOne", {
+                keyword: first.text,
+                markets: formatList(
+                  first.added.map((country) =>
+                    formatCountryForLocale(country, locale),
+                  ),
+                  locale,
+                ),
+              })
+            : t("targetSavedToast");
+      toast.success(message);
       onSaved(result);
     },
     onError: (failure) =>

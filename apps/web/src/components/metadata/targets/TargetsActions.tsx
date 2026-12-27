@@ -1,6 +1,7 @@
 "use client";
 
 import type { ListingTargetsResult } from "@asobeast/shared";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   placementsByPhrase,
@@ -51,6 +52,7 @@ export function TargetsActions({
   onApplied: (sentence: string) => void;
   onFocusSave: () => void;
 }) {
+  const t = useTranslations("metadata");
   const placements = placementsByPhrase(result);
   const strength = strengthOrder(result);
   return (
@@ -62,17 +64,17 @@ export function TargetsActions({
           onFocusSave();
         }}
       >
-        Use top 3
+        {t("targetUseTop")}
       </RefusableButton>
       <RefusableButton
         refusal={applyRefusal(slots, placements, strength)}
         onPress={() => {
           onEdit(applyPlacements(slots, placements, strength));
-          onApplied("Targets reordered to match the suggestions");
+          onApplied(t("targetApplied"));
           onFocusSave();
         }}
       >
-        Apply suggestions
+        {t("targetApply")}
       </RefusableButton>
     </>
   );

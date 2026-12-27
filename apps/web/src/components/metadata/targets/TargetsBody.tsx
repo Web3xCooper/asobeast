@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { InlineQueryError } from "@/components/layout/InlineQueryError";
 import { Button } from "@/components/ui/button";
@@ -20,13 +21,11 @@ export function TargetsBody({
   onToggleMore: () => void;
   onMoved: (sentence: string, to: number) => void;
 }) {
+  const t = useTranslations("metadata");
   const result = targets.read.data;
   if (!result && targets.read.isError) {
     return (
-      <InlineQueryError
-        message="Could not load the target keywords."
-        read={targets.read}
-      />
+      <InlineQueryError message={t("targetLoadError")} read={targets.read} />
     );
   }
   if (!result) {
@@ -39,7 +38,7 @@ export function TargetsBody({
   return (
     <>
       <TargetSlotList
-        label="Title and subtitle"
+        label={t("targetTitleSubtitle")}
         indexes={ROLE_SLOTS}
         slots={targets.slots}
         result={result}
@@ -62,7 +61,7 @@ export function TargetsBody({
       </Button>
       {showMore ? (
         <TargetSlotList
-          label="More keywords"
+          label={t("targetMoreKeywords")}
           indexes={MORE_SLOTS}
           slots={targets.slots}
           result={result}

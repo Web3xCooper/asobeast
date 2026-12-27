@@ -1,4 +1,12 @@
 {
+  "discoveryNoMatch": "没有符合搜索条件的发现关键词",
+  "discoveryClearSearch": "修改或清除搜索条件以重新显示结果。",
+  "discoveryUncheckedHint": "尚未检查。下次每周采集或手动刷新时会检查。",
+  "discoveryUnchecked": "尚未检查",
+  "discoveryRankBound": "未进入前 {depth} 名",
+  "discoveryNoApps": "无应用",
+  "discoveryNoAppsHint": "商店未列出与此搜索匹配的应用",
+  "discoveryNoAppsLabel": "无应用：商店未列出与此搜索匹配的应用",
   "trackedEmpty": "{market}还没有跟踪的关键词",
   "trackedEmptyBody": "添加你希望此应用获得排名的词组，AsoBeast 将从下次每日采集开始记录排名。",
   "findKeywordsToTrack": "查找可跟踪的关键词",
