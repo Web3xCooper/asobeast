@@ -62,6 +62,16 @@ describe("the request locale", () => {
     );
   });
 
+  it.each(["zh-CN", "ZH_cn", "zh-Hans"])(
+    "resolves %s in production",
+    async (cookie) => {
+      expect(await requestConfig("production", cookie)).toMatchObject({
+        locale: "zh-CN",
+        messages: { common: { signOut: "退出登录" } },
+      });
+    },
+  );
+
   it.each(["xx", "", "en"])(
     "speaks english for the cookie %j",
     async (value) => {

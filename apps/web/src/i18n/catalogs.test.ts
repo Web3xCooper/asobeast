@@ -2,6 +2,7 @@ import { catalogDefects, fragmentDefects } from "@asobeast/messages/check";
 import {
   DEVELOPMENT_LOCALES,
   pseudoMessages,
+  RELEASED_LOCALES,
   SOURCE_LOCALE,
   type MessageCatalog,
 } from "@asobeast/shared";
@@ -39,9 +40,7 @@ describe.each([...CATALOGS, ...DERIVED])(
         locale,
       );
 
-      if (untranslated.length > 0) {
-        console.warn(`${locale} leaves in English: ${untranslated.join(", ")}`);
-      }
+      expect(untranslated).toEqual([]);
       expect(defects).toEqual([]);
     });
   },
@@ -57,6 +56,10 @@ describe.each([...CATALOGS])(
 );
 
 describe("the English web catalog", () => {
+  it("has files for every released locale", () => {
+    expect([...CATALOGS.keys()].sort()).toEqual([...RELEASED_LOCALES].sort());
+  });
+
   it("words the account menu", () => {
     expect(ENGLISH).toMatchObject({ common: { signOut: "Sign out" } });
   });

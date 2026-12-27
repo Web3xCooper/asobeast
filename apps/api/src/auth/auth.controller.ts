@@ -23,8 +23,10 @@ import {
   type ApiTokenItem,
   type AuthStatus,
   type AuthUser,
+  LOCALE_COOKIE,
   type Locale,
 } from '@asobeast/shared';
+import { chosenLocale } from '../i18n/interface-locale';
 import { SignUpLocale } from '../i18n/request-locale.decorator';
 import { AccountPlanService } from './account-plan.service';
 import { AccountPreferencesService } from './account-preferences.service';
@@ -81,6 +83,8 @@ export class AuthController {
       visitorAddressOf(req),
     );
     res.cookie(SESSION_COOKIE, token, this.auth.cookieOptions());
+    const localePreference = chosenLocale(user.locale);
+    if (localePreference) this.writeLocaleCookie(res, localePreference);
     return this.auth.toAuthUser(user);
   }
 
@@ -96,6 +100,8 @@ export class AuthController {
   ): Promise<AuthUser> {
     const { user, token } = await this.auth.login(dto);
     res.cookie(SESSION_COOKIE, token, this.auth.cookieOptions());
+    const localePreference = chosenLocale(user.locale);
+    if (localePreference) this.writeLocaleCookie(res, localePreference);
     return this.auth.toAuthUser(user);
   }
 
@@ -191,12 +197,28 @@ export class AuthController {
   @HttpCode(200)
   @UseGuards(RetryAfterThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Change your time zone and clock format' })
+  @ApiOperation({
+    summary: 'Change your interface language, time zone or clock format',
+  })
   async updatePreferences(
     @CurrentUser() user: AccountUser,
     @Body() dto: UpdatePreferencesDto,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<AuthUser> {
-    return this.auth.toAuthUser(await this.preferences.update(user, dto));
+    const updated = await this.preferences.update(user, dto);
+    if (dto.locale !== undefined) {
+      this.writeLocaleCookie(res, chosenLocale(updated.locale));
+    }
+    return this.auth.toAuthUser(updated);
+  }
+
+  private writeLocaleCookie(res: Response, locale: Locale | null): void {
+    const options = { ...this.auth.clearCookieOptions(), httpOnly: false };
+    if (locale) {
+      res.cookie(LOCALE_COOKIE, locale, { ...options, maxAge: 31_536_000_000 });
+    } else {
+      res.clearCookie(LOCALE_COOKIE, options);
+    }
   }
 
   @Post('password/forgot')

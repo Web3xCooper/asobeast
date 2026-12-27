@@ -1,3 +1,25 @@
 {
-  "signOut": "Sign out"
+  "signOut": "Sign out",
+  "interfaceLanguage": "Interface language",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "registrationClosed": "Registration is closed on this deployment. Ask the owner for an account.",
+  "signInFailed": "Could not sign in. Try again.",
+  "createAccountFailed": "Could not create the account. Try again.",
+  "needAccount": "Need an account?",
+  "createOne": "Create one",
+  "alreadyRegistered": "Already have an account?",
+  "passwordAccepted": "Your password was accepted.",
+  "accountCreated": "Your account was created.",
+  "email": "Email",
+  "optionalName": "Name (optional)",
+  "forgotPassword": "Forgot password?",
+  "languageSaveFailed": "Could not save the interface language. Try again.",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "passwordHint": "At least {min} characters.",
+  "passwordShort": "Use at least {min} characters.",
+  "passwordLong": "Use {max} characters or fewer.",
+  "passwordSpaces": "Use at least {min} characters, not counting spaces."
 }

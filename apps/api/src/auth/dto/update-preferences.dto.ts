@@ -8,6 +8,8 @@ import {
 } from 'class-validator';
 import {
   CLOCK_FORMATS,
+  RELEASED_LOCALES,
+  type Locale,
   ClockFormat,
   isValidTimeZone,
   TIME_ZONE_MAX_CHARS,
@@ -26,6 +28,11 @@ class TimeZoneConstraint implements ValidatorConstraintInterface {
 }
 
 export class UpdatePreferencesDto implements UpdatePreferencesRequest {
+  @ApiPropertyOptional({ nullable: true, enum: RELEASED_LOCALES })
+  @IsOptional()
+  @IsIn(RELEASED_LOCALES)
+  locale?: Locale | null;
+
   @ApiPropertyOptional({
     nullable: true,
     example: 'Europe/Warsaw',

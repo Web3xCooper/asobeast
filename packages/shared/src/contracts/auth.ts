@@ -85,6 +85,7 @@ export interface ChangePasswordRequest {
 }
 
 export interface UpdatePreferencesRequest {
+  locale?: Locale | null;
   timeZone?: string | null;
   clockFormat?: ClockFormat | null;
 }

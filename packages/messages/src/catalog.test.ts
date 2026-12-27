@@ -20,13 +20,14 @@ describe("catalogOf", () => {
 
 describe.each(LOCALES)("the %s catalog", (locale) => {
   it.each(NAMESPACES)("words %s without a defect", (namespace) => {
-    const { defects } = catalogDefects(
+    const { defects, untranslated } = catalogDefects(
       english[namespace],
       catalogOf(locale, namespace),
       locale,
     );
 
     expect(defects).toEqual([]);
+    expect(untranslated).toEqual([]);
   });
 });
 

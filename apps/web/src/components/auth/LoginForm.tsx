@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -21,6 +23,7 @@ import { useSessionEntry } from "./use-session-entry";
 const REFUSED_CREDENTIAL_STATUS = 401;
 
 export function LoginForm() {
+  const t = useTranslations("common");
   const params = useSearchParams();
   const { status } = useAuth();
   const [email, setEmail] = useState("");
@@ -32,9 +35,7 @@ export function LoginForm() {
     destination: () => signedInDestination(params.get("next")),
     onFailure: (err) => {
       setError(
-        err instanceof ApiError
-          ? err.envelope.message
-          : "Could not sign in. Try again.",
+        err instanceof ApiError ? err.envelope.message : t("signInFailed"),
       );
     },
   });
@@ -52,30 +53,28 @@ export function LoginForm() {
 
   return (
     <AuthCard
-      title="Sign in"
+      title={t("signIn")}
       description={
-        saysRegistrationClosed(params)
-          ? "Registration is closed on this deployment. Ask the owner for an account."
-          : undefined
+        saysRegistrationClosed(params) ? t("registrationClosed") : undefined
       }
       footer={
         status?.registrationOpen ? (
           <>
-            Need an account?{" "}
+            {t("needAccount")}{" "}
             <Link href="/register" className={INLINE_LINK}>
-              Create one
+              {t("createOne")}
             </Link>
           </>
         ) : undefined
       }
     >
       {sessionDropped ? (
-        <SessionNotKeptAlert outcome="Your password was accepted." />
+        <SessionNotKeptAlert outcome={t("passwordAccepted")} />
       ) : null}
       <AuthPanel>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <Input
               id="email"
               type="email"
@@ -91,7 +90,7 @@ export function LoginForm() {
             />
           </div>
           <PasswordField
-            label="Password"
+            label={t("password")}
             autoComplete="current-password"
             value={password}
             onChange={setPassword}
@@ -102,7 +101,7 @@ export function LoginForm() {
                 href="/forgot-password"
                 className={cn(INLINE_LINK, "text-label font-normal")}
               >
-                Forgot password?
+                {t("forgotPassword")}
               </Link>
             }
           />
@@ -117,7 +116,7 @@ export function LoginForm() {
           ) : null}
           <Button type="submit" size="lg" aria-disabled={locked || undefined}>
             {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-            Sign in
+            {t("signIn")}
           </Button>
         </form>
       </AuthPanel>

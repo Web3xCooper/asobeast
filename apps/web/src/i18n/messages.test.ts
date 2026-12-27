@@ -6,7 +6,7 @@ import { importCatalog, messagesOf, overEnglish } from "./messages";
 const LATER_LOCALE = "zz" as Locale;
 
 describe("messagesOf", () => {
-  it("answers the English catalog itself for English", async () => {
+  it("returns the English catalog itself for English", async () => {
     const load = vi.fn();
 
     expect(await messagesOf("en", load)).toBe(ENGLISH);
@@ -16,7 +16,7 @@ describe("messagesOf", () => {
   it("derives the pseudo locale from English without reading a file", async () => {
     const load = vi.fn();
 
-    expect(await messagesOf("en-XA", load)).toEqual({
+    expect(await messagesOf("en-XA", load)).toMatchObject({
       common: { signOut: "[Šíğñ óûţ one]" },
     });
     expect(load).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe("messagesOf", () => {
   it("words a released locale from its own catalog", async () => {
     const load = vi.fn(async () => ({ signOut: "Wyloguj" }));
 
-    expect(await messagesOf(LATER_LOCALE, load)).toEqual({
+    expect(await messagesOf(LATER_LOCALE, load)).toMatchObject({
       common: { signOut: "Wyloguj" },
     });
     expect(load).toHaveBeenCalledExactlyOnceWith(LATER_LOCALE, "common");

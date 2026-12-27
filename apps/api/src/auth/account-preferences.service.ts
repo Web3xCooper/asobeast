@@ -13,6 +13,7 @@ export class AccountPreferencesService {
     dto: UpdatePreferencesDto,
   ): Promise<AccountUser> {
     const changes = preferenceChanges(dto);
+    if (dto.locale !== undefined) changes.locale = dto.locale;
     if (Object.keys(changes).length === 0) return user;
     return this.prisma.user.update({
       where: { id: user.id },

@@ -12,8 +12,8 @@ import {
 } from './locale';
 
 describe('the locale lists', () => {
-  it('releases english alone and writes its source in it', () => {
-    expect(RELEASED_LOCALES).toEqual(['en']);
+  it('releases Simplified Chinese and keeps English as the source', () => {
+    expect(RELEASED_LOCALES).toEqual(['en', 'zh-CN']);
     expect(SOURCE_LOCALE).toBe('en');
   });
 
@@ -31,6 +31,9 @@ describe('resolveLocale', () => {
     ['en-XA', false, 'en'],
     ['xx', true, 'en'],
     ['EN', false, 'en'],
+    ['ZH_cn', false, 'zh-CN'],
+    ['zh-Hans', false, 'zh-CN'],
+    ['zh-TW', false, 'en'],
     [' en-XA', true, 'en'],
     ['__proto__', true, 'en'],
     ['', true, 'en'],

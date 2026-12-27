@@ -1,7 +1,7 @@
-export const LOCALES = ['en', 'en-XA'] as const;
+export const LOCALES = ['en', 'zh-CN', 'en-XA'] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const RELEASED_LOCALES: readonly Locale[] = ['en'];
+export const RELEASED_LOCALES: readonly Locale[] = ['en', 'zh-CN'];
 export const DEVELOPMENT_LOCALES: readonly Locale[] = ['en-XA'];
 export const SOURCE_LOCALE: Locale = 'en';
 
@@ -29,7 +29,10 @@ export function spokenLocale(
   const spoken = development
     ? [...RELEASED_LOCALES, ...DEVELOPMENT_LOCALES]
     : RELEASED_LOCALES;
-  const wanted = input?.toLowerCase();
+  const normalized = input?.replaceAll('_', '-').toLowerCase();
+  const wanted = ['zh', 'zh-hans', 'zh-hans-cn'].includes(normalized ?? '')
+    ? 'zh-cn'
+    : normalized;
   return spoken.find((locale) => locale.toLowerCase() === wanted) ?? null;
 }
 

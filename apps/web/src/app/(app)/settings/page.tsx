@@ -1,3 +1,4 @@
+import { InterfaceLanguageSelect } from "@/components/layout/InterfaceLanguageSelect";
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { PlanSection } from "@/components/settings/PlanSection";
@@ -115,6 +116,7 @@ export default async function SettingsPage({
               headed={false}
             >
               <TimeCard />
+              <InterfaceLanguageSelect signedIn />
             </SettingsSection>
 
             <SettingsSection id="team" title="Team" headed={false}>
