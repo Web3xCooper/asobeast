@@ -1,0 +1,24 @@
+{
+  "appsToolbar": {
+    "store": "商店",
+    "all": "全部",
+    "allFolders": "所有文件夹",
+    "uncategorized": "未分类",
+    "manageFolders": "管理文件夹…",
+    "search": "搜索应用",
+    "sortBy": "排序方式",
+    "table": "表格",
+    "cards": "卡片",
+    "folder": "文件夹：{name}",
+    "selectedFolder": "选定的文件夹",
+    "sort": {
+      "visibility": "可见度",
+      "change": "7 天变化",
+      "top10": "排名前 10 的关键词",
+      "rating": "评分",
+      "actions": "待处理事项",
+      "name": "名称",
+      "updated": "最近采集"
+    }
+  }
+}

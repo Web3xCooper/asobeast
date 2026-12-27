@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { useQueryStates } from "nuqs";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -33,28 +34,18 @@ const SEARCH_MIN_APPS = 6;
 
 const EVERY_STORE = "all";
 
-const SORT_LABELS: Record<AppSort, string> = {
-  visibility: "Visibility",
-  change: "7 day change",
-  top10: "Keywords in top 10",
-  rating: "Rating",
-  actions: "Open actions",
-  name: "Name",
-  updated: "Last collected",
-};
-
-function resolveFolderLabel(
-  folder: string | null,
-  selectedFolder: AppFolder | undefined,
-  foldersLoaded: boolean,
-): string {
-  if (folder === FOLDER_FILTER_NONE) return "Uncategorized";
-  if (selectedFolder) return selectedFolder.name;
-  if (folder !== null && !foldersLoaded) return "Selected folder";
-  return "All folders";
-}
+const SORT_OPTIONS: AppSort[] = [
+  "visibility",
+  "change",
+  "top10",
+  "rating",
+  "actions",
+  "name",
+  "updated",
+];
 
 export function AppsToolbar({ columns }: { columns: ReactNode }) {
+  const t = useTranslations("dashboard.appsToolbar");
   const { data } = useSuspenseQuery(portfolioOptions);
   const foldersRead = useQuery(appFoldersOptions);
   const folders = foldersRead.data ?? [];
@@ -68,11 +59,15 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
   })).filter(({ apps }) => apps > 0);
 
   const selectedFolder = folders.find((f) => f.id === folder);
-  const folderLabel = resolveFolderLabel(
-    folder,
-    selectedFolder,
-    foldersRead.isSuccess,
-  );
+  const folderLabel =
+    selectedFolder?.name ??
+    t(
+      folder === FOLDER_FILTER_NONE
+        ? "uncategorized"
+        : folder !== null && !foldersRead.isSuccess
+          ? "selectedFolder"
+          : "allFolders",
+    );
 
   return (
     <>
@@ -83,9 +78,9 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
             void setList({ store: appStoreParser.parse(next) })
           }
         >
-          <TabsList aria-label="Store">
+          <TabsList aria-label={t("store")}>
             <TabsOption value={EVERY_STORE}>
-              <span>All</span>
+              <span>{t("all")}</span>
               <span className="numeric text-muted-foreground">
                 {formatNumber(data.apps.length)}
               </span>
@@ -116,7 +111,7 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
         <SelectTrigger
           ref={folderTriggerRef}
           size="sm"
-          aria-label={`Folder: ${folderLabel}`}
+          aria-label={t("folder", { name: folderLabel })}
           className="h-8 max-w-60 *:data-[slot=select-value]:min-w-0"
         >
           <Folder
@@ -129,10 +124,10 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={FOLDER_FILTER_ALL}>
-            <span>All folders</span>
+            <span>{t("allFolders")}</span>
           </SelectItem>
           <SelectItem value={FOLDER_FILTER_NONE}>
-            <span>Uncategorized</span>
+            <span>{t("uncategorized")}</span>
           </SelectItem>
           {folders.map((f) => (
             <SelectItem key={f.id} value={f.id}>
@@ -144,7 +139,7 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
               className="h-3.5 w-3.5 text-muted-foreground"
               aria-hidden="true"
             />
-            <span>Manage folders…</span>
+            <span>{t("manageFolders")}</span>
           </SelectItem>
         </SelectContent>
       </Select>
@@ -156,7 +151,7 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
       <VisibilityHelp />
       {data.apps.length > SEARCH_MIN_APPS || q !== "" ? (
         <SearchInput
-          label="Search apps"
+          label={t("search")}
           value={q}
           onSearch={(next, options) => void setList({ q: next }, options)}
         />
@@ -168,13 +163,13 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
             void setList({ sort: appSortParser.parse(next), dir: null })
           }
         >
-          <SelectTrigger size="sm" aria-label="Sort by">
-            <SelectValue>{SORT_LABELS[sort]}</SelectValue>
+          <SelectTrigger size="sm" aria-label={t("sortBy")}>
+            <SelectValue>{t(`sort.${sort}`)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(SORT_LABELS).map(([value, label]) => (
+            {SORT_OPTIONS.map((value) => (
               <SelectItem key={value} value={value}>
-                {label}
+                {t(`sort.${value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -188,10 +183,10 @@ export function AppsToolbar({ columns }: { columns: ReactNode }) {
         }
       >
         <TabsList>
-          <TabsOption value="table" aria-label="Table">
+          <TabsOption value="table" aria-label={t("table")}>
             <Rows3 aria-hidden />
           </TabsOption>
-          <TabsOption value="cards" aria-label="Cards">
+          <TabsOption value="cards" aria-label={t("cards")}>
             <LayoutGrid aria-hidden />
           </TabsOption>
         </TabsList>

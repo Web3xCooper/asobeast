@@ -1,0 +1,24 @@
+{
+  "appsToolbar": {
+    "store": "Store",
+    "all": "All",
+    "allFolders": "All folders",
+    "uncategorized": "Uncategorized",
+    "manageFolders": "Manage folders…",
+    "search": "Search apps",
+    "sortBy": "Sort by",
+    "table": "Table",
+    "cards": "Cards",
+    "folder": "Folder: {name}",
+    "selectedFolder": "Selected folder",
+    "sort": {
+      "visibility": "Visibility",
+      "change": "7 day change",
+      "top10": "Keywords in top 10",
+      "rating": "Rating",
+      "actions": "Open actions",
+      "name": "Name",
+      "updated": "Last collected"
+    }
+  }
+}
