@@ -83,3 +83,33 @@ test("a signed in language choice survives reload and server rendering", async (
     expect(html).toMatch(new RegExp(`<h1\\b[^>]*>[^<]*${heading}</h1>`));
   }
 });
+
+test("renders Chinese competitor, ranking and action controls", async ({
+  context,
+  page,
+}) => {
+  await choose(context, "zh-CN");
+
+  await page.goto("/apps/app-1/competitors");
+  await expect(
+    page.getByRole("button", { name: "你与各竞品的排名对比" }),
+  ).toBeVisible();
+  await expect(page.getByRole("switch", { name: "仅显示差距" })).toBeVisible();
+
+  await page.goto("/apps/app-1/rankings?view=compare");
+  await expect(
+    page.getByRole("button", { name: "对比如何读取每日数据" }),
+  ).toBeVisible();
+
+  await page.goto("/actions");
+  const tabs = page.getByRole("tablist", { name: "行动状态" });
+  await expect(tabs.getByRole("tab", { name: /^待办/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await tabs.getByRole("tab", { name: /^已完成/ }).click();
+  await expect(tabs.getByRole("tab", { name: /^已完成/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});

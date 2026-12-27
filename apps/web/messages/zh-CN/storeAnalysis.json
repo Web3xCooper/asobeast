@@ -1,5 +1,8 @@
 {
   "competitors": {
+    "matrixTitle": "你与各竞品的排名对比",
+    "matrixOnlyGaps": "仅显示差距",
+    "gapHelpTitle": "如何选出差距列表",
     "searchKeywords": "搜索关键词",
     "addACompetitorToComparePositions": "添加竞品以比较排名",
     "addACompetitor": "添加竞品",
@@ -23,6 +26,11 @@
     "notRanking": "未上榜"
   },
   "rankings": {
+    "compareMovedTabs": "排名变化的关键词",
+    "compareDayHelp": "对比如何读取每日数据",
+    "compareDayTitle": "如何读取每日数据",
+    "compareDaySummary": "每个日期使用该应用在当天或之前的最新检查。较早一侧依次尝试当天、后一天和前一天的关键词检查，较晚一侧依次尝试当天和前一天。",
+    "compareRankBands": "排名区间",
     "chooseKeywords": "选择关键词",
     "searchKeywords": "搜索关键词…",
     "noKeywordsFound": "未找到关键词。",

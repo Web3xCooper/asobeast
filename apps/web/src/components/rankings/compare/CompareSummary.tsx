@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
   RankingsComparison,
   RankingsComparisonSide,
@@ -48,6 +49,7 @@ function nearbyReads(
 }
 
 function DayLine({ comparison }: { comparison: RankingsComparison }) {
+  const t = useTranslations("storeAnalysis.rankings");
   const { from, to } = comparison;
   const notes = [
     substitution(from),
@@ -64,9 +66,9 @@ function DayLine({ comparison }: { comparison: RankingsComparison }) {
             : `Comparing ${formatDay(from.day)} with ${formatDay(to.day)}`}
         </p>
         <InfoTip
-          label="How the comparison reads each day"
-          title="How each day is read"
-          summary="Each date reads the app's newest check on or before it. Within that day, the earlier side reads each keyword's check of the day, else the day after, else the day before; the later side reads the day, else the day before."
+          label={t("compareDayHelp")}
+          title={t("compareDayTitle")}
+          summary={t("compareDaySummary")}
         >
           <p className="text-body text-muted-foreground">
             A keyword tracked after the earlier day counts as new. A keyword
@@ -131,9 +133,10 @@ function SideBar({
 }
 
 function BandKey() {
+  const t = useTranslations("storeAnalysis.rankings");
   return (
     <ul
-      aria-label="Rank bands"
+      aria-label={t("compareRankBands")}
       className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-tick text-muted-foreground"
     >
       {KEY_BANDS.map((band) => (

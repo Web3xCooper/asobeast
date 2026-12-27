@@ -1,10 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { ActionStatus } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { actionSummaryFor } from "@/lib/queries";
 import { presetCount, presetOf, STATUS_PRESETS } from "./status-presets";
 
@@ -13,11 +14,21 @@ interface StatusTabsProps {
   onChange: (next: ActionStatus[] | null) => void;
 }
 
+const statusKey = {
+  todo: "statusTodo",
+  SNOOZED: "statusSnoozed",
+  DONE: "statusDone",
+  DISMISSED: "statusDismissed",
+  RESOLVED: "statusResolved",
+} as const;
+
 function Tabbed({
   status,
   onChange,
   byStatus,
 }: StatusTabsProps & { byStatus: Record<ActionStatus, number> | null }) {
+  const t = useTranslations("actions");
+  const locale = useLocale();
   return (
     <Tabs
       value={presetOf(status)?.key ?? ""}
@@ -28,8 +39,9 @@ function Tabbed({
       }}
       className="min-w-0 max-w-full"
     >
-      <TabsList aria-label="Action status" scrollable>
+      <TabsList aria-label={t("statusTabsLabel")} scrollable>
         {STATUS_PRESETS.map((preset) => {
+          const label = t(statusKey[preset.key]);
           const count = byStatus ? presetCount(preset, byStatus) : null;
           return (
             <TabsOption
@@ -39,14 +51,18 @@ function Tabbed({
               aria-label={
                 count === null
                   ? undefined
-                  : `${preset.label}, ${pluralize(count, "action")}`
+                  : t("statusTabCount", {
+                      label,
+                      count,
+                      value: formatNumber(count, locale),
+                    })
               }
               className="flex-none"
             >
-              {preset.label}
+              {label}
               {count === null ? null : (
                 <span className="numeric text-muted-foreground">
-                  {formatNumber(count)}
+                  {formatNumber(count, locale)}
                 </span>
               )}
             </TabsOption>

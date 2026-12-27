@@ -1,4 +1,11 @@
 {
+  "statusTabsLabel": "Action status",
+  "statusTodo": "To do",
+  "statusSnoozed": "Snoozed",
+  "statusDone": "Done",
+  "statusDismissed": "Dismissed",
+  "statusResolved": "Resolved",
+  "statusTabCount": "{count, plural, one {{label}, {value} action} other {{label}, {value} actions}}",
   "bulkActions": "Bulk actions",
   "done": "Done",
   "snooze": "Snooze",

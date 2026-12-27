@@ -1,4 +1,11 @@
 {
+  "statusTabsLabel": "行动状态",
+  "statusTodo": "待办",
+  "statusSnoozed": "已暂缓",
+  "statusDone": "已完成",
+  "statusDismissed": "已忽略",
+  "statusResolved": "已解决",
+  "statusTabCount": "{count, plural, other {{label}，{value} 项行动}}",
   "bulkActions": "批量操作",
   "done": "已完成",
   "snooze": "暂缓",

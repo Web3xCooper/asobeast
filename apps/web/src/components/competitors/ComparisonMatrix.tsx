@@ -68,12 +68,13 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
 }
 
 export function ComparisonMatrix({ id }: { id: string }) {
+  const t = useTranslations("storeAnalysis.competitors");
   const [onlyGaps, setOnlyGaps] = useQueryState("onlyGaps", onlyGapsParser);
   return (
     <>
       <CollapsibleCard
         section={COMPETITOR_SECTION.matrix}
-        title="Your position against every competitor"
+        title={t("matrixTitle")}
         actions={
           <div className="flex items-center gap-2">
             <Switch
@@ -82,7 +83,7 @@ export function ComparisonMatrix({ id }: { id: string }) {
               onCheckedChange={(next) => setOnlyGaps(next ? true : null)}
             />
             <Label htmlFor="only-gaps" className="text-dense font-normal">
-              Only gaps
+              {t("matrixOnlyGaps")}
             </Label>
           </div>
         }

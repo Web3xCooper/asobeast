@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import storeAnalysis from "../../../../messages/en/storeAnalysis.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type {
@@ -50,9 +52,15 @@ const comparison = (
 
 const render = (value: RankingsComparison) =>
   renderToStaticMarkup(
-    <TooltipProvider>
-      <CompareSummary comparison={value} />
-    </TooltipProvider>,
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ storeAnalysis }}
+    >
+      <TooltipProvider>
+        <CompareSummary comparison={value} />
+      </TooltipProvider>
+    </NextIntlClientProvider>,
   );
 
 describe("CompareSummary", () => {

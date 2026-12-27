@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   GAP_TOP,
   GAP_YOU_BELOW,
@@ -27,10 +28,11 @@ const RULES = [
 ];
 
 export function GapHelp() {
+  const t = useTranslations("storeAnalysis.competitors");
   return (
     <InfoTip
       label="About gap analysis"
-      title="How the gap lists are chosen"
+      title={t("gapHelpTitle")}
       summary="Four lists over the keywords you track, each rule applied to the latest checks of your app and the competitors you track."
     >
       <ul className="list-disc space-y-1 pl-4 text-muted-foreground">

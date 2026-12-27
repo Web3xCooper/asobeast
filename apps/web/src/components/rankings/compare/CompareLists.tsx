@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueryState } from "nuqs";
 import type { ComparedKeyword, RankingsComparison } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -44,6 +45,7 @@ export function CompareLists({
   fromDay: string;
   toDay: string;
 }) {
+  const t = useTranslations("storeAnalysis.rankings");
   const [list, setList] = useQueryState("compareList", compareListParser);
 
   if (fromDay === toDay) {
@@ -62,7 +64,7 @@ export function CompareLists({
           void setList(compareListParser.parse(next), { history: "replace" })
         }
       >
-        <TabsList aria-label="Keywords that moved" scrollable>
+        <TabsList aria-label={t("compareMovedTabs")} scrollable>
           {COMPARE_LISTS.map((value) => (
             <TabsOption key={value} value={value}>
               {`${COMPARE_LIST_LABELS[value]} · ${formatNumber(listRows(comparison, value).length)}`}

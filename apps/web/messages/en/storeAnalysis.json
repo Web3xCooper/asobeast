@@ -1,5 +1,8 @@
 {
   "competitors": {
+    "matrixTitle": "Your position against every competitor",
+    "matrixOnlyGaps": "Only gaps",
+    "gapHelpTitle": "How the gap lists are chosen",
     "searchKeywords": "Search keywords",
     "addACompetitorToComparePositions": "Add a competitor to compare positions",
     "addACompetitor": "Add a competitor",
@@ -23,6 +26,11 @@
     "notRanking": "Not ranking"
   },
   "rankings": {
+    "compareMovedTabs": "Keywords that moved",
+    "compareDayHelp": "How the comparison reads each day",
+    "compareDayTitle": "How each day is read",
+    "compareDaySummary": "Each date reads the app's newest check on or before it. Within that day, the earlier side reads each keyword's check of the day, else the day after, else the day before; the later side reads the day, else the day before.",
+    "compareRankBands": "Rank bands",
     "chooseKeywords": "Choose keywords",
     "searchKeywords": "Search keywords…",
     "noKeywordsFound": "No keywords found.",
