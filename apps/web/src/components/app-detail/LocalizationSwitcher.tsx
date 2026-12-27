@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { isAppStoreLocalization } from "@asobeast/shared";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,6 +16,7 @@ import { useLocalization } from "./use-localization";
 const DEFAULT_VALUE = "default";
 
 export function LocalizationSwitcher({ id }: { id: string }) {
+  const translate = useTranslations("appManagement");
   const { defaultTag, captured, localization, select } = useLocalization(id);
   if (captured.length === 0) return null;
   const defaultLabel = `${localizationName(defaultTag)} · default`;
@@ -22,7 +24,7 @@ export function LocalizationSwitcher({ id }: { id: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 print:hidden">
-      <Label htmlFor={`localization-${id}`}>Localization</Label>
+      <Label htmlFor={`localization-${id}`}>{translate("localization")}</Label>
       <Select
         value={value}
         onValueChange={(next) =>

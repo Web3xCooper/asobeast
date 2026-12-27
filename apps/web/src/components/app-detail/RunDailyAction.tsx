@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useIsMutating,
   useMutation,
@@ -15,6 +16,7 @@ import { queuedToast } from "@/lib/queued-toast";
 import { useSingleFlight } from "@/lib/single-flight";
 
 export function RunDailyAction({ appId }: { appId: string }) {
+  const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const busy = useIsMutating({ mutationKey: ["app-action", appId] }) > 0;
 
@@ -26,7 +28,7 @@ export function RunDailyAction({ appId }: { appId: string }) {
       const { apps, keywords, categories, reviews } = result.enqueued;
       const jobs = apps + keywords + categories + reviews;
       if (jobs === 0) {
-        toast.info("Nothing new to queue", {
+        toast.info(translate("nothingNewToQueue"), {
           description:
             "This app's daily checks are already queued, running or done.",
         });
@@ -40,7 +42,7 @@ export function RunDailyAction({ appId }: { appId: string }) {
       );
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, "Run daily failed"));
+      toast.error(apiErrorMessage(error, translate("runDailyFailed")));
     },
   });
   const runOnce = useSingleFlight(mutation);
@@ -52,14 +54,14 @@ export function RunDailyAction({ appId }: { appId: string }) {
       onClick={() => {
         if (!busy) runOnce();
       }}
-      aria-label="Run daily"
+      aria-label={translate("runDaily")}
     >
       {mutation.isPending ? (
         <Loader2 className="animate-spin" />
       ) : (
         <CalendarClock />
       )}
-      <span className="hidden lg:inline">Run daily</span>
+      <span className="hidden lg:inline">{translate("runDaily")}</span>
     </Button>
   );
 }

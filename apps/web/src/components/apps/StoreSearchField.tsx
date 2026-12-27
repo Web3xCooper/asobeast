@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type ReactNode, type Ref } from "react";
 import { Info } from "lucide-react";
 import type { Store, StoreSearchResult } from "@asobeast/shared";
@@ -79,6 +80,7 @@ function StoreSearchResults({
   search: StoreSearch;
   onPick: (result: StoreSearchResult) => void;
 }) {
+  const translate = useTranslations("appManagement");
   if (search.error) {
     return (
       <div className="flex items-center justify-between gap-3">
@@ -92,7 +94,7 @@ function StoreSearchResults({
             size="sm"
             onClick={search.retry}
           >
-            Retry
+            {translate("retry")}
           </Button>
         ) : null}
       </div>

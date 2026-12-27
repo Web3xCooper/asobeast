@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Folder, MoreVertical, Trash2 } from "lucide-react";
@@ -65,6 +66,7 @@ export function DeleteAppMenu({
   name: string;
   folderId?: string | null;
 }) {
+  const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -81,10 +83,10 @@ export function DeleteAppMenu({
         document.activeElement,
       ]);
       invalidateAppFolderAssignment(queryClient, id);
-      toast.success("Folder updated");
+      toast.success(translate("folderUpdated"));
     },
     onError: (err) => {
-      toast.error(apiErrorMessage(err, "Could not update folder"));
+      toast.error(apiErrorMessage(err, translate("couldNotUpdateFolder")));
     },
   });
 
@@ -96,10 +98,10 @@ export function DeleteAppMenu({
       removeAppQueries(queryClient, id);
       handOff(deleteSuccessor(trigger.current));
       setConfirmOpen(false);
-      toast.success(`Deleted ${name}`);
+      toast.success(translate("deletedApp", { name }));
     },
     onError: () => {
-      toast.error(`Could not delete ${name}`);
+      toast.error(translate("deleteFailed", { name }));
     },
   });
   const deleteOnce = useSingleFlight(mutation);
@@ -126,7 +128,7 @@ export function DeleteAppMenu({
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <Folder />
-                  <span>Folder</span>
+                  <span>{translate("folder")}</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup
@@ -140,7 +142,7 @@ export function DeleteAppMenu({
                     }}
                   >
                     <DropdownMenuRadioItem value={FOLDER_FILTER_NONE}>
-                      <span>No folder</span>
+                      <span>{translate("noFolder")}</span>
                     </DropdownMenuRadioItem>
                     {folders.map((f) => (
                       <DropdownMenuRadioItem key={f.id} value={f.id}>
@@ -158,7 +160,7 @@ export function DeleteAppMenu({
             onSelect={() => setConfirmOpen(true)}
           >
             <Trash2 />
-            <span>Delete app</span>
+            <span>{translate("deleteApp")}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -168,14 +170,14 @@ export function DeleteAppMenu({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes the app and all of its snapshots, tracked
-              keywords, ranking history, reviews and the replies you wrote. This
-              cannot be undone.
+              {translate(
+                "thisPermanentlyRemovesTheAppAndAllOfItsSnapshotsTrackedKeywordsRankingHistoryReviewsAndTheRepliesYouWroteThisCannotBeUndone",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={mutation.isPending}>
-              Cancel
+              {translate("cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"

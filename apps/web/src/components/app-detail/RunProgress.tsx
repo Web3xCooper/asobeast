@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, LoaderCircle } from "lucide-react";
@@ -36,6 +37,7 @@ function StateIcon({ state }: { state: RunState }) {
 }
 
 export function RunProgress({ appId }: { appId: string }) {
+  const translate = useTranslations("appManagement");
   const headingId = useId();
   const queryClient = useQueryClient();
   const { data } = useQuery(appRunStatusOptions(appId));
@@ -78,7 +80,7 @@ export function RunProgress({ appId }: { appId: string }) {
         >
           <div className="flex flex-col gap-0.5">
             <h3 id={headingId} className="text-dense font-medium">
-              The daily run
+              {translate("theDailyRun")}
             </h3>
             <p className="text-caption text-muted-foreground">
               <PhraseText phrase={startedSentence(data)} />
@@ -98,7 +100,7 @@ export function RunProgress({ appId }: { appId: string }) {
           </ul>
           {data.state === "complete" ? null : (
             <p className="text-caption text-muted-foreground">
-              Run daily queues what is still missing.
+              {translate("runDailyQueuesWhatIsStillMissing")}
             </p>
           )}
         </PopoverContent>

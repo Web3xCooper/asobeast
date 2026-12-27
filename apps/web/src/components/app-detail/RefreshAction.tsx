@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import {
   useIsMutating,
@@ -23,6 +24,7 @@ interface RefreshedListing {
 }
 
 export function RefreshAction({ appId }: { appId: string }) {
+  const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const { market: country, refreshable } = useCachedMarket(appId);
   const reasonId = useId();
@@ -41,7 +43,7 @@ export function RefreshAction({ appId }: { appId: string }) {
       if (error instanceof ApiError && error.envelope.statusCode === 404) {
         invalidateAppListing(queryClient, appId);
       }
-      toast.error(apiErrorMessage(error, "Refresh failed"));
+      toast.error(apiErrorMessage(error, translate("refreshFailed")));
     },
   });
   const refreshOnce = useSingleFlight(mutation);
@@ -68,7 +70,7 @@ export function RefreshAction({ appId }: { appId: string }) {
         ) : (
           <RefreshCw />
         )}
-        <span className="hidden lg:inline">Refresh</span>
+        <span className="hidden lg:inline">{translate("refresh")}</span>
       </Button>
       {refreshable ? null : (
         <span id={reasonId} className="sr-only">

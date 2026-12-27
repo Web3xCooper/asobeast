@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent, RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -52,9 +53,10 @@ function StoreTabs({
   store: Store;
   onChange: (store: Store) => void;
 }) {
+  const translate = useTranslations("appManagement");
   return (
     <Tabs value={store} onValueChange={(next) => onChange(next as Store)}>
-      <TabsList aria-label="Store">
+      <TabsList aria-label={translate("store")}>
         {STORES.map((option) => (
           <TabsOption key={option} value={option}>
             {storeLabel(option)}
@@ -74,19 +76,21 @@ function StorefrontField({
   country: string;
   onChange: (country: string) => void;
 }) {
+  const translate = useTranslations("appManagement");
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="import-country">Home storefront</Label>
+      <Label htmlFor="import-country">{translate("homeStorefront")}</Label>
       <p className="text-caption text-muted-foreground">
-        Where this app’s metadata and category ranks are read. Add other markets
-        later from the keyword monitor.
+        {translate(
+          "whereThisAppsMetadataAndCategoryRanksAreReadAddOtherMarketsLaterFromTheKeywordMonitor",
+        )}
       </p>
       <CountrySelect
         id="import-country"
         store={store}
         value={country}
         onChange={onChange}
-        ariaLabel="Home storefront"
+        ariaLabel={translate("homeStorefront")}
       />
     </div>
   );
@@ -103,6 +107,7 @@ export function ImportAppDialog({
   onOpenChange?: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
+  const translate = useTranslations("appManagement");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -123,7 +128,11 @@ export function ImportAppDialog({
       void queryClient.invalidateQueries({ queryKey: portfolioKey });
       invalidateWorkspaceChecklist(queryClient);
       setOpen(false);
-      toast.success(`Imported ${app.name ?? "app"}`);
+      toast.success(
+        app.name == null
+          ? translate("importedUnnamedApp")
+          : translate("importedApp", { name: app.name }),
+      );
       router.push(`/apps/${app.id}/setup`);
     },
     onError: outcome.fail,
@@ -196,10 +205,11 @@ export function ImportAppDialog({
       {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContent onCloseAutoFocus={returnFocusTo(returnFocus)}>
         <DialogHeader>
-          <DialogTitle>Import an app</DialogTitle>
+          <DialogTitle>{translate("importAnApp")}</DialogTitle>
           <DialogDescription>
-            Search the App Store or Google Play by name, or paste a store URL,
-            to import the app and start tracking its keywords.
+            {translate(
+              "searchTheAppStoreOrGooglePlayByNameOrPasteAStoreURLToImportTheAppAndStartTrackingItsKeywords",
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -209,7 +219,7 @@ export function ImportAppDialog({
 
             <StoreSearchField
               id="import-url"
-              label="App name or store URL"
+              label={translate("appNameOrStoreURL")}
               hint="Type a name to search, or paste a store URL."
               placeholder={PLACEHOLDERS[store]}
               store={store}
@@ -233,7 +243,9 @@ export function ImportAppDialog({
           <DialogFooter>
             <Button type="submit" aria-disabled={inert || undefined}>
               {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-              {mutation.isPending ? "Importing…" : "Import"}
+              {mutation.isPending
+                ? translate("importing")
+                : translate("import")}
             </Button>
           </DialogFooter>
         </form>

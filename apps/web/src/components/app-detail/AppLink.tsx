@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import {
@@ -65,6 +66,7 @@ function LinkedControl({
   appId: string;
   counterpart: AppGroupMember;
 }) {
+  const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -72,9 +74,10 @@ function LinkedControl({
     mutationFn: () => unlinkApp(appId),
     onSuccess: () => {
       invalidateLinkMutation(queryClient, appId, counterpart.id);
-      toast.success("Unlinked store listing");
+      toast.success(translate("unlinkedStoreListing"));
     },
-    onError: (error) => toast.error(apiErrorMessage(error, "Unlink failed")),
+    onError: (error) =>
+      toast.error(apiErrorMessage(error, translate("unlinkFailed"))),
   });
   const unlinkOnce = useSingleFlight(unlink);
 
@@ -88,7 +91,11 @@ function LinkedControl({
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Linked app options">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={translate("linkedAppOptions")}
+          >
             <MoreVertical />
           </Button>
         </DropdownMenuTrigger>
@@ -100,14 +107,16 @@ function LinkedControl({
             }}
           >
             <Link2Off />
-            Unlink
+            {translate("unlink")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Unlink store listing?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {translate("unlinkStoreListing")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {counterpart.name ?? "The counterpart app"} will no longer appear
               as this app’s linked listing. Keywords and rankings are
@@ -115,9 +124,9 @@ function LinkedControl({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{translate("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => unlinkOnce()}>
-              Unlink
+              {translate("unlink")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -127,6 +136,7 @@ function LinkedControl({
 }
 
 function LinkTrigger({ detail }: { detail: AppDetail }) {
+  const translate = useTranslations("appManagement");
   const [open, setOpen] = useState(false);
   const otherStore = OTHER_STORE[detail.store];
 
@@ -135,12 +145,12 @@ function LinkTrigger({ detail }: { detail: AppDetail }) {
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="text-muted-foreground">
           <Link2 />
-          Link store listing
+          {translate("linkStoreListing")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Link store listing</DialogTitle>
+          <DialogTitle>{translate("linkStoreListing")}</DialogTitle>
           <DialogDescription>
             Pair this app with its {storeLabel(otherStore)} listing to switch
             between them from the header.
@@ -151,7 +161,7 @@ function LinkTrigger({ detail }: { detail: AppDetail }) {
             fallback={
               <div className="flex items-center gap-2 py-6 text-dense text-muted-foreground">
                 <Loader2 className="animate-spin" />
-                Loading apps…
+                {translate("loadingApps")}
               </div>
             }
           >
@@ -170,6 +180,7 @@ function LinkCandidates({
   detail: AppDetail;
   onLinked: () => void;
 }) {
+  const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const otherStore = OTHER_STORE[detail.store];
   const { data: apps } = useSuspenseQuery(appsOptions);
@@ -181,10 +192,11 @@ function LinkCandidates({
     mutationFn: (appId: string) => linkApp(detail.id, appId),
     onSuccess: (_group, appId) => {
       invalidateLinkMutation(queryClient, detail.id, appId);
-      toast.success("Linked store listing");
+      toast.success(translate("linkedStoreListing"));
       onLinked();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, "Link failed")),
+    onError: (error) =>
+      toast.error(apiErrorMessage(error, translate("linkFailed"))),
   });
   const linkOnce = useSingleFlight(mutation);
 

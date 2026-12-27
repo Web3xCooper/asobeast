@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -20,6 +21,7 @@ export function MarketSwitcher({
   id: string;
   allowAll?: boolean;
 }) {
+  const translate = useTranslations("appManagement");
   const { market, scope, home, markets, select } = useMarket(id);
   const selected = markets.find((entry) => entry.country === market);
   if (!offersMarkets(markets) || selected === undefined) return null;
@@ -41,7 +43,9 @@ export function MarketSwitcher({
         </SelectTrigger>
         <SelectContent>
           {allowAll ? (
-            <SelectItem value={ALL_MARKETS}>All markets</SelectItem>
+            <SelectItem value={ALL_MARKETS}>
+              {translate("allMarkets")}
+            </SelectItem>
           ) : null}
           {markets.map((entry) => (
             <SelectItem key={entry.country} value={entry.country}>

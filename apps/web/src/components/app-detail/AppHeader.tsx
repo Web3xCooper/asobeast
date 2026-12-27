@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import type { AppDetail } from "@asobeast/shared";
@@ -18,6 +19,7 @@ function storeUrl(detail: AppDetail): string {
 }
 
 export function AppHeader({ id }: { id: string }) {
+  const translate = useTranslations("appManagement");
   const { data: detail } = useSuspenseQuery(appDetailOptions(id));
   const name = detail.name ?? "Untitled app";
 
@@ -46,7 +48,7 @@ export function AppHeader({ id }: { id: string }) {
                 rel="noreferrer"
                 className="inline-flex min-h-6 items-center gap-1 rounded-sm hover:text-foreground print:hidden"
               >
-                <span>Store page</span>
+                <span>{translate("storePage")}</span>
                 <ExternalLink aria-hidden className="size-3.5" />
               </a>
             </p>

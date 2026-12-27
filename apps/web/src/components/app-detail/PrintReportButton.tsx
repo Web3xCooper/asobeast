@@ -1,9 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function PrintReportButton() {
+  const translate = useTranslations("appManagement");
   return (
     <Button
       variant="outline"
@@ -12,7 +14,7 @@ export function PrintReportButton() {
       onClick={() => window.print()}
     >
       <Printer />
-      Print report
+      {translate("printReport")}
     </Button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import type { SnapshotDiffResult } from "@asobeast/shared";
 import {
@@ -36,6 +37,7 @@ export function SnapshotDiffDialog({
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
+  const translate = useTranslations("appManagement");
   const changes = diff?.changes ?? [];
 
   return (
@@ -61,14 +63,15 @@ export function SnapshotDiffDialog({
           {changes.length > 0 ? (
             <Table>
               <TableCaption className="sr-only">
-                Store listing fields that changed since the last snapshot, with
-                before and after values.
+                {translate(
+                  "storeListingFieldsThatChangedSinceTheLastSnapshotWithBeforeAndAfterValues",
+                )}
               </TableCaption>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Field</TableHead>
-                  <TableHead>Before</TableHead>
-                  <TableHead>After</TableHead>
+                  <TableHead>{translate("field")}</TableHead>
+                  <TableHead>{translate("before")}</TableHead>
+                  <TableHead>{translate("after")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -94,7 +97,7 @@ export function SnapshotDiffDialog({
             </Table>
           ) : (
             <p className="text-dense text-muted-foreground">
-              No changes detected.
+              {translate("noChangesDetected")}
             </p>
           )}
         </DialogBody>
