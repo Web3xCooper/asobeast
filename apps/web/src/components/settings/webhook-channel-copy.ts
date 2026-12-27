@@ -5,13 +5,24 @@ import {
   type WebhookChannel,
 } from "@asobeast/shared";
 
-export const WEBHOOK_CHANNEL_NAMES: Record<WebhookChannel, string> = {
-  generic: "JSON webhook",
-  discord: "Discord",
-  slack: "Slack",
-  teams: "Microsoft Teams",
-  telegram: "Telegram",
-  google_chat: "Google Chat",
+export type WebhookChannelNameKey =
+  | "webhookChannelGeneric"
+  | "webhookChannelDiscord"
+  | "webhookChannelSlack"
+  | "webhookChannelTeams"
+  | "webhookChannelTelegram"
+  | "webhookChannelGoogleChat";
+
+export const WEBHOOK_CHANNEL_NAMES: Record<
+  WebhookChannel,
+  WebhookChannelNameKey
+> = {
+  generic: "webhookChannelGeneric",
+  discord: "webhookChannelDiscord",
+  slack: "webhookChannelSlack",
+  teams: "webhookChannelTeams",
+  telegram: "webhookChannelTelegram",
+  google_chat: "webhookChannelGoogleChat",
 };
 
 export type WebhookHintKey =

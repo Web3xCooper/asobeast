@@ -92,7 +92,7 @@ function WebhookRow({ webhook }: { webhook: WebhookItem }) {
       ratingDropTenths={webhook.ratingDropTenths}
       rankDropThreshold={webhook.rankDropThreshold}
       facts={[
-        ...(channel === "generic" ? [] : [WEBHOOK_CHANNEL_NAMES[channel]]),
+        ...(channel === "generic" ? [] : [t(WEBHOOK_CHANNEL_NAMES[channel])]),
         ...(webhook.hasSecret ? [t("signedChannel")] : []),
       ]}
       active={webhook.active}

@@ -7,15 +7,15 @@ import { accountPlanOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = {
-  plan: "Plan",
-  "daily-capacity": "Capacity",
-  "getting-started": "Getting started",
-  alerts: "Alerts",
-  "reply-templates": "Reply templates",
-  time: "Time zone and clock",
-  team: "Team",
-  workspace: "Workspace",
-};
+  plan: "plan",
+  "daily-capacity": "capacity",
+  "getting-started": "getStarted",
+  alerts: "alerts",
+  "reply-templates": "replyTemplates",
+  time: "timeSettings",
+  team: "team",
+  workspace: "workspace",
+} as const;
 
 export type SettingsSectionId = keyof typeof SETTINGS_SECTIONS;
 
@@ -115,6 +115,7 @@ export function SettingsIndex({
   className?: string;
 }) {
   const translate = useTranslations("workspace.settings");
+  const navigation = useTranslations("navigation");
   const { data: plan } = useQuery(accountPlanOptions);
   const ids = Object.keys(SETTINGS_SECTIONS)
     .filter(isSectionId)
@@ -141,7 +142,7 @@ export function SettingsIndex({
               aria-current={id === inView ? "location" : undefined}
               className="relative flex h-8 items-center rounded-md px-3 text-dense text-muted-foreground outline-none transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-muted aria-[current]:font-medium aria-[current]:text-foreground aria-[current]:before:absolute aria-[current]:before:inset-y-2 aria-[current]:before:left-0 aria-[current]:before:w-0.5 aria-[current]:before:rounded-full aria-[current]:before:bg-foreground"
             >
-              <span>{SETTINGS_SECTIONS[id]}</span>
+              <span>{navigation(SETTINGS_SECTIONS[id])}</span>
             </a>
           </li>
         ))}

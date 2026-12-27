@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -24,35 +24,56 @@ import {
 } from "@/lib/plan-choice";
 import { aiUsageNote, type AiRenewalCopy } from "@/lib/ai-allowance";
 import { accountPlanOptions, billingCatalogOptions } from "@/lib/queries";
-import { formatQuotaUsage, hasNoCapacity } from "@/lib/quota-usage";
+import { hasNoCapacity } from "@/lib/quota-usage";
+import { formatNumber } from "@/lib/format";
 import { useSingleFlight } from "@/lib/single-flight";
 import { useViewerZone } from "@/lib/use-viewer-zone";
 
 const RESOURCES = [
-  { key: "apps", label: "Apps" },
-  { key: "keywordMarkets", label: "Keyword markets" },
+  { key: "apps", label: "planApps" },
+  { key: "keywordMarkets", label: "planKeywordMarkets" },
 ] as const;
 
 function UsageRow({
   label,
   usage,
-  counted,
+  counted = "tracked",
   note,
 }: {
   label: string;
   usage: QuotaUsage;
-  counted?: string;
+  counted?: "tracked" | "used";
   note?: AiRenewalCopy;
 }) {
+  const translate = useTranslations("workspace.settings");
+  const locale = useLocale();
   const ratio =
     usage.limit === null || usage.limit === 0 ? 0 : usage.used / usage.limit;
+  const used = formatNumber(usage.used, locale);
+  const usageText =
+    usage.limit === 0
+      ? translate(
+          counted === "used"
+            ? "quotaUsedNoneIncluded"
+            : "quotaTrackedNoneIncluded",
+          { used },
+        )
+      : translate("quotaUsage", {
+          used,
+          limit:
+            usage.limit === null
+              ? translate("unlimitedPlanLimit")
+              : formatNumber(usage.limit, locale),
+        });
 
   return (
     <div className="flex flex-col gap-2 border-b border-border-subtle px-(--card-spacing) py-3 last:border-b-0">
       <div className="flex items-baseline justify-between gap-4 text-dense">
-        <dt>{label}</dt>
+        <dt>
+          <span>{label}</span>
+        </dt>
         <dd className="numeric font-medium">
-          {formatQuotaUsage(usage, counted)}
+          <span>{usageText}</span>
         </dd>
       </div>
       {hasNoCapacity(usage) ? null : (
@@ -68,6 +89,7 @@ function UsageRow({
 }
 
 function ManageBillingButton() {
+  const translate = useTranslations("workspace.settings");
   const portal = useMutation({
     mutationFn: openBillingPortal,
     onSuccess: ({ url }) => {
@@ -77,7 +99,7 @@ function ManageBillingButton() {
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : "Could not open the billing portal. Try again.",
+          : translate("billingPortalFailed"),
       );
     },
   });
@@ -91,7 +113,7 @@ function ManageBillingButton() {
       onClick={() => portalOnce()}
     >
       {portal.isPending ? <Loader2 className="animate-spin" /> : null}
-      Manage billing
+      {translate("manageBilling")}
     </Button>
   );
 }
@@ -111,6 +133,7 @@ function BillingActions({ plan }: { plan: AccountPlan }) {
 
 export function PlanCard() {
   const translate = useTranslations("workspace.settings");
+  const navigation = useTranslations("navigation");
   const { data: plan } = useSuspenseQuery(accountPlanOptions);
   const { data: catalog } = useQuery({
     ...billingCatalogOptions,
@@ -124,12 +147,12 @@ export function PlanCard() {
   return (
     <SettingsPanel
       as="h2"
-      title="Plan"
+      title={navigation("plan")}
       action={
         <span className="flex items-center gap-2 text-label">
           <span>{plan.displayName}</span>
           {plan.entitled ? null : (
-            <Badge variant="destructive">Access paused</Badge>
+            <Badge variant="destructive">{translate("planAccessPaused")}</Badge>
           )}
         </span>
       }
@@ -149,7 +172,11 @@ export function PlanCard() {
     >
       <dl className="flex flex-col">
         {RESOURCES.map(({ key, label }) => (
-          <UsageRow key={key} label={label} usage={plan.usage[key]} />
+          <UsageRow
+            key={key}
+            label={translate(label)}
+            usage={plan.usage[key]}
+          />
         ))}
         {plan.usage.aiCalls ? (
           <UsageRow
