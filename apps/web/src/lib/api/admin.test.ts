@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  bulkDeleteApps,
+  bulkEditApps,
   getAdminApps,
   getAdminConversion,
   getAdminDepartures,
@@ -115,5 +117,29 @@ describe("support actions", () => {
     ).toBe(true);
     expect(sent[0].init?.method).toBe("POST");
     expect(JSON.parse(String(sent[0].init?.body))).toEqual(REQUEST);
+  });
+
+  it("sends only opted-in edits with the selected app IDs and confirmation", async () => {
+    const sent = stubPost();
+    const request = {
+      ...REQUEST,
+      appIds: ["app-1", "app-2"],
+      changes: { replyGuidelines: "" },
+    };
+    await bulkEditApps(request);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].url).toMatch(/\/admin\/support\/apps\/bulk-edit$/);
+    expect(sent[0].init?.method).toBe("POST");
+    expect(JSON.parse(String(sent[0].init?.body))).toEqual(request);
+  });
+
+  it("posts a confirmed delete only for the selected apps", async () => {
+    const sent = stubPost();
+    const request = { ...REQUEST, appIds: ["app-3"] };
+    await bulkDeleteApps(request);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].url).toMatch(/\/admin\/support\/apps\/bulk-delete$/);
+    expect(sent[0].init?.method).toBe("POST");
+    expect(JSON.parse(String(sent[0].init?.body))).toEqual(request);
   });
 });

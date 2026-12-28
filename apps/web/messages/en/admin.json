@@ -352,7 +352,9 @@
     "suspend": "Suspended",
     "restore": "Restored",
     "run-daily": "Started a daily run",
-    "replay": "Replayed a billing event"
+    "replay": "Replayed a billing event",
+    "bulk-edit-app": "Edited an app in bulk",
+    "bulk-delete-app": "Deleted an app in bulk"
   },
   "outcome": {
     "attempted": "In progress",
@@ -527,5 +529,40 @@
   "queue": {
     "title": "Bull Dashboard",
     "loading": "Loading"
+  },
+  "bulk": {
+    "select": "Select {name} in {workspace} ({id})",
+    "selectAll": "Select all apps on this page",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "selected": "Selected apps: {count}",
+    "clear": "Clear selection",
+    "choose": "Choose at least one field to change.",
+    "preview": "{name} · {workspace}",
+    "more": "Plus {count} more",
+    "name": "Display name",
+    "nameHint": "Enter 1 to {limit} characters. The next store refresh may replace this name.",
+    "replyGuidelines": "Review reply guidelines",
+    "replyGuidelinesHint": "Up to {limit} characters. Leave blank to clear the guidelines on all selected apps.",
+    "not_found": "App {id} was not found in the primary app list.",
+    "operation_failed": "Could not apply the change to app {id}.",
+    "failed": "Could not confirm the result. Check the app list before trying again.",
+    "edit": {
+      "open": "Bulk edit",
+      "title": "Edit selected apps ({count})",
+      "body": "Choose the fields to replace on every selected app. Unchecked fields stay unchanged.",
+      "confirm": "Apply changes",
+      "pending": "Saving…",
+      "done": "Updated {count}. Failed {failed}."
+    },
+    "delete": {
+      "open": "Bulk delete",
+      "title": "Delete selected apps ({count})?",
+      "body": "This permanently deletes the selected apps, their competitors and tracking history from their workspaces. You cannot undo this. Store listings stay published.",
+      "confirm": "Delete permanently",
+      "pending": "Deleting…",
+      "done": "Deleted {count}. Failed {failed}."
+    }
   }
 }

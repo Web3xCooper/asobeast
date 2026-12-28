@@ -258,9 +258,10 @@ export class ReviewRepliesService {
   async setGuidelines(
     appId: string,
     guidelines: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<ReviewReplyGuidelines> {
     const trimmed = guidelines.trim();
-    const { count } = await this.prisma.app.updateMany({
+    const { count } = await (tx ?? this.prisma).app.updateMany({
       where: { id: appId },
       data: { replyGuidelines: trimmed || null },
     });

@@ -21,11 +21,14 @@ export function AdminTable<TData extends RowData>({
   table,
   caption,
   scrollLabel,
+  range,
 }: {
   table: TableInstance<DataTableFeatures, TData>;
   caption: string;
   scrollLabel?: string;
+  range?: { start: number; end: number };
 }) {
+  const rows = table.getRowModel().rows;
   return (
     <Table
       scrollLabel={scrollLabel}
@@ -51,7 +54,7 @@ export function AdminTable<TData extends RowData>({
         ))}
       </TableHeader>
       <TableBody>
-        {table.getRowModel().rows.map((row) => (
+        {(range ? rows.slice(range.start, range.end) : rows).map((row) => (
           <TableRow key={row.id}>
             {row.getVisibleCells().map((cell) => (
               <TableCell

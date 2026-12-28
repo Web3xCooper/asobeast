@@ -10,6 +10,11 @@ export const LATER_RELEASES: readonly Release[] = [
     changes: [
       {
         kind: "new",
+        title: "Manage several apps at once",
+        text: "Platform operators can select apps in Admin to change their display names or review reply guidelines, or permanently delete them. Each action records who made it and why.",
+      },
+      {
+        kind: "new",
         title: "AppTweak on demand",
         text: "Connect AppTweak in Integrations to fill missing keyword data or compare ranks with your own tracking. Review the cost before each refresh, set spending limits, and keep the original values for comparison.",
       },

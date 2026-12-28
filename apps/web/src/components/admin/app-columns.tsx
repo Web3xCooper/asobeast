@@ -8,6 +8,7 @@ import { SortableHeader } from "@/components/data-table/SortableHeader";
 import type { DataTableFeatures } from "@/components/data-table/table-features";
 import { workspaceListHref } from "@/lib/admin-sections";
 import { formatCountryForLocale, storeLabel } from "@/lib/format";
+import { AppCheckbox } from "./AppSelection";
 import { NUMBER_SORT, WorkspaceName } from "./cells";
 
 const columnHelper = createColumnHelper<DataTableFeatures, AdminApp>();
@@ -35,6 +36,13 @@ function AppName({ app }: { app: AdminApp }) {
 export const appColumns = (text: AdminText) => {
   const { t, n, date, locale } = text;
   return columnHelper.columns([
+    columnHelper.display({
+      id: "select",
+      enableHiding: false,
+      enableSorting: false,
+      header: () => <AppCheckbox />,
+      cell: ({ row }) => <AppCheckbox app={row.original} />,
+    }),
     columnHelper.accessor((app) => app.name ?? "", {
       id: "name",
       sortFn: "text",

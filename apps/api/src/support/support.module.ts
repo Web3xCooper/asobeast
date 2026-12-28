@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
+import { AppsModule } from '../apps/apps.module';
+import { ReviewsModule } from '../reviews/reviews.module';
+import { AdminAppBulkController } from './admin-app-bulk.controller';
+import { AdminAppBulkService } from './admin-app-bulk.service';
 import { AuthModule } from '../auth/auth.module';
 import { BillingModule } from '../billing/billing.module';
 import { JobsModule } from '../jobs/jobs.module';
@@ -19,12 +23,19 @@ import { SupportService } from './support.service';
       { name: QUEUES.APP_STORE },
       { name: QUEUES.GPLAY },
     ),
+    AppsModule,
+    ReviewsModule,
     AuthModule,
     BillingModule,
     JobsModule,
   ],
-  controllers: [SupportController, SupportDirectoryController],
+  controllers: [
+    SupportController,
+    SupportDirectoryController,
+    AdminAppBulkController,
+  ],
   providers: [
+    AdminAppBulkService,
     SupportService,
     SupportAudit,
     SupportOverviewService,

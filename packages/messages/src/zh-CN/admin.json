@@ -1,0 +1,5 @@
+{
+  "selection": "请选择 1 至 {limit} 个有效的应用 ID。",
+  "confirmation": "请确认操作，并填写 {min} 至 {max} 个字符的原因。",
+  "changes": "请至少填写一项。显示名称限 1 至 {nameMax} 个字符，评论回复指引最多 {guidelinesMax} 个字符，可留空以清除。"
+}

@@ -33,6 +33,8 @@ export function AdminList<TData extends RowData>({
   chips = [],
   onClearFilters,
   filters,
+  actions,
+  pagination,
   reads,
   billingColumns = [PLAN_COLUMN],
 }: {
@@ -47,6 +49,8 @@ export function AdminList<TData extends RowData>({
   chips?: readonly FilterChip[];
   onClearFilters: () => void;
   filters?: ReactNode;
+  actions?: ReactNode;
+  pagination?: { start: number; end: number; controls: ReactNode };
   reads: string;
   billingColumns?: readonly string[];
 }) {
@@ -59,7 +63,10 @@ export function AdminList<TData extends RowData>({
     .filter((column) => billing || !billingColumns.includes(column.id));
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div
+      data-app-list={noun === "app" ? "" : undefined}
+      className="flex min-w-0 flex-col gap-3"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
           label={t(`list.${noun}.search`)}
@@ -74,10 +81,11 @@ export function AdminList<TData extends RowData>({
       </div>
       <FilterChips chips={chips} onClearAll={onClearFilters} />
       <ListLimitNote shown={loaded} total={total} noun={noun} />
+      {actions}
       <Card className="min-w-0">
         <CardContent className={PANEL_BLEED}>
           {shown > 0 ? (
-            <AdminTable table={table} caption={caption} />
+            <AdminTable range={pagination} table={table} caption={caption} />
           ) : filtered ? (
             <FilteredEmpty
               title={t(`list.${noun}.filtered`)}
@@ -97,6 +105,7 @@ export function AdminList<TData extends RowData>({
               count: loaded,
             })}
           </span>
+          {pagination?.controls}
           <span>{reads}</span>
         </CardFooter>
       </Card>
