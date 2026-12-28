@@ -1,3 +1,4 @@
+import { appTweakSuggestions } from '../keywords/apptweak-suggestions';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Store } from '@prisma/client';
@@ -56,15 +57,19 @@ export class KeywordDiscoveryService {
     appId: string,
     query: DiscoveryListQuery,
     now = new Date(),
+    includeAppTweak = false,
   ): Promise<KeywordDiscoveryList> {
     const app = await ensurePrimaryApp(this.prisma, appId, COMPETITOR_REFUSAL);
-    const [settings, unranked, checks] = await Promise.all([
+    const [settings, unranked, checks, suggestions] = await Promise.all([
       this.prisma.app.findFirst({
         where: { id: appId },
         select: { autoTrackRanked: true },
       }),
       this.openItems(app, query.country),
       this.checks(app, now),
+      includeAppTweak
+        ? appTweakSuggestions(this.prisma, app, query.country, now)
+        : null,
     ]);
     const autoTrackRanked = settings?.autoTrackRanked ?? false;
     const { items, counts } = rankDiscoveries(unranked);
@@ -79,6 +84,7 @@ export class KeywordDiscoveryService {
           )
         : 0,
       checks,
+      ...(suggestions ? { appTweakCandidates: suggestions } : {}),
     };
   }
 

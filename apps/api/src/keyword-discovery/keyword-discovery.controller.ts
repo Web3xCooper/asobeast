@@ -10,12 +10,14 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  type ApiTokenScope,
   KeywordDiscoveryDismissResult,
   KeywordDiscoveryList,
   KeywordDiscoveryRefreshResult,
   KeywordDiscoverySettings,
   KeywordDiscoveryTrackResult,
 } from '@asobeast/shared';
+import { CurrentTokenScope } from '../auth/decorators/current-token-scope.decorator';
 import { SpendsStoreCapacity } from '../auth/decorators/spends-store-capacity.decorator';
 import { OnDemandLimiter } from '../auth/on-demand.limiter';
 import { QueuesWork } from '../redis/queues-work.decorator';
@@ -45,8 +47,14 @@ export class KeywordDiscoveryController {
   list(
     @Param('id') id: string,
     @Query() query: KeywordDiscoveriesQueryDto,
+    @CurrentTokenScope() tokenScope?: ApiTokenScope,
   ): Promise<KeywordDiscoveryList> {
-    return this.discoveries.list(id, query);
+    return this.discoveries.list(
+      id,
+      query,
+      undefined,
+      tokenScope === undefined,
+    );
   }
 
   @Post('keyword-discoveries/track')

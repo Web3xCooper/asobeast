@@ -10,9 +10,10 @@ export function positionKey(appId: string, keywordId: string): string {
   return `${appId}:${keywordId}`;
 }
 
-interface OlderCheck {
+export interface LatestCheck {
   keywordId: string;
   position: number | null;
+  date: Date;
 }
 
 async function recentPositions(
@@ -20,7 +21,7 @@ async function recentPositions(
   appIds: string[],
   keywordIds: string[],
   from: Date,
-): Promise<Map<string, number | null>> {
+): Promise<Map<string, LatestCheck>> {
   const rankings = await prisma.keywordRanking.findMany({
     where: {
       appId: { in: appIds },
@@ -28,13 +29,13 @@ async function recentPositions(
       date: { gte: from },
     },
     orderBy: { date: 'desc' },
-    select: { appId: true, keywordId: true, position: true },
+    select: { appId: true, keywordId: true, position: true, date: true },
   });
-  const newest = new Map<string, number | null>();
+  const newest = new Map<string, LatestCheck>();
   for (const ranking of rankings) {
     const key = positionKey(ranking.appId, ranking.keywordId);
     if (!newest.has(key)) {
-      newest.set(key, ranking.position);
+      newest.set(key, ranking);
     }
   }
   return newest;
@@ -45,9 +46,9 @@ function lastChecksBefore(
   appId: string,
   keywordIds: string[],
   before: Date,
-): Promise<OlderCheck[]> {
-  return prisma.$queryRaw<OlderCheck[]>`
-    SELECT DISTINCT ON ("keywordId") "keywordId", "position"
+): Promise<LatestCheck[]> {
+  return prisma.$queryRaw<LatestCheck[]>`
+    SELECT DISTINCT ON ("keywordId") "keywordId", "position", "date"
     FROM "KeywordRanking"
     WHERE "appId" = ${appId}
       AND "keywordId" = ANY(${keywordIds}::text[])
@@ -59,7 +60,7 @@ export async function latestPositions(
   prisma: PrismaService,
   appIds: string[],
   keywordIds: string[],
-): Promise<Map<string, number | null>> {
+): Promise<Map<string, LatestCheck>> {
   if (keywordIds.length === 0) {
     return new Map();
   }
@@ -71,8 +72,8 @@ export async function latestPositions(
     );
     if (missed.length === 0) continue;
     const older = await lastChecksBefore(prisma, appId, missed, recentFrom);
-    for (const { keywordId, position } of older) {
-      latest.set(positionKey(appId, keywordId), position);
+    for (const check of older) {
+      latest.set(positionKey(appId, check.keywordId), check);
     }
   }
   return latest;
@@ -103,7 +104,7 @@ export function sortComparison(
 }
 
 export function uncheckedApps(
-  latest: ReadonlyMap<string, number | null>,
+  latest: Pick<ReadonlyMap<string, unknown>, 'has'>,
   appIds: readonly string[],
   keywordId: string,
 ): string[] {

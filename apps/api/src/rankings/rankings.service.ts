@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, Store } from '@prisma/client';
 import { KeywordScope, RankingSeries } from '@asobeast/shared';
+import { AppTweakFusion } from '../keywords/apptweak-fusion';
+import {
+  keywordMarketFilters,
+  readAppTweakSnapshots,
+} from '../keywords/apptweak-snapshots';
 import { CollectionEligibility } from '../auth/collection-eligibility.service';
 import { CrossTenantAccess } from '../common/tenancy/cross-tenant-access';
 import { WorkspaceContext } from '../common/tenancy/workspace-context';
@@ -282,6 +287,7 @@ export class RankingsService {
   async history(
     appId: string,
     query: RankingHistoryQueryDto,
+    includeAppTweak = false,
   ): Promise<RankingSeries> {
     await this.ensureApp(appId);
 
@@ -324,12 +330,45 @@ export class RankingsService {
       },
     });
 
+    const filters = [
+      ...new Set(tracked.map(({ keyword }) => keyword.store)),
+    ].flatMap((store) =>
+      keywordMarketFilters(
+        store,
+        tracked
+          .filter(({ keyword }) => keyword.store === store)
+          .map(({ keyword }) => keyword),
+      ),
+    );
+    const snapshots = includeAppTweak
+      ? await readAppTweakSnapshots(
+          this.prisma,
+          filters.map((market) => ({
+            ...market,
+            appId,
+            metric: 'rank',
+            dataDate: { gte: from, lte: to },
+          })),
+          true,
+        )
+      : null;
+    const fusion = snapshots ? new AppTweakFusion(snapshots) : null;
+
     return {
       series: tracked.map((row) => ({
         keywordId: row.keywordId,
         text: row.keyword.text,
         store: row.keyword.store,
         country: row.keyword.country,
+        ...(fusion
+          ? {
+              appTweakPoints: fusion.rankPoints(
+                row.keyword,
+                appId,
+                row.keyword.rankings,
+              ),
+            }
+          : {}),
         points: row.keyword.rankings.map((ranking) => ({
           date: toDateKey(ranking.date),
           position: ranking.position,

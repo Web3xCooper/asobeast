@@ -15,6 +15,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import {
+  type ApiTokenScope,
   CompetitorAnalysis,
   CompetitorDiscovery,
   CompetitorItem,
@@ -28,6 +29,8 @@ import {
   THREAT_WITHIN,
   WINNABLE_COMPETITOR_FROM,
 } from '@asobeast/shared';
+import { CurrentTokenScope } from '../auth/decorators/current-token-scope.decorator';
+import { CompetitorAnalysisQueryDto } from './dto/competitor-analysis-query.dto';
 import { SpendsStoreCapacity } from '../auth/decorators/spends-store-capacity.decorator';
 import { OnDemandLimiter } from '../auth/on-demand.limiter';
 import { CompetitorMovesService } from './competitor-moves.service';
@@ -77,8 +80,15 @@ export class CompetitorsController {
     summary: 'Keyword gap and positioning analysis',
     description: ANALYSIS_DESCRIPTION,
   })
-  analysis(@Param('id') id: string): Promise<CompetitorAnalysis> {
-    return this.competitors.analysis(id);
+  analysis(
+    @Param('id') id: string,
+    @Query() query: CompetitorAnalysisQueryDto,
+    @CurrentTokenScope() tokenScope?: ApiTokenScope,
+  ): Promise<CompetitorAnalysis> {
+    return this.competitors.analysis(
+      id,
+      tokenScope === undefined && query.includeAppTweak === true,
+    );
   }
 
   @Get('shelf-presence')

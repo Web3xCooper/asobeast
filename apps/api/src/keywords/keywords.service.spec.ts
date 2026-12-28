@@ -600,6 +600,70 @@ describe('KeywordsService.compare', () => {
     expect(result.rows[0].keywordId).toBe('kwGap');
   });
 
+  it('filters private gaps by the fused rank without placing it in native export fields', async () => {
+    const prisma = buildPrisma();
+    prisma.keywordRanking.findMany.mockResolvedValue([]);
+    prisma.trackedKeyword.findMany.mockResolvedValue([
+      {
+        keywordId: 'kwGap',
+        keyword: { text: 'habit tracker', country: 'us', metrics: [] },
+      },
+    ]);
+    const date = new Date('2026-12-28');
+    const tx = {
+      externalDataBudget: {
+        findFirst: jest
+          .fn()
+          .mockResolvedValue({ activeConnectionId: 'active' }),
+      },
+      externalDataSnapshot: {
+        findMany: jest
+          .fn()
+          .mockResolvedValueOnce([
+            {
+              id: 'rank',
+              scopeKey: 'rival-habit-tracker-2026-12-28',
+              appId: 'rival',
+              store: 'APP_STORE',
+              country: 'us',
+              language: 'en',
+              device: 'iphone',
+              keyword: 'habit tracker',
+              metric: 'rank',
+              dataDate: date,
+              expiresAt: date,
+              value: { state: 'ranked', position: 3 },
+              overrides: [],
+            },
+          ])
+          .mockResolvedValue([]),
+      },
+    };
+    const service = buildService({
+      ...prisma,
+      withTransaction: (run: (client: typeof tx) => unknown) => run(tx),
+    });
+
+    expect((await service.compare('app1', true)).rows).toEqual([]);
+    expect(tx.externalDataBudget.findFirst).not.toHaveBeenCalled();
+    expect(
+      (await service.compare('app1', true, true, true)).rows,
+    ).toMatchObject([
+      {
+        keywordId: 'kwGap',
+        traffic: null,
+        you: null,
+        positions: { rival: null },
+        gap: false,
+        appTweak: {
+          ranks: {
+            rival: { value: { position: 3 }, source: 'apptweak_gap_fill' },
+          },
+        },
+      },
+    ]);
+  });
+
   it('names the market of each row', async () => {
     const service = buildService(buildPrisma());
 
