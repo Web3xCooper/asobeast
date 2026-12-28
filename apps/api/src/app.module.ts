@@ -24,6 +24,7 @@ import { AnnotationsModule } from './annotations/annotations.module';
 import { ChecklistModule } from './checklist/checklist.module';
 import { KeywordInspectionsModule } from './keyword-inspections/keyword-inspections.module';
 import { AppsModule } from './apps/apps.module';
+import { AppTweakModule } from './apptweak/apptweak.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CompetitorsModule } from './competitors/competitors.module';
@@ -66,6 +67,7 @@ import { envConfigModule } from './config/env-config.module';
     ChecklistModule,
     KeywordInspectionsModule,
     StoreConnectModule,
+    AppTweakModule,
     AuditModule,
     ActionsModule,
     McpModule,
