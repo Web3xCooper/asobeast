@@ -1,5 +1,7 @@
 "use client";
 
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
@@ -14,9 +16,6 @@ import {
 } from "@/components/keywords/SuggestionList";
 import {
   NOTHING_TICKED,
-  TRACK_SELECTED_FAILED,
-  trackingSelectedMessage,
-  trackSelectedLabel,
   withTick,
 } from "@/components/keywords/suggestion-selection";
 import { Button } from "@/components/ui/button";
@@ -30,7 +29,6 @@ import { useSingleFlight } from "@/lib/single-flight";
 import { activeKeywordCount } from "./setup-progress";
 import {
   isPickerStrategy,
-  PICKER_LABELS,
   PICKER_STRATEGIES,
   remainingToTarget,
   type PickerStrategy,
@@ -45,6 +43,7 @@ export function KeywordPicker({
   country: string;
   tracked: TrackedKeywordItem[];
 }) {
+  const t = useSetupTranslations();
   const queryClient = useQueryClient();
   const [strategy, setStrategy] = useState<PickerStrategy>("metadata");
   const [selected, setSelected] = useState(NOTHING_TICKED);
@@ -56,13 +55,13 @@ export function KeywordPicker({
     onSuccess: (_items, texts) => {
       invalidateKeywordMutation(queryClient, appId);
       setSelected(NOTHING_TICKED);
-      toast.success(trackingSelectedMessage(texts.length));
+      toast.success(t("trackingSelected", { count: texts.length }));
     },
     onError: (error) =>
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : TRACK_SELECTED_FAILED,
+          : t("trackSelectedFailed"),
       ),
   });
   const trackOnce = useSingleFlight(track);
@@ -87,7 +86,7 @@ export function KeywordPicker({
         <TabsList scrollable>
           {PICKER_STRATEGIES.map((value) => (
             <TabsOption key={value} value={value}>
-              {PICKER_LABELS[value]}
+              {t(value === "metadata" ? "pickerMetadata" : "pickerSearch")}
             </TabsOption>
           ))}
         </TabsList>
@@ -104,15 +103,25 @@ export function KeywordPicker({
           variant="outline"
           aria-disabled={selected.size === 0 || track.isPending || undefined}
           onClick={() => {
-            if (selected.size > 0) trackOnce([...selected]);
+            if (selected.size > 0 && !track.isPending) trackOnce([...selected]);
           }}
         >
           {track.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
-          {trackSelectedLabel(selected.size)}
+          {selected.size === 0
+            ? t("trackSelected")
+            : t("trackSelectedCount", { count: selected.size })}
         </Button>
         {remaining > 0 ? (
           <span className="text-caption text-muted-foreground">
-            {`${remaining} more to reach ${SETUP_KEYWORD_TARGET}`}
+            {t("remainingKeywords", {
+              count: remaining,
+              target: SETUP_KEYWORD_TARGET,
+            })}
+          </span>
+        ) : null}
+        {selected.size === 0 || track.isPending ? (
+          <span className="basis-full text-caption text-muted-foreground">
+            {t(track.isPending ? "trackingInProgress" : "selectKeywordsHint")}
           </span>
         ) : null}
       </div>

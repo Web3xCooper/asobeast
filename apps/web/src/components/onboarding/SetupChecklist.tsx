@@ -1,49 +1,52 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useQueries, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useSetupTranslations,
+  type SetupTranslate,
+} from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
+import {
+  useIsMutating,
+  useQueries,
+  useQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import {
-  canCompleteSetup,
-  setupProgress,
+  SETUP_KEYWORD_TARGET,
+  SETUP_STEPS,
   stepStates,
   type AppDetail,
   type AppSetupState,
+  type SetupCounts,
   type SetupStep,
 } from "@asobeast/shared";
 import { GoalPicker } from "@/components/checklist/GoalPicker";
-import {
-  failedRead,
-  InlineQueryError,
-  type RetryableRead,
-} from "@/components/layout/InlineQueryError";
-import { PhraseText } from "@/components/layout/LocalTime";
-import { META_LINE } from "@/components/layout/panel-classes";
 import { Button } from "@/components/ui/button";
-import { Separated } from "@/components/ui/separated";
-import { Skeleton } from "@/components/ui/skeleton";
 import { armFocusHandoff, useFocusClaim } from "@/lib/focus-handoff";
-import { cn } from "@/lib/utils";
+import { formatList, formatNumber } from "@/lib/format";
 import {
   appDetailOptions,
   keywordsOptions,
   marketSuggestionsOptions,
+  setupKey,
 } from "@/lib/queries";
+import { setupStepParser } from "@/lib/search-params";
 import { SetupActions } from "./SetupActions";
-import {
-  activeKeywordCount,
-  completedFacts,
-  completionHint,
-} from "./setup-progress";
+import { SetupChecklistSkeleton } from "./SetupChecklistSkeleton";
+import { activeKeywordCount, setupCompletion } from "./setup-progress";
 import { CompetitorsStep, CountriesStep, KeywordsStep } from "./setup-steps";
-import { SetupProgress, SetupStepList, SetupStepNav } from "./SetupProgress";
+import { SetupProgress, SetupStepNav, STEP_TITLE_KEYS } from "./SetupProgress";
+import { CompletedStatus } from "./SetupCompleted";
 import { SetupStatusPanel } from "./SetupStatusPanel";
 import {
   beginSetup,
-  completeSetup,
-  dismissSetup,
-  reviewCountries,
+  finishSetup,
   selectMarket,
   skipStep,
   type SetupTransition,
@@ -52,43 +55,104 @@ import { useFirstRunDiscovery } from "./use-first-run-discovery";
 import { useSetup } from "./use-setup";
 import { useSetupCounts } from "./use-setup-counts";
 
-type Apply = (transition: SetupTransition, onSaved?: () => void) => void;
+type Apply = (
+  transition: SetupTransition,
+  onSaved?: () => void,
+  onFailed?: () => void,
+) => void;
 type LiveQuery = { data: unknown; isError: boolean; refetch: () => unknown };
 
-const COLUMN = "flex min-w-0 max-w-[45rem] flex-col gap-6";
-
-const ACTIVE_GRID =
-  "grid gap-6 [--rail-steps:--spacing(31)] @4xl/setup:grid-cols-[minmax(0,45rem)_15rem] @4xl/setup:gap-x-8";
-
-const MAIN_CELL = "min-w-0 max-w-[45rem] @4xl/setup:col-start-1";
-
-const RAIL_CELL =
-  "@4xl/setup:sticky @4xl/setup:col-start-2 @4xl/setup:row-start-1 @4xl/setup:row-span-5 @4xl/setup:self-start";
-
-const NOT_STARTED = { skipped: [], countriesReviewed: false };
+const COLUMN = "mx-auto flex w-full min-w-0 max-w-[52rem] flex-col gap-6";
 
 const SETUP_VIEW_FOCUS_KEY = "setup.view";
 
-const replacingView =
-  (action: () => void): (() => void) =>
-  () => {
-    armFocusHandoff(SETUP_VIEW_FOCUS_KEY);
-    action();
-  };
-
 export function SetupChecklist({ id }: { id: string }) {
+  return <SetupEntry key={id} id={id} />;
+}
+
+function GoalSection() {
+  const t = useSetupTranslations();
+  return (
+    <details className="group rounded-lg border bg-card px-4 py-3">
+      <summary className="flex items-center justify-between gap-2 rounded-sm text-dense font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span>{t("goalSection")}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 text-muted-foreground group-open:rotate-180"
+        />
+      </summary>
+      <div className="pt-4">
+        <GoalPicker />
+      </div>
+    </details>
+  );
+}
+
+function SetupEntry({ id }: { id: string }) {
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
   const { setup, apply } = useSetup(id);
-  const start = replacingView(() => apply(beginSetup(app.country)));
+  const [, setStep] = useQueryState("step", setupStepParser);
+  const attempted = useRef(false);
+  const [startFailed, setStartFailed] = useState(false);
+
+  useEffect(() => {
+    if (setup.status !== "not_started" || attempted.current) return;
+    attempted.current = true;
+    const transition = beginSetup(app.country);
+    if (transition(setup)) {
+      apply(transition, undefined, () => setStartFailed(true));
+    }
+  }, [app.country, apply, setup]);
+
+  const start = () => {
+    attempted.current = true;
+    setStartFailed(false);
+    void setStep(null);
+    armFocusHandoff(SETUP_VIEW_FOCUS_KEY);
+    apply(beginSetup(app.country), undefined, () => setStartFailed(true));
+  };
 
   if (setup.status === "in_progress") {
     return <ActiveSetup app={app} setup={setup} apply={apply} />;
   }
+  if (setup.status === "not_started") {
+    return startFailed || !beginSetup(app.country)(setup) ? (
+      <div className={COLUMN}>
+        <StartFailure app={app} onRetry={start} />
+      </div>
+    ) : (
+      <SetupChecklistSkeleton />
+    );
+  }
   return (
     <div className={COLUMN}>
-      <GoalPicker />
       <StatusPanel app={app} setup={setup} onStart={start} />
+      <GoalSection />
     </div>
+  );
+}
+
+function StartFailure({
+  app,
+  onRetry,
+}: {
+  app: AppDetail;
+  onRetry: () => void;
+}) {
+  const t = useSetupTranslations();
+  return (
+    <SetupStatusPanel
+      title={t("startSetupForThisApp")}
+      sentence={t("startFailed")}
+      actions={
+        <>
+          <Button onClick={onRetry}>{t("retry")}</Button>
+          <Button asChild variant="outline">
+            <Link href={`/apps/${app.id}`}>{t("overviewLink")}</Link>
+          </Button>
+        </>
+      }
+    />
   );
 }
 
@@ -101,52 +165,32 @@ function StatusPanel({
   setup: AppSetupState;
   onStart: () => void;
 }) {
-  const translate = useTranslations("setup");
-  if (setup.status === "not_started") {
-    return <StartStatus app={app} onStart={onStart} />;
-  }
+  const t = useSetupTranslations();
   if (setup.status === "completed") {
     return <CompletedStatus app={app} setup={setup} onRestart={onStart} />;
   }
   return (
     <SetupStatusPanel
-      title={translate("setupDismissed")}
-      sentence="The checklist will not resume automatically. You can restart it whenever you need it."
+      title={t("setupDismissed")}
+      sentence={t("dismissedDescription")}
       actions={
         <>
           <RestartButton onRestart={onStart} />
-          <BackToApps />
+          <Button asChild variant="outline">
+            <Link href={`/apps/${app.id}`}>{t("overviewLink")}</Link>
+          </Button>
         </>
       }
     />
   );
 }
 
-function retryAll(reads: RetryableRead[]): RetryableRead {
-  return {
-    data: undefined,
-    isError: true,
-    isFetching: reads.some((read) => read.isFetching),
-    errorUpdatedAt: Math.max(...reads.map((read) => read.errorUpdatedAt)),
-    refetch: () => Promise.all(reads.map((read) => read.refetch())),
-  };
-}
-
 function RestartButton({ onRestart }: { onRestart: () => void }) {
-  const translate = useTranslations("setup");
+  const t = useSetupTranslations();
   const claimFocus = useFocusClaim(SETUP_VIEW_FOCUS_KEY);
   return (
     <Button ref={claimFocus} onClick={onRestart}>
-      {translate("restartSetup")}
-    </Button>
-  );
-}
-
-function BackToApps() {
-  const translate = useTranslations("setup");
-  return (
-    <Button asChild variant="outline">
-      <Link href="/">{translate("backToApps")}</Link>
+      {t("restartSetup")}
     </Button>
   );
 }
@@ -160,10 +204,15 @@ function ActiveSetup({
   setup: AppSetupState;
   apply: Apply;
 }) {
+  const t = useSetupTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const claimFocus = useFocusClaim(SETUP_VIEW_FOCUS_KEY);
+  const top = useRef<HTMLDivElement>(null);
   const { competitors, homeKeywords, counts } = useSetupCounts(app);
   const collecting = useFirstRunDiscovery(app.id);
+  const saving = useIsMutating({ mutationKey: setupKey(app.id) }) > 0;
+  const [requested, setRequested] = useQueryState("step", setupStepParser);
   const suggestions = useQuery({
     ...marketSuggestionsOptions(app.id),
     retry: false,
@@ -183,47 +232,70 @@ function ActiveSetup({
     };
   });
   const ready = countQueries.every((query) => query.data !== undefined);
+  const failed = countQueries.some((query) => query.isError);
   const states = stepStates(setup, counts);
-  const progress = setupProgress(setup, counts);
+  const current: SetupStep = requested ?? "competitors";
+  const index = SETUP_STEPS.indexOf(current);
+  const completion = setupCompletion(setup, counts);
+
+  const go = (step: SetupStep) => {
+    void setRequested(step, { history: "replace" });
+    requestAnimationFrame(() => {
+      document.getElementById(`setup-${step}`)?.focus({ preventScroll: true });
+      const element = top.current;
+      if (element && element.getBoundingClientRect().top < 0) {
+        element.scrollIntoView({ block: "start" });
+      }
+    });
+  };
+  const next = SETUP_STEPS[index + 1];
+  const previous = SETUP_STEPS[index - 1];
+  const openOverview = () => router.push(`/apps/${app.id}`);
+
+  const finish = (remaining: readonly SetupStep[] = []) => {
+    if (saving) return;
+    apply(finishSetup(remaining), openOverview);
+  };
+
+  const skip = () => {
+    if (saving) return;
+    if (next) {
+      apply(skipStep(current, true), () => go(next));
+      return;
+    }
+    if (completion.remaining.every((step) => step === "countries")) {
+      finish(["countries"]);
+    } else {
+      apply(skipStep("countries", true));
+    }
+  };
+
   const step = (name: SetupStep) => ({
     state: states[name],
     onSkip: (skipped: boolean) => apply(skipStep(name, skipped)),
   });
-  const actions = {
-    ready,
-    failed: countQueries.some((query) => query.isError),
-    completable: ready && canCompleteSetup(setup, counts),
-    hint: completionHint(states),
-    onRetry: () => {
-      for (const query of countQueries.concat(keywordQueries)) {
-        if (query.isError) void query.refetch();
-      }
-    },
-    onDismiss: replacingView(() => apply(dismissSetup())),
-    onComplete: replacingView(() =>
-      apply(completeSetup(), () => router.push(`/apps/${app.id}`)),
-    ),
-  };
+
+  const hint = wizardHint({
+    current,
+    states,
+    counts,
+    completion,
+    hasMarkets: setup.selectedMarkets.length > 0,
+    t,
+    locale,
+  });
 
   return (
     <div className="@container/setup">
-      <div className={ACTIVE_GRID}>
-        <div className={cn(MAIN_CELL, "empty:hidden")}>
-          <GoalPicker />
-        </div>
-        <div className={MAIN_CELL}>
-          <SetupProgress
-            name={app.name}
-            progress={progress}
-            headingRef={claimFocus}
-          />
-        </div>
+      <div ref={top} className={`${COLUMN} scroll-mt-20`}>
+        <SetupProgress name={app.name} headingRef={claimFocus} />
         <SetupStepNav
           states={states}
-          next={progress.next}
-          className={cn(RAIL_CELL, "-mt-3 @4xl/setup:top-20 @4xl/setup:mt-0")}
+          current={current}
+          hasMarkets={setup.selectedMarkets.length > 0}
+          onSelect={go}
         />
-        <div className={MAIN_CELL}>
+        <div className="min-w-0" hidden={current !== "competitors"}>
           <CompetitorsStep
             {...step("competitors")}
             appId={app.id}
@@ -232,7 +304,7 @@ function ActiveSetup({
             collecting={collecting}
           />
         </div>
-        <div className={MAIN_CELL}>
+        <div className="min-w-0" hidden={current !== "keywords"}>
           <KeywordsStep
             {...step("keywords")}
             appId={app.id}
@@ -242,7 +314,7 @@ function ActiveSetup({
             error={homeKeywords.isError}
           />
         </div>
-        <div className={MAIN_CELL}>
+        <div className="min-w-0" hidden={current !== "countries"}>
           <CountriesStep
             {...step("countries")}
             appId={app.id}
@@ -253,105 +325,79 @@ function ActiveSetup({
             onSelect={(market, selected) =>
               apply(selectMarket(market, selected))
             }
-            onReviewed={() => apply(reviewCountries())}
           />
         </div>
         <SetupActions
-          {...actions}
-          className={cn(
-            RAIL_CELL,
-            "max-w-[45rem] border-t pt-6 @4xl/setup:top-[calc(--spacing(20)+var(--rail-steps))] @4xl/setup:mt-(--rail-steps) @4xl/setup:pt-4",
-          )}
+          appId={app.id}
+          current={current}
+          canSkip={states[current] === "open"}
+          ready={ready}
+          failed={failed}
+          completable={ready && completion.completable}
+          canSkipRemaining={
+            setup.selectedMarkets.length > 0 &&
+            !completion.completable &&
+            (ready || failed)
+          }
+          saving={saving}
+          hint={hint}
+          onRetry={() => {
+            for (const query of countQueries.concat(keywordQueries)) {
+              if (query.isError) void query.refetch();
+            }
+          }}
+          onPrevious={() => {
+            if (previous) go(previous);
+          }}
+          onSkip={skip}
+          onNext={() => {
+            if (next) go(next);
+          }}
+          onComplete={() => finish()}
+          onSkipRemaining={() => finish(completion.remaining)}
         />
+        <GoalSection />
       </div>
     </div>
   );
 }
 
-function StartStatus({
-  app,
-  onStart,
+function wizardHint({
+  current,
+  states,
+  counts,
+  completion,
+  hasMarkets,
+  t,
+  locale,
 }: {
-  app: AppDetail;
-  onStart: () => void;
-}) {
-  const translate = useTranslations("setup");
-  const { counts } = useSetupCounts(app);
-  return (
-    <SetupStatusPanel
-      title={translate("startSetupForThisApp")}
-      sentence="Three short steps to a first set of positions. Each one is done once its number is reached, or skipped when it does not apply. Nothing is changed until you add something."
-      actions={
-        <>
-          <Button onClick={onStart}>{translate("startThisSetup")}</Button>
-          <BackToApps />
-        </>
-      }
-    >
-      <SetupStepList
-        states={stepStates(NOT_STARTED, counts)}
-        next={null}
-        layout="stacked"
-        className="max-w-64"
-      />
-    </SetupStatusPanel>
-  );
-}
-
-function CompletedStatus({
-  app,
-  setup,
-  onRestart,
-}: {
-  app: AppDetail;
-  setup: AppSetupState;
-  onRestart: () => void;
-}) {
-  const translate = useTranslations("setup");
-  const claimFocus = useFocusClaim(SETUP_VIEW_FOCUS_KEY);
-  const { competitors, homeKeywords, counts } = useSetupCounts(app);
-  const countReads = [competitors, homeKeywords];
-  const failed = countReads.filter(failedRead);
-  const loading = countReads.some(
-    (read) => read.data === undefined && !failedRead(read),
-  );
-  return (
-    <SetupStatusPanel
-      title={translate("setupComplete")}
-      sentence="Positions, competitors and countries are collected on every daily run."
-      actions={
-        <>
-          <Button ref={claimFocus} asChild>
-            <Link href={`/apps/${app.id}`}>{translate("openTheOverview")}</Link>
-          </Button>
-          <Button variant="outline" onClick={onRestart}>
-            {translate("restartSetup")}
-          </Button>
-        </>
-      }
-    >
-      {loading ? (
-        <Skeleton className="h-5 w-72 max-w-full" />
-      ) : (
-        <p className={META_LINE}>
-          <Separated
-            parts={completedFacts({
-              ...counts,
-              home: app.country,
-              markets: setup.selectedMarkets.length,
-              completedAt: setup.completedAt,
-            }).map((fact, index) => (
-              <PhraseText key={index} phrase={fact} />
-            ))}
-          />
-        </p>
-      )}
-      {failed.length > 0 ? (
-        <InlineQueryError
-          message="Some setup counts could not be loaded."
-          read={retryAll(failed)}
-        />
-      ) : null}
-    </SetupStatusPanel>
-  );
+  current: SetupStep;
+  states: ReturnType<typeof stepStates>;
+  counts: SetupCounts;
+  completion: ReturnType<typeof setupCompletion>;
+  hasMarkets: boolean;
+  t: SetupTranslate;
+  locale: string;
+}): string {
+  if (current === "countries") {
+    if (!hasMarkets) return t("hintNoMarkets");
+    if (completion.completable) return t("hintCountries");
+    return t("hintFinishMissing", {
+      steps: formatList(
+        completion.remaining.map((step) => t(STEP_TITLE_KEYS[step])),
+        locale,
+      ),
+    });
+  }
+  const state = states[current];
+  if (state === "done" || state === "skipped") return t("hintNextReady");
+  if (state === "loading") return t("stateLoading");
+  if (current === "competitors") return t("hintCompetitors");
+  return t("hintKeywords", {
+    count: formatNumber(
+      Math.max(0, SETUP_KEYWORD_TARGET - (counts.keywords ?? 0)),
+      locale,
+    ),
+    target: formatNumber(SETUP_KEYWORD_TARGET, locale),
+  });
 }

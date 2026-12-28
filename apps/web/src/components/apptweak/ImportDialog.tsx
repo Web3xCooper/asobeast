@@ -214,7 +214,7 @@ function ImportForm({ onBusy }: { onBusy: (busy: boolean) => void }) {
   );
 }
 
-export function ImportDialog() {
+export function ImportDialog({ label }: { label?: string }) {
   const t = useTranslations("apptweak");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -227,7 +227,7 @@ export function ImportDialog() {
     >
       <DialogTrigger asChild>
         <Button variant="outline">
-          <span>{t("importTitle")}</span>
+          <span>{label ?? t("importTitle")}</span>
         </Button>
       </DialogTrigger>
       {open ? (

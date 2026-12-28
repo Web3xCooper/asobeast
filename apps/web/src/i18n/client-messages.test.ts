@@ -45,6 +45,8 @@ describe.each(cases)("client messages for $locale", (expected) => {
       expected.connect ?? messages.apptweak.connect,
     );
     expect(client.apptweak).toEqual(messages.apptweak);
+    expect(client.setup).toEqual(messages.setup);
+    expect(t("setup.finishSetup")).toBe(messages.setup.finishSetup);
     expect(client.workspace.integrations).toEqual(
       messages.workspace.integrations,
     );

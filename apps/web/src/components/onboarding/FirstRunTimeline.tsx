@@ -1,5 +1,9 @@
 "use client";
 
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
+
 import { useEffect, useId, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { StageRow } from "@/components/app-detail/StageRow";
@@ -22,6 +26,8 @@ import {
 
 export function FirstRunTimeline({ id }: { id: string }) {
   const headingId = useId();
+  const t = useSetupTranslations();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const { data, dataUpdatedAt } = useQuery(firstRunOptions(id));
   const { data: app } = useQuery(appDetailOptions(id));
@@ -45,7 +51,7 @@ export function FirstRunTimeline({ id }: { id: string }) {
     <Card className="print:hidden">
       <CardHeader aria-live="polite">
         <CardTitle asChild>
-          <h2 id={headingId}>{firstRunHeadline(data)}</h2>
+          <h2 id={headingId}>{firstRunHeadline(data, t)}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -54,7 +60,7 @@ export function FirstRunTimeline({ id }: { id: string }) {
           aria-live="polite"
           className="flex flex-col gap-3"
         >
-          {firstRunRows(data, dataUpdatedAt).map((row) => (
+          {firstRunRows(data, dataUpdatedAt, t, locale).map((row) => (
             <StageRow
               key={row.stage}
               label={row.label}

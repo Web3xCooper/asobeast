@@ -100,12 +100,14 @@ export function RefreshButton({
   country,
   calibration,
   allowed,
+  customLabel,
 }: {
   scopes: readonly RefreshScope[];
   store: Store;
   country: string;
   calibration?: boolean;
   allowed?: readonly AppTweakMetric[];
+  customLabel?: string;
 }) {
   const t = useTranslations("apptweak");
   const [open, setOpen] = useState(false);
@@ -126,7 +128,7 @@ export function RefreshButton({
             (metrics.includes("suggested_keywords") ||
               scopes.some((scope) => scope.keywords.length > 0)),
         );
-  const label = t(calibration ? "calibrate" : "refresh");
+  const label = customLabel ?? t(calibration ? "calibrate" : "refresh");
   if (reason && !open)
     return <RefreshGuide reason={reason} label={label} scopes={scopes} />;
   return (

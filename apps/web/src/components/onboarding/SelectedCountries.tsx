@@ -1,10 +1,15 @@
-import { useTranslations } from "next-intl";
+import { SOURCE_LOCALE } from "@asobeast/shared";
+import {
+  useSetupTranslations,
+  type SetupTranslate,
+} from "@/components/onboarding/setup-translate";
+import { useLocale } from "next-intl";
 import { useId, useRef, type MouseEvent } from "react";
 import { X } from "lucide-react";
 import Link from "next/link";
 import { FOOTER_LINK } from "@/components/layout/panel-classes";
 import { Button } from "@/components/ui/button";
-import { formatCountry } from "@/lib/format";
+import { formatCountryForLocale } from "@/lib/format";
 import { survivingNeighbour, useFocusAfterCommit } from "@/lib/focus-handoff";
 
 export interface MarketKeywordCount {
@@ -13,10 +18,13 @@ export interface MarketKeywordCount {
   error: boolean;
 }
 
-function countText({ active, error }: MarketKeywordCount): string {
-  if (error) return "Keywords unavailable";
-  if (active === null) return "Loading keywords…";
-  return `${active} active ${active === 1 ? "keyword" : "keywords"}`;
+function countText(
+  { active, error }: MarketKeywordCount,
+  t: SetupTranslate,
+): string {
+  if (error) return t("countryKeywordsUnavailable");
+  if (active === null) return t("loadingKeywords");
+  return t("activeKeywords", { count: active });
 }
 
 const REMOVE_CONTROL = "button[data-remove-country]";
@@ -43,7 +51,8 @@ export function SelectedCountries({
   counts: MarketKeywordCount[];
   onRemove: (market: string) => void;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
+  const locale = useLocale();
   const headingId = useId();
   const list = useRef<HTMLUListElement>(null);
   const focusAfterCommit = useFocusAfterCommit();
@@ -73,7 +82,7 @@ export function SelectedCountries({
         className="flex flex-col divide-y divide-border-subtle"
       >
         {homeFirst.map((count) => {
-          const name = formatCountry(count.market);
+          const name = formatCountryForLocale(count.market, locale);
           const removable = count.market !== homeMarket && counts.length > 1;
           return (
             <li
@@ -93,20 +102,24 @@ export function SelectedCountries({
               </span>
               <span className="order-last flex basis-full flex-wrap items-center gap-x-3 gap-y-1 sm:order-none sm:basis-auto">
                 <span className="numeric text-caption text-muted-foreground">
-                  {countText(count)}
+                  {countText(count, translate)}
                 </span>
                 <Link
                   href={`/apps/${appId}/keywords?country=${count.market}`}
                   className={FOOTER_LINK}
                 >
-                  {`Review ${count.market.toUpperCase()} keywords`}
+                  {locale === SOURCE_LOCALE
+                    ? translate("reviewMarketKeywords", {
+                        code: count.market.toUpperCase(),
+                      })
+                    : translate("reviewMarketKeywordsNamed", { market: name })}
                 </Link>
               </span>
               {removable ? (
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Remove ${name}`}
+                  aria-label={translate("removeCountry", { name })}
                   data-remove-country=""
                   onClick={remove(count.market)}
                 >

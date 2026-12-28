@@ -1,6 +1,12 @@
+import { englishSetup, type SetupTranslate } from "./setup-translate";
 import {
+  canCompleteSetup,
+  stepStates,
+  type AppSetupState,
+  type SetupCounts,
   SETUP_KEYWORD_TARGET,
   SETUP_STEPS,
+  SOURCE_LOCALE,
   type AppSetupSummary,
   type PortfolioApp,
   type SetupStep,
@@ -8,7 +14,8 @@ import {
   type SetupStepState,
   type Store,
 } from "@asobeast/shared";
-import { formatCountry, formatList, pluralize } from "@/lib/format";
+import { formatCountryForLocale, formatList, formatNumber } from "@/lib/format";
+import { currentLocale } from "@/i18n/current-locale";
 import { momentPart, type Phrase } from "@/lib/moment-phrase";
 
 export const STEP_TITLES: Record<SetupStep, string> = {
@@ -17,13 +24,22 @@ export const STEP_TITLES: Record<SetupStep, string> = {
   countries: "Add countries",
 };
 
-const INDEXED_SURFACES: Record<Store, string> = {
-  APP_STORE: "title and subtitle",
-  GOOGLE_PLAY: "title and short description",
-};
+const TITLE_KEYS = {
+  competitors: "titleCompetitors",
+  keywords: "titleKeywords",
+  countries: "titleCountries",
+} as const;
 
-export const keywordsStepDescription = (store: Store): string =>
-  `Track at least ${SETUP_KEYWORD_TARGET} keywords in your home storefront. The import already tracked the phrases of your ${INDEXED_SURFACES[store]}.`;
+export const keywordsStepDescription = (
+  store: Store,
+  t: SetupTranslate = englishSetup,
+): string =>
+  t(
+    store === "APP_STORE"
+      ? "keywordsDescriptionAppStore"
+      : "keywordsDescriptionGooglePlay",
+    { target: SETUP_KEYWORD_TARGET },
+  );
 
 export const nextLabel = (step: SetupStep): string =>
   STEP_TITLES[step].toLowerCase();
@@ -31,56 +47,119 @@ export const nextLabel = (step: SetupStep): string =>
 export function progressSentence(
   name: string | null,
   progress: SetupStepProgress,
+  t: SetupTranslate = englishSetup,
+  locale?: string,
 ): string {
-  const next =
-    progress.next === null
-      ? "ready to complete"
-      : `next: ${nextLabel(progress.next)}`;
-  return `Set up ${name ?? "this app"} · ${progress.done} of ${progress.total} · ${next}`;
+  const values = {
+    name: name ?? t("thisApp"),
+    done: progress.done,
+    total: progress.total,
+  };
+  if (progress.next === null) return t("bannerProgressReady", values);
+  return t("bannerProgressNext", {
+    ...values,
+    next:
+      locale === undefined || locale === SOURCE_LOCALE
+        ? nextLabel(progress.next)
+        : t(TITLE_KEYS[progress.next]),
+  });
 }
 
 export const progressPercent = ({ done, total }: SetupStepProgress): number =>
   total === 0 ? 0 : (done / total) * 100;
 
-export const progressValueLabel = ({ done, total }: SetupStepProgress) =>
-  `${done} of ${total} steps`;
+export const progressValueLabel = (
+  { done, total }: SetupStepProgress,
+  t: SetupTranslate = englishSetup,
+) => t("progressValue", { done, total });
 
 const isUnsettled = (state: SetupStepState): boolean =>
   state === "open" || state === "loading";
 
 export function completionHint(
   states: Record<SetupStep, SetupStepState>,
+  t: SetupTranslate = englishSetup,
+  locale?: string,
 ): string | null {
   const left = SETUP_STEPS.filter((step) => isUnsettled(states[step]));
+  const english = locale === undefined || locale === SOURCE_LOCALE;
   return left.length === 0
     ? null
-    : `Finish or skip ${formatList(left.map(nextLabel))} first.`;
+    : t("finishOrSkip", {
+        steps: formatList(
+          left.map((step) => (english ? nextLabel(step) : t(TITLE_KEYS[step]))),
+          locale,
+        ),
+      });
 }
 
-export function completedFacts({
-  competitors,
-  keywords,
-  home,
-  markets,
-  completedAt,
-}: {
-  competitors: number | null;
-  keywords: number | null;
-  home: string;
-  markets: number;
-  completedAt: string | null;
-}): Phrase[] {
+export function completedFacts(
+  {
+    competitors,
+    keywords,
+    home,
+    markets,
+    completedAt,
+  }: {
+    competitors: number | null;
+    keywords: number | null;
+    home: string;
+    markets: number;
+    completedAt: string | null;
+  },
+  t: SetupTranslate = englishSetup,
+  locale?: string,
+): Phrase[] {
   const facts: (Phrase | null)[] = [
-    competitors === null ? null : [pluralize(competitors, "competitor")],
+    competitors === null
+      ? null
+      : [
+          t("factCompetitors", {
+            count: competitors,
+            value: formatNumber(competitors, locale),
+          }),
+        ],
     keywords === null
       ? null
-      : [`${pluralize(keywords, "keyword")} in ${formatCountry(home)}`],
-    [pluralize(markets, "country", "countries")],
+      : [
+          t("factKeywords", {
+            count: keywords,
+            value: formatNumber(keywords, locale),
+            market: formatCountryForLocale(home, locale ?? currentLocale()),
+          }),
+        ],
+    [
+      t("factMarkets", {
+        count: markets,
+        value: formatNumber(markets, locale),
+      }),
+    ],
     completedAt === null
       ? null
-      : ["completed ", momentPart(completedAt, "dayMonth")],
+      : [t("completedPrefix"), momentPart(completedAt, "dayMonth")],
   ];
   return facts.filter((fact) => fact !== null);
+}
+
+export function setupCompletion(
+  setup: Pick<
+    AppSetupState,
+    "status" | "selectedMarkets" | "skipped" | "countriesReviewed"
+  >,
+  counts: SetupCounts,
+): { completable: boolean; remaining: SetupStep[] } {
+  const reviewed = {
+    ...setup,
+    countriesReviewed:
+      setup.countriesReviewed || setup.selectedMarkets.length > 0,
+  };
+  const states = stepStates(reviewed, counts);
+  return {
+    completable: canCompleteSetup(reviewed, counts),
+    remaining: SETUP_STEPS.filter(
+      (step) => states[step] === "open" || states[step] === "loading",
+    ),
+  };
 }
 
 export const activeKeywordCount = (

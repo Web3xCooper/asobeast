@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AddEmailAlertDialog } from "@/components/settings/AddEmailAlertDialog";
@@ -51,7 +52,7 @@ function useNudgeDismissal(appId: string) {
 }
 
 export function AlertsNudge({ id }: { id: string }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   const firstRun = useQuery(firstRunOptions(id));
   const [dismissed, dismiss] = useNudgeDismissal(id);
   const enabled = !dismissed && nudgeDue(firstRun.data);
@@ -79,8 +80,7 @@ export function AlertsNudge({ id }: { id: string }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="max-w-[70ch] text-dense text-muted-foreground">
-          Two daily captures are in, so positions can now move. Email or a
-          webhook tells you when one drops, climbs or enters the top ten.
+          {translate("alertsNudgeDescription")}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {state === "email" ? (
@@ -104,7 +104,7 @@ export function AlertsNudge({ id }: { id: string }) {
         </div>
         {state === "webhook" ? (
           <p className="text-caption text-muted-foreground">
-            Email alerts need SMTP on this instance.{" "}
+            <span>{translate("alertsNeedSmtp")}</span>{" "}
             <a
               href={EMAIL_DELIVERY_GUIDE}
               target="_blank"

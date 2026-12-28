@@ -1,6 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import {
+  useSetupTranslations,
+  type SetupTranslate,
+} from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
 import { Suspense, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -15,7 +20,7 @@ import { CountrySelect } from "@/components/CountrySelect";
 import { AddCompetitorForm } from "@/components/competitors/AddCompetitorForm";
 import { FOOTER_LINK } from "@/components/layout/panel-classes";
 import { COUNTRY_OPTIONS, marketError } from "@/lib/countries";
-import { formatCountry, formatList } from "@/lib/format";
+import { formatCountryForLocale, formatList } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,23 +32,31 @@ import {
   type MarketKeywordCount,
 } from "./SelectedCountries";
 import { activeKeywordCount, keywordsStepDescription } from "./setup-progress";
+import { SetupAppTweak } from "./SetupAppTweak";
 import { StepPanel, type StepProps } from "./StepPanel";
 import { MarketCostTip, SuggestedMarkets } from "./SuggestedMarkets";
 
 const COUNT_LINE = "numeric text-caption text-muted-foreground";
 
-const competitorName = (competitor: CompetitorItem): string =>
-  competitor.name ?? competitor.latestSnapshot?.title ?? "Unnamed app";
-
 function competitorsLine(
   competitors: CompetitorItem[] | null,
   error: boolean,
-  translate: ReturnType<typeof useTranslations<"setup">>,
+  translate: SetupTranslate,
+  locale: string,
 ): string {
   if (error) return translate("competitorCountUnavailable");
   if (competitors === null) return translate("loadingCompetitors");
   if (competitors.length === 0) return translate("noCompetitors");
-  return `${competitors.length} tracked: ${formatList(competitors.map(competitorName))}`;
+  const names = competitors.map(
+    (competitor) =>
+      competitor.name ??
+      competitor.latestSnapshot?.title ??
+      translate("unnamedApp"),
+  );
+  return translate("competitorsTracked", {
+    count: competitors.length,
+    names: formatList(names, locale),
+  });
 }
 
 export function CompetitorsStep({
@@ -58,7 +71,8 @@ export function CompetitorsStep({
   error: boolean;
   collecting: boolean;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
+  const locale = useLocale();
   return (
     <StepPanel
       step="competitors"
@@ -77,11 +91,16 @@ export function CompetitorsStep({
       }
       {...step}
     >
+      <SetupAppTweak appId={appId} step="competitors" />
       <Suspense fallback={<Skeleton className="h-9 w-full" />}>
-        <AddCompetitorForm id={appId} submitVariant="outline" />
+        <AddCompetitorForm
+          id={appId}
+          submitVariant="outline"
+          showDisabledReason
+        />
       </Suspense>
       <p className={COUNT_LINE}>
-        {competitorsLine(competitors, error, translate)}
+        {competitorsLine(competitors, error, translate, locale)}
       </p>
       <DiscoveredApps appId={appId} collecting={collecting} />
     </StepPanel>
@@ -92,15 +111,18 @@ function homeKeywordsLine(
   tracked: TrackedKeywordItem[] | null,
   error: boolean,
   homeMarket: string,
-  translate: ReturnType<typeof useTranslations<"setup">>,
+  translate: SetupTranslate,
 ): string {
   if (error) return translate("keywordsUnavailable");
   if (tracked === null) return translate("loadingKeywords");
   const active = activeKeywordCount(tracked);
-  const market = formatCountry(homeMarket);
   return active > SETUP_KEYWORD_TARGET
-    ? `${active} tracked in ${market}`
-    : `${active} of ${SETUP_KEYWORD_TARGET} tracked in ${market}`;
+    ? translate("keywordsTracked", { count: active, market: homeMarket })
+    : translate("keywordsTrackedTarget", {
+        count: active,
+        target: SETUP_KEYWORD_TARGET,
+        market: homeMarket,
+      });
 }
 
 export function KeywordsStep({
@@ -117,11 +139,12 @@ export function KeywordsStep({
   tracked: TrackedKeywordItem[] | null;
   error: boolean;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
+  const locale = useLocale();
   return (
     <StepPanel
       step="keywords"
-      description={keywordsStepDescription(store)}
+      description={keywordsStepDescription(store, translate)}
       footer={
         <>
           <span>{translate("aTrackedKeywordIsCheckedOnEveryDailyRun")}</span>
@@ -135,8 +158,20 @@ export function KeywordsStep({
       }
       {...step}
     >
+      <SetupAppTweak
+        appId={appId}
+        step="keywords"
+        store={store}
+        country={homeMarket}
+        tracked={tracked ?? undefined}
+      />
       <p className={COUNT_LINE}>
-        {homeKeywordsLine(tracked, error, homeMarket, translate)}
+        {homeKeywordsLine(
+          tracked,
+          error,
+          formatCountryForLocale(homeMarket, locale),
+          translate,
+        )}
       </p>
       <FirstDiscoveries id={appId} country={homeMarket} />
       {tracked ? (
@@ -156,7 +191,6 @@ export function CountriesStep({
   counts,
   suggestions,
   onSelect,
-  onReviewed,
   ...step
 }: StepProps & {
   appId: string;
@@ -165,9 +199,8 @@ export function CountriesStep({
   counts: MarketKeywordCount[];
   suggestions: MarketSuggestionsResult | null;
   onSelect: (market: string, selected: boolean) => void;
-  onReviewed: () => void;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   const markets = counts.map((count) => count.market);
   const suggested =
     suggestions !== null && suggestions.suggestions.length > 0
@@ -197,14 +230,6 @@ export function CountriesStep({
       }
       {...step}
     >
-      {suggested ? (
-        <SuggestedMarkets
-          appId={appId}
-          result={suggested}
-          selected={markets}
-          onSelect={onSelect}
-        />
-      ) : null}
       <SelectedCountries
         appId={appId}
         homeMarket={homeMarket}
@@ -228,11 +253,19 @@ export function CountriesStep({
             {translate("add")}
           </Button>
         </div>
+        {!addable && (value === "" || value.length < 2) ? (
+          <p className="text-caption text-muted-foreground">
+            {translate("noCountryToAdd")}
+          </p>
+        ) : null}
       </form>
-      {step.state === "open" ? (
-        <Button variant="outline" className="w-fit" onClick={onReviewed}>
-          {translate("countriesReviewed")}
-        </Button>
+      {suggested ? (
+        <SuggestedMarkets
+          appId={appId}
+          result={suggested}
+          selected={markets}
+          onSelect={onSelect}
+        />
       ) : null}
     </StepPanel>
   );

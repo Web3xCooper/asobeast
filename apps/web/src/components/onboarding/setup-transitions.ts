@@ -64,6 +64,22 @@ export const selectMarket = (
 export const completeSetup = (): SetupTransition =>
   whileInProgress(() => ({ status: "completed" }));
 
+export const finishSetup = (
+  skipRemaining: readonly SetupStep[] = [],
+): SetupTransition =>
+  whileInProgress((current) => {
+    const skipped = new Set([...current.skipped, ...skipRemaining]);
+    return {
+      status: "completed",
+      ...(current.countriesReviewed || skipped.has("countries")
+        ? {}
+        : { countriesReviewed: true }),
+      ...(skipRemaining.length > 0
+        ? { skipped: SETUP_STEPS.filter((name) => skipped.has(name)) }
+        : {}),
+    };
+  });
+
 export const dismissSetup = (): SetupTransition =>
   whileInProgress(() => ({ status: "dismissed" }));
 

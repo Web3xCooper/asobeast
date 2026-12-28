@@ -1,12 +1,26 @@
 "use client";
 
+import {
+  useSetupTranslations,
+  type SetupTranslate,
+} from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
+
 import { useRef, type RefObject } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { Store, StoreSearchResult } from "@asobeast/shared";
+import {
+  countMaxLengthChars,
+  SOURCE_LOCALE,
+  STORE_SEARCH_QUERY_MAX_LENGTH,
+  type Store,
+  type StoreSearchResult,
+} from "@asobeast/shared";
 import { marketError } from "@/lib/countries";
 import { storeSearchOptions } from "@/lib/queries";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import {
+  APP_LINK_MESSAGE,
   classifyInput,
   enterAction,
   isSearchable,
@@ -31,13 +45,45 @@ export interface StoreSearch {
 
 const SHORT_NAME = `Type at least ${STORE_SEARCH_MIN_CHARS} characters to search.`;
 
+function localizedInput(
+  input: StoreInput,
+  t: SetupTranslate,
+  locale: string,
+): StoreInput {
+  if (input.kind !== "invalid" || locale === SOURCE_LOCALE) return input;
+  return {
+    kind: "invalid",
+    message:
+      input.message === APP_LINK_MESSAGE
+        ? t("searchAppLink")
+        : t("searchInvalidUrl"),
+  };
+}
+
+function localizedProblem(
+  input: StoreInput,
+  t: SetupTranslate,
+  locale: string,
+): string | null {
+  const problem = nameTooLongText(input);
+  if (problem && input.kind === "name" && locale !== SOURCE_LOCALE) {
+    return t("searchTooLong", {
+      max: STORE_SEARCH_QUERY_MAX_LENGTH,
+      count: countMaxLengthChars(input.q),
+    });
+  }
+  return problem;
+}
+
 export function useStoreSearch(
   store: Store,
   country: string,
   value: string,
 ): StoreSearch {
-  const input = classifyInput(value);
-  const problem = nameTooLongText(input);
+  const t = useSetupTranslations();
+  const locale = useLocale();
+  const input = localizedInput(classifyInput(value), t, locale);
+  const problem = localizedProblem(input, t, locale);
   const q =
     isSearchable(input) && marketError(store, country) === null ? input.q : "";
   const [term, settleTerm] = useDebouncedValue(q, STORE_SEARCH_DEBOUNCE_MS);
@@ -60,7 +106,11 @@ export function useStoreSearch(
   function enterName(pick: (result: StoreSearchResult) => void) {
     if (input.kind !== "name") return null;
     if (problem) return problem;
-    if (!isSearchable(input)) return SHORT_NAME;
+    if (!isSearchable(input)) {
+      return locale === SOURCE_LOCALE
+        ? SHORT_NAME
+        : t("searchShort", { count: STORE_SEARCH_MIN_CHARS });
+    }
     const enter = enterAction(results, settled);
     if (enter.kind === "pick") pick(enter.result);
     if (enter.kind === "focus") firstResultRef.current?.focus();

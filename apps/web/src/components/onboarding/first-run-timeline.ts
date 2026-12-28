@@ -1,3 +1,4 @@
+import { englishSetup, type SetupTranslate } from "./setup-translate";
 import type {
   FirstRunStage,
   FirstRunStageStatus,
@@ -15,88 +16,103 @@ export interface FirstRunRow {
   detail: string;
 }
 
-const LABELS: Record<FirstRunStage, string> = {
-  metadata: "Listing captured",
-  keywords: "Keywords tracked",
-  rankings: "Positions collected",
-  scores: "Popularity and difficulty scored",
-  reviews: "Reviews backfilled",
-  history: "Daily history",
-};
+const LABELS = {
+  metadata: "timelineLabelsMetadata",
+  keywords: "timelineLabelsKeywords",
+  rankings: "timelineLabelsRankings",
+  scores: "timelineLabelsScores",
+  reviews: "timelineLabelsReviews",
+  history: "timelineLabelsHistory",
+} as const;
 
-const READY: Record<FirstRunStage, string> = {
-  metadata: "The first listing snapshot is stored.",
-  keywords: "Auto tracked from the indexed fields.",
-  rankings: "Every tracked keyword has a position.",
-  scores: "Popularity and difficulty are in for every tracked keyword.",
-  reviews: "The review backfill is stored.",
-  history: "A full week of daily captures is in.",
-};
+const READY = {
+  metadata: "timelineReadyMetadata",
+  keywords: "timelineReadyKeywords",
+  rankings: "timelineReadyRankings",
+  scores: "timelineReadyScores",
+  reviews: "timelineReadyReviews",
+  history: "timelineReadyHistory",
+} as const;
 
-const NOTHING_EXPECTED: Record<FirstRunStage, string> = {
-  metadata: "The store no longer lists this app, so no listing is expected.",
-  keywords: "No keywords are tracked for this app.",
-  rankings: "No keywords are tracked, so there are no positions to collect.",
-  scores: "No keywords are tracked, so there is nothing to score.",
-  reviews: "This listing has no ratings, so there are no reviews to collect.",
-  history: "No keywords are tracked, so no history is building.",
-};
+const NOTHING_EXPECTED = {
+  metadata: "timelineNothingMetadata",
+  keywords: "timelineNothingKeywords",
+  rankings: "timelineNothingRankings",
+  scores: "timelineNothingScores",
+  reviews: "timelineNothingReviews",
+  history: "timelineNothingHistory",
+} as const;
 
-const QUEUED_WITHOUT_A_TIME =
-  "Collection is queued rather than scheduled, so no time is promised.";
-
-function waitingDetail(row: FirstRunStageStatus, now: number): string {
-  const when = row.expectedBy ? formatRelativeTime(row.expectedBy, now) : null;
+function waitingDetail(
+  row: FirstRunStageStatus,
+  now: number,
+  t: SetupTranslate,
+  locale?: string,
+): string {
+  const when = row.expectedBy
+    ? formatRelativeTime(row.expectedBy, now, locale)
+    : null;
 
   switch (row.stage) {
     case "metadata":
-      return "The listing is still being read from the store.";
+      return t("timelineWaitingMetadata");
     case "keywords":
-      return "Keywords are still being extracted from the listing.";
+      return t("timelineWaitingKeywords");
     case "rankings":
       return when
-        ? `Positions are being collected now. The daily run catches anything still missing ${when}.`
-        : `Positions are being collected now. ${QUEUED_WITHOUT_A_TIME}`;
+        ? t("timelineWaitingRankingsAt", { when })
+        : t("timelineWaitingRankings");
     case "scores":
       return when
-        ? `Every tracked keyword was queued for scoring at import. The weekly run catches anything still missing ${when}.`
-        : `Every tracked keyword was queued for scoring at import. ${QUEUED_WITHOUT_A_TIME}`;
+        ? t("timelineWaitingScoresAt", { when })
+        : t("timelineWaitingScores");
     case "reviews":
-      return "The review backfill is running.";
+      return t("timelineWaitingReviews");
     case "history":
-      return "The trend rules need a week of daily captures before the action queue is worth reading.";
+      return t("timelineWaitingHistory");
   }
 }
 
-function detailOf(row: FirstRunStageStatus, now: number): string {
-  if (row.total === 0) {
-    return NOTHING_EXPECTED[row.stage];
-  }
-  return row.complete ? READY[row.stage] : waitingDetail(row, now);
+function detailOf(
+  row: FirstRunStageStatus,
+  now: number,
+  t: SetupTranslate,
+  locale?: string,
+): string {
+  if (row.total === 0) return t(NOTHING_EXPECTED[row.stage]);
+  return row.complete
+    ? t(READY[row.stage])
+    : waitingDetail(row, now, t, locale);
 }
 
 export function firstRunRows(
   status: FirstRunStatus,
   now: number,
+  t: SetupTranslate = englishSetup,
+  locale?: string,
 ): FirstRunRow[] {
   return status.stages.map((row) => ({
     stage: row.stage,
-    label: LABELS[row.stage],
+    label: t(LABELS[row.stage]),
     state: row.complete ? "ready" : "waiting",
-    progress: row.total > 1 ? `${row.ready} of ${row.total}` : null,
-    detail: detailOf(row, now),
+    progress:
+      row.total > 1
+        ? t("timelineProgress", { ready: row.ready, total: row.total })
+        : null,
+    detail: detailOf(row, now, t, locale),
   }));
 }
 
-export function firstRunHeadline(status: FirstRunStatus): string {
+export function firstRunHeadline(
+  status: FirstRunStatus,
+  t: SetupTranslate = englishSetup,
+): string {
   const waiting = status.stages.filter((row) => !row.complete).length;
 
-  if (waiting === 0) {
-    return "This app is fully collected.";
-  }
+  if (waiting === 0) return t("timelineComplete");
   return waiting === 1
-    ? "One step is still finishing."
-    : `${waiting} steps are still finishing.`;
+    ? t("timelineOneWaiting")
+    : t("timelineManyWaiting", { count: waiting });
 }
 
 const listingWaiting = (status: FirstRunStatus): boolean =>

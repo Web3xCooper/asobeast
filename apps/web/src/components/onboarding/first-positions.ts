@@ -1,9 +1,5 @@
-import {
-  listsNoApps,
-  noAppsWords,
-  type TrackedKeywordItem,
-} from "@asobeast/shared";
-import { pluralize } from "@/lib/format";
+import { listsNoApps, type TrackedKeywordItem } from "@asobeast/shared";
+import { englishSetup, type SetupTranslate } from "./setup-translate";
 import { activeKeywordCount } from "./setup-progress";
 
 export const FIRST_POSITIONS_LIMIT = 8;
@@ -50,35 +46,44 @@ export interface FirstPositions {
   rows: FirstPositionRow[];
 }
 
-function headlineOf(checked: FirstPositionRow[], tracked: number): string {
+function headlineOf(
+  checked: FirstPositionRow[],
+  tracked: number,
+  t: SetupTranslate,
+): string {
   const best = checked[0];
-  if (!best) {
-    return `Positions are being collected for ${pluralize(tracked, "keyword")}.`;
-  }
+  if (!best) return t("positionsCollecting", { count: tracked });
   if (best.position !== null) {
-    return `Your app ranks #${best.position} for “${best.text}”.`;
+    return t("bestPosition", { position: best.position, keyword: best.text });
   }
-  const counted = `Checked ${checked.length} of ${pluralize(tracked, "keyword")}`;
   if (checked.every((row) => listsNoApps(row.resultCount))) {
-    return `${counted}, and ${noAppsWords}.`;
+    return t("positionsNoApps", { checked: checked.length, count: tracked });
   }
   const depth = Math.min(...checked.map((row) => row.depth));
-  return `${counted}, none in the top ${depth} yet.`;
+  return t("positionsOutsideTop", {
+    checked: checked.length,
+    count: tracked,
+    depth,
+  });
 }
 
 export function firstPositions(
   keywords: readonly TrackedKeywordItem[],
+  t: SetupTranslate = englishSetup,
 ): FirstPositions {
   const checked = checkedRows(keywords);
   return {
-    headline: headlineOf(checked, activeKeywordCount(keywords)),
+    headline: headlineOf(checked, activeKeywordCount(keywords), t),
     rows: checked.slice(0, FIRST_POSITIONS_LIMIT),
   };
 }
 
-export function positionLabel(row: FirstPositionRow): string {
+export function positionLabel(
+  row: FirstPositionRow,
+  t: SetupTranslate = englishSetup,
+): string {
   if (row.position !== null) return `#${row.position}`;
   return listsNoApps(row.resultCount)
-    ? noAppsWords
-    : `not in the top ${row.depth}`;
+    ? t("noAppsForSearch")
+    : t("notInTop", { depth: row.depth });
 }

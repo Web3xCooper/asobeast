@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { appTweakConnectionOptions } from "@/lib/queries";
 import { ImportDialog } from "./ImportDialog";
 
-export function FreeImportButton() {
+export function FreeImportButton({ label }: { label?: string }) {
   const t = useTranslations("apptweak");
   const { isOwner } = useAuth();
   const connection = useQuery({
@@ -21,7 +21,7 @@ export function FreeImportButton() {
     connection.data?.available &&
     connection.data.connection?.status === "active"
   ) {
-    return <ImportDialog />;
+    return <ImportDialog label={label} />;
   }
   return (
     <Button asChild variant="outline">

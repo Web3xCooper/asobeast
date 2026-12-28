@@ -1,6 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import {
+  useSetupTranslations,
+  type SetupTranslate,
+} from "@/components/onboarding/setup-translate";
+
+import { useLocale, useTranslations } from "next-intl";
 import { useId, type ReactNode, type Ref } from "react";
 import { Info } from "lucide-react";
 import type { Store, StoreSearchResult } from "@asobeast/shared";
@@ -11,24 +16,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  formatCountry,
+  formatCountryForLocale,
   formatNumber,
   formatRating,
   storeLabel,
 } from "@/lib/format";
+import { ApiError } from "@/lib/api";
+import { SOURCE_LOCALE } from "@asobeast/shared";
 import { searchErrorText, searchRetryable } from "./store-search";
+
+function localizedSearchError(
+  error: unknown,
+  t: SetupTranslate,
+  locale: string,
+): string {
+  if (locale === SOURCE_LOCALE) return searchErrorText(error);
+  if (error instanceof ApiError) {
+    if (error.envelope.statusCode === 429) return error.envelope.message;
+    if (error.envelope.statusCode === 502) return t("searchStoreUnavailable");
+    if (error.envelope.statusCode === 400) return t("searchBadName");
+  }
+  return t("searchFailed");
+}
 import type { StoreSearch } from "./useStoreSearch";
 
 const SKELETON_ROWS = 4;
 const ICON_SIZE = 32;
-
-function ratingText(result: StoreSearchResult): string | null {
-  if (result.ratingAvg === null) return null;
-  const average = formatRating(result.ratingAvg);
-  return result.ratingCount === null
-    ? average
-    : `${average} · ${formatNumber(result.ratingCount)} ratings`;
-}
 
 function ResultRow({
   result,
@@ -39,7 +52,17 @@ function ResultRow({
   onPick: (result: StoreSearchResult) => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
-  const rating = ratingText(result);
+  const t = useSetupTranslations();
+  const locale = useLocale();
+  const average =
+    result.ratingAvg === null ? null : formatRating(result.ratingAvg);
+  const rating =
+    average === null || result.ratingCount === null
+      ? average
+      : t("searchRatings", {
+          rating: average,
+          count: formatNumber(result.ratingCount, locale),
+        });
   return (
     <li>
       <button
@@ -82,11 +105,13 @@ function StoreSearchResults({
 }) {
   const translateCopy = useTranslations("appManagement.storeSearchFieldCopy");
   const translate = useTranslations("appManagement");
+  const t = useSetupTranslations();
+  const locale = useLocale();
   if (search.error) {
     return (
       <div className="flex items-center justify-between gap-3">
         <p role="alert" className="text-body text-destructive">
-          {searchErrorText(search.error)}
+          {localizedSearchError(search.error, t, locale)}
         </p>
         {searchRetryable(search.error) ? (
           <Button
@@ -115,7 +140,7 @@ function StoreSearchResults({
       <p role="status" className="text-body text-muted-foreground">
         {translateCopy("noListing", {
           query: search.q,
-          market: formatCountry(country),
+          market: formatCountryForLocale(country, locale),
         })}
       </p>
     );
@@ -126,7 +151,7 @@ function StoreSearchResults({
       role="list"
       aria-label={translateCopy("results", {
         store: storeLabel(store),
-        market: formatCountry(country),
+        market: formatCountryForLocale(country, locale),
       })}
       aria-busy={search.pending}
       className="flex max-h-64 flex-col gap-1 overflow-y-auto"
@@ -180,7 +205,6 @@ export function StoreSearchField({
   const shownError = error ?? search.problem;
   const listed =
     !search.error && search.results !== undefined && search.results.length > 0;
-
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>

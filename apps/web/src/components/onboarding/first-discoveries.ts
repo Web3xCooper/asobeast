@@ -1,9 +1,5 @@
-import {
-  listsNoApps,
-  noAppsWords,
-  type KeywordDiscoveryList,
-} from "@asobeast/shared";
-import { pluralize } from "@/lib/format";
+import { listsNoApps, type KeywordDiscoveryList } from "@asobeast/shared";
+import { englishSetup, type SetupTranslate } from "./setup-translate";
 import { rankText } from "@/components/keywords/discovery/discovery-rows";
 
 export const FIRST_DISCOVERIES_LIMIT = 5;
@@ -18,28 +14,29 @@ export type FirstDiscoveries =
   | { status: "collecting" }
   | { status: "ready"; headline: string; rows: FirstDiscoveryRow[] };
 
-const rankOf = (item: KeywordDiscoveryList["items"][number]): string => {
+const rankOf = (
+  item: KeywordDiscoveryList["items"][number],
+  t: SetupTranslate,
+): string => {
   if (item.position !== null) return `#${item.position}`;
-  if (listsNoApps(item.resultCount)) return noAppsWords;
-  return rankText(item) ?? "not checked yet";
+  if (listsNoApps(item.resultCount)) return t("noAppsForSearch");
+  return rankText(item) ?? t("notCheckedYet");
 };
 
-function uncheckedSentence({ items, counts }: KeywordDiscoveryList): string {
+function headlineOf(list: KeywordDiscoveryList, t: SetupTranslate): string {
+  const { counts, items } = list;
+  if (counts.ranked > 0) {
+    return t("foundKeywordsRanked", {
+      count: counts.all,
+      ranked: counts.ranked,
+    });
+  }
   if (items.some(({ checkedOn }) => checkedOn !== null)) {
-    return "None of them rank yet.";
+    return t("foundKeywordsNoneRank", { count: counts.all });
   }
   return items.length < counts.all
-    ? "None of the ones shown has been checked yet."
-    : "None of them has been checked yet.";
-}
-
-function headlineOf(list: KeywordDiscoveryList): string {
-  const { counts } = list;
-  const found = `Found ${pluralize(counts.all, "keyword")} near your listing.`;
-  if (counts.ranked > 0) {
-    return `${found} Your app already ranks for ${counts.ranked} of them.`;
-  }
-  return `${found} ${uncheckedSentence(list)} Track the ones that fit your app.`;
+    ? t("foundKeywordsShownUnchecked", { count: counts.all })
+    : t("foundKeywordsUnchecked", { count: counts.all });
 }
 
 const isCollecting = ({ checks, counts }: KeywordDiscoveryList): boolean =>
@@ -47,17 +44,18 @@ const isCollecting = ({ checks, counts }: KeywordDiscoveryList): boolean =>
 
 export function firstDiscoveries(
   list: KeywordDiscoveryList | undefined,
+  t: SetupTranslate = englishSetup,
 ): FirstDiscoveries | null {
   if (!list) return null;
   if (isCollecting(list)) return { status: "collecting" };
   if (list.items.length === 0) return null;
   return {
     status: "ready",
-    headline: headlineOf(list),
+    headline: headlineOf(list, t),
     rows: list.items.slice(0, FIRST_DISCOVERIES_LIMIT).map((item) => ({
       keywordId: item.keywordId,
       text: item.text,
-      rank: rankOf(item),
+      rank: rankOf(item, t),
     })),
   };
 }

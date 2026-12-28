@@ -1,13 +1,14 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ListChecks } from "lucide-react";
 import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { pluralize } from "@/lib/format";
 import { portfolioOptions } from "@/lib/queries";
 import {
   bannerApps,
@@ -25,7 +26,8 @@ export function OnboardingBanner() {
 }
 
 function SetupBanner({ app, more }: { app: AppInSetup; more: number }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
+  const locale = useLocale();
   const dismiss = useSetupDismissal(app.id);
 
   return (
@@ -36,12 +38,12 @@ function SetupBanner({ app, more }: { app: AppInSetup; more: number }) {
       <ListChecks />
       <AlertDescription className="flex flex-col gap-2">
         <span>
-          {progressSentence(app.name, app.setup)}
+          {progressSentence(app.name, app.setup, translate, locale)}
           {more > 0 ? (
             <>
               {" · "}
               <Link href="/?view=cards" className="link-underline">
-                and {pluralize(more, "more app", "more apps")}
+                {translate("bannerMore", { count: more })}
               </Link>
             </>
           ) : null}
@@ -49,7 +51,7 @@ function SetupBanner({ app, more }: { app: AppInSetup; more: number }) {
         <Progress
           value={progressPercent(app.setup)}
           aria-label={translate("setupProgress")}
-          getValueLabel={() => progressValueLabel(app.setup)}
+          getValueLabel={() => progressValueLabel(app.setup, translate)}
           className="max-w-xs"
         />
       </AlertDescription>

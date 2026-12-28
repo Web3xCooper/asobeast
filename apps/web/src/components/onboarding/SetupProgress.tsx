@@ -1,162 +1,130 @@
-import { useTranslations } from "next-intl";
+"use client";
+
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import type { Ref } from "react";
-import { Check, Circle, Minus, type LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { Check, Minus } from "lucide-react";
 import {
   SETUP_STEPS,
   type SetupStep,
-  type SetupStepProgress,
   type SetupStepState,
 } from "@asobeast/shared";
 import { cn } from "@/lib/utils";
-import {
-  progressPercent,
-  progressSentence,
-  progressValueLabel,
-  STEP_TITLES,
-} from "./setup-progress";
 
-type StepStates = Record<SetupStep, SetupStepState>;
+const NAV_LABELS = {
+  competitors: "navCompetitors",
+  keywords: "navKeywords",
+  countries: "navCountries",
+} as const;
 
-const STATE_WORDS: Partial<Record<SetupStepState, string>> = {
-  done: "Done",
-  skipped: "Skipped",
-};
+export const STEP_TITLE_KEYS = {
+  competitors: "titleCompetitors",
+  keywords: "titleKeywords",
+  countries: "titleCountries",
+} as const;
 
-const STATE_GLYPHS: Record<SetupStepState, LucideIcon> = {
-  done: Check,
-  skipped: Minus,
-  open: Circle,
-  loading: Circle,
-};
-
-function StepGlyph({ state }: { state: SetupStepState }) {
-  const Glyph = STATE_GLYPHS[state];
-  return (
-    <Glyph
-      aria-hidden="true"
-      className={cn(
-        "size-4 shrink-0",
-        state === "done" ? "text-foreground" : "text-faint-foreground",
-      )}
-    />
-  );
+export function stepStatusKey(
+  step: SetupStep,
+  state: SetupStepState,
+  current: boolean,
+  hasMarkets = true,
+) {
+  if (state === "done") return "stateDone";
+  if (state === "skipped") return "stateSkipped";
+  if (current) return "stateCurrent";
+  if (state === "loading") return "stateLoading";
+  if (step === "countries" && hasMarkets) return "stateDefaultCountry";
+  return "stateOpen";
 }
 
-function StepState({ state, next }: { state: SetupStepState; next: boolean }) {
-  const translate = useTranslations("setup");
-  if (next) return <Badge variant="brand">{translate("next")}</Badge>;
-  const word = STATE_WORDS[state];
-  return word ? (
-    <span className="text-caption text-faint-foreground">{word}</span>
-  ) : null;
-}
-
-const LIST_LAYOUTS = {
-  inline: { list: "flex-wrap gap-x-6 gap-y-1", item: "" },
-  stacked: { list: "flex-col", item: "" },
-  rail: {
-    list: "flex-wrap gap-x-6 gap-y-1 @4xl/setup:flex-col @4xl/setup:flex-nowrap @4xl/setup:gap-0",
-    item: "@4xl/setup:justify-between",
-  },
-};
-
-export function SetupStepList({
-  states,
-  next,
-  layout,
-  linked = false,
-  className,
+export function SetupProgress({
+  name,
+  headingRef,
 }: {
-  states: StepStates;
-  next: SetupStep | null;
-  layout: keyof typeof LIST_LAYOUTS;
-  linked?: boolean;
-  className?: string;
+  name: string | null;
+  headingRef?: Ref<HTMLHeadingElement>;
 }) {
+  const t = useSetupTranslations();
   return (
-    <ol className={cn("flex text-dense", LIST_LAYOUTS[layout].list, className)}>
-      {SETUP_STEPS.map((step) => {
-        const current = next === step;
-        const title = cn(
-          "min-w-0",
-          current || states[step] === "open" || states[step] === "loading"
-            ? "text-foreground"
-            : "text-muted-foreground",
-          current && "font-medium",
-        );
-        return (
-          <li
-            key={step}
-            className={cn(
-              "flex h-9 items-center gap-2",
-              LIST_LAYOUTS[layout].item,
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <StepGlyph state={states[step]} />
-              {linked ? (
-                <a
-                  href={`#setup-${step}`}
-                  aria-current={current ? "step" : undefined}
-                  className={cn(title, "rounded-sm link-underline")}
-                >
-                  {STEP_TITLES[step]}
-                </a>
-              ) : (
-                <span className={title}>{STEP_TITLES[step]}</span>
-              )}
-            </span>
-            <StepState state={states[step]} next={current} />
-          </li>
-        );
-      })}
-    </ol>
+    <div className="flex flex-col gap-1">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="rounded-sm text-title text-balance wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {name ? t("wizardTitle", { name }) : t("wizardTitleUnnamed")}
+      </h2>
+      <p className="text-dense text-muted-foreground">{t("wizardIntro")}</p>
+    </div>
   );
 }
 
 export function SetupStepNav({
   states,
-  next,
-  className,
+  current,
+  hasMarkets,
+  onSelect,
 }: {
-  states: StepStates;
-  next: SetupStep | null;
-  className?: string;
+  states: Record<SetupStep, SetupStepState>;
+  current: SetupStep;
+  hasMarkets: boolean;
+  onSelect: (step: SetupStep) => void;
 }) {
-  const translate = useTranslations("setup");
+  const t = useSetupTranslations();
   return (
-    <nav aria-label={translate("setupSteps")} className={className}>
-      <SetupStepList states={states} next={next} layout="rail" linked />
+    <nav aria-label={t("setupSteps")}>
+      <ol className="grid grid-cols-3 gap-2">
+        {SETUP_STEPS.map((step, index) => {
+          const active = current === step;
+          const state = states[step];
+          return (
+            <li key={step} className="min-w-0">
+              <button
+                type="button"
+                aria-current={active ? "step" : undefined}
+                aria-controls={`setup-${step}`}
+                onClick={() => onSelect(step)}
+                className={cn(
+                  "flex h-full w-full min-w-0 flex-col items-start gap-1 rounded-lg border bg-card px-2 py-2 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-3 sm:px-3",
+                  active &&
+                    "border-brand-mark bg-brand-subtle hover:bg-brand-subtle",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "numeric hidden size-7 shrink-0 items-center justify-center rounded-full border text-label sm:flex",
+                    active
+                      ? "border-brand-mark text-brand-text"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {state === "done" ? (
+                    <Check className="size-4" />
+                  ) : state === "skipped" ? (
+                    <Minus className="size-4" />
+                  ) : (
+                    <span>{index + 1}</span>
+                  )}
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span
+                    className={cn(
+                      "text-dense font-medium wrap-anywhere",
+                      active ? "text-brand-text" : "text-foreground",
+                    )}
+                  >
+                    {t(NAV_LABELS[step])}
+                  </span>
+                  <span className="text-caption text-muted-foreground">
+                    {t(stepStatusKey(step, state, active, hasMarkets))}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </nav>
-  );
-}
-
-export function SetupProgress({
-  name,
-  progress,
-  headingRef,
-}: {
-  name: string | null;
-  progress: SetupStepProgress;
-  headingRef?: Ref<HTMLHeadingElement>;
-}) {
-  const translate = useTranslations("setup");
-  return (
-    <div className="flex flex-col gap-3">
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="rounded-sm text-heading text-balance wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {progressSentence(name, progress)}
-      </h2>
-      <Progress
-        value={progressPercent(progress)}
-        aria-label={translate("setupProgress")}
-        getValueLabel={() => progressValueLabel(progress)}
-      />
-    </div>
   );
 }

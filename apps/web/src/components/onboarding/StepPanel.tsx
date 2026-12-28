@@ -1,3 +1,4 @@
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
 import type { ReactNode } from "react";
 import type { SetupStep, SetupStepState } from "@asobeast/shared";
 import { PANEL_ACTION, PANEL_HEADER } from "@/components/layout/panel-classes";
@@ -12,33 +13,17 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { STEP_TITLES } from "./setup-progress";
+import { STEP_TITLE_KEYS } from "./SetupProgress";
 
-const SKIP_REASON: Record<SetupStep, string> = {
-  competitors:
-    "Positions are compared against nobody until a competitor is added.",
-  keywords: "Only the phrases from your listing are tracked.",
-  countries: "Keywords are tracked in your home storefront only.",
-};
-
-const STATE_PILLS: Partial<Record<SetupStepState, string>> = {
-  done: "Done",
-  skipped: "Skipped",
-};
+const SKIP_REASON = {
+  competitors: "skipCompetitors",
+  keywords: "skipKeywords",
+  countries: "skipCountries",
+} as const;
 
 export interface StepProps {
   state: SetupStepState;
   onSkip: (skipped: boolean) => void;
-}
-
-function SkipAction({ state, onSkip }: StepProps) {
-  if (state !== "open" && state !== "skipped") return null;
-  const skipped = state === "skipped";
-  return (
-    <Button variant="ghost" size="sm" onClick={() => onSkip(!skipped)}>
-      {skipped ? "Undo skip" : "Skip this step"}
-    </Button>
-  );
 }
 
 export function StepPanel({
@@ -54,7 +39,7 @@ export function StepPanel({
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const pill = STATE_PILLS[state];
+  const t = useSetupTranslations();
   return (
     <Card
       id={`setup-${step}`}
@@ -63,16 +48,24 @@ export function StepPanel({
     >
       <CardHeader className={PANEL_HEADER}>
         <CardTitle asChild>
-          <h3>{STEP_TITLES[step]}</h3>
+          <h3>{t(STEP_TITLE_KEYS[step])}</h3>
         </CardTitle>
         <CardAction className={cn(PANEL_ACTION, "flex items-center gap-2")}>
-          {pill ? <Badge variant="flat">{pill}</Badge> : null}
-          <SkipAction state={state} onSkip={onSkip} />
+          {state === "done" || state === "skipped" ? (
+            <Badge variant="flat">
+              {t(state === "done" ? "stateDone" : "stateSkipped")}
+            </Badge>
+          ) : null}
+          {state === "skipped" ? (
+            <Button variant="ghost" size="sm" onClick={() => onSkip(false)}>
+              {t("undoSkip")}
+            </Button>
+          ) : null}
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="max-w-[70ch] text-dense text-muted-foreground">
-          {state === "skipped" ? SKIP_REASON[step] : description}
+          {state === "skipped" ? t(SKIP_REASON[step]) : description}
         </p>
         {children}
       </CardContent>

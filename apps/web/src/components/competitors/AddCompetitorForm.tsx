@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  useSetupTranslations,
+  type SetupTranslate,
+} from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
+
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { ComponentProps, FormEvent } from "react";
@@ -10,12 +17,16 @@ import {
 } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { Store, StoreSearchResult } from "@asobeast/shared";
+import {
+  SOURCE_LOCALE,
+  type Store,
+  type StoreSearchResult,
+} from "@asobeast/shared";
 import { StoreSearchField } from "@/components/apps/StoreSearchField";
 import { useFieldOutcome } from "@/components/apps/useFieldOutcome";
 import { useStoreSearch } from "@/components/apps/useStoreSearch";
 import { Button } from "@/components/ui/button";
-import { addCompetitor } from "@/lib/api";
+import { addCompetitor, answerOf } from "@/lib/api";
 import { storeLabel } from "@/lib/format";
 import { appDetailOptions, invalidateCompetitorMutation } from "@/lib/queries";
 import { busyRetry, noteWhileBusy } from "@/lib/query-retry";
@@ -27,20 +38,39 @@ const STORE_URL_EXAMPLES: Record<Store, string> = {
     "Focus Timer or https://play.google.com/store/apps/details?id=com.example.app",
 };
 
+function localizedBusyNote(
+  mutation: Parameters<typeof noteWhileBusy>[0],
+  note: string | null,
+  t: SetupTranslate,
+  locale: string,
+): string | null {
+  if (
+    locale === SOURCE_LOCALE ||
+    !mutation.isPending ||
+    mutation.failureCount === 0
+  ) {
+    return noteWhileBusy(mutation, note);
+  }
+  const wait = answerOf(mutation.failureReason)?.retryAfterSeconds ?? 0;
+  return wait > 10 ? t("busyRetry", { count: wait }) : t("busyRetrySoon");
+}
+
 export function AddCompetitorForm({
   id,
   submitVariant = "default",
+  showDisabledReason = false,
 }: {
   id: string;
   submitVariant?: ComponentProps<typeof Button>["variant"];
+  showDisabledReason?: boolean;
 }) {
   const translateCopy = useTranslations("storeAnalysis.addCompetitorFormCopy");
+  const t = useSetupTranslations();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const { data: detail } = useSuspenseQuery(appDetailOptions(id));
   const [url, setUrl] = useState("");
-  const outcome = useFieldOutcome(
-    "Could not reach the api to add this competitor",
-  );
+  const outcome = useFieldOutcome(t("competitorApiUnreachable"));
   const search = useStoreSearch(detail.store, detail.country, url);
 
   const mutation = useMutation({
@@ -51,7 +81,7 @@ export function AddCompetitorForm({
       setUrl("");
       toast.success(
         translateCopy("addedCompetitor", {
-          name: competitor.name ?? "competitor",
+          name: competitor.name ?? t("genericCompetitor"),
         }),
       );
     },
@@ -93,7 +123,15 @@ export function AddCompetitorForm({
           store: storeLabel(detail.store),
         })}
         hint={translateCopy("typeANameToSearchOrPaste")}
-        placeholder={STORE_URL_EXAMPLES[detail.store]}
+        placeholder={
+          locale === SOURCE_LOCALE
+            ? STORE_URL_EXAMPLES[detail.store]
+            : t(
+                detail.store === "APP_STORE"
+                  ? "competitorSearchPlaceholderAppStore"
+                  : "competitorSearchPlaceholderGooglePlay",
+              )
+        }
         store={detail.store}
         country={detail.country}
         value={url}
@@ -101,7 +139,7 @@ export function AddCompetitorForm({
         onPick={pick}
         search={search}
         error={outcome.error}
-        note={noteWhileBusy(mutation, outcome.note)}
+        note={localizedBusyNote(mutation, outcome.note, t, locale)}
       >
         <Button
           type="submit"
@@ -114,6 +152,13 @@ export function AddCompetitorForm({
             : translateCopy("addCompetitor")}
         </Button>
       </StoreSearchField>
+      {showDisabledReason && inert ? (
+        <p className="mt-1 text-caption text-muted-foreground">
+          {t(
+            mutation.isPending ? "addingInProgress" : "competitorInputRequired",
+          )}
+        </p>
+      ) : null}
     </form>
   );
 }

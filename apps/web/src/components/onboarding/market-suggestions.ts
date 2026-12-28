@@ -7,7 +7,9 @@ import {
   type MarketSuggestionsResult,
   type Store,
 } from "@asobeast/shared";
-import { pluralize } from "@/lib/format";
+import { SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
+import { CHINESE_LANGUAGE_NAMES } from "@/lib/language-names-zh";
+import { englishSetup, type SetupTranslate } from "./setup-translate";
 import { LANGUAGE_NAMES } from "@/lib/language-names";
 import { localizationName } from "@/lib/localizations";
 
@@ -22,8 +24,15 @@ export interface SuggestionGroup {
   markets: MarketSuggestion[];
 }
 
+function localizedMarketLanguage(tag: string, locale?: string): string {
+  return locale === SIMPLIFIED_CHINESE_LOCALE
+    ? (CHINESE_LANGUAGE_NAMES[tag] ?? localizationName(tag))
+    : localizationName(tag);
+}
+
 export function groupSuggestions(
   result: MarketSuggestionsResult,
+  locale?: string,
 ): SuggestionGroup[] {
   const groups = new Map<AppStoreLocalization, MarketSuggestion[]>();
   for (const suggestion of result.suggestions) {
@@ -34,41 +43,52 @@ export function groupSuggestions(
   }
   return [...groups].map(([localization, markets]) => ({
     localization,
-    name: localizationName(localization),
+    name: localizedMarketLanguage(localization, locale),
     markets,
   }));
 }
 
-const languageName = (language: string): string => {
+const languageName = (language: string, locale?: string): string => {
   const localization = APP_STORE_LOCALIZATION_IDS.find(
     (tag) => localizationLanguage(tag) === language,
   );
+  if (locale === SIMPLIFIED_CHINESE_LOCALE) {
+    const translated =
+      CHINESE_LANGUAGE_NAMES[language] ??
+      (localization ? CHINESE_LANGUAGE_NAMES[localization] : undefined);
+    if (translated) return translated.replace(/（.*）$/, "");
+  }
   return localization
     ? localizationName(localization).replace(/ \(.*\)$/, "")
     : (LANGUAGE_NAMES[language] ?? language.toUpperCase());
 };
 
-export function languageNames(result: MarketSuggestionsResult): string[] {
+export function languageNames(
+  result: MarketSuggestionsResult,
+  locale?: string,
+): string[] {
   const english = result.languages.filter((language) => language === ENGLISH);
   const others = result.languages.filter((language) => language !== ENGLISH);
-  return [...english, ...others].map(languageName);
+  return [...english, ...others].map((language) =>
+    languageName(language, locale),
+  );
 }
 
-const MARKET_READS: Record<Store, string> = {
-  APP_STORE:
-    "one listing read a day for the app and for every competitor, one more for each localization captured there,",
-  GOOGLE_PLAY: "one listing read a day for the app and for every competitor,",
-};
-
-const SEEDING: Record<Store, string> = {
-  APP_STORE: ` Seeding tracks up to ${MARKET_SEED_LIMIT} keywords from the market's own title and subtitle; each one adds a daily search.`,
-  GOOGLE_PLAY: "",
-};
-
-export function marketCostSummary(store: Store): string {
-  return `A market adds ${MARKET_READS[store]} and one search a day for every keyword tracked there.${SEEDING[store]}`;
+export function marketCostSummary(
+  store: Store,
+  t: SetupTranslate = englishSetup,
+): string {
+  return store === "APP_STORE"
+    ? t("marketCostAppStore", { limit: MARKET_SEED_LIMIT })
+    : t("marketCostGooglePlay");
 }
 
-export function marketCostText({ dailyRequests }: MarketSuggestion): string {
-  return `${pluralize(dailyRequests.listing, "listing read")} a day, ${dailyRequests.perKeyword} per keyword`;
+export function marketCostText(
+  { dailyRequests }: MarketSuggestion,
+  t: SetupTranslate = englishSetup,
+): string {
+  return t("marketCost", {
+    count: dailyRequests.listing,
+    perKeyword: dailyRequests.perKeyword,
+  });
 }

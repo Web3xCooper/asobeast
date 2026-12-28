@@ -1,5 +1,9 @@
 "use client";
 
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
+import { USED_BY_NOUN } from "./suggestion-strategies";
+
 import { useTranslations } from "next-intl";
 import { useId, useRef, type Ref } from "react";
 import { Check, Loader2, Plus, RotateCw } from "lucide-react";
@@ -14,10 +18,10 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { useFocusAfterCommit } from "@/lib/focus-handoff";
-import { EMPTY_COPY, USED_BY_NOUN } from "./suggestion-strategies";
 
 function SuggestionMeta({ suggestion }: { suggestion: KeywordSuggestion }) {
   const translateKeywords = useTranslations("keywords");
+  const t = useSetupTranslations();
   const noun = USED_BY_NOUN[suggestion.strategy] ?? "app";
   return (
     <span className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
@@ -28,8 +32,14 @@ function SuggestionMeta({ suggestion }: { suggestion: KeywordSuggestion }) {
       ) : null}
       {suggestion.usedByCount !== undefined ? (
         <span className="numeric">
-          {suggestion.usedByCount} {noun}
-          {suggestion.usedByCount === 1 ? "" : "s"}
+          {t(
+            noun === "competitor"
+              ? "usedByCompetitors"
+              : noun === "review"
+                ? "usedByReviews"
+                : "usedByApps",
+            { count: suggestion.usedByCount },
+          )}
         </span>
       ) : null}
       {suggestion.event ? (
@@ -225,6 +235,7 @@ export function SuggestionList({
 }) {
   const translateAppManagement = useTranslations("appManagement");
   const translate = useTranslations("keywords");
+  const t = useSetupTranslations();
   const idPrefix = useId();
 
   if (state.status === "pending") {
@@ -256,7 +267,11 @@ export function SuggestionList({
   if (state.suggestions.length === 0) {
     return (
       <p className="max-w-prose text-body text-muted-foreground">
-        {EMPTY_COPY[strategy] ?? translate("noNewSuggestionsFromThisSource")}
+        {strategy === "competitorSearch"
+          ? t("emptyCompetitorSearch")
+          : strategy === "developer"
+            ? t("emptyDeveloper")
+            : translate("noNewSuggestionsFromThisSource")}
       </p>
     );
   }

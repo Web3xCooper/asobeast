@@ -25,6 +25,7 @@ import {
   PORTFOLIO_HISTORY_DAYS,
   REVIEW_REPLY_STATES,
   REVIEW_SORTS,
+  SETUP_STEPS,
   STORES,
   WORKSPACE_STAGES,
   isUtcCalendarDate,
@@ -430,6 +431,8 @@ export const suggestionStrategyParser = parseAsStringLiteral(
 
 export const KEYWORDS_TABS = ["tracked", "discovered"] as const;
 export type KeywordsTab = (typeof KEYWORDS_TABS)[number];
+export const setupStepParser = parseAsStringLiteral(SETUP_STEPS);
+
 export const keywordsTabParser =
   parseAsStringLiteral(KEYWORDS_TABS).withDefault("tracked");
 

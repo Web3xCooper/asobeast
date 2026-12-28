@@ -1,5 +1,7 @@
 "use client";
 
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage, seedMarket } from "@/lib/api";
@@ -16,6 +18,7 @@ export function useMarketSeeding(
   appId: string,
   onSelect: (market: string, selected: boolean) => void,
 ) {
+  const t = useSetupTranslations();
   const queryClient = useQueryClient();
   const [outcomes, setOutcomes] = useState<Record<string, SeedOutcome>>({});
   const record = (market: string, outcome: SeedOutcome) =>
@@ -31,7 +34,7 @@ export function useMarketSeeding(
         } catch (error) {
           record(market, {
             kind: "failed",
-            message: apiErrorMessage(error, "Could not seed this market"),
+            message: apiErrorMessage(error, t("seedMarketFailed")),
           });
         }
       }

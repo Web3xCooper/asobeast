@@ -1,5 +1,7 @@
 "use client";
 
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WORKSPACE_GOALS, type WorkspaceGoal } from "@asobeast/shared";
@@ -11,7 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { workspaceChecklistOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { GOAL_COPY } from "./checklist-copy";
+const GOAL_KEYS = {
+  improve_rankings: ["goalRankings", "goalRankingsDescription"],
+  research_idea: ["goalResearch", "goalResearchDescription"],
+  use_with_ai: ["goalAi", "goalAiDescription"],
+} as const;
 import { useChecklistSave } from "./use-checklist-save";
 
 export function GoalPicker({
@@ -21,6 +27,7 @@ export function GoalPicker({
   as?: "h2" | "h3";
   hint?: boolean;
 }) {
+  const t = useSetupTranslations();
   const { authenticated } = useAuth();
   const read = useQuery({
     ...workspaceChecklistOptions,
@@ -33,7 +40,7 @@ export function GoalPicker({
 
   if (!checklist) {
     return failedRead(read) ? (
-      <InlineQueryError message="Could not load your goal." read={read} />
+      <InlineQueryError message={t("goalLoadFailed")} read={read} />
     ) : null;
   }
 
@@ -43,8 +50,9 @@ export function GoalPicker({
       { goal },
       {
         optimistic: true,
-        failure: "Could not save your goal",
-        onSaved: () => setAnnouncement(`Goal set to ${GOAL_COPY[goal].label}`),
+        failure: t("goalSaveFailed"),
+        onSaved: () =>
+          setAnnouncement(t("goalSet", { goal: t(GOAL_KEYS[goal][0]) })),
       },
     );
   };
@@ -56,13 +64,10 @@ export function GoalPicker({
           id={headingId}
           className={hint ? "text-heading" : "text-label"}
         >
-          What would you like to get done?
+          {t("goalQuestion")}
         </Heading>
         {hint ? (
-          <p className="text-body text-muted-foreground">
-            Pick one and the setup checklist starts with the steps that matter
-            most. You can change it any time.
-          </p>
+          <p className="text-body text-muted-foreground">{t("goalHint")}</p>
         ) : null}
       </div>
       <div
@@ -85,14 +90,17 @@ export function GoalPicker({
               )}
               onClick={() => choose(goal)}
             >
-              <span className="font-medium">{GOAL_COPY[goal].label}</span>
+              <span className="font-medium">{t(GOAL_KEYS[goal][0])}</span>
               <span className="text-caption font-normal text-muted-foreground">
-                {GOAL_COPY[goal].description}
+                {t(GOAL_KEYS[goal][1])}
               </span>
             </Button>
           );
         })}
       </div>
+      {pending ? (
+        <p className="text-caption text-muted-foreground">{t("goalSaving")}</p>
+      ) : null}
       <p role="status" className="sr-only">
         {announcement}
       </p>

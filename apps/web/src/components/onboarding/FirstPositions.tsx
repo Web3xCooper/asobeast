@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -23,7 +24,7 @@ function FirstPositionsBody({
   country: string;
   headingId: string;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   const keywords = useQuery({
     ...keywordsOptions(id, country),
     refetchOnMount: "always",
@@ -32,14 +33,14 @@ function FirstPositionsBody({
   if (failedRead(keywords)) {
     return (
       <InlineQueryError
-        message="Could not load the first positions."
+        message={translate("firstPositionsFailed")}
         read={keywords}
       />
     );
   }
   if (!keywords.data) return <Skeleton className="h-16 w-full" />;
 
-  const summary = firstPositions(keywords.data);
+  const summary = firstPositions(keywords.data, translate);
   return (
     <>
       <p className="text-dense font-medium">{summary.headline}</p>
@@ -50,7 +51,7 @@ function FirstPositionsBody({
               <QuotedKeywordRow
                 key={row.keywordId}
                 text={row.text}
-                tail={positionLabel(row)}
+                tail={positionLabel(row, translate)}
               />
             ))}
           </ul>
@@ -72,7 +73,7 @@ export function FirstPositions({
   id: string;
   country: string;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   const headingId = useId();
 
   return (

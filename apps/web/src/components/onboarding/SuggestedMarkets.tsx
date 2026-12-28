@@ -1,6 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
+import { useLocale } from "next-intl";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
@@ -13,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
-import { formatCountry, formatList } from "@/lib/format";
+import { formatCountryForLocale, formatList } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   seedChosen,
@@ -53,7 +55,9 @@ export function SuggestedMarkets({
   selected: readonly string[];
   onSelect: (market: string, selected: boolean) => void;
 }) {
-  const languages = languageNames(result);
+  const t = useSetupTranslations();
+  const locale = useLocale();
+  const languages = languageNames(result, locale);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [seedChoices, setSeedChoices] = useState<ReadonlyMap<string, boolean>>(
     new Map(),
@@ -88,9 +92,9 @@ export function SuggestedMarkets({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-dense">
-        {`Your listing ships ${formatList(languages)}.`}
+        {t("listingLanguages", { languages: formatList(languages, locale) })}
       </p>
-      {groupSuggestions(result).map((group) => (
+      {groupSuggestions(result, locale).map((group) => (
         <fieldset key={group.localization} className="flex flex-col">
           <legend className="text-label text-faint-foreground">
             {group.name}
@@ -121,19 +125,24 @@ export function SuggestedMarkets({
         onClick={add}
       >
         {seeding.length > 0 ? <Loader2 className="animate-spin" /> : null}
-        {seedButtonLabel(pending.length, plan.seed.length)}
+        {seedButtonLabel(pending.length, plan.seed.length, t)}
       </Button>
+      {inert ? (
+        <p className="text-caption text-muted-foreground">
+          {t(seeding.length > 0 ? "seedingMarket" : "selectMarketsHint")}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 export function MarketCostTip({ store }: { store: Store }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   return (
     <InfoTip
       label={translate("aboutMarketCosts")}
       title={translate("whatAMarketCosts")}
-      summary={marketCostSummary(store)}
+      summary={marketCostSummary(store, translate)}
     >
       <a
         href={MARKET_COST_GUIDE}
@@ -166,10 +175,11 @@ function SuggestedMarket({
   onPick: (on: boolean) => void;
   onSeed: (on: boolean) => void;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
+  const locale = useLocale();
   const id = `setup-suggested-${market.country}`;
   const seedId = `setup-seed-${market.country}`;
-  const name = formatCountry(market.country);
+  const name = formatCountryForLocale(market.country, locale);
   return (
     <div className="flex flex-col gap-1 py-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-dense">
@@ -188,12 +198,12 @@ function SuggestedMarket({
             {translate("tracked")}
           </span>
         ) : null}
-        <span className="numeric text-caption text-muted-foreground sm:ml-auto">
-          {marketCostText(market)}
+        <span className="numeric text-caption text-muted-foreground sm:ms-auto">
+          {marketCostText(market, translate)}
         </span>
       </div>
       {ticked ? (
-        <div className="flex items-center gap-2 pl-6">
+        <div className="flex items-center gap-2 ps-6">
           <Checkbox
             id={seedId}
             checked={seed}
@@ -204,7 +214,9 @@ function SuggestedMarket({
             className="text-caption font-normal text-muted-foreground"
           >
             {translate("seedWithItsListing")}
-            <span className="sr-only"> for {name}</span>
+            <span className="sr-only">
+              {translate("seedForCountry", { name })}
+            </span>
           </Label>
         </div>
       ) : null}
@@ -217,7 +229,7 @@ function SuggestedMarket({
             : "text-muted-foreground",
         )}
       >
-        {seedStatusText(seeding, outcome)}
+        {seedStatusText(seeding, outcome, translate)}
       </p>
     </div>
   );

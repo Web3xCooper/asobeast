@@ -1,5 +1,7 @@
 "use client";
 
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage, addCompetitor } from "@/lib/api";
@@ -14,6 +16,7 @@ export function useAddCompetitors(
   appId: string,
   onAdded: (storeAppIds: string[]) => void,
 ) {
+  const t = useSetupTranslations();
   const queryClient = useQueryClient();
   const [outcomes, setOutcomes] = useState<Record<string, AddOutcome>>({});
   const record = (storeAppId: string, outcome: AddOutcome) =>
@@ -29,7 +32,7 @@ export function useAddCompetitors(
         } catch (error) {
           record(storeAppId, {
             kind: "failed",
-            message: apiErrorMessage(error, "Could not add this competitor"),
+            message: apiErrorMessage(error, t("addCompetitorFailed")),
           });
         }
       }

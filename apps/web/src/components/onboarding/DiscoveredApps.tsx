@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
@@ -37,7 +38,7 @@ function withoutIds(
 const ICON_SIZE = 24;
 
 function OutcomeLine({ outcome }: { outcome: AddOutcome | undefined }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   if (!outcome) return null;
   return outcome.kind === "added" ? (
     <span role="status" className="text-caption text-muted-foreground">
@@ -67,6 +68,7 @@ function SuggestionRow({
   outcome: AddOutcome | undefined;
   onToggle: (on: boolean) => void;
 }) {
+  const t = useSetupTranslations();
   return (
     <li className="flex min-h-11 items-center gap-3 py-1">
       <Checkbox
@@ -84,7 +86,7 @@ function SuggestionRow({
           {row.title}
         </span>
         <span className="numeric max-w-full truncate text-tick text-faint-foreground">
-          {`${row.developer ?? "Unknown developer"} · ${suggestionMeta(row, store)}`}
+          {`${row.developer ?? t("unknownDeveloper")} · ${suggestionMeta(row, store, t)}`}
         </span>
       </Label>
       <OutcomeLine outcome={outcome} />
@@ -101,6 +103,7 @@ function SuggestionsBody({
   collecting: boolean;
   headingId: string;
 }) {
+  const t = useSetupTranslations();
   const [ticked, setTicked] = useState(NOTHING_TICKED);
   const suggestions = useQuery(competitorSuggestionsOptions(appId));
   const { outcomes, run, adding } = useAddCompetitors(appId, (added) =>
@@ -122,7 +125,7 @@ function SuggestionsBody({
       <InlineQueryError
         message={apiErrorMessage(
           suggestions.error,
-          "Could not load suggested competitors.",
+          t("suggestedCompetitorsFailed"),
         )}
         read={suggestions}
       />
@@ -132,7 +135,7 @@ function SuggestionsBody({
   if (rows.length === 0) {
     return (
       <p className="text-dense text-muted-foreground">
-        {discoveredEmptyText(collecting, suggestions.data.similar)}
+        {discoveredEmptyText(collecting, suggestions.data.similar, t)}
       </p>
     );
   }
@@ -158,17 +161,24 @@ function SuggestionsBody({
           );
         })}
       </ul>
-      <Button
-        variant="outline"
-        className="w-fit"
-        aria-disabled={selected.length === 0 || adding || undefined}
-        onClick={() => {
-          if (selected.length > 0) run(selected);
-        }}
-      >
-        {adding ? <Loader2 className="animate-spin" /> : <Plus />}
-        {addButtonLabel(selected.length)}
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="outline"
+          className="w-fit"
+          aria-disabled={selected.length === 0 || adding || undefined}
+          onClick={() => {
+            if (selected.length > 0 && !adding) run(selected);
+          }}
+        >
+          {adding ? <Loader2 className="animate-spin" /> : <Plus />}
+          {addButtonLabel(selected.length, t)}
+        </Button>
+        {adding || selected.length === 0 ? (
+          <span className="text-caption text-muted-foreground">
+            {t(adding ? "addingInProgress" : "selectCompetitorsHint")}
+          </span>
+        ) : null}
+      </div>
     </>
   );
 }
@@ -180,7 +190,7 @@ export function DiscoveredApps({
   appId: string;
   collecting: boolean;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   const headingId = useId();
 
   return (

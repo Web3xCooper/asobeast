@@ -1,10 +1,10 @@
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
 import { useTranslations } from "next-intl";
 import type {
   LocalizationReader,
   LocalizationReadRole,
 } from "@asobeast/shared";
 import { Badge } from "@/components/ui/badge";
-import { READ_ROLE_LABELS } from "@/lib/app-localizations";
 
 const ROLE_VARIANT = {
   default: "brand",
@@ -18,10 +18,13 @@ export function ReadRoleBadge({
   role: LocalizationReadRole;
   prefix?: string;
 }) {
-  const label = READ_ROLE_LABELS[role];
+  const t = useSetupTranslations();
+  const label = t(role === "default" ? "roleDefault" : "roleAdditional");
   return (
     <Badge variant={ROLE_VARIANT[role]}>
-      {prefix === undefined ? label : `${prefix} · ${label}`}
+      {prefix === undefined
+        ? label
+        : t("rolePrefixed", { prefix, role: label })}
     </Badge>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -23,7 +24,7 @@ export function FirstDiscoveries({
   id: string;
   country: string;
 }) {
-  const translate = useTranslations("setup");
+  const translate = useSetupTranslations();
   const headingId = useId();
   const read = useQuery({
     ...keywordDiscoveriesOptions(id, country),
@@ -32,22 +33,19 @@ export function FirstDiscoveries({
 
   if (failedRead(read)) {
     return (
-      <InlineQueryError
-        message="Could not load the first results."
-        read={read}
-      />
+      <InlineQueryError message={translate("firstResultsFailed")} read={read} />
     );
   }
   if (!read.data) return <Skeleton className="h-16 w-full" />;
 
-  const summary = firstDiscoveries(read.data);
+  const summary = firstDiscoveries(read.data, translate);
   if (summary === null) return null;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <h4 id={headingId} className="text-dense font-medium">
         {summary.status === "ready"
-          ? "Your first results are ready"
-          : "Looking for keywords near your listing"}
+          ? translate("firstResultsReady")
+          : translate("firstResultsLooking")}
       </h4>
       {summary.status === "ready" ? (
         <>
@@ -71,8 +69,7 @@ export function FirstDiscoveries({
         </>
       ) : (
         <p className="text-dense text-muted-foreground">
-          AsoBeast is checking where your app ranks for the phrases of your
-          listing. The first results appear here within minutes.
+          {translate("firstResultsCollecting")}
         </p>
       )}
     </section>

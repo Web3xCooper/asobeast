@@ -1,5 +1,5 @@
 import type { MarketSeedResult, MarketSuggestion } from "@asobeast/shared";
-import { pluralize } from "@/lib/format";
+import { englishSetup, type SetupTranslate } from "./setup-translate";
 
 export type SeedOutcome =
   | { kind: "seeded"; seeded: number; skipped: number }
@@ -28,10 +28,15 @@ export function withoutOutcomes(
   );
 }
 
-export function seedButtonLabel(markets: number, seeds: number): string {
-  if (markets === 0) return "Add countries";
-  const add = `Add ${pluralize(markets, "country", "countries")}`;
-  return seeds === 0 ? add : `${add} and seed ${seeds}`;
+export function seedButtonLabel(
+  markets: number,
+  seeds: number,
+  t: SetupTranslate = englishSetup,
+): string {
+  if (markets === 0) return t("addCountriesButton");
+  return seeds === 0
+    ? t("addCountriesCount", { count: markets })
+    : t("addCountriesSeed", { count: markets, seeds });
 }
 
 export function seedPlan(
@@ -50,27 +55,30 @@ export function outcomeOf(result: MarketSeedResult): SeedOutcome {
     : { kind: "seeded", seeded: result.seeded, skipped: result.skipped };
 }
 
-export function outcomeText(outcome: SeedOutcome): string {
+export function outcomeText(
+  outcome: SeedOutcome,
+  t: SetupTranslate = englishSetup,
+): string {
   if (outcome.kind === "failed") return outcome.message;
-  if (outcome.kind === "unavailable") {
-    return "Not published on this storefront, so it was not added";
+  if (outcome.kind === "unavailable") return t("seedUnavailable");
+  if (outcome.skipped > 0) {
+    return outcome.seeded > 0
+      ? t("seededKeywordsSkipped", {
+          count: outcome.seeded,
+          skipped: outcome.skipped,
+        })
+      : t("seededNoneSkipped", { skipped: outcome.skipped });
   }
-  const skipped =
-    outcome.skipped > 0
-      ? `, ${outcome.skipped} left out by the keyword limit`
-      : "";
-  if (outcome.seeded > 0) {
-    return `Seeded ${pluralize(outcome.seeded, "keyword")} from its listing${skipped}`;
-  }
-  return skipped
-    ? `Seeded no keywords${skipped}`
-    : "No new keywords in its listing";
+  return outcome.seeded > 0
+    ? t("seededKeywords", { count: outcome.seeded })
+    : t("seededNone");
 }
 
 export function seedStatusText(
   seeding: boolean,
   outcome: SeedOutcome | undefined,
+  t: SetupTranslate = englishSetup,
 ): string | null {
-  if (outcome) return outcomeText(outcome);
-  return seeding ? "Seeding from its listing…" : null;
+  if (outcome) return outcomeText(outcome, t);
+  return seeding ? t("seedingMarket") : null;
 }

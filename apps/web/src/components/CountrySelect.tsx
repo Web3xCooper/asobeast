@@ -1,8 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSetupTranslations } from "@/components/onboarding/setup-translate";
+
+import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
-import type { Store } from "@asobeast/shared";
+import { COUNTRY_PATTERN, SOURCE_LOCALE, type Store } from "@asobeast/shared";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -12,10 +14,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { COUNTRY_OPTIONS, OTHER, marketError } from "@/lib/countries";
-import { formatCountry } from "@/lib/format";
+import { formatCountryForLocale, storeLabel } from "@/lib/format";
 
-const countryLabel = (code: string) =>
-  `${code.toUpperCase()} · ${formatCountry(code)}`;
+const countryLabel = (code: string, locale: string) =>
+  `${code.toUpperCase()} · ${formatCountryForLocale(code, locale)}`;
 
 export function CountrySelect({
   id,
@@ -31,6 +33,8 @@ export function CountrySelect({
   ariaLabel?: string;
 }) {
   const workspaceText = useTranslations("workspace");
+  const t = useSetupTranslations();
+  const locale = useLocale();
   const errorId = useId();
   const other = value === "" || !COUNTRY_OPTIONS.includes(value);
   const error = other && value.length === 2 ? marketError(store, value) : null;
@@ -43,13 +47,15 @@ export function CountrySelect({
       >
         <SelectTrigger id={id} aria-label={ariaLabel} className="w-[220px]">
           <SelectValue>
-            {other ? workspaceText("countrySelectOther") : countryLabel(value)}
+            {other
+              ? workspaceText("countrySelectOther")
+              : countryLabel(value, locale)}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {COUNTRY_OPTIONS.map((code) => (
             <SelectItem key={code} value={code}>
-              {countryLabel(code)}
+              {countryLabel(code, locale)}
             </SelectItem>
           ))}
           <SelectItem value={OTHER}>
@@ -71,7 +77,14 @@ export function CountrySelect({
       ) : null}
       {error ? (
         <p id={errorId} className="text-caption text-destructive">
-          {error}
+          {locale === SOURCE_LOCALE
+            ? error
+            : COUNTRY_PATTERN.test(value)
+              ? t("unsupportedCountry", {
+                  market: formatCountryForLocale(value, locale),
+                  store: storeLabel(store),
+                })
+              : t("invalidCountryCode")}
         </p>
       ) : null}
     </div>
