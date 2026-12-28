@@ -1,3 +1,4 @@
+import { APPTWEAK_ENDPOINTS } from "@asobeast/shared";
 import {
   ADMIN_CONVERSION_WINDOWS,
   ALERT_FEED_EVENTS,
@@ -848,4 +849,18 @@ export const inspectParsers = {
   keyword: parseAsString.withDefault(""),
   store: parseAsStringLiteral(STORES).withDefault("APP_STORE"),
   country: countryParser,
+};
+
+export const appTweakLedgerParsers = {
+  from: parseAsString,
+  to: parseAsString,
+  appId: parseAsString,
+  actorUserId: parseAsString,
+  endpoint: parseAsStringLiteral(APPTWEAK_ENDPOINTS),
+  cacheHit: parseAsStringLiteral(["yes", "no"] as const),
+  estimatedMinCredits: parseAsString,
+  estimatedMaxCredits: parseAsString,
+  actualMinCredits: parseAsString,
+  actualMaxCredits: parseAsString,
+  usageCursor: parseAsString,
 };

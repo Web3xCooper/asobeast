@@ -1,13 +1,11 @@
 "use client";
 
+import { KeywordCalibration } from "@/components/apptweak/KeywordCalibration";
+
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChevronDown, ChevronUp, type LucideIcon } from "lucide-react";
-import {
-  formatCheckedPosition,
-  type Store,
-  type TrackedKeywordItem,
-} from "@asobeast/shared";
+import { type Store, type TrackedKeywordItem } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -100,21 +98,19 @@ function PositionHistorySection({
           {translate("theFirstCheckIsQueuedTheChartAppearsOnceItLands")}
         </p>
       ) : (
-        <>
-          <PositionHistoryNotes
-            keyword={keyword}
-            staleOn={staleCheckDay(keyword, today)}
-          />
-          <PositionHistoryPanel
-            appId={appId}
-            store={store}
-            keyword={keyword}
-            homeCountry={homeCountry}
-            range={range}
-            onRange={setRange}
-          />
-        </>
+        <PositionHistoryNotes
+          keyword={keyword}
+          staleOn={staleCheckDay(keyword, today)}
+        />
       )}
+      <PositionHistoryPanel
+        appId={appId}
+        store={store}
+        keyword={keyword}
+        homeCountry={homeCountry}
+        range={range}
+        onRange={setRange}
+      />
     </SheetSection>
   );
 }
@@ -201,6 +197,7 @@ function KeywordSheetBody({
           onOpenAll={onOpenSerp}
         />
         <KeywordSheetScores keyword={keyword} />
+        <KeywordCalibration appId={appId} store={store} keyword={keyword} />
         <KeywordSheetListing appId={appId} keywordId={keyword.keywordId} />
         <KeywordSheetNotes
           appId={appId}

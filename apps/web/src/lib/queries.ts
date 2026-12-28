@@ -1,4 +1,11 @@
 import type {
+  AppTweakFetchEstimateRequest,
+  AppTweakFetchResponse,
+  AppTweakSavedDataQuery,
+  AppTweakUsageQuery,
+} from "@asobeast/shared";
+import { appTweakApi } from "./api/apptweak";
+import type {
   AuthUser,
   ChangeTimelineFilter,
   AdminConversionWindow,
@@ -1887,4 +1894,86 @@ export function seedEmailAlert(
   client.setQueryData<EmailAlertItem[]>(emailAlertKeys.all, (rows) =>
     replaceRow(rows, alert),
   );
+}
+
+const appTweakRoot = ["apptweak"] as const;
+export const appTweakConnectionOptions = queryOptions({
+  queryKey: [...appTweakRoot, "connection"],
+  queryFn: appTweakApi.connection,
+  retry: false,
+});
+export const appTweakBudgetOptions = queryOptions({
+  queryKey: [...appTweakRoot, "budget"],
+  queryFn: appTweakApi.budget,
+  retry: false,
+});
+export const appTweakUsageOptions = (filters: AppTweakUsageQuery) =>
+  queryOptions({
+    queryKey: [...appTweakRoot, "usage", filters],
+    queryFn: () => appTweakApi.usage(filters),
+  });
+export const appTweakDataOptions = (
+  filters: AppTweakSavedDataQuery,
+  connectionId: string | undefined,
+) =>
+  queryOptions({
+    queryKey: [...appTweakRoot, "data", connectionId, filters],
+    queryFn: () => appTweakApi.savedData(filters),
+  });
+export const appTweakImportWorkspacesOptions = queryOptions({
+  queryKey: [...appTweakRoot, "import-workspaces"],
+  queryFn: appTweakApi.importWorkspaces,
+  retry: false,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+  gcTime: 0,
+});
+export const appTweakEstimateOptions = (
+  body: AppTweakFetchEstimateRequest,
+  attempt: string,
+) =>
+  queryOptions({
+    queryKey: [...appTweakRoot, "estimate", attempt, body],
+    queryFn: () => appTweakApi.estimate(body),
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    gcTime: 0,
+    staleTime: Infinity,
+  });
+export function appTweakRunning(run: AppTweakFetchResponse): boolean {
+  return run.status === "queued" || run.status === "running";
+}
+export const appTweakRefreshOptions = (run: AppTweakFetchResponse) =>
+  queryOptions({
+    queryKey: [...appTweakRoot, "refresh", run.refreshId],
+    queryFn: () => appTweakApi.refresh(run.refreshId),
+    initialData: run,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    enabled: (query) => appTweakRunning(query.state.data ?? run),
+    refetchInterval: (query) =>
+      query.state.status !== "error" && appTweakRunning(query.state.data ?? run)
+        ? 1500
+        : false,
+  });
+export function invalidateAppTweak(
+  client: QueryClient,
+  appIds: readonly string[] = [],
+) {
+  for (const group of [
+    "connection",
+    "budget",
+    "usage",
+    "data",
+    "import-workspaces",
+  ]) {
+    void client.invalidateQueries({ queryKey: [...appTweakRoot, group] });
+  }
+  if (appIds.length === 0)
+    void client.invalidateQueries({ queryKey: appKeys.all });
+  for (const id of new Set(appIds)) {
+    void client.invalidateQueries({ queryKey: appKeys.detail(id) });
+  }
 }

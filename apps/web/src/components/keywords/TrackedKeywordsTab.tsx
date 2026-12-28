@@ -1,5 +1,8 @@
 "use client";
 
+import { KeywordNativeEmpty } from "@/components/apptweak/BusinessRefresh";
+import { SavedData } from "@/components/apptweak/SavedData";
+
 import { useTranslations } from "next-intl";
 import { Suspense, type ReactNode, type RefObject } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -103,6 +106,15 @@ function KeywordsMarketScope({
   return (
     <>
       <TrackedSummary id={id} market={market} />
+      {tracked.length > 0 ? (
+        <KeywordNativeEmpty
+          appId={id}
+          store={store}
+          country={market}
+          keywords={tracked}
+        />
+      ) : null}
+      <SavedData key={market} appId={id} country={market} keywords={tracked} />
       {open ? (
         <KeywordDynamicsPanel
           id={id}

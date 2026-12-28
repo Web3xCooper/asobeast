@@ -1,5 +1,6 @@
 "use client";
 
+import { FusedValue, SourceMarks } from "@/components/apptweak/FusedValue";
 import { useLocale, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { formatRankPosition } from "@asobeast/shared";
@@ -16,10 +17,12 @@ import { versusOf, type Versus } from "@/lib/table/facets";
 import { nullsLast } from "@/lib/table/sorting";
 import { cn } from "@/lib/utils";
 import type { DataTableFeatures } from "@/components/data-table/table-features";
-import { isChecked } from "./comparison-checks";
+import { effectiveChecked, effectivePosition } from "./comparison-checks";
 import { headToHead, topTenCount, type HeadToHead } from "./comparison-totals";
 import {
   comparisonScore,
+  comparisonScoreFusion,
+  comparisonScoreValue,
   UNNAMED_COMPETITOR,
   type ComparisonScore,
 } from "./comparison-scores";
@@ -57,10 +60,13 @@ const columnHelper = createColumnHelper<
 export function bestPosition(
   row: KeywordComparisonRow,
   competitorIds: readonly string[],
+  appId?: string,
 ): number | null {
   const values = [
-    row.you,
-    ...competitorIds.map((cid) => row.positions[cid] ?? null),
+    appId ? effectivePosition(row, appId, row.you) : row.you,
+    ...competitorIds.map((cid) =>
+      effectivePosition(row, cid, row.positions[cid] ?? null),
+    ),
   ];
   const found = values.filter((value): value is number => value !== null);
   return found.length > 0 ? Math.min(...found) : null;
@@ -127,12 +133,15 @@ function ScoreCell({
 }) {
   const { label, grade: graded } = comparisonScore(row, score);
   return (
-    <GradedNumber
-      value={label}
-      grade={graded}
-      label={SCORE_LABEL[score]}
-      aligned
-    />
+    <div>
+      <GradedNumber
+        value={label}
+        grade={graded}
+        label={SCORE_LABEL[score]}
+        aligned
+      />
+      <SourceMarks value={comparisonScoreFusion(row, score)} />
+    </div>
   );
 }
 
@@ -296,7 +305,7 @@ export function comparisonColumns(
 ) {
   const competitorIds = competitors.map((competitor) => competitor.id);
   const isBest = (row: KeywordComparisonRow, value: number | null) =>
-    value !== null && value === bestPosition(row, competitorIds);
+    value !== null && value === bestPosition(row, competitorIds, scope.appId);
 
   return columnHelper.columns([
     columnHelper.accessor("country", {
@@ -337,48 +346,77 @@ export function comparisonColumns(
         />
       ),
     }),
-    columnHelper.accessor((row) => nullsLast(row.traffic), {
-      id: "traffic",
-      ...SCORE_SORT,
-      meta: { label: t("matrixPopularity"), numeric: true },
-      header: ({ column }) => (
-        <SortableHeader column={column} label={t("matrixPopularity")} />
-      ),
-      cell: ({ row }) => <ScoreCell row={row.original} score="traffic" />,
-    }),
-    columnHelper.accessor((row) => nullsLast(row.difficulty), {
-      id: "difficulty",
-      ...SCORE_SORT,
-      meta: { label: t("matrixDifficulty"), numeric: true },
-      header: ({ column }) => (
-        <SortableHeader column={column} label={t("matrixDifficulty")} />
-      ),
-      cell: ({ row }) => <ScoreCell row={row.original} score="difficulty" />,
-    }),
-    columnHelper.accessor((row) => nullsLast(row.you), {
-      id: "you",
-      ...POSITION_SORT,
-      enableHiding: false,
-      meta: { numeric: true },
-      header: ({ column }) => (
-        <SortableHeader column={column} label={t("matrixYou")} />
-      ),
-      footer: ({ table }) => (
-        <TopTenTotal
-          count={topTenCount(shownRows(table.getRowModel().rows), scope.appId)}
-        />
-      ),
-      cell: ({ row }) => (
-        <PositionCell
-          value={row.original.you}
-          best={isBest(row.original, row.original.you)}
-          checked={isChecked(row.original, scope.appId)}
-        />
-      ),
-    }),
+    columnHelper.accessor(
+      (row) => nullsLast(comparisonScoreValue(row, "traffic")),
+      {
+        id: "traffic",
+        ...SCORE_SORT,
+        meta: { label: t("matrixPopularity"), numeric: true },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("matrixPopularity")} />
+        ),
+        cell: ({ row }) => <ScoreCell row={row.original} score="traffic" />,
+      },
+    ),
+    columnHelper.accessor(
+      (row) => nullsLast(comparisonScoreValue(row, "difficulty")),
+      {
+        id: "difficulty",
+        ...SCORE_SORT,
+        meta: { label: t("matrixDifficulty"), numeric: true },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("matrixDifficulty")} />
+        ),
+        cell: ({ row }) => <ScoreCell row={row.original} score="difficulty" />,
+      },
+    ),
+    columnHelper.accessor(
+      (row) => nullsLast(effectivePosition(row, scope.appId, row.you)),
+      {
+        id: "you",
+        ...POSITION_SORT,
+        enableHiding: false,
+        meta: { numeric: true },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("matrixYou")} />
+        ),
+        footer: ({ table }) => (
+          <TopTenTotal
+            count={topTenCount(
+              shownRows(table.getRowModel().rows),
+              scope.appId,
+            )}
+          />
+        ),
+        cell: ({ row }) => {
+          const external = row.original.appTweak?.ranks[scope.appId];
+          const value = effectivePosition(
+            row.original,
+            scope.appId,
+            row.original.you,
+          );
+          return external?.appTweakSnapshotId || external?.nativeMissing ? (
+            <FusedValue value={external} />
+          ) : (
+            <PositionCell
+              value={value}
+              best={isBest(row.original, value)}
+              checked={effectiveChecked(row.original, scope.appId)}
+            />
+          );
+        },
+      },
+    ),
     ...competitors.map((competitor) =>
       columnHelper.accessor(
-        (row) => nullsLast(row.positions[competitor.id] ?? null),
+        (row) =>
+          nullsLast(
+            effectivePosition(
+              row,
+              competitor.id,
+              row.positions[competitor.id] ?? null,
+            ),
+          ),
         {
           id: `c:${competitor.id}`,
           ...POSITION_SORT,
@@ -406,12 +444,19 @@ export function comparisonColumns(
             />
           ),
           cell: ({ row }) => {
-            const value = row.original.positions[competitor.id] ?? null;
+            const external = row.original.appTweak?.ranks[competitor.id];
+            if (external?.appTweakSnapshotId || external?.nativeMissing)
+              return <FusedValue value={external} />;
+            const value = effectivePosition(
+              row.original,
+              competitor.id,
+              row.original.positions[competitor.id] ?? null,
+            );
             return (
               <PositionCell
                 value={value}
                 best={isBest(row.original, value)}
-                checked={isChecked(row.original, competitor.id)}
+                checked={effectiveChecked(row.original, competitor.id)}
               />
             );
           },
@@ -421,8 +466,10 @@ export function comparisonColumns(
     columnHelper.accessor(
       (row) =>
         versusOf(
-          row.you,
-          competitorIds.map((cid) => row.positions[cid] ?? null),
+          effectivePosition(row, scope.appId, row.you),
+          competitorIds.map((cid) =>
+            effectivePosition(row, cid, row.positions[cid] ?? null),
+          ),
         ) ?? undefined,
       {
         id: "versus",

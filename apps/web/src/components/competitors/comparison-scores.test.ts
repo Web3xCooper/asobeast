@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { KeywordComparisonRow } from "@asobeast/shared";
-import { comparisonScore } from "./comparison-scores";
+import type {
+  AppTweakFusedValue,
+  KeywordComparisonRow,
+} from "@asobeast/shared";
+import {
+  comparisonScore,
+  nativeComparisonScoreValue,
+} from "./comparison-scores";
 
 function row(
   traffic: number | null,
@@ -59,4 +65,32 @@ describe("comparisonScore", () => {
       grade: null,
     });
   });
+});
+
+it("uses the effective score at display scale without changing the native export", () => {
+  const native = row(4.1, 6.2);
+  const volume: AppTweakFusedValue<number> = {
+    value: 72,
+    nativeValue: 41,
+    appTweakValue: 72,
+    source: "apptweak_override",
+    nativeMissing: false,
+    dataDate: null,
+    stale: false,
+    nativeDataDate: null,
+    appTweakDataDate: null,
+    appTweakStale: false,
+    appTweakSnapshotId: "snapshot",
+    override: null,
+  };
+  const fused: KeywordComparisonRow = {
+    ...native,
+    appTweak: {
+      metrics: { volume, difficulty: { ...volume, value: null } },
+      ranks: {},
+    },
+  };
+  expect(comparisonScore(fused, "traffic").label).toBe("72");
+  expect(comparisonScore(fused, "difficulty").label).toBe("—");
+  expect(nativeComparisonScoreValue(fused, "traffic")).toBe(41);
 });

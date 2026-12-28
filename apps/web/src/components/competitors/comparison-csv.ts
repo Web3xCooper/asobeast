@@ -6,7 +6,10 @@ import type {
 import { csvFilename, downloadCsv, toCsv } from "@/lib/csv";
 import { versusOf } from "@/lib/table/facets";
 import { isChecked } from "./comparison-checks";
-import { comparisonScoreValue, UNNAMED_COMPETITOR } from "./comparison-scores";
+import {
+  nativeComparisonScoreValue,
+  UNNAMED_COMPETITOR,
+} from "./comparison-scores";
 
 const LEADING_HEADERS = ["keyword", "popularity", "difficulty", "you"];
 const TRAILING_HEADERS = ["result", "gap", "country"];
@@ -49,8 +52,8 @@ export function comparisonCsv(
       const positions = competitors.map(({ id }) => row.positions[id] ?? null);
       return [
         row.text,
-        comparisonScoreValue(row, "traffic"),
-        comparisonScoreValue(row, "difficulty"),
+        nativeComparisonScoreValue(row, "traffic"),
+        nativeComparisonScoreValue(row, "difficulty"),
         positionCell(row, appId, row.you),
         ...competitors.map(({ id }, index) =>
           positionCell(row, id, positions[index]),

@@ -1,3 +1,4 @@
+import { BusinessRefresh } from "@/components/apptweak/BusinessRefresh";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import type { AppDetail } from "@asobeast/shared";
@@ -47,6 +48,8 @@ export function OverviewPage({
       <OverviewSection skeleton={null}>
         <OverviewReportHeader id={id} />
       </OverviewSection>
+
+      <BusinessRefresh id={id} surface="overview" />
 
       <FirstRunTimeline id={id} />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { KeywordRefresh } from "@/components/apptweak/BusinessRefresh";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -203,9 +204,26 @@ export function KeywordsTable({
   const mapKeywords = useKeywordsAcrossZones(table, view === "map");
   const isEmpty = keywords.length === 0;
 
+  const filtered = table.getFilteredRowModel().rows.map((row) => row.original);
+  const refresh = (
+    <KeywordRefresh
+      appId={id}
+      store={store}
+      country={country}
+      keywords={filtered}
+      narrowed={filtered.length !== keywords.length}
+    />
+  );
   if (isEmpty) {
     return (
-      <KeywordsEmptyState country={country} onFindKeywords={onFindKeywords} />
+      <div className="flex flex-col gap-3">
+        <div className="self-end">{refresh}</div>
+        <KeywordsEmptyState
+          country={country}
+          onFindKeywords={onFindKeywords}
+          extraAction={refresh}
+        />
+      </div>
     );
   }
 
@@ -233,6 +251,7 @@ export function KeywordsTable({
             },
           ]}
         />
+        <div className="self-end">{refresh}</div>
         {state === "failed" ? (
           <InlineQueryError
             message={translateKeywords("couldNotLoadThe30Day")}

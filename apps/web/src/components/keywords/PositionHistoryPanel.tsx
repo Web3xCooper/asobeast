@@ -4,7 +4,12 @@ import { useTranslations } from "next-intl";
 import { useRef, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { ChangeField, Store, TrackedKeywordItem } from "@asobeast/shared";
+import type {
+  AppTweakRankPoint,
+  ChangeField,
+  Store,
+  TrackedKeywordItem,
+} from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import { ChartNotice, ChartSkeleton } from "@/components/charts/ChartStates";
 import { CHART_HEIGHT } from "@/components/charts/theme";
@@ -133,6 +138,7 @@ function useChangesRead(
 }
 
 function PositionHistoryBody({
+  external,
   keyword,
   homeCountry,
   range,
@@ -150,6 +156,7 @@ function PositionHistoryBody({
   range: RangePreset;
   onRange: (next: RangePreset) => void;
   read: RankingsRead;
+  external: readonly AppTweakRankPoint[];
   changesRead: ChangesRead;
   chart: RankingChartData | null;
   view: HistoryView | null;
@@ -159,7 +166,10 @@ function PositionHistoryBody({
 }) {
   const translateKeywords = useTranslations("keywords");
   if (chart && view) {
-    if (view.kind === "empty") {
+    if (
+      view.kind === "empty" &&
+      !external.some((point) => point.appTweakValue?.state === "ranked")
+    ) {
       return (
         <ChartNotice
           height={CHART_HEIGHT.compact}
@@ -193,7 +203,8 @@ function PositionHistoryBody({
       <div className="flex flex-col gap-2">
         <PositionHistoryChart
           data={chart}
-          line={view.line}
+          line={view.kind === "chart" && view.line}
+          external={external}
           best={keyword.bestPosition ?? null}
           changes={changes}
           missedDays={missedDays}
@@ -204,11 +215,13 @@ function PositionHistoryBody({
           busy={read.isPlaceholderData}
           chartRef={chartRef}
         />
-        {view.notes.map((note) => (
-          <p key={note} className="text-caption text-muted-foreground">
-            {note}
-          </p>
-        ))}
+        {view.kind === "chart"
+          ? view.notes.map((note) => (
+              <p key={note} className="text-caption text-muted-foreground">
+                {note}
+              </p>
+            ))
+          : null}
         <ChangesLine changes={changes} />
         {failedRead(changesRead) ? (
           <InlineQueryError
@@ -258,14 +271,19 @@ export function PositionHistoryPanel({
   const missedDays = useMissedDays(bounds);
   const partialDays = usePartialDays(bounds);
   const changesRead = useChangesRead(appId, keyword, homeCountry, range);
+  const series = read.data?.series.find(
+    (item) => item.keywordId === keyword.keywordId,
+  );
   const chart = read.data
-    ? buildRankingChart(
-        read.data.series.filter((item) => item.keywordId === keyword.keywordId),
-        bounds.to,
-      )
+    ? buildRankingChart(series ? [series] : [], bounds.to)
     : null;
   const view = chart ? historyView(chart, keyword) : null;
-  const copyable = chart !== null && view?.kind === "chart" && view.line;
+  const external =
+    series?.appTweakPoints?.filter(
+      (point) => point.date >= bounds.from && point.date <= bounds.to,
+    ) ?? [];
+  const copyable =
+    !external.length && chart !== null && view?.kind === "chart" && view.line;
 
   return (
     <>
@@ -298,6 +316,7 @@ export function PositionHistoryPanel({
         }
       />
       <PositionHistoryBody
+        external={external}
         keyword={keyword}
         homeCountry={homeCountry}
         range={range}

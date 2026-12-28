@@ -1,5 +1,7 @@
 "use client";
 
+import { BusinessRefresh } from "@/components/apptweak/BusinessRefresh";
+
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -71,6 +73,8 @@ export function CompetitorsView({
           <Suspense fallback={<LedeSkeleton />}>
             <CompetitorLede id={id} />
           </Suspense>
+
+          <BusinessRefresh id={id} surface="competitors" />
 
           <div className="grid items-start gap-6 @5xl/competitors:grid-cols-12">
             <div className="min-w-0 @5xl/competitors:col-span-7">

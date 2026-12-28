@@ -1,5 +1,7 @@
 "use client";
 
+import { SourceMarks } from "@/components/apptweak/FusedValue";
+
 import type { useTranslations } from "next-intl";
 import type { FilterFn } from "@tanstack/react-table";
 import { isSpiderTerm } from "@asobeast/shared";
@@ -355,7 +357,12 @@ function scoreColumns(translateKeywords: KeywordTranslations) {
         </span>
       ),
       footer: (context) => popularityFooter(context, translateKeywords),
-      cell: ({ row }) => <ScoreCell {...popularityEvidence(row.original)} />,
+      cell: ({ row }) => (
+        <div className="space-y-1">
+          <ScoreCell {...popularityEvidence(row.original)} />
+          <SourceMarks value={row.original.appTweak?.volume} />
+        </div>
+      ),
     }),
     columnHelper.accessor((row) => nullsLast(scoreValue(row, "difficulty")), {
       id: "difficulty",
@@ -370,7 +377,12 @@ function scoreColumns(translateKeywords: KeywordTranslations) {
         />
       ),
       footer: (context) => difficultyFooter(context, translateKeywords),
-      cell: ({ row }) => <ScoreCell {...difficultyEvidence(row.original)} />,
+      cell: ({ row }) => (
+        <div className="space-y-1">
+          <ScoreCell {...difficultyEvidence(row.original)} />
+          <SourceMarks value={row.original.appTweak?.difficulty} />
+        </div>
+      ),
     }),
   ];
 }

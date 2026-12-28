@@ -2,7 +2,7 @@ import { formatCheckedPosition, utcDayOf } from "@asobeast/shared";
 import type { ScoreSignals, TrackedKeywordItem } from "@asobeast/shared";
 import { csvFilename, downloadCsv, toCsv } from "@/lib/csv";
 import { insightsCsv } from "@/lib/keyword-insights";
-import { scoreValue } from "@/lib/keyword-scores";
+import { nativeScoreValue } from "@/lib/keyword-scores";
 
 export const SCORE_COMPARABILITY =
   "Apple App Store and Google Play popularity and volume scores use different public signals and are not directly comparable";
@@ -87,8 +87,8 @@ export function keywordCsv(rows: TrackedKeywordItem[], today: string): string {
     keyword.positionDelta1d,
     keyword.positionDelta7d,
     keyword.serpVolatility7d,
-    roundOrNull(scoreValue(keyword, "traffic")),
-    roundOrNull(scoreValue(keyword, "difficulty")),
+    roundOrNull(nativeScoreValue(keyword, "traffic")),
+    roundOrNull(nativeScoreValue(keyword, "difficulty")),
     roundOrNull(keyword.opportunity),
     insightsCsv(keyword, today),
     keyword.bucket,

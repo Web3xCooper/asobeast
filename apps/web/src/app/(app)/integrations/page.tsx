@@ -1,3 +1,4 @@
+import { AppTweakSettingsCard } from "@/components/apptweak/SettingsCard";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ import {
 
 export default async function IntegrationsPage() {
   const t = await getTranslations("navigation");
+  const appTweak = await getTranslations("apptweak");
   const translate = await getTranslations("workspace.integrations");
   const queryClient = getQueryClient();
   await queryClient.prefetchQuery(storeConnectionsOptions);
@@ -54,6 +56,10 @@ export default async function IntegrationsPage() {
           <Suspense fallback={<StoreConnectionsSkeleton />}>
             <StoreConnectionsCard />
           </Suspense>
+        </SettingsSection>
+
+        <SettingsSection id="apptweak" title={appTweak("section")}>
+          <AppTweakSettingsCard />
         </SettingsSection>
 
         <SettingsSection id="api-and-mcp" title={t("apiAndMcp")}>
