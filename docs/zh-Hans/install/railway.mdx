@@ -1,84 +1,84 @@
 ---
-title: Deploy on Railway
-description: "Deploy AsoBeast on Railway in one click. The template runs the published images with PostgreSQL and Redis and generates every secret for you."
+title: 部署到 Railway
+description: "一键将 AsoBeast 部署到 Railway。模板使用 PostgreSQL 和 Redis 运行已发布镜像，并为你生成所有密钥。"
 icon: train-front
 keywords: ["railway","one click deploy","template","hosting","self-host","published images"]
 ---
 
-The Railway template is the fastest way to a hosted instance. It runs the same published images as [Run a published release](/zh-Hans/install/published-images) and generates every secret at deploy time, so there is nothing to clone, build or configure before the first sign in.
+Railway 模板是获得托管实例的最快方式。它运行与[运行已发布版本](/zh-Hans/install/published-images)相同的已发布镜像，并在部署时生成所有密钥，因此首次登录前无需克隆、构建或配置任何内容。
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/asobeast?referralCode=GAJ6fQ&utm_medium=integration&utm_source=template&utm_campaign=asobeast-docs)
 
-## What does the template create?
+## 模板会创建什么？
 
-One Railway project with four services on its private network.
+一个 Railway 项目，其私有网络中有四个服务。
 
-| Service | Image | Public domain |
+| 服务 | 镜像 | 公共域名 |
 | --- | --- | --- |
-| `web` | `ghcr.io/asobeast/asobeast-web:2` | Yes, the only entry point |
-| `api` | `ghcr.io/asobeast/asobeast-api:2` | No |
-| `Postgres` | `postgres:18-alpine` | No |
-| `Redis` | `redis:8-alpine` | No |
+| `web` | `ghcr.io/asobeast/asobeast-web:2` | 是，唯一入口 |
+| `api` | `ghcr.io/asobeast/asobeast-api:2` | 否 |
+| `Postgres` | `postgres:18-alpine` | 否 |
+| `Redis` | `redis:8-alpine` | 否 |
 
-The `web` service is health checked on `/api/health` and the `api` service on `/health`. `Postgres` keeps its data on a volume mounted at `/var/lib/postgresql`, and `Redis` keeps its queue state on one mounted at `/data` and starts with the same memory ceiling, eviction policy and append only file as the Compose stack.
+`web` 服务在 `/api/health` 上进行健康检查，`api` 服务在 `/health` 上检查。`Postgres` 将数据保存在挂载于 `/var/lib/postgresql` 的卷中，`Redis` 将队列状态保存在挂载于 `/data` 的卷中，并以与 Compose 栈相同的内存上限、淘汰策略和仅追加文件启动。
 
-The template also sets what depends on Railway's edge proxy. `TRUST_PROXY` is `1` on `web`, for the edge, and `1` on `api`, for the web hop. `AUTH_COOKIE_SECURE` is `true`, and `WEB_PUBLIC_URL` is `https://${{web.RAILWAY_PUBLIC_DOMAIN}}`. See [Verify the hop count](/zh-Hans/security/hosting#verify-the-hop-count) for why the hop count matters.
+模板还会设置依赖 Railway 边缘代理的配置。`web` 上的 `TRUST_PROXY` 为 `1`，用于边缘代理；`api` 上也为 `1`，用于 Web 这一跳。`AUTH_COOKIE_SECURE` 为 `true`，`WEB_PUBLIC_URL` 为 `https://${{web.RAILWAY_PUBLIC_DOMAIN}}`。跳数为何重要，请参阅[验证跳数](/zh-Hans/security/hosting#verify-the-hop-count)。
 
-Redis has no password and relies on the private network. Keep public networking off for `api`, `Postgres` and `Redis`, so `web` stays the only service reachable from the internet, exactly as the Compose stack publishes only the web container. See [Which ports does AsoBeast publish?](/zh-Hans/install/requirements#which-ports-does-asobeast-publish)
+Redis 没有密码，依赖私有网络。请关闭 `api`、`Postgres` 和 `Redis` 的公共网络，使 `web` 保持唯一可从互联网访问的服务，就像 Compose 栈只发布 Web 容器一样。请参阅[AsoBeast 发布哪些端口？](/zh-Hans/install/requirements#which-ports-does-asobeast-publish)
 
-## Deploy AsoBeast
+## 部署 AsoBeast
 
 <Steps>
-  <Step title="Start the deploy">
-    Click **Deploy on Railway** above and sign in to Railway. The template fills in every required variable, including the database password and `AUTH_SECRET`, so you can deploy without editing anything.
+  <Step title="开始部署">
+    点击上方的 **Deploy on Railway** 并登录 Railway。模板会填写所有必需变量，包括数据库密码和 `AUTH_SECRET`，因此无需编辑任何内容即可部署。
   </Step>
-  <Step title="Wait for the health checks">
-    The API applies every database migration and seeds the default workspace when it boots. The instance is serving once all four services show as active.
+  <Step title="等待健康检查">
+    API 启动时会应用每项数据库迁移并初始化默认工作区。四个服务都显示为活跃后，实例即开始提供服务。
   </Step>
-  <Step title="Create the owner account">
-    Open the public domain of the `web` service as soon as the deploy finishes. The domain is public from the first minute, and the first account to register becomes the owner, after which registration closes. See [Authentication and accounts](/zh-Hans/security/authentication).
+  <Step title="创建所有者账号">
+    部署完成后立即打开 `web` 服务的公共域名。该域名从第一分钟起公开，第一个注册的账号成为所有者，之后注册关闭。请参阅[身份验证和账号](/zh-Hans/security/authentication)。
   </Step>
 </Steps>
 
-Railway serves the domain over HTTPS, so the secure session cookie works in every browser, Safari included.
+Railway 通过 HTTPS 提供域名，因此安全会话 Cookie 可在包括 Safari 在内的所有浏览器中工作。
 
-## Optional variables
+## 可选变量
 
-Set optional variables on the `api` service, under its **Variables** tab. Railway stages a variable change and applies it when you deploy the staged changes. Without these the instance runs fully, with email alerts and AI assistance switched off.
+在 `api` 服务的 **Variables** 标签页下设置可选变量。Railway 会暂存变量更改，并在你部署这些暂存更改时应用。没有这些变量，实例仍可完整运行，只是邮件提醒和 AI 辅助处于关闭状态。
 
-| Variable | Turns on |
+| 变量 | 开启功能 |
 | --- | --- |
-| `SMTP_HOST`, `SMTP_FROM` | Email alerts. Both are needed, plus `SMTP_USER` and `SMTP_PASSWORD` for an authenticated relay |
-| `OPENAI_API_KEY` | The AI assisted audit, metadata drafts and action explanations |
+| `SMTP_HOST`、`SMTP_FROM` | 邮件提醒。两者都必需；使用需要身份验证的中继时还需要 `SMTP_USER` 和 `SMTP_PASSWORD` |
+| `OPENAI_API_KEY` | AI 辅助诊断、元数据草稿和行动说明 |
 
-Every other variable, with its default, is in the [configuration reference](/zh-Hans/configuration/reference).
+其他每个变量及其默认值都在[配置参考](/zh-Hans/configuration/reference)中。
 
-## Use a custom domain
+## 使用自定义域名
 
-Open the `web` service, then **Settings**, then **Networking**, and add a custom domain. Railway shows the DNS record to create at your registrar and issues the certificate once the record resolves.
+打开 `web` 服务，然后依次进入 **Settings**、**Networking**，添加自定义域名。Railway 会显示需要在域名注册商处创建的 DNS 记录，并在记录解析后签发证书。
 
-Add the domain to `web` only. The API is reached through the web origin at `/api/backend/*`, so it never needs a domain of its own. Then set `WEB_PUBLIC_URL` on `api` to `https://` followed by the new name, because it still points at the Railway domain and builds the alert, confirmation and recovery links. See [Set WEB_PUBLIC_URL](/zh-Hans/security/hosting#set-web_public_url).
+只将域名添加到 `web`。API 通过 Web 源上的 `/api/backend/*` 访问，因此从不需要自己的域名。然后将 `api` 上的 `WEB_PUBLIC_URL` 设置为 `https://` 加新名称，因为它仍指向 Railway 域名并用于构建提醒、确认和恢复链接。请参阅[设置 WEB_PUBLIC_URL](/zh-Hans/security/hosting#set-web_public_url)。
 
-## Upgrade
+## 升级
 
-A major image tag such as `1` moves with every release in that major and never to the next one, so change the tag yourself to follow a new major. Railway shows an update button in a service's **Settings** when a newer image is published under its tag. Read the release notes and take a backup first, then update `api` and wait for it to become active before you update `web`. The API applies every pending migration on boot. Leave Railway's automatic image updates off, because they skip the backup and update the two services independently.
+类似 `1` 的主镜像标签会随该主版本中的每次发布移动，但绝不会移动到下一个主版本，因此要跟随新主版本，需自行更改标签。当服务设置中有其标签下发布的新镜像时，Railway 会显示更新按钮。请先阅读版本说明并备份，然后更新 `api`，等它变为活跃状态后再更新 `web`。API 会在启动时应用所有待执行迁移。请关闭 Railway 的自动镜像更新，因为它们会跳过备份并独立更新两个服务。
 
-To choose exactly which release runs, pin an exact version. Open each application service, then **Settings**, and change the source image to a version tag such as `ghcr.io/asobeast/asobeast-api:<version>`, using the same version for `api` and `web`. See [Run a published release](/zh-Hans/install/published-images) for the tag shapes, and [Upgrade and roll back](/zh-Hans/install/upgrade) for what the compatibility promise covers and what a rollback means once a migration has run.
+要精确选择运行的版本，请固定确切版本。打开每个应用服务，进入 **Settings**，将源镜像更改为版本标签，例如 `ghcr.io/asobeast/asobeast-api:<version>`，并让 `api` 和 `web` 使用相同版本。标签形式请参阅[运行已发布版本](/zh-Hans/install/published-images)；兼容性承诺覆盖什么，以及迁移运行后回滚意味着什么，请参阅[升级和回滚](/zh-Hans/install/upgrade)。
 
-## Back up PostgreSQL
+## 备份 PostgreSQL
 
-PostgreSQL is the only service that needs backing up, as on any other host. Open the `Postgres` service, then **Backups**, to take a backup by hand before an upgrade and to schedule daily, weekly or monthly volume backups.
+与任何其他主机一样，PostgreSQL 是唯一需要备份的服务。打开 `Postgres` 服务，然后进入 **Backups**，可在升级前手动备份，并安排每日、每周或每月卷备份。
 
-Volume backups stay inside Railway. For an archive you hold yourself, enable a TCP proxy on `Postgres` under **Settings**, then **Networking**, run `pg_dump` against the address it shows with a PostgreSQL 18 client, and remove the proxy afterwards so the database is private again. [Back up PostgreSQL](/zh-Hans/operations/backups) covers the archive format and how to verify that it restores before you rely on it.
+卷备份保留在 Railway 内。若要自行保存归档，请在 **Settings**、**Networking** 下为 `Postgres` 启用 TCP 代理，使用 PostgreSQL 18 客户端对其显示的地址运行 `pg_dump`，之后移除代理，使数据库重新私有化。[备份 PostgreSQL](/zh-Hans/operations/backups)介绍归档格式，以及在依赖备份前如何验证它可以恢复。
 
-## Next steps
+## 下一步
 
 <CardGroup cols={2}>
-  <Card title="Import an app" icon="download" href="/zh-Hans/guides/import-an-app">
-    Paste a store URL and start tracking.
+  <Card title="导入应用" icon="download" href="/zh-Hans/guides/import-an-app">
+    粘贴商店 URL 并开始跟踪。
   </Card>
 
-  <Card title="Capacity and limits" icon="gauge" href="/zh-Hans/operations/capacity">
-    How many keyword markets one instance carries before the store rate limits bind.
+  <Card title="容量和限制" icon="gauge" href="/zh-Hans/operations/capacity">
+    商店速率限制生效前，一个实例可承载多少关键词市场。
   </Card>
 </CardGroup>

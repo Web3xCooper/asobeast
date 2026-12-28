@@ -1,43 +1,43 @@
 ---
-title: Upgrade and roll back
-description: "Pull the new image tag, restart the stack and let the API apply forward migrations on boot. Roll back by restoring a database backup taken before the upgrade."
+title: 升级和回滚
+description: "拉取新镜像标签，重启栈，让 API 在启动时应用前向迁移。回滚需恢复升级前取得的数据库备份。"
 icon: circle-arrow-up
 keywords: ["upgrade","rollback","migrations","backup","version pin"]
 ---
 
-Every schema change ships as a forward Prisma migration. There are no down migrations, so a rollback means restoring a database archive taken before the upgrade, not reversing one.
+每次 schema 变更都作为前向 Prisma 迁移发布。没有向下迁移，因此回滚意味着恢复升级前取得的数据库归档，而不是反转某个迁移。
 
-That single rule shapes the whole page. Take the backup first, because after the migration runs it is the only way back.
+这一条规则决定了本页的全部内容。请先备份，因为迁移运行后，备份是唯一的退路。
 
-## Before you upgrade
+## 升级前
 
 <Steps>
-  <Step title="Record what you are on">
+  <Step title="记录当前版本">
     ```bash
     git rev-parse HEAD
     ```
 
-    Note the Compose project name as well. It defaults to the repository directory name, and volumes are prefixed with it, such as `production_pgdata`. Keep it stable across upgrades.
+    还要记录 Compose 项目名称。它默认为仓库目录名，卷会以其为前缀，例如 `production_pgdata`。升级过程中请保持稳定。
   </Step>
-  <Step title="Take a verified backup">
-    A backup is not proven until it restores. Create the archive and confirm PostgreSQL can read all of it before you continue. See [Back up PostgreSQL](/zh-Hans/operations/backups).
+  <Step title="取得经过验证的备份">
+    备份只有在能够恢复后才算得到验证。创建归档，并确认 PostgreSQL 能完整读取它，然后再继续。请参阅[备份 PostgreSQL](/zh-Hans/operations/backups)。
   </Step>
-  <Step title="Check your Node options">
-    If `apps/api/.env` sets `NODE_OPTIONS`, or you raised the API's memory limit, read [Move the API heap setting](/zh-Hans/operations/upgrades#move-the-api-heap-setting) first.
+  <Step title="检查 Node 选项">
+    如果 `apps/api/.env` 设置了 `NODE_OPTIONS`，或你提高了 API 内存限制，请先阅读[调整 API 堆设置](/zh-Hans/operations/upgrades#move-the-api-heap-setting)。
   </Step>
-  <Step title="Turn on the Redis append only file">
-    Releases before 2.2.0 start Redis without an append only file. On an upgrade from one of them, switch it on while Redis runs, so it keeps its queue when the new command starts it:
+  <Step title="开启 Redis 仅追加文件">
+    2.2.0 之前的版本启动 Redis 时不使用仅追加文件。从这些版本升级时，请在 Redis 运行期间开启它，以便新命令启动 Redis 时保留队列：
 
     ```bash
     docker compose exec redis redis-cli CONFIG SET appendonly yes
     docker compose exec redis redis-cli INFO persistence
     ```
 
-    Repeat the second command until it shows `aof_rewrite_in_progress:0` and `aof_last_bgrewrite_status:ok`. Without this step Redis starts empty after the upgrade. The schedules come back within minutes, and a day the earlier version already ran is not run again (see [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)). If that run was still working, the rest of the day's checks are not run. Upgrading outside the daily run window avoids that.
+    重复第二条命令，直到显示 `aof_rewrite_in_progress:0` 和 `aof_last_bgrewrite_status:ok`。没有这一步，升级后 Redis 会以空状态启动。计划会在几分钟内恢复，较早版本已经运行过的一天不会再次运行（请参阅[实例停机时会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)）。如果该次运行仍在进行，当天剩余检查不会运行。在每日运行窗口之外升级可避免这种情况。
   </Step>
 </Steps>
 
-## Upgrade
+## 升级
 
 ```bash
 git pull
@@ -48,63 +48,63 @@ docker compose ps
 docker compose logs --no-color --tail=200 api web
 ```
 
-The API applies every pending migration on boot, so `--wait` returning success means the schema is current and both services are healthy. When it fails instead, see [If a migration fails](/zh-Hans/operations/upgrades#if-a-migration-fails).
+API 会在启动时应用所有待执行迁移，因此 `--wait` 成功返回意味着 schema 已更新且两个服务健康。如果失败，请参阅[迁移失败时](/zh-Hans/operations/upgrades#if-a-migration-fails)。
 
-When you run pinned images instead of building from source, upgrade with `docker-compose.pull.yml`. Set the new tag from the [releases page](https://github.com/AsoBeast/asobeast/releases) and bring the stack up; the API applies every pending migration on boot exactly as it does from source.
+如果你运行固定镜像而不是从源码构建，请使用 `docker-compose.pull.yml` 升级。从[版本页面](https://github.com/AsoBeast/asobeast/releases)设置新标签并启动栈；API 会像从源码运行时一样在启动时应用所有待执行迁移。
 
 ```bash
 ASOBEAST_IMAGE_TAG=<version> docker compose -f docker-compose.pull.yml up -d --wait
 ```
 
-Put the tag in the root `.env` instead of the command line when you want it to persist across restarts. The checked in `docker-compose.yml` builds both applications from source and declares no `image`, so `docker compose pull` cannot move that file onto a published tag. See [Run a published release](/zh-Hans/install/published-images) for the tag shapes and for the `docker run` sequence when you want no Compose file at all.
+如果希望标签在重启后仍然有效，请将其放入根目录 `.env`，而不是写在命令行。签入的 `docker-compose.yml` 从源码构建两个应用且不声明 `image`，因此 `docker compose pull` 无法将该文件移动到已发布标签。标签形式，以及完全不使用 Compose 文件时的 `docker run` 序列，请参阅[运行已发布版本](/zh-Hans/install/published-images)。
 
-## Verify the upgrade
+## 验证升级
 
 ```bash
 curl --fail --silent --show-error http://127.0.0.1:3001/api/health
 curl --fail --silent --show-error http://127.0.0.1:3001/api/backend/health
 ```
 
-Then check representative row counts against what you expect.
+然后根据预期检查代表性行数。
 
 ```bash
 docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "App";'
 docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "Keyword";'
 ```
 
-## Roll back {#roll-back}
+## 回滚 {#roll-back}
 
-A migration can make older application code incompatible with the migrated schema. Restoring only the previous image is therefore not a rollback. Restore both.
+迁移可能使较旧应用代码与迁移后的 schema 不兼容。因此，仅恢复之前的镜像不算回滚。两者都要恢复。
 
-On published images, run every Compose command below and in the restore block with `-f docker-compose.pull.yml`. Plain `docker compose` in a clone reads `docker-compose.yml` instead and starts the checked out source rather than the tag you set.
+使用已发布镜像时，下面以及恢复块中的每条 Compose 命令都要加上 `-f docker-compose.pull.yml`。克隆中直接使用 `docker compose` 会读取 `docker-compose.yml`，启动签出的源码，而不是你设置的标签。
 
 <Steps>
-  <Step title="Stop the applications">
+  <Step title="停止应用">
     ```bash
     docker compose stop web api
     ```
   </Step>
-  <Step title="Switch to the previous version">
-    Check out the previous code revision and run `docker compose build`, or set the previous `ASOBEAST_IMAGE_TAG` in the root `.env`. Do this before the restore, because the restore starts the stack with whatever image is current, and the newer one would apply its migrations to the restored data again.
+  <Step title="切换到先前版本">
+    签出先前代码版本并运行 `docker compose build`，或在根目录 `.env` 中设置先前的 `ASOBEAST_IMAGE_TAG`。请在恢复前完成，因为恢复会使用当前任何镜像启动栈，较新镜像会再次对恢复的数据应用迁移。
   </Step>
-  <Step title="Restore the pre upgrade archive">
-    Drop and recreate the database, restore the archive you took before the upgrade and verify both health URLs. See [Restore PostgreSQL](/zh-Hans/operations/restore).
+  <Step title="恢复升级前归档">
+    删除并重新创建数据库，恢复升级前取得的归档，并验证两个健康检查 URL。请参阅[恢复 PostgreSQL](/zh-Hans/operations/restore)。
   </Step>
 </Steps>
 
-## What does a release line promise?
+## 发布线承诺什么？
 
-Every major version promises compatibility for three surfaces throughout its line. Breaking any of them requires the next major version.
+每个主版本在其整个发布线内承诺三个接口的兼容性。破坏其中任何一个都需要下一个主版本。
 
-| Surface | Covered by the promise |
+| 接口 | 是否受承诺覆盖 |
 | --- | --- |
-| The HTTP contract | Yes |
-| `@asobeast/shared` contract types | Yes |
-| The MCP tool surface | Yes |
-| Environment variables | No |
-| The database schema | No, changes ship as forward migrations |
-| Internal modules | No |
+| HTTP 契约 | 是 |
+| `@asobeast/shared` 契约类型 | 是 |
+| MCP 工具表面 | 是 |
+| 环境变量 | 否 |
+| 数据库 schema | 否，变更以前向迁移发布 |
+| 内部模块 | 否 |
 
-The promise started at `1.0.0`. Additive change is allowed inside a line, so a new endpoint, a new optional response field or a new MCP tool can arrive in a minor release. A response field that holds one of a fixed set of values, such as an event, a kind or a status, can gain a value the same way, so a client skips a value it does not know. Removal, renaming and narrowing cannot.
+该承诺从 `1.0.0` 开始。发布线内允许新增，因此新端点、新可选响应字段或新 MCP 工具可以随次版本发布。由固定值集合组成的响应字段，例如事件、种类或状态，也可以同样获得新值，客户端会跳过不认识的值。移除、重命名和收窄则不允许。
 
-Release Please owns tags, versions and `CHANGELOG.md`. Read the [release notes](https://github.com/AsoBeast/asobeast/releases) before every upgrade, because an operator facing change appears in a commit subject or a breaking change footer.
+Release Please 负责标签、版本和 `CHANGELOG.md`。每次升级前请阅读[版本说明](https://github.com/AsoBeast/asobeast/releases)，因为面向操作者的变更会出现在提交主题或破坏性变更页脚中。

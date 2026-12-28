@@ -1,14 +1,14 @@
 ---
-title: MCP recipes
-sidebarTitle: Recipes
-description: "Prompts that work well against the AsoBeast MCP server, each with the tools it exercises, from a weekly review to tracking keywords and closing actions."
+title: MCP 使用示例
+sidebarTitle: 使用示例
+description: "适用于 AsoBeast MCP 服务器的高效提示词，每个示例都注明会使用的工具，涵盖每周回顾、跟踪关键词和关闭行动。"
 icon: sparkles
 keywords: ["MCP prompts","examples","agent","weekly review","keyword triage"]
 ---
 
-Prompts that produce useful answers, each with the tools it exercises. Naming the app, the market and the window is what separates a good answer from a vague one. A recipe that names a write token changes something once you approve it, so it needs a token with the write scope.
+以下提示词能产生有用回答，并注明每个示例会使用的工具。点名应用、市场和时间范围，是好回答与模糊回答的区别。指定写入令牌的示例会在你批准后更改内容，因此需要具有写入权限范围的令牌。
 
-## Run a weekly ASO review
+## 运行每周 ASO 回顾
 
 ```text
 Give me a weekly ASO review. Start with the portfolio roll-up, then the action summary,
@@ -16,9 +16,9 @@ then visibility over the last 14 days for any app that lost ground. Tell me the 
 thing to do first and why.
 ```
 
-Exercises `portfolio`, `actions_summary` and `visibility_history`.
+使用 `portfolio`、`actions_summary` 和 `visibility_history`。
 
-## Review last month's Action Center work
+## 回顾过去 30 天的行动中心工作
 
 ```text
 Summarize my Action Center work over the last 30 days: how many actions opened, how many
@@ -27,11 +27,11 @@ the actions that are done, open each one and tell me which outcomes improved, wh
 worsened and which are still being measured, with the before and after values.
 ```
 
-Exercises `actions_activity`, `list_actions` and `get_action`.
+使用 `actions_activity`、`list_actions` 和 `get_action`。
 
-An outcome is a measured change in the rule's metric between the day you closed the action and the latest check, not proof that your change caused it. See [Work the Action Center](/zh-Hans/guides/action-center#outcomes).
+结果是从你关闭行动当天到最新检查之间规则指标的测得变化，并不能证明变化由你的修正导致。请参阅[使用行动中心](/zh-Hans/guides/action-center#outcomes)。
 
-## Find the reviews that need a reply today
+## 找出今天需要回复的评价
 
 ```text
 List the reviews of all my apps from the last 7 days that still need a reply, lowest
@@ -39,20 +39,20 @@ stars first. Group them by app, tell me which three to answer first and why, and
 an answer for each.
 ```
 
-Exercises `workspace_reviews`.
+使用 `workspace_reviews`。
 
-The list holds the reviews without a reply and the ones edited after your reply. No tool saves or posts a reply, so copy the drafts you like into the **Reviews** page. See [Answer the reviews of every app](/zh-Hans/guides/reviews#answer-the-reviews-of-every-app).
+列表包含没有回复的评价，以及回复后又被编辑的评价。没有工具会保存或发布回复，因此请将喜欢的草稿复制到**评论**页面。请参阅[回复所有应用的评价](/zh-Hans/guides/reviews#answer-the-reviews-of-every-app)。
 
-## Triage this week's keyword losses
+## 分类处理本周关键词下降
 
 ```text
 For app <id>, list the tracked keywords in the us storefront whose position fell over the
 last 7 days. For each, say whether the SERP itself shifted or only my position did.
 ```
 
-Exercises `list_keywords`, `ranking_history` and `serp_movers`.
+使用 `list_keywords`、`ranking_history` 和 `serp_movers`。
 
-## Explain why a keyword moved
+## 解释关键词排名为何变化
 
 ```text
 Keyword <id> dropped this week. Show its position history for the last 30 days, the most
@@ -60,40 +60,40 @@ recent SERP snapshot, and any change events on the app in that window. Then give
 two most likely explanations.
 ```
 
-Exercises `ranking_history`, `serp_snapshot` and `changes_timeline`.
+使用 `ranking_history`、`serp_snapshot` 和 `changes_timeline`。
 
-## Compare against a competitor in one market
+## 在一个市场中与竞品比较
 
 ```text
 Compare app <id> with the top ranked competitor on keyword <id> in Germany. Use the SERP
 snapshot for who is ahead, and visibility history for the trend over 30 days.
 ```
 
-Exercises `app_summary`, `serp_snapshot` and `visibility_history`.
+使用 `app_summary`、`serp_snapshot` 和 `visibility_history`。
 
-## Ask why a competitor outranks you
+## 询问竞品为何排名高于你
 
 ```text
 For app <id>, find the keyword gaps in the comparison, then explain for the top one
 why the competitor ranks above me and which of my listings could hold the keyword.
 ```
 
-Exercises `keyword_comparison` and `keyword_breakdown`.
+使用 `keyword_comparison` 和 `keyword_breakdown`。
 
-Pass the `keywordId` of a gap row to `keyword_breakdown` and read `standing` for your app and `insight` for each competitor above you. The breakdown reads stored data only. See [Why does a competitor rank above you?](/zh-Hans/guides/competitors#why-does-a-competitor-rank-above-you).
+将差距行的 `keywordId` 传给 `keyword_breakdown`，读取你应用的 `standing` 以及每个领先竞品的 `insight`。细分只读取存储数据。请参阅[竞品为何排名高于你？](/zh-Hans/guides/competitors#why-does-a-competitor-rank-above-you)。
 
-## Choose which competitors to track
+## 选择要跟踪的竞品
 
 ```text
 For app <id>, list the suggested competitors and explain in one line why each one is
 worth watching. Recommend three and wait for my approval, then add them.
 ```
 
-Exercises `competitor_suggestions` and, with a write token, `add_competitor`.
+使用 `competitor_suggestions`，使用写入令牌时还会使用 `add_competitor`。
 
-Listing the suggestions spends one store lookup for the similar apps, and each add spends one competitor add. See [Suggested competitors](/zh-Hans/guides/competitors#suggested-competitors).
+列出建议会为相似应用消耗一次商店查询，每次添加会消耗一次竞品添加。请参阅[建议竞品](/zh-Hans/guides/competitors#suggested-competitors)。
 
-## Draft the next metadata iteration
+## 起草下一轮元数据迭代
 
 ```text
 For app <id>, show the metadata audit and the latest ASO audit, then pull keyword
@@ -101,11 +101,11 @@ suggestions from the competitors strategy. Propose a title and subtitle that sta
 the character limits and cover the highest opportunity uncovered keywords.
 ```
 
-Exercises `metadata_audit`, `app_audit` and `keyword_suggestions`.
+使用 `metadata_audit`、`app_audit` 和 `keyword_suggestions`。
 
-The server cannot apply a draft, and neither can AsoBeast. Every metadata change is published by you in App Store Connect or Google Play Console. See [Optimize listing metadata](/zh-Hans/guides/metadata-workbench).
+服务器无法应用草稿，AsoBeast 也无法做到。每项元数据更改都由你在 App Store Connect 或 Google Play Console 中发布。请参阅[优化商店页面元数据](/zh-Hans/guides/metadata-workbench)。
 
-## Track the best suggestions in one market
+## 在一个市场中跟踪最佳建议
 
 ```text
 For app <id>, pull keyword suggestions from the competitors strategy, drop the ones I
@@ -113,11 +113,11 @@ already track in the de storefront, and show me the five with the best opportuni
 for my approval, then track them in de.
 ```
 
-Exercises `keyword_suggestions`, `list_keywords` and, with a write token, `track_keywords`.
+使用 `keyword_suggestions`、`list_keywords`，使用写入令牌时还会使用 `track_keywords`。
 
-Each phrase you start tracking queues a first position check ahead of its store scoring job and joins the daily ranking run, so add the few that matter. Read `app_run_status` until its `state` is `complete` before you read the new positions. Tracking counts against your plan's keyword market limit. See [Countries and markets](/zh-Hans/concepts/countries).
+你开始跟踪的每个词组都会先排队进行首次位置检查，再执行其商店评分任务，并加入每日排名运行，因此只添加重要的少数词。读取新位置前，请持续读取 `app_run_status`，直到其 `state` 为 `complete`。跟踪会计入套餐的关键词市场上限。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
 
-## Decide where to track next
+## 决定下一步跟踪哪个市场
 
 ```text
 For app <id>, list the markets its listing languages suggest that I do not track yet,
@@ -125,37 +125,37 @@ with what each would cost a day. Recommend two and wait for my approval, then tr
 the five phrases of my title that fit best in each.
 ```
 
-Exercises `market_suggestions`, `get_app` and, with a write token, `track_keywords`.
+使用 `market_suggestions`、`get_app`，使用写入令牌时还会使用 `track_keywords`。
 
-A suggestion says which storefronts read a language your listing ships, not whether the app is published there. To seed a market from its own listing, use the countries step of the guided setup instead. See [How do you add a market?](/zh-Hans/concepts/countries#how-do-you-add-a-market)
+建议会指出哪些商店地区读取你的商店页面所发布语言，并不表示应用已在那里发布。若要根据市场自身商店页面初始化该市场，请改用引导设置的国家或地区步骤。请参阅[如何添加市场？](/zh-Hans/concepts/countries#how-do-you-add-a-market)
 
-## Close the actions you have already handled
+## 关闭你已经处理的行动
 
 ```text
 List the open actions for app <id>. For each one that my last release already covers, say
 why and wait for my yes. Then mark those done with a note naming the release.
 ```
 
-Exercises `app_actions`, `get_action` and, with a write token, `set_action_status`.
+使用 `app_actions`、`get_action`，使用写入令牌时还会使用 `set_action_status`。
 
-Marking an action done starts the measurement of its outcome, and the change appears in the history under the name of the person who minted the token. See [Work the Action Center](/zh-Hans/guides/action-center#outcomes).
+将行动标记为已完成会开始其结果衡量，更改会以签发令牌者的姓名出现在历史记录中。请参阅[使用行动中心](/zh-Hans/guides/action-center#outcomes)。
 
-## Writing better prompts
+## 写出更好的提示词
 
-Three habits do most of the work.
+三个习惯能解决大部分问题。
 
-- Name the app and the market. Keywords are per storefront, so an unqualified question makes the agent guess.
-- Give a window. `last 30 days` maps directly onto the `from` and `to` parameters, which must be real dates in order. See [API conventions](/zh-Hans/api-reference/conventions#dates-are-utc).
-- Ask for the reasoning. The tools return evidence, so asking the agent to show its arithmetic makes a wrong answer visible rather than plausible.
+- 点名应用和市场。关键词按商店地区区分，因此不明确指定会迫使智能体猜测。
+- 给出时间范围。`last 30 days` 直接映射到 `from` 和 `to` 参数，它们必须是按顺序排列的真实日期。请参阅[API 约定](/zh-Hans/api-reference/conventions#dates-are-utc)。
+- 要求说明推理。工具会返回证据，因此要求智能体展示计算过程，可以让错误回答暴露出来，而不是显得合理。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="MCP tool reference" icon="wrench" href="/zh-Hans/mcp/tools">
-    Every tool and its parameters.
+  <Card title="MCP 工具参考" icon="wrench" href="/zh-Hans/mcp/tools">
+    每个工具及其参数。
   </Card>
 
-  <Card title="Work the Action Center" icon="list-checks" href="/zh-Hans/guides/action-center">
-    Where the prioritized queue comes from.
+  <Card title="使用行动中心" icon="list-checks" href="/zh-Hans/guides/action-center">
+    优先级队列的来源。
   </Card>
 </CardGroup>

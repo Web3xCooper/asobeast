@@ -1,341 +1,341 @@
 ---
-title: Work the Action Center
-sidebarTitle: Action Center
-description: "Seventeen deterministic rules run over your stored history and return a prioritized queue, each recommendation carrying the exact numbers behind it, its history and, once done, its measured outcome."
+title: 使用行动中心
+sidebarTitle: 行动中心
+description: "十七条确定性规则基于你已存储的历史记录运行，并返回按优先级排列的队列。每条建议都附有准确的数字依据、历史记录，并在完成后附上实际衡量的结果。"
 icon: list-checks
 keywords: ["action center","recommendations","priority","impact","snooze","fingerprint","ASO tasks"]
 boost: 2
 ---
 
-The Action Center answers one question from data AsoBeast already collected: what should you do this week, and why. Every recommendation is a pure function of stored data with named constants, so any of them can be reproduced by hand from the evidence it carries.
+行动中心根据 AsoBeast 已经收集的数据回答一个问题：本周你应该做什么，以及为什么。每条建议都是存储数据的纯函数，并使用具名常量，因此任何人都可以根据建议附带的证据手动复现。
 
-It reads only the database. Generation makes zero store requests and consumes none of your request budget.
+它只读取数据库。生成过程不会发出任何商店请求，也不消耗你的请求额度。
 
 <Note>
-  Recommendations are suggestions, and they can be wrong or not fit your app. The rules see only what AsoBeast stored: not your plans, what people do inside your app or why a store changed its ranking. No recommendation promises a better rank. AsoBeast never changes your listing, so check each one against what you know before you publish a change.
+  建议只是建议，可能有误，也可能不适合你的应用。规则只能看到 AsoBeast 存储的内容，看不到你的计划、用户在应用内的行为，也看不到商店改变排名的原因。任何建议都不保证排名提升。AsoBeast 绝不会更改你的商店页面，因此发布更改前，请结合你掌握的信息核对每条建议。
 </Note>
 
-## Reading the queue
+## 查看队列
 
 <Frame>
-  ![The Action Center at desktop width: the header with what the last run changed, four figures, the Start here panel, the toolbar, the queue grouped by priority and the progress rail beside it](/images/action-center/queue-light.png)
+  ![桌面宽度下的行动中心：页头显示上次运行带来的变化、四个数字、从这里开始面板、工具栏、按优先级分组的队列以及旁边的进度栏](/images/action-center/queue-light.png)
 </Frame>
 
-The header says what the day of the last run opened and closed, when the queue was last generated and how many new actions the per app cap withheld. The withheld count covers the whole workspace, also when the page is filtered to one app, store or market. **Generate now** queues an extra run.
+页头显示上次运行开启和关闭的事项、队列最后生成的时间，以及每个应用的上限拦截了多少条新行动。即使页面筛选到单个应用、商店或市场，拦截数量仍覆盖整个工作区。**立即生成**会让系统额外运行一次。
 
-Four figures sit under it:
+下方有四个数字：
 
-| Figure | What it counts |
+| 数字 | 统计内容 |
 | --- | --- |
-| Open | Open actions, with the critical and high share |
-| New this week | Actions opened in the last seven days, against the seven days before |
-| Confirmed fixed | Done actions whose rule stopped firing in the last 30 days, against how many you marked done |
-| Snoozed | Snoozed actions, and when the next one wakes |
+| 待处理 | 未关闭的行动，以及其中严重和高优先级的占比 |
+| 本周新增 | 过去七天内开启的行动，并与此前七天比较 |
+| 已确认修正 | 过去 30 天内规则停止触发的已完成行动，与你标记为已完成的总数比较 |
+| 已暂缓 | 已暂缓的行动，以及下一条何时唤醒 |
 
-**Start here** shows the open action with the highest impact: the evidence behind it in one sentence, the steps to take and a button to the page where the fix happens. Mark it done or snooze it and the next action takes its place.
+**从这里开始**显示影响最高的未关闭行动：用一句话说明依据，列出应采取的步骤，并提供前往实际修正页面的按钮。将其标记为已完成或暂缓后，下一条行动会接替它的位置。
 
-The toolbar filters the queue without a round trip. Search matches the headline, the keyword, the app and the market. **Filters** holds the rule, category, app, market and store facets. The priority toggles, the grouping (priority, app or category) and the sort sit beside them, and all of it lives in the URL, so a filtered view can be bookmarked and shared. The tabs in the queue's header switch between to do (open and snoozed), snoozed only, done, dismissed and resolved.
+工具栏无需往返服务器即可筛选队列。搜索会匹配标题、关键词、应用和市场。**筛选条件**包含规则、类别、应用、市场和商店维度。优先级开关、分组方式（优先级、应用或类别）和排序位于其旁，所有状态都保存在 URL 中，因此可以将筛选后的视图加入书签并分享。队列页头的标签页可在待办（未关闭和已暂缓）、仅已暂缓、已完成、已忽略和已解决之间切换。
 
-Each row leads with its priority and its subject: the keyword, market, competitor or listing field the finding is about. The line under the headline names the app and market and says why the action is there in its own numbers, such as the positions you moved between or the apps that entered above you. A mark at the end of that line shows a snoozed action with its wake date, a done action that is still being verified or was confirmed fixed, a reopened action and a stored action whose evidence could not be read. **Done** sits on the row, and its menu holds snooze, dismiss and copy link.
+每行首先显示优先级和主题，即发现所涉及的关键词、市场、竞品或商店页面字段。标题下方的一行标明应用和市场，并用自身数字说明该行动为何出现，例如排名在哪些位置之间变化，或哪些应用进入了你的上方。该行末尾的标记可显示带唤醒日期的已暂缓行动、仍在验证或已确认修正的已完成行动、已重新开启的行动，以及无法读取证据的已存储行动。行内有**已完成**按钮，其菜单包含暂缓、忽略和复制链接。
 
-On the right, **Progress** charts 30 days of activity: actions opened above the line and closed below it, where closed counts those you closed and those that resolved on their own. **Where the work is** splits the open work by app, or by market on an app's own page, and by type of work, and each row filters the queue to it.
+右侧的**进度**绘制 30 天活动图：横线上方为开启的行动，下方为关闭的行动，关闭数包括你关闭的行动和自行解决的行动。**工作分布**按应用拆分未完成工作，在单个应用页面上则按市场拆分，并按工作类型分类；点击每一行都会将队列筛选到对应范围。
 
-## Opening an action
+## 打开一条行动
 
-Selecting a row opens the action in a sheet without leaving the queue. The sheet has these sections:
+选择某一行会在侧滑面板中打开行动，无需离开队列。面板包含以下部分：
 
-- **Why this** lists the evidence as graded facts and lists, with one sentence summarizing it.
-- **How to fix** gives the steps for this rule and store, ending with how AsoBeast confirms the fix.
-- **Trend** charts the rule's metric from at least 14 days before the action first appeared, with markers where it opened and where you marked it done.
-- **Outcome** appears once you marked the action done. See [Outcomes](#outcomes).
-- **History** lists every recorded transition. See [History](#history).
-- **Note** keeps a note on the action that everyone in the workspace sees.
-- **AI summary** appears only when AI is configured. See [AI explanations are optional](#ai-explanations-are-optional).
+- **为什么建议**以经过判定的事实和列表列出证据，并用一句话总结。
+- **如何修正**给出适用于该规则和商店的步骤，最后说明 AsoBeast 如何确认修正。
+- **趋势**绘制该行动首次出现前至少 14 天的规则指标，并标记行动开启和你将其标记为已完成的位置。
+- **结果**在你将行动标记为已完成后出现。请参阅[结果](#outcomes)。
+- **历史记录**列出每次记录的状态转换。请参阅[历史记录](#history)。
+- **备注**为行动保留一条工作区内所有人可见的备注。
+- **AI 摘要**仅在配置 AI 后出现。请参阅 [AI 说明为可选项](#ai-explanations-are-optional)。
 
-The open action lives in the URL as `?action=<id>`, so a link to one opens the sheet directly, and closing it returns focus to its row.
+打开的行动以 `?action=<id>` 保存在 URL 中，因此链接可直接打开对应面板；关闭面板后，焦点会返回其所在行。
 
-Before you change a listing, the [metadata workbench](/zh-Hans/guides/metadata-workbench#see-what-the-action-center-will-say) shows which actions a draft would resolve or open, and a keyword action with room in a field offers **Try it in the workbench** to draft its words there.
+更改商店页面前，[元数据工作台](/zh-Hans/guides/metadata-workbench#see-what-the-action-center-will-say)会显示草稿将解决或开启哪些行动；如果某个关键词行动对应的字段仍有空间，会提供**在工作台中试用**，用于在那里起草关键词文字。
 
-## The lifecycle
+## 生命周期
 
-An action keeps its identity across runs. A stable fingerprint identifies it, so re running generation refreshes the same action instead of minting a new one.
+行动在多次运行之间保持同一身份。稳定的指纹用于识别行动，因此重新运行生成流程会刷新同一行动，而不是创建新行动。
 
-| Status | Meaning | How it is reached |
+| 状态 | 含义 | 达到方式 |
 | --- | --- | --- |
-| `OPEN` | Needs attention | The rule fired, or a snooze expired |
-| `SNOOZED` | Deferred until a date | You set a date, capped by `ACTIONS_SNOOZE_MAX_DAYS` |
-| `DONE` | You acted | You closed it |
-| `DISMISSED` | You rejected it | You closed it. It never reopens on its own, however long it stays true |
-| `RESOLVED` | The condition went away | The system closed it, because the rule stayed quiet on two days running |
+| `OPEN` | 需要关注 | 规则触发，或暂缓到期 |
+| `SNOOZED` | 推迟到某个日期 | 你设置日期，上限为 `ACTIONS_SNOOZE_MAX_DAYS` |
+| `DONE` | 你已处理 | 你将其关闭 |
+| `DISMISSED` | 你已否决 | 你将其关闭。无论条件持续多久，它都不会自行重新开启 |
+| `RESOLVED` | 条件已消失 | 系统将其关闭，因为规则连续两天保持未触发 |
 
-`RESOLVED` means the rule stopped firing on its own; `DONE` means you acted. Comparing the two shows whether your fix removed the problem.
+`RESOLVED` 表示规则自行停止触发；`DONE` 表示你采取了行动。比较两者可以判断你的修正是否消除了问题。
 
-A snooze ends in the first action run on or after the day you chose, the daily run or one you start with **Generate now**, whether or not the rule fires that day, and the action returns to the queue as open. The mark on a snoozed row reads "Wakes at the next daily run" once its day has passed.
+暂缓会在你所选日期当天或之后的首次行动运行中结束，无论是每日采集还是你通过**立即生成**启动的运行，也无论规则当天是否触发；行动会以未关闭状态回到队列。暂缓日期过去后，该行的标记会显示“将在下次每日采集时唤醒”。
 
-### Confirmed fixed
+### 已确认修正
 
-A `DONE` action is confirmed fixed the second day in a row its rule stops firing, and the page shows **Confirmed fixed** from then on. If a confirmed action's rule fires again on two days running, the action reopens, because the problem came back after it was gone. A single day of firing only keeps it as it is.
+当一条 `DONE` 行动的规则连续第二天停止触发时，它会被确认修正，页面从此显示**已确认修正**。如果已确认行动的规则再次连续两天触发，该行动会重新开启，因为问题在消失后又回来了。仅触发一天只会维持原状。
 
-Some rules can stop firing without a fix: checks stop, or reviews grow older than the window. Those actions are confirmed only when the stored data shows the fix, and stay verifying until it does.
+有些规则无需修正也可能停止触发，例如检查停止，或评价超出时间范围。这些行动只有在存储数据显示修正已发生时才会确认，否则一直保持验证中。
 
-| Rule | Confirmed only when |
+| 规则 | 仅在以下情况确认 |
 | --- | --- |
-| `keyword.add_uncovered` | The listing covers the keyword |
-| `keyword.push_to_top10` | The keyword ranks in the top 10, or the title and subtitle hold it, the title and short description on Google Play |
-| `keyword.defend` | The keyword is back at the position it held before the fall |
-| `metadata.fix_lint` | The field shows no store rule problem, and is not a Google Play text the store translated and shows over its limit |
-| `reviews.reply_negative` | The reviews the action names have a reply |
-| `reviews.investigate_theme` | Never, because a complaint nobody repeats is not proof that it was fixed |
+| `keyword.add_uncovered` | 商店页面已覆盖该关键词 |
+| `keyword.push_to_top10` | 关键词进入前 10 名，或标题和副标题包含它；Google Play 上为标题和简短描述 |
+| `keyword.defend` | 关键词恢复到下降前的排名位置 |
+| `metadata.fix_lint` | 字段不再有商店规则问题，并且不是 Google Play 自动翻译后显示超限的文本 |
+| `reviews.reply_negative` | 行动点名的评价已有回复 |
+| `reviews.investigate_theme` | 永远不会，因为没有其他人重复提及的投诉并不能证明问题已修正 |
 
-While the rule keeps firing after you marked it done, the action shows **Still detected**. It reopens once the rule has kept firing for 14 more days, counted from when you closed it, which leaves room for a listing change to reach the store and move the numbers.
+如果你将行动标记为已完成后规则仍持续触发，行动会显示**仍检测到问题**。从你关闭它时算起，规则继续触发满 14 天后，行动会重新开启，以便商店页面更改有时间生效并推动排名变化。
 
-### A drop that lasts
+### 持续存在的下降
 
-Three rules compare today with a level from before the fall: the unexplained rank drop, the conversion drop and the rating decline. While you hold an action of one of them, open, snoozed or marked done and not yet confirmed, the rule keeps comparing with the level that action recorded when it opened. It stays open, and a done one is not confirmed, until the number is back within the rule's own threshold of that level. An action marked done that is still down after 14 days reopens.
+有三条规则会将今天与下降前的水平比较：无法解释的排名下降、转化率下降和评分下降。当你持有其中一条行动，无论它未关闭、已暂缓，还是已标记完成但尚未确认，规则都会继续与该行动开启时记录的水平比较。在数值恢复到规则规定的该水平阈值范围内之前，它保持未关闭；已完成行动也不会确认。标记完成的行动如果 14 天后仍处于下降状态，会重新开启。
 
-After 27 days for a rank drop, and 42 days for a conversion or rating drop, the rule lets the old level go and judges with its usual windows again. When keywords of a rank drop's panel are removed, paused or no longer checked before the drop, the rule measures again from the stored days around its first day: the action stays while the keywords that remain still fell, resolves when they fell and came back, and is held as it is when fewer than 3 of the days before the fall are still stored or too few keywords remain. A recovery counts only on keywords checked before the fall, during it and in the last days. An open action for a level that never came back then resolves on its own. One you marked done is not confirmed: it stays verifying, because the number never returned. The action sheet shows the day it has been reported since.
+排名下降经过 27 天后，转化率或评分下降经过 42 天后，规则会放弃旧水平，改用通常的时间范围判断。如果排名下降面板中的关键词被移除、暂停，或在下降前不再接受检查，规则会根据首日前后存储的日期重新衡量：如果剩余关键词仍在下降，行动保留；如果它们下降后已恢复，行动解决；如果下降前剩余存储日期不足 3 天，或剩余关键词太少，则保持原状。恢复只统计在下降前、下降期间和最近几天都接受过检查的关键词。如果某个水平始终未恢复，对应的未关闭行动会自行解决。你标记完成的行动则不会确认，而是一直验证中，因为数值从未恢复。行动面板会显示从哪一天开始报告该问题。
 
-A second fall after a change of yours is reported by the rule for changes, not added to the older action. A rank action that opened because keywords fell while visibility barely moved has no level to compare with and follows the usual 14 days.
+你更改后发生的第二次下降由变更规则报告，不会添加到较早的行动中。如果排名行动开启时关键词下降，但可见度几乎没有变化，则没有可比较的水平，按通常的 14 天处理。
 
-A change in how the store's search works after that day holds the rank rule instead, because positions before and after it cannot be compared.
+如果那天之后商店搜索方式发生变化，排名规则会保持等待，因为变化前后的排名无法比较。
 
-### Closing and returning on two days
+### 关闭和重新开启都需要两天
 
-A run can miss a check, read a thin window or meet a store outage, so one day is never enough to close or reopen an action. A rule has to stay quiet on two UTC days, each seen by a run, before an open or snoozed action resolves or a done action is confirmed. Those two runs must also be at least 12 hours apart, so a run just before midnight and another just after count as one. The count starts again when a run could not judge the action in between (a paused keyword, a lost listing, a market it could not read, a store search change) and when you snooze, dismiss, reopen or undo a change to it. A resolved or confirmed action reopens only after its rule fires on two UTC days running; the first day only records that it was seen. A reopened action counts against `ACTIONS_MAX_OPEN_PER_APP` like a new one, so a flood of returning actions cannot pass the cap. A run that does not happen, such as a day the server was off, neither closes nor reopens anything.
+一次运行可能漏掉检查、读取到数据稀疏的时间范围，或遇到商店故障，因此仅凭一天不足以关闭或重新开启行动。规则必须连续两个 UTC 日期保持未触发，并且每天都由一次运行观察到，未关闭或已暂缓行动才会解决，已完成行动才会确认。这两次运行还必须至少相隔 12 小时，因此午夜前刚进行的一次运行和午夜后的另一次只算一天。如果中间某次运行无法判断该行动（关键词暂停、商店页面丢失、无法读取某个市场、商店搜索变化），或者你暂缓、忽略、重新开启或撤销了对它的更改，计数会重新开始。已解决或已确认的行动只有在规则连续两个 UTC 日期触发后才会重新开启；第一天仅记录已观察到。重新开启的行动与新行动一样占用 `ACTIONS_MAX_OPEN_PER_APP` 配额，因此大量返回的行动无法突破上限。未发生的运行，例如服务器关闭的某一天，不会关闭或重新开启任何事项。
 
-### What a run cannot judge
+### 运行无法判断的情况
 
-Some actions describe something the run cannot see today, and a rule that finds nothing there has not found a fix. Such an action waits as it is: it is not resolved, not confirmed fixed and not touched.
+有些行动描述的是运行今天已无法看到的情况，规则在这些地方没有发现问题，并不等于发现了修正。此类行动保持原状：不解决、不确认修正，也不被改动。
 
-- An app the store no longer lists, or a market it left, as described under the rules.
-- A keyword you paused, for every keyword action except retire a keyword that never ranks, which asks you to pause it.
-- A market whose listing AsoBeast could not read in this run, for the actions that advise listing text and for store rule problems. A market with no active keyword is not read at all, so listing advice for a paused keyword waits until the keyword is active again or you dismiss it.
-- A market whose App Store subtitle AsoBeast could not read in its newest capture, which the metadata page marks as not read. A store rule problem in its subtitle or keyword field waits, because those rules compare the field with the subtitle, and so does a keyword action whose keyword the subtitle could hold: adding a keyword no read field holds, and moving a keyword into the title or subtitle when neither holds it. Title and description problems, and a keyword a read field already holds, are judged as usual.
-- A rule that compares positions between days, while a change of the store's search lies inside its window, as described below.
+- 商店不再列出的应用，或应用已退出的市场，如规则中所述。
+- 你暂停的关键词，适用于所有关键词行动，但要求暂停某个从未上榜关键词的清理行动除外。
+- 本次运行无法读取其商店页面的市场，适用于建议页面文本的行动和商店规则问题。没有活跃关键词的市场根本不会被读取，因此针对暂停关键词的页面建议会一直等待，直到关键词重新活跃或你忽略该行动。
+- AsoBeast 在最新采集里无法读取其 App Store 副标题的市场，元数据页面会将其标记为未读取。该市场副标题或关键词字段中的商店规则问题会等待，因为这些规则会将字段与副标题比较；如果副标题可能包含某个关键词，对应的关键词行动也会等待：不能建议加入未读取字段已包含的关键词，也不能在标题和副标题都不包含该词时建议将其移入其中。标题和描述问题，以及已读取字段已包含的关键词，仍按通常方式判断。
+- 比较不同日期排名的规则，如果其时间范围内发生商店搜索变化，如下文所述。
 
-A search for which the store listed no apps is not counted as a fallen keyword by the two rank drop rules; visibility still counts it as not found. Both rank drop rules also wait for a second day. A fall opens an action only when the newest checked day shows it and one of the two checked days before it did too, with no recovery between them, so one bad check of the store never reads as a drop. While a fall after your latest change waits for its second day, an open action for an older change stays as it is. A day on which some keywords were not checked can confirm a fall while most of them were, but it never counts as a recovery.
+商店未列出任何应用的搜索，不会被两条排名下降规则计为关键词下降；可见度仍会将其计为未找到。两条排名下降规则也都会等待第二天。只有最新检查日显示下降，且此前两个检查日之一也显示下降、中间没有恢复时，才会开启行动，因此单次商店检查异常绝不会被解读为下降。如果你最近一次更改后的下降正在等待第二天，较早更改对应的未关闭行动保持原状。部分关键词未接受检查的一天，只要大多数关键词接受了检查，仍可确认下降，但这一天绝不会计为恢复。
 
-A keyword you removed, or a competitor you stopped tracking, is different: its open or snoozed action resolves after two days, and its done action is never confirmed, because nothing measured the fix. So is an action about listing text that breaks a store rule in a market other than your home market once that market has no active keyword left: the action belongs to its market, so an open one resolves after two days and one you marked done is not confirmed. A suggestion to stop tracking a keyword is the exception: removing or pausing that keyword is the fix, so it closes as usual. It stays marked as verifying until it is pruned. The same holds for a done action about an event that has left its window: an investigation of a drop after your metadata change, of a competitor that moved ahead or of a new review theme stays verifying once the change is older than 27 days for a drop or 14 days for a competitor, or a newer version replaced the one the theme was about, because the rule can no longer tell whether the numbers recovered. An open one resolves.
+你移除的关键词或停止跟踪的竞品则不同：其未关闭或已暂缓行动会在两天后解决，而已完成行动永远不会确认，因为没有任何数据衡量修正。如果某个市场（非默认市场）中违反商店规则的页面文本行动在该市场不再有活跃关键词，情况也一样：行动属于其市场，因此未关闭行动两天后解决，你标记完成的行动不会确认。停止跟踪关键词的建议是例外：移除或暂停该关键词就是修正，因此照常关闭。在清理前它一直标记为验证中。对于已离开时间范围的事件，其已完成行动也同样如此：元数据更改后的下降调查、竞品反超调查或新评价主题调查，在下降更改已过去 27 天、竞品更改已过去 14 天，或较新版本取代主题所涉及的版本后，会一直保持验证中，因为规则已无法判断数值是否恢复。未关闭行动则会解决。
 
-When a store changes how its search works, positions can move on one night for a reason that is not yours. AsoBeast records each change and, for as many days as a rule looks back, holds the rules that compare positions between days. An open or snoozed action of those rules stays as it is, a done one is not confirmed and no new one opens. An action about a keyword or competitor you stopped tracking, or about an event that left its window, is judged as described above: an open one resolves and a done one stays verifying. An unexplained drop that a search change holds does not hold the listing advice for its keywords, while a volatile result still does. Once the change is older than the rule's window, the rule judges again. A change of the proxy AsoBeast reaches the store through does not count, because it changes where a request comes from and not what the search answers.
+当商店改变搜索方式时，排名可能在一夜之间因与你无关的原因变化。AsoBeast 会记录每次变化，并在规则回溯的天数内让比较不同日期排名的规则保持等待。这些规则的未关闭或已暂缓行动保持原状，已完成行动不会确认，也不会开启新行动。关于你停止跟踪的关键词或竞品，或关于已离开时间范围的事件的行动，按上述方式判断：未关闭行动解决，已完成行动保持验证中。被搜索变化暂缓的无法解释下降，不会暂缓其关键词的页面建议；结果剧烈波动仍会暂缓。变化超过规则时间范围后，规则恢复判断。AsoBeast 访问商店时所用代理的变化不计入，因为它改变的是请求来源，而不是搜索返回的结果。
 
-| Rule | Held for |
+| 规则 | 暂缓时长 |
 | --- | --- |
-| `keyword.defend`, `keyword.push_to_top10` | 7 days after a search change |
-| `serp.hold_volatile` | 8 days |
-| `rank.investigate_unexplained_drop`, `market.improve_country` | 14 days |
-| `rank.investigate_drop` | While the days it compares, or a fallen keyword's check before your change, reach back to the search change; a comparison made wholly after it is judged |
-| `competitor.investigate_overtake` | 21 days |
+| `keyword.defend`、`keyword.push_to_top10` | 搜索变化后 7 天 |
+| `serp.hold_volatile` | 8 天 |
+| `rank.investigate_unexplained_drop`、`market.improve_country` | 14 天 |
+| `rank.investigate_drop` | 只要其比较的日期，或下降前某个关键词的检查，仍追溯到搜索变化，就继续暂缓；完全发生在变化之后的比较会正常判断 |
+| `competitor.investigate_overtake` | 21 天 |
 
-## How are duplicate actions prevented?
+## 如何防止重复行动？
 
-An action is identified by a fingerprint over its rule, app, store, country, keyword and a rule specific discriminator. It deliberately excludes every volatile magnitude: positions, scores, counts and observation dates are all left out.
+行动由指纹标识，指纹覆盖规则、应用、商店、国家或地区、关键词以及规则特有的区分符。它刻意排除所有易变的量级：排名位置、分数、数量和观察日期都不参与计算。
 
-If a position were part of the fingerprint, tomorrow's check would open a new action and lose your snooze and dismiss decisions.
+如果排名位置属于指纹，明天的检查就会开启一条新行动，使你的暂缓和忽略决定丢失。
 
-The fingerprint is unique per workspace, so the same finding cannot open twice.
+指纹在每个工作区内唯一，因此同一发现不能开启两次。
 
-## Outcomes {#outcomes}
+## 结果 {#outcomes}
 
-Once you mark an action done, AsoBeast measures what happened to the rule's metric. The measurement compares the last checked value on or before the day you closed it with the latest checked value.
+将行动标记为已完成后，AsoBeast 会衡量规则指标发生的变化。衡量会将你关闭当天或之前最后一次检查的值，与最新检查的值比较。
 
-| Metric | Rules | Better when |
+| 指标 | 规则 | 何时更好 |
 | --- | --- | --- |
-| Position | `keyword.add_uncovered`, `keyword.defend`, `keyword.prune`, `serp.hold_volatile`, `keyword.push_to_top10`, and `competitor.investigate_overtake` for its first keyword | Lower |
-| Visibility in the action's market | `rank.investigate_drop`, `rank.investigate_unexplained_drop`, `market.improve_country` | Higher |
-| Overall audit score, on days scored with one version of the audit: the newest, or for a closed action the one in use when it closed | `audit.fix_factor`, and `metadata.fix_lint` in the home market | Higher |
-| Store rule problems left on the field, counted in each day's captured listing of the action's market | `metadata.fix_lint` in any other market | Lower |
-| Review score, a trailing 14 day mean | `reviews.investigate_theme`, `reviews.investigate_rating_decline`, `reviews.reply_negative` | Higher |
-| Days since the last store update | `listing.ship_update` | Lower |
-| Conversion in the action's market, or of the named product page | `conversion.investigate_drop`, `listing.cpp_underperforms` | Higher |
+| 排名位置 | `keyword.add_uncovered`、`keyword.defend`、`keyword.prune`、`serp.hold_volatile`、`keyword.push_to_top10`，以及 `competitor.investigate_overtake` 的首个关键词 | 更低 |
+| 行动对应市场的可见度 | `rank.investigate_drop`、`rank.investigate_unexplained_drop`、`market.improve_country` | 更高 |
+| 总体诊断分数，仅在评分使用同一诊断版本的日期内比较：最新版本，或已关闭行动关闭时使用的版本 | `audit.fix_factor`，以及默认市场中的 `metadata.fix_lint` | 更高 |
+| 字段上遗留的商店规则问题数，按行动对应市场每天采集的商店页面统计 | 其他市场中的 `metadata.fix_lint` | 更低 |
+| 评分，过去 14 天的平均值 | `reviews.investigate_theme`、`reviews.investigate_rating_decline`、`reviews.reply_negative` | 更高 |
+| 距上次商店更新的天数 | `listing.ship_update` | 更低 |
+| 行动对应市场的转化率，或指定自定义产品页的转化率 | `conversion.investigate_drop`、`listing.cpp_underperforms` | 更高 |
 
-A visibility outcome is measured over the keywords that were checked near both ends of the measured window, and each day reads every one of them at its last check on or before that day, so a missed check or a keyword you started tracking later never reads as a fall.
+可见度结果只针对衡量窗口两端都接受过检查的关键词计算；每一天都会读取每个关键词在当天或之前最后一次检查的值，因此漏掉一次检查或你后来开始跟踪的关键词绝不会被解读为下降。
 
-The home audit never reads a market listing, so a store rule problem in another market is measured by that listing alone: the error level problems the lint finds on the field in the newest listing captured each day. The keyword field of a market keeps no history, so a market keyword field action shows no trend and no outcome.
+默认市场诊断从不读取其他市场的商店页面，因此其他市场的商店规则问题仅通过该商店页面衡量：每天最新采集的页面中，lint 在字段上发现的错误级问题。某个市场的关键词字段不保留历史记录，因此市场关键词字段行动不显示趋势和结果。
 
-The verdict is **Improved**, **Worsened** or **No change**, with a small tolerance per metric so noise does not count as movement. It stays **Measuring** until there are three days of data after you marked the action done. A keyword that was not ranked before counts as one position below the checked depth, so moving from unranked into the results always reads as an improvement and dropping out of them as a decline, however many apps the store listed that day.
+判定结果为**改善**、**恶化**或**无变化**，每项指标都有较小容差，以免噪声被计为变动。在你将行动标记为已完成后满三天数据之前，结果一直显示**衡量中**。此前未上榜的关键词计为比已检查深度低一位，因此从未上榜进入搜索结果始终算作改善，跌出搜索结果则算作下降，无论商店当天列出了多少应用。
 
-An outcome is a measured value, not proof that your change caused it: a store algorithm update, a competitor's release or seasonality move the same numbers. AsoBeast has no download or revenue data, so an outcome never claims either.
+结果是衡量所得的值，不能证明变化由你的修正导致：商店算法更新、竞品发布或季节性都会推动相同数字。AsoBeast 没有下载量或收入数据，因此结果绝不会声称这两方面发生了变化。
 
-## History {#history}
+## 历史记录 {#history}
 
-Every transition is recorded as an event on the action: opened, reopened, snoozed, woke, done, dismissed, resolved and verified. Each event records whether the system or a person caused it, the name of the person, the status, priority and impact at that moment, the snooze date and, for a dismissal, the reason.
+每次状态转换都会记录为行动事件：开启、重新开启、暂缓、唤醒、完成、忽略、解决和确认。每个事件记录由系统还是人员触发、人员姓名、当时的状态、优先级和影响、暂缓日期；对于忽略，还会记录原因。
 
-Changing the reason of a dismissed action records a second dismissal, so it counts as a dismissal again in the activity, while the action keeps the day it was first dismissed. Sending the same change twice, or at the same moment, records it once. The second request finds the action already in that state and records nothing. Two different changes sent together are both recorded, one after the other.
+更改已忽略行动的原因会记录第二次忽略，因此活动统计会再次计为一次忽略，而行动仍保留首次被忽略的日期。同一更改发送两次，或在同一时刻发送，只记录一次。第二个请求发现行动已处于该状态，便不记录任何内容。同时发送的两个不同更改都会依次记录。
 
-History is kept with its action and pruned with it after `RETENTION_ACTIONS_DAYS`. Actions that existed before this history was recorded carry a minimal backfilled history: when they opened and, if they are closed, when and how.
+历史记录与行动一同保留，并在 `RETENTION_ACTIONS_DAYS` 后随行动清理。在此历史记录功能之前已存在的行动带有最少的回填历史：何时开启，以及如果已关闭，何时以及如何关闭。
 
-## Working faster
+## 更快操作
 
-Select several rows with their checkboxes, or a whole group with its heading checkbox, and a bar offers **Done**, **Snooze** and **Dismiss** for all of them at once. One change covers every action the queue shows, up to the 200 it lists. Every change, one action or many, offers **Undo** in its confirmation, and AsoBeast accepts the undo for ten minutes.
+通过复选框选择多行，或使用分组标题中的复选框选择整组，底部会出现操作栏，可一次性对所有选中项执行**已完成**、**暂缓**和**忽略**。一项更改可覆盖队列显示的所有行动，最多 200 条。每次更改，无论涉及一条还是多条行动，确认提示中都提供**撤销**，AsoBeast 接受十分钟内撤销。
 
-Dismissing asks for a reason: not relevant to this app, already handled elsewhere, or the data looks wrong. The reason is kept in the history.
+忽略时需要选择原因：与本应用无关、已在其他地方处理，或数据看起来有误。原因会保存在历史记录中。
 
-The queue works from the keyboard. Press `?` anywhere on the page to see this table.
+队列支持键盘操作。在页面任意位置按 `?` 可查看下表。
 
-| Key | Action |
+| 按键 | 操作 |
 | --- | --- |
-| `j` or `↓` | Focus the next action |
-| `k` or `↑` | Focus the previous action |
-| `Enter` or `o` | Open the focused action |
-| `d` | Mark the focused action done |
-| `s` | Snooze the focused action |
-| `Shift` `D` | Dismiss the focused action |
-| `x` | Select the focused action |
-| `/` | Search actions |
-| `Esc` | Clear the selection |
+| `j` 或 `↓` | 聚焦下一条行动 |
+| `k` 或 `↑` | 聚焦上一条行动 |
+| `Enter` 或 `o` | 打开聚焦的行动 |
+| `d` | 将聚焦的行动标记为已完成 |
+| `s` | 暂缓聚焦的行动 |
+| `Shift` `D` | 忽略聚焦的行动 |
+| `x` | 选择聚焦的行动 |
+| `/` | 搜索行动 |
+| `Esc` | 清除选择 |
 
-`s` opens the focused action's menu on its snooze options, and `Shift` `D` opens it on **Dismiss**, where `→` shows the reasons.
+`s` 会打开聚焦行动的菜单并定位到暂缓选项，`Shift` `D` 会打开菜单并定位到**忽略**，按 `→` 可查看原因。
 
-`j`, `k`, `/` and `?` work from anywhere on the page, so `j` on a freshly loaded page focuses the first action. `Esc` clears the selection from anywhere in the queue, and the other keys act on the focused action. Shortcuts pause while you type, while a menu or dialog is open and while `Ctrl`, `Alt` or `Cmd` is held.
+`j`、`k`、`/` 和 `?` 在页面任意位置都有效，因此新加载页面后按 `j` 会聚焦第一条行动。`Esc` 可在队列任意位置清除选择，其他按键作用于聚焦的行动。输入文字时、菜单或对话框打开时，以及按住 `Ctrl`、`Alt` 或 `Cmd` 时，快捷键会暂停。
 
-## The rules
+## 规则
 
-Seventeen rules, with fixed constants.
+共有十七条规则，常量固定。
 
-| Rule | Fires when | Resolves when |
+| 规则 | 何时触发 | 何时解决 |
 | --- | --- | --- |
-| `keyword.add_uncovered` | A tracked keyword, in any market whose listing has been captured, that is not a [competitor brand](/zh-Hans/concepts/keyword-types#competitor-brands-stay-out-of-advice) scores opportunity at or above 35, relevance at or above 60 and volume at or above 20, and [coverage](/zh-Hans/guides/metadata-workbench#check-keyword-coverage) counts it as not covered, and it has not ranked in the top 3 in any check of the last 7 days | Metadata covers it, it reaches the top 3 in a check of the last 7 days, it drops below threshold, it becomes a competitor brand, or it is deactivated or untracked. While its score is being recalculated with a newer formula the action stays as it is |
-| `keyword.defend` | At least 2 apps in your niche sit in the top 10 today that were not in it when the 7 day window opened, with at least 4 observed days, and at least 1 sits at or above you. You held a top 10 place on at least 2 days of the window and lost it: you rank more than 1 place below it today, you rank below it on your last 2 checks, or you no longer rank. The place is the best one you held that long. A keyword that climbs, keeps its place, slips 1 place on a single check or never held the top 10 in the window opens nothing | You are back at the place you held, no new entrant stays for a full window, or every entrant falls below you or leaves the top 10. While fewer days than its minimum were observed, the action is held as it is and never confirmed |
-| `keyword.prune` | A keyword ranked on at most 5 percent of at least 30 checks, carries a known volume below 20 and relevance at most 50, pruning would help, and it has not ranked in any of its last 3 checks | It ranks, gains volume, is deactivated, or the budget pressure disappears. While it has fewer than 30 checks, the action is held as it is and never confirmed |
-| `keyword.push_to_top10` | A relevant keyword, in any market whose listing has been captured, that is not a [competitor brand](/zh-Hans/concepts/keyword-types#competitor-brands-stay-out-of-advice), with volume at or above 20, sits at 11 to 20, spent at least 5 of the last 7 days there, has not slid 2 or more places from the median of its first 3 checked days to the median of its last 3, and appears in the listing of its own market only in a weaker field than the title and subtitle, or the title and short description on Google Play, unless on the App Store the title and the subtitle of one localization already hold every word of it between them | It reaches the top 10, leaves the band, slides 2 or more places by that median, a strong field covers it, the title and subtitle of one localization hold all its words between them (App Store), or it becomes a competitor brand. While fewer than 5 of the last 7 days were checked, the action is held as it is |
-| `metadata.fix_lint` | A listing field of the home market, or of any market with an active tracked keyword and a captured listing, has at least one error level lint issue, such as exceeding its limit, a policy term that reads as a claim or an emoji. Markets that read the same localization share their text, so a problem is reported once: in the market that already holds its action, else in the home market, else in the first market by country code | The field has no error level issue left |
-| `rank.investigate_drop` | An indexed field of a market's listing changed within 27 days, the most the 35 stored days leave room to compare before a change, and visibility of that market's keywords checked both before and after, so keywords you start tracking never read as a fall, fell by at least 5 points, or at least 3 tracked keywords fell by the rank alert threshold. It reports a drop only when the fall began on the day of your change or within 7 days after it, and only for the latest change before the fall, so an earlier edit is not blamed for the same drop, and it names only the fields that change edited. While that latest change is too recent to judge, no earlier edit is blamed in its place. A keyword you paused is left out when finding the day the fall began. A release counts as a change when a keyword field of that market was saved in the 30 days before it. AsoBeast knows when a keyword field was saved here, not when it shipped, and a save that changed nothing counts too, so a release can be named that did not change the field. Only the latest save of each localization is kept, so saving a field again after a release stops that release from counting as a change | Visibility recovers to within 2 points of its pre change value. While fewer than 5 days were checked on either side of the change, or fewer than 3 keywords were checked on both sides and fewer than 3 fell, the action is held as it is and never confirmed |
-| `rank.investigate_unexplained_drop` | In a market with at least 5 keywords, the last three days average at least 5 visibility points below the days 8 to 13 days ago, counting only the keywords checked on both sides so keywords you start tracking never read as a fall, or at least 3 of its keywords fell by the rank alert threshold over 7 days, with no indexed change of that market's own listing in 14 days. A change of yours explains a drop only when it came at most 7 days before the fall began, so an edit you made after rankings fell does not hide the drop, and that change may be up to 27 days old; when the fall has no clear first day, any change in the 14 days explains it. While `rank.investigate_drop` blames a change for a fall already under way on the first of the last 8 days, the drop stays with that rule, so it never returns as unexplained with that change named as your last one, while a fresh fall that starts later still opens | Visibility recovers to within 2 points, or the fall no longer qualifies. While fewer than 3 keywords were checked on both sides, or fewer than 3 days of the baseline exist, the action is held as it is and never confirmed |
-| `competitor.investigate_overtake` | A tracked competitor changed its title, subtitle, short description or description within 14 days and has stayed ahead of you on at least 2 checks since, on a relevant keyword with volume at or above 20 where you ranked in the top 20 on your last check before the change, at most 7 days earlier, on a day the competitor was checked too. The competitor must have risen: falling past a competitor that stood still is your own drop, not an overtake | You are back ahead, or the change leaves the window |
-| `serp.hold_volatile` | A keyword's SERP volatility over the last 8 days is at least 45 over at least 5 observed days, and it actually damped another rule this run | Volatility falls below threshold, or it damped nothing. While fewer days than its minimum were observed, the action is held as it is and never confirmed |
-| `audit.fix_factor` | A factor weighing at least 10 scores below 5 of 10 in an audit snapshot no older than 7 days, other than the outcome factors Keyword rankings, Ratings & reviews and Freshness and trust | The factor scores 5 or above in a newer snapshot, or leaves the rubric |
-| `listing.ship_update` | The store has shown no new update for at least 90 days | The store shows a newer update. While the store shows no update date, the action is held as it is and never confirmed |
-| `reviews.investigate_theme` | A phrase that holds more than words of the app name, `game` and the like appears in at least 3 negative reviews of the latest version, which has at least 5 reviews in the last 30 days, and its share of that version's reviews is at least twice its share of the previous version's and higher by at least a tenth of the reviews. The previous version needs at least 5 reviews in the 30 days, and none of them has to be negative. A theme with 10 or more mentions needs only the doubled share. Phrases found in the same reviews, or in reviews one of which covers the other when the phrases share a word, are one theme: the action names the most specific phrase, the one in more reviews on a tie, and keeps the phrase of an earlier action on that theme unless that phrase also covers another theme. While either version has fewer than 5 reviews in the 30 days, an existing theme action waits | The version is superseded without recurrence, or the theme no longer qualifies |
-| `reviews.investigate_rating_decline` | At least 5 reviews in each window, and the last 14 days average at least 0.5 below the 21 days before them, by a gap that the spread of the scores on both sides makes unlikely to be chance (a one sided test at the 95 percent level). While reviews have been stored for fewer than 35 days and the recent days hold more than 8 times as many reviews a day as the earlier ones, as when an import stored only the newest reviews, the decline waits | The gap closes below 0.5. While either window has fewer than 5 reviews, or the earlier reviews cover fewer than 7 days, the action is held as it is and never confirmed |
-| `reviews.reply_negative` | At least 3 reviews of 3 stars or fewer from the last 14 days were checked for a reply and have none | Fewer than 3 remain unanswered |
-| `market.improve_country` | A non home market with at least 5 keywords, checked on at least 7 days, sits at least 15 visibility points behind home, each counted over the keywords checked on any of the first 3 and any of the last 3 days of the window | The gap closes, or the market drops below the keyword minimum. While fewer days than its minimum were observed, or the keywords left out of the home or the market comparison carry more than a quarter of its traffic, the action is held as it is and never confirmed |
-| `conversion.investigate_drop` | Over the last 7 complete days of the home market, Get taps per product page view fell at least 20 percent against the 14 complete days before, costing at least 20 taps in all at the earlier rate. When product page views rose by more than 10 percent, it reports only if Get taps a day fell too | The rate recovers above the threshold. While product page views fell by more than 10 percent, a day of the window is missing, the recent days had no product page view or the console stops reporting the app, the action is held as it is and never confirmed |
-| `listing.cpp_underperforms` | Over the last 14 complete days of the home market, a custom product page with at least 100 product page views turns them into Get taps at under 0.8 of the rate of the default product page, which itself has at least 100 product page views, and the shortfall is beyond chance: the top of the 95 percent range of the page's rate is still under 0.8 of the default's | The page converts at 0.8 of the default or better, its shortfall is within chance on 500 or more product page views, or it is renamed. While the page or the default page has under 100 product page views, a page under 500 views looks weak only within chance, or the console stops reporting the app, the action is held as it is and never confirmed |
+| `keyword.add_uncovered` | 在已采集商店页面的任意市场中，某个已跟踪关键词不是[竞品品牌](/zh-Hans/concepts/keyword-types#competitor-brands-stay-out-of-advice)，机会分不低于 35、相关性不低于 60、搜索量不低于 20，且[覆盖情况](/zh-Hans/guides/metadata-workbench#check-keyword-coverage)判定其未被覆盖，并且过去 7 天的任何检查中都未进入前 3 名 | 商店页面覆盖它、它在过去 7 天的检查中进入前 3 名、低于阈值、成为竞品品牌，或被停用或取消跟踪。当使用更新公式重新计算其分数时，行动保持原状 |
+| `keyword.defend` | 今天前 10 名中至少有 2 个你所在领域的应用在 7 天窗口开启时不在其中，且至少有 4 个观察日；其中至少 1 个应用位于你或你上方。你曾在窗口内至少 2 天保持前 10 名但已失去该位置：今天你的排名比该位置低超过 1 位、最近 2 次检查均低于该位置，或已不再上榜。该位置是你在那么多天中保持过的最佳位置。排名上升、保持原位、单次检查下滑 1 位，或窗口内从未进入前 10 的关键词不会开启行动 | 你回到曾保持的位置、没有新进入者保持完整窗口，或每个进入者都跌到你下方或离开前 10。观察天数低于最低要求时，行动保持原状且永不确认 |
+| `keyword.prune` | 某关键词在至少 30 次检查中上榜比例至多 5%，已知搜索量低于 20，相关性至多 50，清理会有所帮助，并且最近 3 次检查均未上榜 | 它开始上榜、获得搜索量、被停用，或预算压力消失。检查少于 30 次时，行动保持原状且永不确认 |
+| `keyword.push_to_top10` | 在已采集商店页面的任意市场中，某个不是[竞品品牌](/zh-Hans/concepts/keyword-types#competitor-brands-stay-out-of-advice)的相关关键词搜索量不低于 20，排名为 11 至 20，过去 7 天中至少 5 天处于该区间，并且从前 3 个检查日的中位数到最近 3 个检查日的中位数未下滑超过 2 位；在其所属市场的商店页面中，它只出现在弱于标题和副标题的字段中，Google Play 上为弱于标题和简短描述的字段，除非在 App Store 中，同一本地化版本的标题和副标题合起来已包含其全部单词 | 它进入前 10、离开该区间、按上述中位数下滑超过 2 位、被强字段覆盖、同一本地化版本的标题和副标题合起来包含其全部单词（App Store），或成为竞品品牌。过去 7 天中检查天数少于 5 天时，行动保持原状 |
+| `metadata.fix_lint` | 默认市场，或任意有活跃已跟踪关键词且已采集商店页面的市场，其某个商店页面字段至少有一个错误级 lint 问题，例如超出限制、被解读为声明的政策用语或表情符号。读取同一本地化版本的市场共用文本，因此问题只报告一次：优先在已有该行动的市场，否则在默认市场，再否则按国家或地区代码取第一个市场 | 该字段不再有错误级问题 |
+| `rank.investigate_drop` | 27 天内某个市场商店页面的已索引字段发生变化；存储的 35 天最多只能留出变化前的比较空间。该市场在变化前后都接受检查的关键词可见度下降至少 5 点，或至少 3 个已跟踪关键词的降幅达到排名提醒阈值，因此后来开始跟踪的关键词不会被解读为下降。仅当下降始于你更改当天或之后 7 天内，才报告下降，并且只针对下降前最近一次更改，以免将同一下降归咎于较早编辑；行动只点名该次更改编辑的字段。如果最近一次更改太新而无法判断，不会转而归咎于较早编辑。寻找下降起始日时会排除已暂停关键词。如果某个市场的关键词字段在发布前 30 天内保存过，该次发布也算作更改。AsoBeast 知道关键词字段何时在此保存，不知道何时随版本上线；没有改变任何内容的保存也计数，因此可能点名并未更改该字段的发布。每个本地化版本只保留最近一次保存，所以发布后再次保存字段会使该发布不再算作更改 | 可见度恢复到变化前数值的 2 点以内。变化前后任一侧检查天数少于 5 天，或两侧均接受检查的关键词少于 3 个且下降的少于 3 个时，行动保持原状且永不确认 |
+| `rank.investigate_unexplained_drop` | 在至少有 5 个关键词的市场中，最近三天的平均可见度比 8 至 13 天前低至少 5 点，只计算两侧都接受检查的关键词，因此后来开始跟踪的关键词不会被解读为下降；或者至少 3 个关键词在 7 天内下降达到排名提醒阈值，且该市场自身商店页面在 14 天内没有已索引更改。只有你的更改发生在下降开始前至多 7 天内，才能解释下降，因此排名下降后所做的编辑不会掩盖下降；该更改最远可为 27 天前。如果下降没有明确首日，14 天内的任何更改都可解释它。当 `rank.investigate_drop` 将最后 8 天首日已在进行的下降归因于某次更改时，该下降仍归那条规则，因此不会以将该更改列为你最近一次更改的无法解释下降重新出现；稍后开始的新下降仍会开启行动 | 可见度恢复到 2 点以内，或下降不再符合条件。两侧均接受检查的关键词少于 3 个，或基线不足 3 天时，行动保持原状且永不确认 |
+| `competitor.investigate_overtake` | 已跟踪竞品在 14 天内更改了标题、副标题、简短描述或描述，此后至少 2 次检查中一直领先于你；涉及搜索量不低于 20 的相关关键词，并且你在更改前至多 7 天的最后一次检查中排名前 20，当天竞品也接受了检查。竞品必须是上升的：你跌到一个静止竞品之后属于你自身下降，而不是竞品反超 | 你重新领先，或更改离开时间范围 |
+| `serp.hold_volatile` | 某关键词过去 8 天的 SERP 波动至少为 45，且至少有 5 个观察日，并且它在本次运行中确实抑制了另一条规则 | 波动低于阈值，或未抑制任何规则。观察天数低于最低要求时，行动保持原状且永不确认 |
+| `audit.fix_factor` | 不超过 7 天的诊断快照中，某个权重至少为 10 的因素得分低于满分 10 分中的 5 分，但关键词排名、评分与评论、新鲜度与信任这些结果因素除外 | 该因素在更新快照中达到 5 分或以上，或离开评分标准 |
+| `listing.ship_update` | 商店至少 90 天未显示新更新 | 商店显示更新的版本。商店不显示更新日期时，行动保持原状且永不确认 |
+| `reviews.investigate_theme` | 某个包含应用名称及 `game` 等词以外多余词的词组，出现在最新版本至少 3 条负面评价中；该版本过去 30 天至少有 5 条评价，并且该词组在该版本评价中的占比至少是前一版本的两倍，同时按评价数计算至少高出十分之一。前一版本在 30 天内需要至少 5 条评价，其中不必有负面评价。提及达到 10 次或以上的主题只需占比翻倍。在相同评价中发现的词组，或当词组共享一个单词且其中一个词组覆盖另一个时，在相关评价中发现的词组，视为同一主题：行动点名最具体的词组，并列时选择出现在更多评价中的词组，并保留该主题较早行动使用的词组，除非该词组还覆盖另一个主题。任一版本在 30 天内评价少于 5 条时，现有主题行动等待 | 版本被更新版本取代且问题未再次出现，或主题不再符合条件 |
+| `reviews.investigate_rating_decline` | 每个时间范围至少有 5 条评价，最近 14 天的平均分比此前 21 天低至少 0.5，且差距从两侧分数分布看不太可能是偶然（95% 水平的单侧检验）。存储评价不足 35 天，且最近几天日均评价数是早期的 8 倍以上时，例如导入只存储了最新评价，下降调查等待 | 差距缩小到 0.5 以下。任一窗口评价少于 5 条，或早期评价覆盖不足 7 天时，行动保持原状且永不确认 |
+| `reviews.reply_negative` | 过去 14 天至少有 3 条 3 星或以下评价已检查回复情况且没有回复 | 未回复的评价少于 3 条 |
+| `market.improve_country` | 某个非默认市场至少有 5 个关键词、至少检查 7 天，其可见度落后默认市场至少 15 点；两者均按窗口前 3 天中任意一天与最后 3 天中任意一天接受检查的关键词计算 | 差距缩小，或市场关键词数低于最低要求。观察天数低于最低要求，或默认市场与市场比较中排除的关键词承载超过其四分之一流量时，行动保持原状且永不确认 |
+| `conversion.investigate_drop` | 在默认市场过去 7 个完整自然日中，每次产品页浏览带来的“获取”点击数相比此前 14 个完整自然日下降至少 20%，按此前比率计算总共少了至少 20 次点击。产品页浏览量增长超过 10% 时，仅当日均“获取”点击数也下降才报告 | 比率恢复到阈值以上。产品页浏览量下降超过 10%、窗口缺少一天、最近几天没有产品页浏览，或控制台停止报告该应用时，行动保持原状且永不确认 |
+| `listing.cpp_underperforms` | 在默认市场过去 14 个完整自然日中，某个产品页浏览量至少 100 的自定义产品页，其“获取”点击转化率低于默认产品页的 0.8，而默认产品页本身至少有 100 次产品页浏览；缺口并非偶然：该页比率 95% 区间上限仍低于默认页的 0.8 | 该页转化率达到默认页的 0.8 或以上、在 500 次或以上产品页浏览时缺口属于偶然范围，或页面被重命名。页面或默认页浏览量不足 100、浏览量不足 500 的页面仅在偶然范围内显得较弱，或控制台停止报告该应用时，行动保持原状且永不确认 |
 
-The two conversion rules read the [store funnel](/zh-Hans/guides/store-funnel): they need a connected store console, read complete days of the home market only and open nothing for an app the console does not report. A day is complete three days after it ends on the App Store and seven days after on Google Play, which posts later. On Google Play the home market reads the store listing visitors of every market, because the listing is one listing worldwide and Google files the countries of a small app under Other. Both are advisory, so their impact never passes 50, because the numbers describe what the funnel did, not why. A product page action is one per page and named after the page, so a renamed page opens a new action and the old one resolves.
+两条转化规则读取[商店转化漏斗](/zh-Hans/guides/store-funnel)：需要连接商店控制台，只读取默认市场的完整日期，并且不会为控制台未报告的应用开启任何行动。App Store 上一天在结束三天后视为完整，Google Play 因发布较晚在七天后视为完整。在 Google Play 上，默认市场读取所有市场的商店页面访问者，因为全球只有一个商店页面，而且 Google 会把小型应用的国家归入“其他”。两者都是建议性规则，因此影响永不超过 50，因为数字描述漏斗表现，而不是原因。产品页行动按页面设置，每页一条，并以页面命名，因此重命名页面会开启新行动，旧行动则解决。
 
-A rule that lacks the data to judge holds its action instead of closing it, as the last column says. Two limits last as long as the data does: a review feed that stays empty holds `reviews.investigate_rating_decline` for as long as it is empty, and so does a feed whose earlier reviews cover fewer than 7 days, as right after an import that stored only the newest reviews, until enough days of reviews accumulate, and a keyword whose checks keep failing holds `market.improve_country` for its market until the failed days leave the 14 day window. A drop in a market is explained by a change of that market's own listing, not only by one of the home listing. A Google Play search lists about 30 apps, so the evidence of `keyword.prune` says how many results the store listed when that is fewer than 200, and a keyword with no score yet is never pruned for low volume.
+缺乏判断数据的规则会保留其行动，而不是关闭，如上表最后一列所示。有两项限制会与数据持续时间一样长：评价源持续为空时，`reviews.investigate_rating_decline` 会一直保持，直到不再为空；如果早期评价覆盖不足 7 天，例如刚导入只存储最新评价之后，也同样保持，直到积累足够天数的评价。关键词检查持续失败时，`market.improve_country` 中该市场的行动会一直保持，直到失败日期离开 14 天窗口。市场下降可由该市场自身商店页面的更改解释，不一定由默认商店页面的更改解释。Google Play 搜索约列出 30 个应用，因此当结果少于 200 个时，`keyword.prune` 的证据会说明商店列出了多少结果；尚无分数的关键词绝不会因搜索量低而被清理。
 
-The visibility an action quotes can differ from the visibility chart, because the chart averages every keyword checked each day and the action compares only keywords checked on both sides, each averaged over its own checked days, so a missed check is never read as a fall. An app the store no longer lists, or a market it left, gets no new ranking, keyword, market or listing text action, and its open ones wait as they are until it is listed again; only the conversion actions, which read the store console, still open and resolve.
+行动引用的可见度可能与可见度图表不同，因为图表平均每天检查的每个关键词，而行动只比较两侧都接受检查的关键词，每个关键词按自身检查日取平均，因此漏掉检查绝不会被解读为下降。商店不再列出的应用，或应用已退出的市场，不会获得新的排名、关键词、市场或页面文本行动，其未关闭行动会一直等待，直到应用重新上架；只有读取商店控制台的转化行动仍会开启和解决。
 
-An entrant counts toward `keyword.defend` only when it is plausibly in your niche: a tracked competitor, an app that also appeared in the top 10 of another of your active keywords in the same storefront during the window, or an app whose title shares a word with the keyword. The test is where the app appears, not what kind of app it is. A popular app that a store uses to pad the result pages of two or more of your keywords, such as a social network or a maps app, therefore counts, while one that pads a single keyword and shares no word with it does not. A paused keyword and a keyword in another storefront add no evidence. On a [competitor brand](/zh-Hans/concepts/keyword-types#competitor-brands-stay-out-of-advice) the action still says who entered, and its steps stop at watching them.
+进入者只有在可能属于你的领域时才计入 `keyword.defend`：它是已跟踪竞品，或在同一商店地区窗口内也出现在你另一个活跃关键词前 10 名中的应用，或标题与该关键词共享一个单词的应用。判断依据是应用出现在哪里，而不是应用类型。因此，商店用来填充你两个或更多关键词结果页的热门应用，例如社交网络或地图应用，也会计入；只填充单个关键词且与其没有共享单词的应用则不计入。已暂停关键词和其他商店地区的关键词不提供证据。对于[竞品品牌](/zh-Hans/concepts/keyword-types#competitor-brands-stay-out-of-advice)，行动仍会说明谁进入榜单，其步骤只限于观察对方。
 
-The outcome factors measure results rather than a field you edit: the keyword rules are already the lever for rankings, so `audit.fix_factor` leaves them to the audit page. Unanswered audit checks never count toward `audit.fix_factor`, and Apple only surfaces are skipped on Google Play rather than recommended impossibly. A factor less than half measured opens no action, and each audit action lists the checks that failed or warned.
+结果因素衡量的是结果，而不是你编辑的字段：关键词规则已经是排名的调节手段，因此 `audit.fix_factor` 将这些留给诊断页面。未回答的诊断检查永远不计入 `audit.fix_factor`，仅适用于 Apple 的界面在 Google Play 上会跳过，而不会提出不可能完成的建议。某个因素的已衡量部分不足一半时不会开启行动，每个诊断行动都会列出失败或警告的检查。
 
-A `reviews.investigate_rating_decline` action names the newest release of its 14 recent days that the decline was not already visible before, with the share of low reviews on that version. The decline counts as visible before a release when at least 5 of the recent reviews written before it average half a star or more below the baseline. A release with 1 to 4 recent reviews before it cannot be judged and is never named. When that release is the newest, the action names no release at all; an older release that cannot be judged is passed over for the release before it. On the App Store it also lists the markets whose rating fell, as the [rating drop alert](/zh-Hans/guides/alerts#rating-drops) does.
+`reviews.investigate_rating_decline` 行动会点名其最近 14 天内、在发布前尚未显现下降的最新版本，并给出该版本低星评价占比。如果发布前最近评价中至少 5 条的平均分比基线低半星或更多，则视为发布前已显现下降。发布前只有 1 至 4 条最近评价的版本无法判断，绝不会被点名。如果该版本是最新版本，行动完全不点名发布；无法判断的较旧版本会被跳过，继续考察它之前的版本。在 App Store 上，它还会像[评分下降提醒](/zh-Hans/guides/alerts#rating-drops)一样列出评分下降的市场。
 
-`reviews.reply_negative` runs on Google Play only, because only Google Play replies are recorded. Its link opens the reviews page filtered to the reviews that need a reply, lowest first, where the composer drafts each reply. The rule keeps reading the reply Google Play shows, so a review you mark as replied closes it only once the store shows the reply the next day, while a reply posted from the reviews page counts on the next run. See [Reply to reviews](/zh-Hans/guides/reviews#reply-to-reviews). When a more specific rule explains the same finding, the broader one stays quiet without closing: a review theme that is not itself held back holds back a rating decline, `keyword.defend` or a volatile result holds back a push into the top 10, and your own recent change hands a drop to `rank.investigate_drop`.
+`reviews.reply_negative` 仅在 Google Play 上运行，因为只有 Google Play 的回复会被记录。其链接会打开评论页面并筛选到需要回复的评价，最低评分优先，撰写框会为每条评价起草回复。规则会持续读取 Google Play 显示的回复，因此你标记为已回复的评价，只有商店第二天显示回复后才会关闭；从评论页面发布的回复会在下次运行时计入。请参阅[回复评价](/zh-Hans/guides/reviews#reply-to-reviews)。当更具体的规则解释同一发现时，较宽泛的规则保持静默而不关闭：未被暂缓的评价主题会暂缓评分下降，`keyword.defend` 或结果波动会暂缓进入前 10 的推动建议，你最近的更改会将下降交给 `rank.investigate_drop`。
 
-## Priority and impact
+## 优先级和影响
 
-Impact is a stored, versioned estimate on a 0 to 100 scale.
+影响是存储的、带版本的估计值，范围为 0 至 100。
 
 ```text
 impact = round(100 × (0.45 × reach + 0.35 × severity + 0.20 × confidence))
 ```
 
-Each term is a documented 0 to 1 value per rule. Reach is how much addressable traffic or listing weight is at stake, severity is how bad the deviation is now, and confidence is how complete the evidence is.
+每项都是按规则记录的 0 至 1 数值。覆盖范围表示涉及多少可触达流量或页面权重，严重程度表示当前偏差有多严重，置信度表示证据有多完整。
 
-| Priority | Impact |
+| 优先级 | 影响 |
 | --- | --- |
-| `critical` | 80 and above |
-| `high` | 60 and above |
-| `medium` | 35 and above |
-| `low` | Below 35 |
+| `critical` | 80 及以上 |
+| `high` | 60 及以上 |
+| `medium` | 35 及以上 |
+| `low` | 低于 35 |
 
-The two advisory rules, `serp.hold_volatile` and `keyword.prune`, are capped at impact 50, so hygiene can never outrank growth.
+两条建议性规则 `serp.hold_volatile` 和 `keyword.prune` 的影响上限为 50，因此清理类工作永远不会排在增长工作之前。
 
-Impact is stamped with `formulaVersion: actions-v1` and is never a promised outcome. AsoBeast has no download or revenue data, so it never presents one.
+影响值带有 `formulaVersion: actions-v1` 标记，绝不是承诺的结果。AsoBeast 没有下载量或收入数据，因此绝不会这样呈现。
 
-## Home market rules and market rules {#home-market-rules-and-market-rules}
+## 默认市场规则和市场规则 {#home-market-rules-and-market-rules}
 
-Several rules are worded carefully because of what AsoBeast can and cannot see.
+由于 AsoBeast 能看到和不能看到的内容不同，有些规则的措辞非常谨慎。
 
-`keyword.add_uncovered`, `keyword.push_to_top10` and `metadata.fix_lint` judge the home listing and the listing of every other market with an active tracked keyword. A keyword is judged against the listing of its own market, and a market whose listing has not been captured yet opens nothing until it is. Each action opens the metadata page of its market. `listing.ship_update` reads the home listing only.
+`keyword.add_uncovered`、`keyword.push_to_top10` 和 `metadata.fix_lint` 会判断默认商店页面，以及每个有活跃已跟踪关键词的其他市场的商店页面。关键词根据其所属市场的商店页面判断；尚未采集商店页面的市场在采集前不会开启任何行动。每项行动都会打开其市场的元数据页面。`listing.ship_update` 只读取默认商店页面。
 
-`keyword.prune` is the one rule that weighs the relevance of keywords in every market, and a keyword's relevance follows the listing of its own market. The first capture of a market listing can therefore open or resolve a prune action for that market's keywords. `keyword.add_uncovered` and `keyword.push_to_top10` weigh the relevance of keywords in every market whose listing has been captured, judged against that market's listing. `competitor.investigate_overtake` weighs relevance for home market keywords only.
+`keyword.prune` 是唯一权衡所有市场关键词相关性的规则，关键词相关性遵循其所属市场的商店页面。因此，首次采集某个市场的商店页面可能会开启或解决该市场关键词的清理行动。`keyword.add_uncovered` 和 `keyword.push_to_top10` 会权衡所有已采集商店页面市场中的关键词相关性，并根据该市场的商店页面判断。`competitor.investigate_overtake` 只权衡默认市场关键词的相关性。
 
-`market.improve_country` says investigate this market rather than fix your localization, for the same reason. It reports a visibility gap, which is a fact, and leaves the diagnosis to you. See [Countries and markets](/zh-Hans/concepts/countries).
+`market.improve_country` 建议调查该市场，而不是修正本地化版本，原因相同。它报告可见度差距，这是事实，诊断留给你。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
 
-## Where a keyword action puts the keyword
+## 关键词行动会把关键词放在哪里
 
-`keyword.add_uncovered` and `keyword.push_to_top10` name the field and the words to add. Before an action advises a field, AsoBeast writes the words into a copy of the listing and runs the checks the metadata page runs: the field must stay within its limit, gain no error level problem and no repeated word, and cover the keyword afterwards. Only fields that pass are advised, and when one has room the action names only that field, the one it keeps the characters for. Two actions never spend the same free characters or add the same word of one listing text, and a dismissed action keeps neither for itself, so following every action at once keeps the listing clean; a keyword whose every field would repeat a word a stronger action adds waits until that change is live. A field that already breaks a rule is never advised for words that break it again.
+`keyword.add_uncovered` 和 `keyword.push_to_top10` 会点名字段和要添加的单词。行动建议某个字段前，AsoBeast 会把这些单词写入商店页面副本，并运行元数据页面执行的检查：字段必须保持在限制内、不出现错误级问题、不重复单词，并在之后覆盖关键词。只有通过检查的字段才会被建议；当只有一个字段有空间时，行动只点名该字段，即为其保留字符的字段。两项行动绝不会使用相同的剩余字符，也不会在同一商店页面文本中添加相同单词；被忽略的行动也不会为自己保留字符，因此同时遵循所有行动可保持商店页面整洁。如果某个关键词的每个字段都会重复更强行动将添加的单词，它会等待该更改上线。已经违反规则的字段绝不会再因建议可能导致再次违规的单词而被推荐。
 
-- On the App Store, markets that read the same localization share one title, subtitle and keyword field: Germany and Austria read German, and the United Kingdom and Ireland read British English. Their advice is planned together, so a word or a free character goes to the strongest keyword once, and a keyword whose words are all given away waits and says so. The same phrase tracked in two such markets gets one live action. Google Play is planned per country, because each country has its own listing.
-- A word counts as given away in another form too: the plural or singular of a planned word, or a word in a script without spaces that a planned word contains. When your listing already holds another form of a word, the step names that form.
-- On Google Play the title and the short description come first, and the full description is offered whenever neither can take the keyword cleanly with room, also when a stronger keyword took the short description's room or words. A phrase with a word the [metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842) keeps out of them, such as free, best, top, new, sale or discount, is advised for the full description only. The metadata page marks such a word as an error only where it reads as a claim: a phrase like "number one" or "download now", any of these words next to a number or a price word such as off or deal, and best, top or free in the title outside your app's name. A discount such as 50% off in the title is an error too. An ordinary phrase such as best friends, top down or free fall is not a claim, and neither is free after a hyphen or after a word it belongs to, as in ad free, sugar free or hands free; after any other word, as in Photo Editor Free Filters, it is one. Anywhere else it is a warning, which opens no action. A title with no separator that your developer name or your package id spells, such as Free Fire for com.dts.freefireth, is your app's name, so none of its words reads as a claim; a phrase such as download now and a #1 rank claim still count. The same holds for the opening words of a longer title when they are the whole name, as in Top Eleven Be a Soccer Manager for eu.nordeus.topeleven.android, or Best Buy Shop for a developer called Best Buy Co., Inc, because a legal form is not part of the name; a name that only starts with those words, such as a developer called Best Apps Studio for Best App Notes, does not count. A package id is chosen by the developer, so a package named for a claim, such as com.freemusic.player, exempts its title too. Without a matching name, a one phrase title such as Free VPN stays an error.
-- On the App Store an action adds only the words the listing lacks. When the title already holds "photo", the action for "photo editor" adds "editor" to the subtitle or the keyword field. When the action raises a keyword from the keyword field into the title or the subtitle, it says which words to take out of the keyword field so the two do not repeat each other, and the keyword stays tracked when you save the field without them. When a keyword that ranks 11 to 20 has some of its words in the title, the action adds the others to the subtitle or the title, and counts the keyword as strengthened when those two fields then hold every word of it, because the App Store matches the words of a search across both. A keyword whose title and subtitle already hold all its words gets no push action; it is searchable already, and the whole phrase in one field may still rank higher.
-- Until you save your App Store keyword field on the metadata page, or import it from App Store Connect, AsoBeast does not know what it holds, so no action advises it and the free characters are not counted.
-- A keyword that ranks 1 to 3 in any check of the last 7 days gets no add advice. It works already, and following the advice would trade a working word for no gain. An open action for it resolves like any action whose rule stops firing.
-- While an action asks you to move the words of a keyword out of your keyword field and into the title or the subtitle, and for 14 days after AsoBeast last saw that action, the add advice for the same keyword waits, held. Nothing in AsoBeast knows that a version is in review, so the two actions would otherwise ask for opposite changes while your new listing waits. If the change never goes out, the advice returns.
-- When the words need more characters than the field has free, the action says how many they need and how many are free, and which words to keep. Those are the words of your app's name wherever the field writes it, of every keyword that holds your own brand, of every tracked keyword that ranks, and of every keyword with the same or a higher opportunity. A title with a separator, as in `Photo Editor - Pixel Lab`, does not say which part is the name, so every word of it stays. The exception is a title where one part is spelled by both your developer name, without a legal form such as LLC, and the last part of your bundle or package id, as in `Flighty – Live Flight Tracker` by Flighty LLC with the id `com.flightyapp.flighty`. Then that part, the first part and every part of a single word stay, and the words of the other parts can go. Keywords of every market that shows the same text count, small words inside a phrase stay with it, and a word written joined or apart, such as wifi and wi-fi, is the same word. A word the listing check says to remove, such as a title word repeated in the keyword field, is never one to keep. Replace only as many characters as the new words need. When the other words would not free enough characters, or the field holds more than 30 words to keep, as a long Google Play description can, the field is not advised. Only one keyword at a time is offered a swap in a full field; the others wait until that change is live.
-- When no other field has room and AsoBeast has not seen your App Store keyword field, the action waits and asks you to save the field first, because it may be the one with room.
-- Spellings of one word that differ only by accents or by a letter with a stroke (`đ`, `ł`, `ø`, `ı`, `ß`), such as Türkiye and Turkiye or ví điện tử and vi dien tu in one market, count as one keyword for these two actions. When your listing holds any spelling, or any spelling ranks in the top three, `keyword.add_uncovered` opens nothing for the group. Otherwise it advises the best spelling that qualifies, the one with its marks first. `keyword.push_to_top10` skips a spelling only when the one with the accent has an action of its own, so a spelling that sits at 11 to 20 while the other does not keeps its action.
+- 在 App Store 上，读取同一本地化版本的市场共用一个标题、副标题和关键词字段：德国和奥地利读取德语，英国和爱尔兰读取英式英语。它们的建议会一起规划，因此一个单词或一个剩余字符只会分配给最强的关键词；如果某关键词的单词全部分配给其他关键词，它会等待并明确说明。在两个此类市场中跟踪的同一词组只会产生一个线上行动。Google Play 按国家或地区分别规划，因为每个国家或地区都有自己的商店页面。
+- 一个单词以其他形式出现也计为已分配：计划单词的复数或单数形式，或者在无空格文字体系中计划单词所包含的词。当你的商店页面已包含某个单词的另一种形式时，步骤会点名该形式。
+- 在 Google Play 上，优先考虑标题和简短描述；当两者都无法在保留空间的情况下自然加入关键词时，也会提供完整描述，包括更强关键词占用了简短描述空间或单词的情况。如果词组包含[元数据政策](https://support.google.com/googleplay/android-developer/answer/9898842)禁止这些字段使用的词，例如 free、best、top、new、sale 或 discount，则只建议放入完整描述。元数据页面仅在这类单词被解读为声明时标记为错误，例如“number one”或“download now”、这些单词与数字或 off、deal 等价格词相邻，以及应用名称之外的标题中出现 best、top 或 free。标题中类似 50% off 的折扣也是错误。best friends、top down 或 free fall 等普通词组不是声明；连字符后或所属单词之后的 free 也不是声明，例如 ad free、sugar free 或 hands free；但在其他单词之后，例如 Photo Editor Free Filters，就算作声明。在其他任何位置它只是警告，不会开启行动。如果标题没有分隔符，且完整拼出你的开发者名称或软件包 ID，例如 com.dts.freefireth 对应 Free Fire，则视为应用名称，因此其中任何单词都不会被解读为声明；但 download now 等词组和 #1 排名声明仍会计入。较长标题的开头文字如果构成完整名称，也同样适用，例如 eu.nordeus.topeleven.android 的 Top Eleven Be a Soccer Manager，或开发者名为 Best Buy Co., Inc 时的 Best Buy Shop，因为法律组织形式不属于名称；仅以这些单词开头的名称不算，例如开发者 Best Apps Studio 的应用 Best App Notes。软件包 ID 由开发者选择，因此以声明命名的软件包，例如 com.freemusic.player，也会使其标题获得豁免。没有匹配名称时，Free VPN 这样只有一个词组的标题仍为错误。
+- 在 App Store 上，行动只添加商店页面缺少的单词。当标题已包含 photo 时，针对 photo editor 的行动会建议向副标题或关键词字段添加 editor。当行动建议将关键词从关键词字段提升到标题或副标题时，会说明应从关键词字段移除哪些单词，以免两处重复；即使你保存字段时没有这些单词，关键词仍保持跟踪。当排名 11 至 20 的关键词有部分单词在标题中时，行动会把其余单词添加到副标题或标题；如果随后这两个字段合起来包含其全部单词，就计为关键词已增强，因为 App Store 会跨两个字段匹配搜索词。标题和副标题已包含全部单词的关键词不会获得推动行动；它已经可被搜索到，而将完整词组放在一个字段中仍可能获得更高排名。
+- 在你于元数据页面保存 App Store 关键词字段，或从 App Store Connect 导入之前，AsoBeast 不知道其中包含什么，因此不会有行动建议该字段，也不会计算剩余字符。
+- 过去 7 天任意检查中排名 1 至 3 的关键词不会获得添加建议。它已经有效，遵循建议只会用有效单词换取不确定收益。其未关闭行动会像其他规则停止触发的行动一样解决。
+- 当行动要求你将某关键词的单词移出关键词字段并放入标题或副标题时，在 AsoBeast 最后看到该行动后的 14 天内，同一关键词的添加建议会暂缓并保持等待。AsoBeast 无法知道某个版本正在审核，否则在新商店页面等待上线期间，两项行动会提出相反更改。如果更改最终未上线，建议会恢复。
+- 当所需字符超过字段剩余空间时，行动会说明需要多少字符、剩余多少，以及应保留哪些单词。应保留的是：字段中任何位置写入的应用名称单词、包含你自有品牌的每个关键词、每个已上榜的已跟踪关键词，以及每个机会分相同或更高的关键词。带分隔符的标题，例如 `Photo Editor - Pixel Lab`，无法判断哪一部分是名称，因此其中每个单词都会保留。例外情况是，某一部分同时由开发者名称（不含 LLC 等法律形式）和 bundle 或软件包 ID 的最后一部分拼出，例如 Flighty LLC 的 `Flighty – Live Flight Tracker`，其 ID 为 `com.flightyapp.flighty`。此时该部分、第一部分以及所有单个单词组成的部分会保留，其他部分的单词可以移除。显示相同文本的所有市场的关键词都计入，词组中的小词随词组保留，连写或分写的单词（例如 wifi 和 wi-fi）视为同一单词。商店页面检查要求移除的单词，例如标题中在关键词字段重复的单词，绝不属于保留项。只替换新单词所需的字符数。如果其他单词无法释放足够字符，或字段中有超过 30 个需要保留的单词（Google Play 长描述可能如此），则不会建议该字段。空间已满的字段一次只提供一个关键词的替换；其他关键词等待该更改上线。
+- 当其他字段都没有空间，且 AsoBeast 尚未看到你的 App Store 关键词字段时，行动会等待并要求你先保存该字段，因为它可能正是有空间的字段。
+- 同一单词仅在重音或带笔画字母（`đ`、`ł`、`ø`、`ı`、`ß`）上不同的拼写，例如同一市场中的 Türkiye 和 Turkiye，或 ví điện tử 和 vi dien tu，在这两项行动中计为一个关键词。当商店页面包含任一拼写，或任一拼写进入前三时，`keyword.add_uncovered` 不会为该组开启行动。否则，它会建议符合条件的最佳拼写，优先保留带变音符号的拼写。`keyword.push_to_top10` 仅在带重音的拼写已有自己的行动时跳过另一拼写，因此当一个拼写排名 11 至 20 而另一个不是时，该拼写保留自己的行动。
 
-A keyword that no field takes cleanly is held, and its action says why: a policy term, a word about the price, words the listing repeats, a brand, its length, a full field whose words are worth more or are too many to list, a stronger keyword that takes the space first, a keyword field AsoBeast has not seen, or a move of its words that is not live yet. A keyword also waits, held, while its rankings are volatile or while an unexplained drop names it. A held keyword opens no action. An open or snoozed one stays as it is and its steps change to say why it waits, so nothing is resolved or confirmed until the hold ends.
+没有字段能够自然接纳的关键词会保持等待，其行动会说明原因：政策用语、价格相关单词、商店页面重复的单词、品牌、长度、字段已满且其中单词更有价值或数量太多无法列出、更强关键词先占用空间、AsoBeast 尚未看到关键词字段，或其单词移动尚未上线。关键词在排名剧烈波动或被无法解释的下降点名时也会等待。被暂缓的关键词不会开启行动。已有未关闭或已暂缓行动保持原状，其步骤会改为说明等待原因，因此在暂缓结束前不会解决或确认任何事项。
 
-Words about the price, such as `gratis`, `kostenlos` or `無料`, are never advised for a title, a subtitle, a short description or a keyword field, because both stores restrict price claims there. The full description on Google Play still takes them. A `keyword.defend` action for a keyword with such a word says that the stores restrict it, instead of telling you to strengthen it. The list is fixed and covers the plain word for free in many languages, not every way to write a price.
+价格相关单词，例如 `gratis`、`kostenlos` 或 `無料`，绝不会建议用于标题、副标题、简短描述或关键词字段，因为两家商店都限制这些位置的价格声明。Google Play 的完整描述仍可使用它们。包含此类单词的 `keyword.defend` 行动会说明商店限制，而不是建议你增强该词。限制列表固定，涵盖多种语言中表示免费的普通单词，并不包含所有价格表达方式。
 
-A keyword that may be [the name of another app](/zh-Hans/concepts/keyword-types#a-word-that-may-be-a-brand) opens an action that asks you to check it and names no field until you set its type. Leave that action open after you answer, because one you mark as done returns only after 14 days.
+可能是[其他应用名称](/zh-Hans/concepts/keyword-types#a-word-that-may-be-a-brand)的关键词会开启行动，要求你检查；在你设置其类型前不会点名字段。回答后请让该行动保持未关闭，因为标记为已完成后，它要 14 天后才会再次出现。
 
-## Limits
+## 限制
 
-| Setting | Default | Effect |
+| 设置 | 默认值 | 影响 |
 | --- | --- | --- |
-| `ACTIONS_MAX_OPEN_PER_APP` | 20 | New and returning actions one run may open per app, highest impact first. Existing open and snoozed actions always refresh, and the run reports how many it withheld |
-| `ACTIONS_SNOOZE_MAX_DAYS` | 90 | Furthest a snooze may be set into the future |
-| `RETENTION_ACTIONS_DAYS` | 180 | Prunes closed actions and their history only, and only when their rule has not fired for that long. A dismissed action whose rule keeps firing is kept. Open and snoozed actions are never pruned by age |
+| `ACTIONS_MAX_OPEN_PER_APP` | 20 | 单次运行可为每个应用开启的新行动和重新返回行动数量，影响高者优先。现有未关闭和已暂缓行动始终刷新，运行会报告拦截数量 |
+| `ACTIONS_SNOOZE_MAX_DAYS` | 90 | 暂缓可设置到未来的最长期限 |
+| `RETENTION_ACTIONS_DAYS` | 180 | 仅清理已关闭行动及其历史，并且前提是其规则已这么久未触发。规则持续触发的已忽略行动会保留。未关闭和已暂缓行动绝不会因年龄被清理 |
 
-Per rule caps also apply where a rule could flood the queue: at most 5 prune actions, 5 pushes into the top 10 (across every market) and 3 review theme actions per app. An open or snoozed action keeps its place until it closes, so a stronger candidate waits for a free place instead of opening beside it, and an app never shows more than those numbers.
+规则可能淹没队列时，还会应用每规则上限：每个应用最多 5 条清理行动、5 条进入前 10 的推动行动（跨所有市场）和 3 条评价主题行动。未关闭或已暂缓行动会保留位置直到关闭，因此更强候选会等待空位，而不是在其旁边开启，应用显示的数量绝不会超过这些上限。
 
-## Running it
+## 运行方式
 
-Generation runs automatically inside the daily pipeline completion barrier, before alerts flush, so a newly opened priority action rides the same batched report. It covers the workspaces the daily run collects data for, so the actions of a suspended workspace, or of one whose plan has ended, stay as they are. A snooze that ended in the meantime wakes in the first run after collection resumes.
+生成会在每日流水线完成屏障内、提醒发送前自动运行，因此新开启的高优先级行动会进入同一批报告。它覆盖每日采集为之收集数据的工作区，因此已暂停或套餐已结束的工作区，其行动保持原状。期间到期的暂缓会在恢复采集后的首次运行中唤醒。
 
-`POST /actions/run` queues an extra run and returns `202`. **Generate now** on the Action Center calls it, and you can press it again at any time: a request joins a run that is still waiting or running, and starts a new one once the last run finished. It reads stored data only, so it costs no store requests, and the page updates when the run finishes. A run that opens nothing still records when it ran, so the page shows when the queue was last generated. A failing generation is logged and never blocks alert delivery.
+`POST /actions/run` 会让系统额外运行一次并返回 `202`。行动中心的**立即生成**会调用它，你随时可以再次按下：请求会加入仍在等待或运行的任务；上次运行结束后，则会启动新运行。它只读取存储数据，因此不消耗商店请求，页面会在运行完成后更新。即使运行没有开启任何行动，也会记录运行时间，因此页面会显示队列最后生成时间。生成失败会记录日志，但绝不会阻止提醒发送。
 
-A run saves one app at a time. When one app's actions cannot be saved, that app keeps its previous state until the next run, the others are saved and the log names the app. A run in which no app can be saved fails and is reported. A rule that fails on one app's data is skipped for that app only, and the other apps are judged. When two runs overlap, an action one of them already created is not created twice, and neither run fails.
+运行一次保存一个应用。某个应用的行动无法保存时，该应用保留先前状态直到下次运行，其他应用正常保存，日志会点名该应用。如果没有任何应用能够保存，运行失败并被报告。某条规则在一个应用的数据上失败时，仅跳过该应用，其他应用仍会判断。两次运行重叠时，其中一次已创建的行动不会重复创建，两次运行都不会失败。
 
-On a self hosted instance, `pnpm --filter api actions:dry-run` prints what a run would open, keep, hold and resolve for one workspace, and writes nothing. With a listing draft it previews which actions the draft would resolve and which it would open:
+在自托管实例上，`pnpm --filter api actions:dry-run` 会打印某次运行将为一个工作区开启、保留、暂缓与解决的内容，不写入任何数据。使用商店页面草稿时，它会预览草稿将解决和开启哪些行动：
 
 ```bash
 pnpm --filter api actions:dry-run --workspace <workspace id> --app <app id> --draft draft.json --country us
 ```
 
-The draft replaces the listing the country reads by default, its default localization on the App Store, and is judged in every market that reads the same listing, as the draft preview on the metadata page judges it, so a German draft named for CH is also judged in DE and AT. The output names those markets.
+草稿会替换该国家或地区默认读取的商店页面，在 App Store 上即其默认本地化版本，并在读取同一商店页面的每个市场中判断，就像元数据页面的草稿预览一样，因此为 CH 指定的德语草稿也会在 DE 和 AT 中判断。输出会点名这些市场。
 
-## AI explanations are optional {#ai-explanations-are-optional}
+## AI 说明为可选项 {#ai-explanations-are-optional}
 
-With `OPENAI_API_KEY` set, an action gains an explain button that turns its typed evidence into two to four plain sentences.
+设置 `OPENAI_API_KEY` 后，行动会出现说明按钮，可将其结构化证据改写为两到四句平实文字。
 
-The explanation is stored with the action. It is dropped when the action starts or stops waiting, when the reason it waits changes and when the action reopens, so the sheet never shows a summary of evidence it no longer holds. Ask for a new one when you want it.
+说明会与行动一同存储。当行动开始或停止等待、等待原因改变以及行动重新开启时，说明会被删除，因此面板绝不会显示已不再持有证据的摘要。需要时可以重新生成。
 
-AI may only summarize an action that already exists. It can never create, rank, re order or suppress one, and the entire feature works with the key unset, which is the default. See [Enable the optional AI features](/zh-Hans/guides/ai-features).
+AI 只能总结已存在的行动。它绝不能创建、排序、重新排序或压制行动；未设置密钥时整个功能仍可运行，而未设置正是默认状态。请参阅[启用可选 AI 功能](/zh-Hans/guides/ai-features)。
 
-## Get notified about new actions
+## 接收新行动通知
 
-`ALERT_ACTIONS_MIN_PRIORITY` sets the lowest priority that fires an `action.opened` event, and defaults to `high`. Refreshed, touched and resolved actions never fire. The alert is saved together with the action, so a restart or a lost database connection during a run never leaves a new action without its alert: the next run opens both. With `ALERT_DELIVERY=instant` it goes out within about 15 seconds. Reopening an action yourself sends no alert.
+`ALERT_ACTIONS_MIN_PRIORITY` 设置触发 `action.opened` 事件的最低优先级，默认值为 `high`。已刷新、已触碰和已解决的行动绝不触发。提醒与行动在同一事务中保存，因此运行期间重启或数据库连接丢失绝不会让新行动没有提醒：下次运行会同时开启两者。使用 `ALERT_DELIVERY=instant` 时，约 15 秒内发出。你自行重新开启行动不会发送提醒。
 
-Existing alert subscribers are unaffected until they opt into the event. See [Send alerts](/zh-Hans/guides/alerts).
+现有提醒订阅者在选择加入该事件前不受影响。请参阅[发送提醒](/zh-Hans/guides/alerts)。
 
-## Troubleshooting
+## 故障排查
 
-- **A dismissed action came back.** It was a different finding. Check the keyword and country: the fingerprint includes both, so the same rule on a different market is a separate action.
-- **Fewer actions than you expected.** `ACTIONS_MAX_OPEN_PER_APP` caps new actions per run. The run reports how many it withheld.
-- **A rule never fires.** Most rules need a minimum number of observed days. A recently added keyword or market has not accumulated them yet.
-- **An action says still detected.** You marked it done and the rule still fires. A listing change takes time to reach the store and move rankings, so give it a few days: the action is confirmed fixed once the rule has stopped firing on two days running, and reopens if it keeps firing for 14 days.
-- **A done action stays verifying.** Its rule can no longer be judged: the keyword or competitor was removed, the store rule problem is in a market with no tracked keyword left, or the event it investigates is older than its window. It is kept until it is pruned.
-- **An outcome says measuring.** AsoBeast needs three days of data after you marked the action done, and at least one measurement on each side of that day. An audit action has no outcome when the audit changed version within those three days, because the two scores cannot be compared.
+- **已忽略的行动又回来了。** 那是另一个发现。请检查关键词和国家或地区：指纹同时包含两者，因此不同市场中的同一规则是独立行动。
+- **行动比预期少。** `ACTIONS_MAX_OPEN_PER_APP` 限制每次运行的新行动数量。运行会报告拦截数量。
+- **某条规则从不触发。** 大多数规则需要最少观察天数。最近添加的关键词或市场尚未积累足够天数。
+- **行动显示仍检测到问题。** 你已将其标记完成，但规则仍在触发。商店页面更改需要时间到达商店并推动排名，请等待几天：规则连续两天停止触发后，行动会确认修正；如果持续触发 14 天，则会重新开启。
+- **已完成行动一直显示验证中。** 其规则已无法判断：关键词或竞品被移除、商店规则问题所在市场已没有已跟踪关键词，或调查事件已超出时间范围。它会一直保留到被清理。
+- **结果显示衡量中。** AsoBeast 需要你标记行动完成后三天的数据，并且关闭日两侧各至少有一次测量。如果诊断行动在这三天内更改了诊断版本，则没有结果，因为两个分数无法比较。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Run an ASO audit" icon="clipboard-check" href="/zh-Hans/guides/aso-audit">
-    Where `audit.fix_factor` gets its evidence.
+  <Card title="运行 ASO 诊断" icon="clipboard-check" href="/zh-Hans/guides/aso-audit">
+    `audit.fix_factor` 的证据来源。
   </Card>
 
-  <Card title="Optimize listing metadata" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
-    Where `keyword.add_uncovered`, `keyword.push_to_top10` and `metadata.fix_lint` are resolved.
+  <Card title="优化商店页面元数据" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
+    解决 `keyword.add_uncovered`、`keyword.push_to_top10` 和 `metadata.fix_lint` 的位置。
   </Card>
 </CardGroup>

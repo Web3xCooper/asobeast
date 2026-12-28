@@ -1,100 +1,100 @@
 ---
-title: System requirements
-description: "AsoBeast needs Docker with Compose, roughly 2.5 GB of memory and an outbound internet connection. PostgreSQL 18 and Redis 8 ship with the stack."
+title: 系统要求
+description: "AsoBeast 需要带 Compose 的 Docker、约 2.5 GB 内存和出站互联网连接。PostgreSQL 18 和 Redis 8 随栈提供。"
 icon: server
 keywords: ["requirements","docker","memory","postgresql","redis","self-hosted"]
 ---
 
-Docker with the Compose plugin is the only hard requirement. PostgreSQL, Redis, the API and the web app all ship inside the stack, so there is nothing else to install.
+带 Compose 插件的 Docker 是唯一硬性要求。PostgreSQL、Redis、API 和 Web 应用都随栈提供，因此无需安装其他内容。
 
-## What do you need to run AsoBeast?
+## 运行 AsoBeast 需要什么？
 
-| Requirement | Value | Why |
+| 要求 | 值 | 原因 |
 | --- | --- | --- |
-| Docker Engine | Current release with the Compose plugin | Runs every service. `docker compose version` must succeed |
-| Memory | Roughly 2.5 GB free | Four containers with memory ceilings summing to about 2.2 GB, of which the API is the largest. See [Capacity](/zh-Hans/operations/capacity) |
-| Disk | Roughly 5 GB free | The PostgreSQL volume grows with ranking history. Retention settings bound it, and container logs are capped at 30 MB per service. The API image is about 95 MB larger than before the screenshot reader: the OCR engine, the language packs and the image library |
-| Network | Outbound HTTPS | Store collection runs from this machine |
-| Architecture | `linux/amd64` or `linux/arm64` | Published images are multi-architecture |
+| Docker Engine | 带 Compose 插件的当前版本 | 运行每个服务。`docker compose version` 必须成功 |
+| 内存 | 约 2.5 GB 可用 | 四个容器的内存上限合计约 2.2 GB，其中 API 最大。请参阅[容量](/zh-Hans/operations/capacity) |
+| 磁盘 | 约 5 GB 可用 | PostgreSQL 卷随排名历史增长。保留设置会限制其大小，容器日志每个服务上限为 30 MB。API 镜像比加入截图读取器前大约 95 MB，增加了 OCR 引擎、语言包和图像库 |
+| 网络 | 出站 HTTPS | 商店采集从此机器运行 |
+| 架构 | `linux/amd64` 或 `linux/arm64` | 已发布镜像支持多架构 |
 
-A single instance tracking a handful of apps runs comfortably on the smallest cloud instance most providers sell.
+跟踪少量应用的单个实例，在大多数提供商出售的最小云实例上也能舒适运行。
 
-### What one host actually carries
+### 一台主机实际承载多少负载
 
-Memory and disk are not what runs out first. The store rate limits are, and they bind at very different points depending on which store your keywords are on. These come from a measured run against the shipped memory ceilings; see [Capacity and limits](/zh-Hans/operations/capacity).
+最先耗尽的不是内存和磁盘，而是商店速率限制；根据关键词所在商店，限制生效的负载点差异很大。这些数据来自在既定内存上限下的实测运行，请参阅[容量和限制](/zh-Hans/operations/capacity)。
 
-| Store mix | Keyword markets a day | Disk after a year of history |
+| 商店组合 | 每日关键词市场数 | 一年历史后的磁盘 |
 | --- | --- | --- |
-| Apple only | Roughly 20,000 | Grows with captures. 8,000 markets at 90 days measured 227 MB |
-| Even split | Roughly 3,600 | The same, for a quarter of the markets |
-| Play only | Roughly 1,800 | The same again |
+| 仅 Apple | 约 20,000 | 随采集增长。8,000 个市场、90 天历史实测为 227 MB |
+| 均匀拆分 | 约 3,600 | 市场数为四分之一时，大小大致相同 |
+| 仅 Play | 约 1,800 | 再次大致相同 |
 
-A workload of 75,000 keyword markets with 90 days of history measured 2 GB of database and took PostgreSQL to 94 percent of a 384 MB ceiling, so plan disk from your own market count rather than from the 5 GB above once you pass a few thousand markets. The measured sizes above leave out stored search results, which take about 0.9 MB per tracked keyword market with the default retention (the top 10 for 90 days, positions 11 to 50 for 30 days).
+75,000 个关键词市场、90 天历史的工作负载实测占用 2 GB 数据库，并使 PostgreSQL 达到 384 MB 上限的 94%，因此超过几千个市场后，请根据自己的市场数规划磁盘，而不是依据上述 5 GB。上述实测大小不包括已存储搜索结果；按默认保留策略（前 10 名保留 90 天，第 11 至 50 名保留 30 天），每个已跟踪关键词市场的搜索结果约占 0.9 MB。
 
-## What ships with the stack?
+## 栈中包含哪些服务？
 
-You install none of these separately. Compose pulls or builds all four.
+你不需要单独安装其中任何一项。Compose 会拉取或构建全部四个服务。
 
-| Service | Image | Role |
+| 服务 | 镜像 | 角色 |
 | --- | --- | --- |
-| `postgres` | `postgres:18-alpine` | Durable system of record for every app, keyword, position and action item |
-| `redis` | `redis:8-alpine` | BullMQ queue state, which is reconstructible and never needs an application backup |
-| `api` | Built from `apps/api/Dockerfile` | NestJS API, the queue workers and the daily pipeline |
-| `web` | Built from `apps/web/Dockerfile` | Next.js dashboard and the same origin proxy to the API |
+| `postgres` | `postgres:18-alpine` | 每个应用、关键词、排名位置和行动项的持久化事实记录系统 |
+| `redis` | `redis:8-alpine` | BullMQ 队列状态，可重建，从不需要应用级备份 |
+| `api` | 从 `apps/api/Dockerfile` 构建 | NestJS API、队列工作进程和每日流水线 |
+| `web` | 从 `apps/web/Dockerfile` 构建 | Next.js 仪表盘和到 API 的同源代理 |
 
-Published releases replace the two built images with `ghcr.io/asobeast/asobeast-api` and `ghcr.io/asobeast/asobeast-web`. See [Run a published release](/zh-Hans/install/published-images).
+已发布版本用 `ghcr.io/asobeast/asobeast-api` 和 `ghcr.io/asobeast/asobeast-web` 替代两个构建镜像。请参阅[运行已发布版本](/zh-Hans/install/published-images)。
 
-## What do you need only for development?
+## 仅开发时需要什么？
 
-Working on the source needs the toolchain as well as Docker.
+修改源代码除 Docker 外还需要工具链。
 
-| Requirement | Value | Source |
+| 要求 | 值 | 来源 |
 | --- | --- | --- |
-| Node.js | 24.9 or newer | The images build on `node:24-alpine`, and Jest loads the ESM-only NestJS packages only from 24.9 |
-| pnpm | 12.4.1 | `packageManager` in the root `package.json` |
-| Docker | For PostgreSQL and Redis only | `docker-compose.dev.yml` |
+| Node.js | 24.9 或更新版本 | 镜像基于 `node:24-alpine` 构建，Jest 仅从 24.9 起才能加载仅 ESM 的 NestJS 包 |
+| pnpm | 12.4.1 | 根目录 `package.json` 中的 `packageManager` |
+| Docker | 仅用于 PostgreSQL 和 Redis | `docker-compose.dev.yml` |
 
-See [Set up a development environment](/zh-Hans/install/local-development).
+请参阅[设置开发环境](/zh-Hans/install/local-development)。
 
-## Which hosts does AsoBeast reach?
+## AsoBeast 会访问哪些主机？
 
-Every store request runs on the machine that hosts AsoBeast, so that machine needs outbound HTTPS to the Apple and Google endpoints. There is no AsoBeast cloud service in the path and no telemetry.
+每个商店请求都在托管 AsoBeast 的机器上运行，因此该机器需要能通过出站 HTTPS 访问 Apple 和 Google 端点。路径中没有 AsoBeast 云服务，也没有遥测。
 
-A host behind a strict egress policy needs the Apple iTunes endpoints and the Google Play endpoints allowed. Without them imports, ranking checks and scoring jobs fail while the rest of the application keeps serving requests.
+处于严格出站策略后的主机需要允许 Apple iTunes 端点和 Google Play 端点。没有这些访问时，导入、排名检查和评分任务会失败，而应用其余部分仍继续处理请求。
 
-Screenshot captions and icon comparisons download images from Apple's image CDN at `*.mzstatic.com`. The caption read runs only when `SCREENSHOT_OCR` is on, while the icon comparison runs whenever a refresh records a changed icon address, because comparing the pixels is how AsoBeast keeps a store-side address rotation out of the change timeline.
+截图文案和图标比较会从 `*.mzstatic.com` 的 Apple 图像 CDN 下载图像。只有开启 `SCREENSHOT_OCR` 时才读取文案；只要刷新记录到图标地址变化，就会运行图标比较，因为比较像素可避免商店侧的地址轮换进入变更时间线。
 
-Outbound connections to your own SMTP relay, your own webhook endpoints and the OpenAI API, or the OpenAI compatible API `OPENAI_BASE_URL` names, happen only when you configure those optional features.
+只有配置 SMTP 中继、自己的 webhook 端点和 OpenAI API，或 `OPENAI_BASE_URL` 指定的兼容 OpenAI API 等可选功能时，才会建立到这些服务的出站连接。
 
-## Which ports does AsoBeast publish? {#which-ports-does-asobeast-publish}
+## AsoBeast 发布哪些端口？ {#which-ports-does-asobeast-publish}
 
-One. The web container publishes host port `3001`, or the port `ASOBEAST_PORT` names, mapped to its port `3000`, and nothing else is reachable from outside the Docker network.
+只有一个。Web 容器发布主机端口 `3001` 或 `ASOBEAST_PORT` 指定的端口，映射到其 `3000` 端口，Docker 网络外部无法访问其他任何内容。
 
-| Port | Service | Published |
+| 端口 | 服务 | 是否发布 |
 | --- | --- | --- |
-| 3001 on the host (`ASOBEAST_PORT`), 3000 in the container | `web` | Yes, this is the only entry point |
-| 4000 | `api` | No, private to the Compose network |
-| 5432 | `postgres` | No, the backend network is marked internal |
-| 6379 | `redis` | No, the backend network is marked internal |
+| 主机 3001（`ASOBEAST_PORT`），容器 3000 | `web` | 是，这是唯一入口 |
+| 4000 | `api` | 否，仅限 Compose 网络内部 |
+| 5432 | `postgres` | 否，后端网络标记为 internal |
+| 6379 | `redis` | 否，后端网络标记为 internal |
 
-The browser reaches the API through `/api/backend/*` on the web origin, which forwards to `API_INTERNAL_URL`. The development Compose file is different on purpose: it publishes `5433` and `6380` on `127.0.0.1` so a locally running API can reach them.
+浏览器通过 Web 源上的 `/api/backend/*` 访问 API，再转发到 `API_INTERNAL_URL`。开发 Compose 文件有意采用不同配置：它在 `127.0.0.1` 上发布 `5433` 和 `6380`，以便本地运行的 API 访问。
 
 <Warning>
-  Publishing the web host port to the internet without TLS in front of it sends session cookies in the clear. Terminate TLS at a reverse proxy. `AUTH_COOKIE_SECURE` is already `true` in the Compose stack and must stay so, because the Docker image refuses to boot without it.
+  如果将 Web 主机端口发布到互联网而不在其前配置 TLS，会话 Cookie 会以明文发送。请在反向代理处终止 TLS。`AUTH_COOKIE_SECURE` 在 Compose 栈中已为 `true`，并且必须保持，因为 Docker 镜像在未启用时会拒绝启动。
 </Warning>
 
-## Next steps
+## 下一步
 
 <CardGroup cols={2}>
-  <Card title="Self-host with Docker Compose" icon="container" href="/zh-Hans/install/docker-compose">
-    The install path for almost everyone.
+  <Card title="使用 Docker Compose 自托管" icon="container" href="/zh-Hans/install/docker-compose">
+    几乎所有人的安装路径。
   </Card>
 
-  <Card title="Run a published release" icon="package" href="/zh-Hans/install/published-images">
-    Pinned images from GitHub Container Registry without cloning.
+  <Card title="运行已发布版本" icon="package" href="/zh-Hans/install/published-images">
+    无需克隆，使用 GitHub Container Registry 中的固定镜像。
   </Card>
 
-  <Card title="Deploy on Railway" icon="train-front" href="/zh-Hans/install/railway">
-    The published images on Railway in one click, with no server to manage.
+  <Card title="部署到 Railway" icon="train-front" href="/zh-Hans/install/railway">
+    一键在 Railway 上运行已发布镜像，无需管理服务器。
   </Card>
 </CardGroup>

@@ -1,195 +1,195 @@
 ---
-title: Run an ASO audit
-description: The audit scores a listing against a deterministic, store specific rubric, weights every factor by how much of it could be measured, and turns what fails into a ranked plan.
+title: 运行 ASO 诊断
+description: "诊断根据确定性的商店专用评分标准评估商店页面，按每个因素的可衡量程度加权，并将失败项转化为按优先级排列的修正计划。"
 icon: clipboard-check
 keywords: ["audit","audit score","rubric","factors","weights","audit history","confidence","grade","quick wins","creative analysis","limitations"]
 ---
 
-The audit turns a listing into a score out of 100 with a letter grade, shows how much of that score was actually measured, and ranks the fixes by the points they would add.
+诊断将商店页面转换为 100 分制分数和字母等级，显示其中实际衡量了多少内容，并按可增加的点数对修正建议排序。
 
-## Run an audit
+## 运行诊断
 
-Open the audit tab on an app. The audit runs on every visit and needs no button: every check is a rule over stored data, so the same listing and the same data always produce the same score. A change in the number means a change in the listing, its rankings or its reviews.
+打开某个应用的诊断标签页。每次访问都会运行诊断，无需点击按钮：每项检查都是基于存储数据的规则，因此相同商店页面和相同数据总会产生相同分数。数字变化意味着商店页面、排名或评价发生了变化。
 
-The optional AI only reads images. It reports what is visibly on the icon and the screenshots, such as a caption, the language of that caption or whether the icon carries text, and the rules score what it read. It never gives a score of its own. See [Enable the optional AI features](/zh-Hans/guides/ai-features). The check Keywords in captions answers from the text AsoBeast reads on your own machine when there is no AI analysis. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+可选 AI 只读取图像。它报告图标和截图上可见的内容，例如文案、文案语言或图标是否带文字，再由规则对其读取结果评分。它从不自行给出分数。请参阅[启用可选 AI 功能](/zh-Hans/guides/ai-features)。没有 AI 分析时，“截图文案中的关键词”检查会根据 AsoBeast 在你本机读取的文字作答。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
 
-## Read the score
+## 解读分数
 
-Each factor carries a store specific weight. Google Play has no subtitle or keyword field, so those factors are not listed there, and the short description takes their place.
+每个因素都有商店专用权重。Google Play 没有副标题和关键词字段，因此这些因素不会在那里列出，简短描述会取而代之。
 
-| Factor | App Store weight | Google Play weight |
+| 因素 | App Store 权重 | Google Play 权重 |
 | --- | --- | --- |
-| Title | 20 | 20 |
-| Subtitle | 15 | not listed |
-| Keyword field | 15 | not listed |
-| Short description | not listed | 15 |
-| Description | 5 | 15 |
-| Screenshots | 15 | 15 |
-| Preview video | 5 | 5 |
-| Ratings and reviews | 15 | 15 |
-| Icon | 5 | 5 |
-| Keyword rankings | 10 | 10 |
-| Freshness and trust | 5 | 5 |
-| **Total** | **110** | **105** |
+| 标题 | 20 | 20 |
+| 副标题 | 15 | 不列出 |
+| 关键词字段 | 15 | 不列出 |
+| 简短描述 | 不列出 | 15 |
+| 描述 | 5 | 15 |
+| 截图 | 15 | 15 |
+| 预览视频 | 5 | 5 |
+| 评分与评论 | 15 | 15 |
+| 图标 | 5 | 5 |
+| 关键词排名 | 10 | 10 |
+| 新鲜度与信任 | 5 | 5 |
+| **总计** | **110** | **105** |
 
-The description weighs 15 on Google Play because Google Play indexes it. On the App Store, preview videos are read from the public store page, so the factor scores from what the page shows. A snapshot recorded before the page was read, or a page that could not be read, leaves the factor not measurable rather than scoring it as a miss. An audit that runs without a store page read lists App previews as a limitation.
+描述在 Google Play 上权重为 15，因为 Google Play 会为其建立索引。在 App Store 上，预览视频从公开商店页面读取，因此该因素根据页面显示的内容评分。如果快照记录于页面读取之前，或页面无法读取，该因素记为无法衡量，而不是计为未通过。未读取商店页面而运行的诊断会将“App 预览”列为限制。
 
-Every factor is a group of checks scored 0 to 10. A check that cannot be answered yet, for example because it needs competitors or the creative analysis, is listed as unanswered with what would answer it. The share of a factor's checks that are answered is its confidence, and the overall score weights each factor by its weight times its confidence. A factor measured by one light check therefore moves the overall far less than a factor measured completely, and missing data neither inflates nor lowers the score.
+每个因素都是一组检查，每项检查评分 0 至 10。尚无法回答的检查，例如需要竞品或创意分析的检查，会列为未回答，并说明什么能够回答它。某因素中已回答检查的占比就是其置信度，总体分数按每个因素的权重乘以置信度加权。因此，仅由一项轻量检查衡量的因素对总体的影响，远小于完整衡量的因素；缺失数据既不会抬高也不会降低分数。
 
-The overall confidence is the share of the rubric that was measured. The page shows it next to the score.
+总体置信度是评分标准中已衡量部分的占比。页面会在分数旁显示它。
 
-| Grade | Overall | Label |
+| 等级 | 总体分数 | 标签 |
 | --- | --- | --- |
-| A | 85 to 100 | Excellent |
-| B | 70 to below 85 | Good |
-| C | 50 to below 70 | Fair |
-| D | 30 to below 50 | Weak |
-| F | below 30 | Poor |
+| A | 85 至 100 | 优秀 |
+| B | 70 至低于 85 | 良好 |
+| C | 50 至低于 70 | 一般 |
+| D | 30 至低于 50 | 较弱 |
+| F | 低于 30 | 较差 |
 
-A grade is called provisional while less than 60% of the rubric is measured. The factors are also split into two groups, search visibility and conversion, each with its own score.
+当评分标准衡量不足 60% 时，等级称为暂定等级。因素还分为搜索可见度和转化两组，各有自己的分数。
 
-## Checks and what they read
+## 检查及其读取内容
 
-Each check reads one kind of data: the store listing, your tracked keywords, your competitors, your reviews, your rankings or the AI creative analysis. The exact thresholds live in [the check sources on GitHub](https://github.com/AsoBeast/asobeast/tree/main/apps/api/src/audit/checks), so this page names the checks without repeating numbers that could drift from the code.
+每项检查读取一种数据：商店页面、你跟踪的关键词、你的竞品、你的评价、你的排名或 AI 创意分析。确切阈值位于 [GitHub 上的检查源代码](https://github.com/AsoBeast/asobeast/tree/main/apps/api/src/audit/checks)，因此本页只列出检查名称，不重复可能与代码不一致的数字。
 
-### Search visibility
+### 搜索可见度
 
-| Check | Store | Reads |
+| 检查 | 商店 | 读取内容 |
 | --- | --- | --- |
-| Title keyword, length, policy and uniqueness | Both | Keywords, listing, competitors |
-| Subtitle keyword, repetition and length | App Store | Keywords, listing |
-| Keyword field length, hygiene and relevance | App Store | Your saved keyword field |
-| Short description keyword, length, repetition and policy | Google Play | Keywords, listing |
-| Description keyword coverage, frequency and placement above the fold | Google Play | Keywords, listing |
-| Search visibility, top 10 share and weekly trend | Both | Rankings |
-| Keyword gap to competitors | Both | Competitors, rankings |
+| 标题关键词、长度、政策和独特性 | 两者 | 关键词、商店页面、竞品 |
+| 副标题关键词、重复和长度 | App Store | 关键词、商店页面 |
+| 关键词字段长度、规范性和相关性 | App Store | 你保存的关键词字段 |
+| 简短描述关键词、长度、重复和政策 | Google Play | 关键词、商店页面 |
+| 描述关键词覆盖、频率和首屏位置 | Google Play | 关键词、商店页面 |
+| 搜索可见度、前 10 名占比和每周趋势 | 两者 | 排名 |
+| 与竞品的关键词差距 | 两者 | 竞品、排名 |
 
-### Conversion
+### 转化
 
-| Check | Store | Reads |
+| 检查 | 商店 | 读取内容 |
 | --- | --- | --- |
-| Description hook and formatting | Both | Listing |
-| Description call to action and social proof, for a description in English | Both | Listing |
-| Screenshot count | Both | Listing |
-| iPad screenshots | App Store, once the listing shows at least one | Listing |
-| Feature graphic | Google Play | Listing |
-| Screenshot captions, first message, style consistency | Both | AI creative analysis |
-| Keywords in screenshot captions | App Store | Read screenshot text, or the AI creative analysis when one exists, keywords |
-| Caption localization | App Store | AI creative analysis |
-| Promo video linked | Google Play | Listing |
-| Preview video present | App Store | Public store page |
-| Icon text, simplicity, contrast and distinctness | Both | AI creative analysis, competitors |
-| Average rating and rating volume | Both | Listing, competitors |
-| Recent review sentiment | Both | Reviews |
-| Current version rating | App Store | Listing |
-| Replies to negative reviews | Google Play | Reviews |
-| Update recency and release notes | Both | Listing |
-| Localizations | App Store | Listing |
-| Privacy policy linked | Google Play | Listing |
+| 描述开头吸引力和格式 | 两者 | 商店页面 |
+| 描述行动号召和社会证明，适用于英文描述 | 两者 | 商店页面 |
+| 截图数量 | 两者 | 商店页面 |
+| iPad 截图 | App Store，前提是商店页面至少显示一张 | 商店页面 |
+| 特色图片 | Google Play | 商店页面 |
+| 截图文案、首条信息、风格一致性 | 两者 | AI 创意分析 |
+| 截图文案中的关键词 | App Store | 读取的截图文字；有 AI 创意分析时读取该分析；以及关键词 |
+| 文案本地化 | App Store | AI 创意分析 |
+| 已关联宣传视频 | Google Play | 商店页面 |
+| 已有预览视频 | App Store | 公开商店页面 |
+| 图标文字、简洁性、对比度和独特性 | 两者 | AI 创意分析、竞品 |
+| 平均评分和评分数量 | 两者 | 商店页面、竞品 |
+| 近期评价情绪 | 两者 | 评价 |
+| 当前版本评分 | App Store | 商店页面 |
+| 负面评价回复 | Google Play | 评价 |
+| 更新时效和版本说明 | 两者 | 商店页面 |
+| 本地化版本 | App Store | 商店页面 |
+| 已关联隐私政策 | Google Play | 商店页面 |
 
-Caption localization compares captions with the storefront's language only when your app declares that language, so an English only app in a non English storefront is not penalised.
+只有当你的应用声明了商店地区语言时，文案本地化才会将文案与该语言比较，因此非英语商店地区中的纯英语应用不会受到处罚。
 
-An app nobody has rated yet has no average rating. The average rating check then says No ratings yet and does not count toward the score, on both stores.
+尚无人评分的应用没有平均评分。此时平均评分检查在两家商店都会显示“暂无评分”，且不计入分数。
 
-## Featuring readiness
+## 推荐准备度
 
-App Store featuring editors look at more than the words on the listing, so for an App Store app the audit page carries a Featuring readiness panel beside the score. The panel is a checklist, never a score: it does not move the audit score and carries no grade of its own.
+App Store 推荐编辑关注的不只是商店页面文字，因此对于 App Store 应用，诊断页面会在分数旁显示推荐准备度面板。该面板是检查清单，绝不是分数：它不影响诊断分数，也没有自己的等级。
 
-Whether the store page lists an in-app event is read from the public page itself. The preview video row reuses the answer the preview video factor scores with, so the panel and the factor share one answer, and four more rows reuse what the audit already measured the same way: the average rating, the update recency, the declared localizations and the screenshot count. Each row answers Pass, Needs work, Fail or Not measured. A row the data answers carries one line of evidence and a link where one exists: to Apple's guidance for the events row and to the factor that scores it for the rest. A reused row whose check is unanswered keeps the check's own line and the same link beside Not measured, and a row with nothing behind it reads Not measured alone.
+商店页面是否列出 App 内活动，直接从公开页面读取。预览视频行复用预览视频因素评分所用的答案，因此面板和因素共用一个答案；另外四行也以同样方式复用诊断已衡量的内容：平均评分、更新时效、声明的本地化版本和截图数量。每行回答通过、需要改进、失败或未衡量。有数据支撑的行会附带一行证据，并在存在链接时提供链接：活动行链接到 Apple 指南，其余行链接到为其评分的因素。复用行的检查未回答时，会在“未衡量”旁保留该检查自己的说明和相同链接；背后没有任何数据的行只显示“未衡量”。
 
-Three rows read App Store Connect through the [store connection](/zh-Hans/integrations/app-store-connect) beside the funnel: Event freshness, Nominations and Promotional text. They answer only while the connection holds a key that may read the app and can still refresh them: once the connection is rejected or removed, the three rows answer Not measured until the next sync, and once the last read is older than three days they answer Not measured and say that the read is too old. The Event freshness row also waits for its own read of the events, so it answers Not measured until the first sync that reads them, and says the read is too old once that read is older than three days. The Nominations row follows the featuring nominations Apple asks developers to file ahead of a release: a submitted nomination passes with the days it went in before its publish window while that window can still run, asks for work again once the window has ended, and without a nomination it asks for work, mentioning a nomination that is still a draft and adding that the window was missed until the next release when the version the audit reads shipped recently. The Promotional text row counts the localizations of the live version whose promotional text is filled. Each row answers from its own read. A key without the Admin, App Manager or Marketing role, such as a Sales and Reports key, leaves the rows Apple refuses it Not measured with the [role it needs](/zh-Hans/integrations/app-store-connect#choose-the-key-role), while the connection and the funnel keep working. A read Apple refuses marks only the row it belongs to, so a refused version read leaves the Promotional text row Not measured while the Nominations and Event freshness rows still answer. An app the key stopped seeing, or a version read that fails for another reason, leaves the three rows Not measured with the reason while the stored read they answer from is fresh.
+有三行通过[商店集成](/zh-Hans/integrations/app-store-connect)在漏斗旁读取 App Store Connect：活动时效、推荐提名和推广文本。只有连接持有的密钥能够读取该应用且仍可刷新这些数据时，它们才会回答：连接被拒绝或移除后，三行在下次同步前均回答未衡量；最后一次读取超过三天后，它们回答未衡量并说明读取已过期。活动时效行还会等待自己的活动读取，因此在首次读取活动的同步之前回答未衡量；该读取超过三天后说明读取已过期。提名行跟踪 Apple 要求开发者在发布前提交的推荐提名：已提交提名在发布窗口仍可运行时，会连同其提前提交天数显示通过；窗口结束后再次要求改进；没有提名时要求改进，并提及仍为草稿的提名；如果诊断读取的版本近期发布，还会补充说明已错过该窗口，需等到下个版本。推广文本行统计线上版本中已填写推广文本的本地化版本。每行根据自己的读取作答。没有 Admin、App Manager 或 Marketing 角色的密钥，例如 Sales and Reports 密钥，会使 Apple 拒绝的行显示未衡量，并附上[所需角色](/zh-Hans/integrations/app-store-connect#choose-the-key-role)，而连接和漏斗继续工作。Apple 拒绝某次读取时，只标记其所属行，因此版本读取被拒绝会使推广文本行显示未衡量，而提名和活动时效行仍可回答。如果密钥已无法看到某应用，或版本读取因其他原因失败，只要这些行所依据的已存储读取仍新鲜，三行就会显示未衡量及原因。
 
-The Event freshness row reads the in-app events of the app in App Store Connect, in the storefront the app was imported from, and judges them against a 30 day window. It passes while an approved event runs or the next approved event starts within 30 days. It asks for work when the next approved event starts later than that, when an event is still in review and none is approved, when no event has run yet, or when the last event ended in the last 30 days and nothing is lined up, and it fails once the last event ended more than 30 days ago with nothing lined up. Drafts and rejected events are named in the row but never count as lined up. The sync keeps only the next approved event, so when that event ends before the next sync, the row asks for work and says the next sync reads whether another one follows, instead of claiming nothing is scheduled. The 30 days are AsoBeast's bar, not Apple's: Apple lets one event run for at most 31 days, so a calendar that lines up the next event within a month can keep one on the product page all year. Apple keeps no date of when an event was last edited, so the row reads the event schedules.
+活动时效行在 App Store Connect 中读取应用的 App 内活动，范围为应用导入时的商店地区，并按 30 天窗口判断。如果有已批准活动正在进行，或下一个已批准活动在 30 天内开始，则通过。如果下一个已批准活动开始时间晚于 30 天、活动仍在审核且没有已批准活动、从未举办过活动，或上一个活动在过去 30 天内结束且没有后续安排，则要求改进；如果上一个活动结束已超过 30 天且没有后续安排，则失败。草稿和被拒绝的活动会在行中点名，但绝不计为已安排。同步只保留下一个已批准活动，因此当该活动在下次同步前结束时，该行会要求改进，并说明下次同步会读取是否有另一个活动接续，而不是声称没有安排。30 天是 AsoBeast 的标准，不是 Apple 的标准：Apple 允许一个活动最长运行 31 天，因此如果日历能在一个月内安排下一个活动，就可以让产品页全年都有活动。Apple 不保留活动最后编辑日期，因此该行读取活动日程。
 
-The declared accessibility features are not read yet, so the panel carries no row for them: the row appears only when a page read can tell the features a developer declares from the sentence Apple shows when none are declared.
+尚未读取声明的辅助功能，因此面板没有对应行；只有当页面读取能够区分开发者声明的功能与 Apple 在未声明任何功能时显示的句子，才会出现该行。
 
-The in-app events row reads the newest home snapshot that carries a page extract. When the newest snapshot could not read the page, the panel answers from the last one that did, its footer names the day that page was read, and events that have ended are not counted. A page that was never read never fails a row: the row answers Not measured, and the footer says so.
+App 内活动行读取最新带有页面摘录的默认市场快照。如果最新快照无法读取页面，面板会使用最后一次成功读取的快照作答，其页脚会点名读取该页面的日期，已结束的活动不计入。从未成功读取的页面绝不会导致某行失败：该行回答未衡量，页脚会说明这一点。
 
-The footer also reports what the page advertises: the featured stories the app appears in and whether it carries the Editors' Choice badge. That line is informational, and nothing in the score reads it. Google Play apps have no readiness panel, because the page extract is an App Store read.
+页脚还报告页面宣传的内容：应用入选的精选故事，以及是否带有 Editors' Choice 徽章。该行仅供参考，分数不会读取它。Google Play 应用没有准备度面板，因为页面摘录属于 App Store 读取。
 
-## Follow the plan
+## 遵循计划
 
-The page opens with one sentence: the score, its move since last week and what the top fixes are worth. The move is left out for a week after the scoring rules change. **Top fixes** beside the score lists the changes worth the most points, and **Score history** draws the score over 30 or 90 days.
+页面开头是一句话：分数、自上周以来的变化，以及最重要修正的价值。评分规则变更后的一周内不显示变化。分数旁的**主要修正**列出可增加最多分数的更改，**分数历史**绘制 30 天或 90 天的分数。
 
-Every check that warns or fails carries a title, the evidence behind it and a fix. **Action plan** ranks them in three buckets.
+每个警告或失败的检查都有标题、背后证据和修正方法。**行动计划**将它们分为三组排序。
 
-| Bucket | Horizon | What lands there |
+| 分组 | 时间范围 | 包含内容 |
 | --- | --- | --- |
-| Quick wins | Today | Text edits you make in the store console in minutes |
-| High impact | This week | Creative work, such as screenshots or the icon, that adds at least one point |
-| Strategic | This month | Work that needs releases, time or users, and creative work that adds less than a point |
+| 快速见效 | 今天 | 可在几分钟内于商店控制台完成的文本编辑 |
+| 高影响 | 本周 | 至少增加 1 分的创意工作，例如截图或图标 |
+| 战略性 | 本月 | 需要发布版本、时间或用户的工作，以及增加不足 1 分的创意工作 |
 
-- **Lift** is how many points the overall score would gain if that one check reached 10.
-- **Impact** is high from 3 points of lift, medium from 1 and low below that.
-- **Effort** is minutes, hours or weeks.
-- **Potential** is the overall score with every advised check fixed.
+- **提升空间**是单项检查达到 10 分时总体分数可增加的点数。
+- **影响**从提升 3 分起为高，从 1 分起为中，低于 1 分为低。
+- **工作量**以分钟、小时或周表示。
+- **潜力**是所有建议检查都修正后的总体分数。
 
-Each recommendation links to where the fix happens: the metadata workbench, the keywords page, the rankings, the competitors or the reviews. Fixes made in App Store Connect or Play Console, such as new screenshots, carry no link.
+每条建议都链接到实际修正的位置：元数据工作台、关键词页面、关键词排名、竞品或评论。在 App Store Connect 或 Play Console 中完成的修正，例如新截图，不附带链接。
 
-## Unlock more of the audit
+## 解锁更多诊断内容
 
-An unanswered check says what would answer it. The page lists these unlocks ranked by how much of the rubric they would measure.
+未回答的检查会说明什么能够回答它。页面按可衡量的评分标准占比，对这些解锁条件排序。
 
-| Unlock | What to do |
+| 解锁项 | 操作 |
 | --- | --- |
-| Keyword field | Type your keyword field from App Store Connect into the localization's editor on the [metadata page](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field) |
-| Keywords | Score your tracked keywords so the audit knows your primary keywords |
-| Competitors | Add competitors to compare titles, icons, ratings and keyword gaps |
-| History | Wait for the daily checks; the weekly trend needs 7 days of positions |
-| Reviews | Recent review checks need 5 reviews from the last 30 days |
-| AI analysis | Run the creative analysis to read the icon and screenshots |
+| 关键词字段 | 将你从 App Store Connect 看到的关键词字段输入[元数据页面](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field)中该本地化版本的编辑器 |
+| 关键词 | 为已跟踪关键词评分，让诊断知道你的主要关键词 |
+| 竞品 | 添加竞品以比较标题、图标、评分和关键词差距 |
+| 历史记录 | 等待每日检查；每周趋势需要 7 天的排名位置 |
+| 评价 | 近期评价检查需要过去 30 天内有 5 条评价 |
+| AI 分析 | 运行创意分析以读取图标和截图 |
 
-## What the audit cannot see
+## 诊断无法看到的内容
 
-Public store data leaves some things out. The audit lists them on every run instead of guessing.
+公开商店数据遗漏了一些信息。诊断每次运行都会列出这些限制，而不是猜测。
 
 ### App Store
 
-| Limitation | Why |
+| 限制 | 原因 |
 | --- | --- |
-| Past in-app events and their performance | The page shows the events that are live or upcoming. With App Store Connect connected, the readiness panel also reads when the last event ended; how each event performed stays App Store Connect only. |
-| Declared accessibility features | The page read cannot yet tell the features a developer declares from the sentence Apple shows when none are declared. |
-| Custom product pages | Not visible to AsoBeast, although pages with assigned keywords appear in organic search. |
-| Replies to reviews | The App Store review feed carries no developer replies. |
-| Rating prompts | Happen inside your app. |
-| Product page conversion | Read on the overview's [store funnel](/zh-Hans/guides/store-funnel) once App Store Connect is connected. The audit does not score it. |
+| 过往 App 内活动及其表现 | 页面显示当前线上或即将开始的活动。连接 App Store Connect 后，准备度面板还会读取上次活动结束时间；每个活动的表现仍只在 App Store Connect 中提供。 |
+| 声明的辅助功能 | 页面读取尚无法区分开发者声明的功能与 Apple 在未声明任何功能时显示的句子。 |
+| 自定义产品页 | AsoBeast 无法看到，尽管分配了关键词的页面会出现在自然搜索中。 |
+| 评价回复 | App Store 评价源不包含开发者回复。 |
+| 评分提示 | 在你的应用内部发生。 |
+| 产品页转化率 | 连接 App Store Connect 后，可在概览的[商店转化漏斗](/zh-Hans/guides/store-funnel)中读取。诊断不对其评分。 |
 
 ### Google Play
 
-| Limitation | Why |
+| 限制 | 原因 |
 | --- | --- |
-| Promo video content | AsoBeast sees whether a video is linked, not what it shows. |
-| Promotional content | Offers and events published from Play Console are not visible. |
-| Custom store listings | Not visible to AsoBeast. |
-| Store listing experiments | Run and read in Play Console. |
-| Android vitals | Crash and ANR rates affect visibility but are Play Console only. |
-| Rating prompts | Happen inside your app through the In-App Review API. |
-| Store listing conversion | Play Console only. |
+| 宣传视频内容 | AsoBeast 只能看到是否关联视频，看不到视频展示的内容。 |
+| 促销内容 | 从 Play Console 发布的优惠和活动不可见。 |
+| 自定义商店页面 | AsoBeast 无法看到。 |
+| 商店页面实验 | 在 Play Console 中运行和读取。 |
+| Android vitals | 崩溃和 ANR 率会影响可见度，但仅在 Play Console 中提供。 |
+| 评分提示 | 通过 In-App Review API 在你的应用内部发生。 |
+| 商店页面转化率 | 仅在 Play Console 中提供。 |
 
-## Follow the history
+## 查看历史记录
 
-A score snapshot is written daily on `CRON_AUDIT`, which defaults to `0 6 * * *`, meaning 06:00 UTC, after the daily pipeline. A finished creative analysis also records today's point, so the chart moves as soon as the checks it answers are scored.
+分数快照每天按 `CRON_AUDIT` 写入，默认值为 `0 6 * * *`，即每日流水线之后的 06:00 UTC。完成的创意分析也会记录当天的数据点，因此其回答的检查完成评分后，图表会立即变化。
 
-Snapshots recorded before this rubric are kept, and the chart marks the day the rubric changed with a "Rubric v4" line so a jump on that day is not mistaken for a change in the listing. Earlier version changes keep their own line when the history reaches back that far. An action never compares scores from two versions.
+在此评分标准之前记录的快照会保留，图表会用“Rubric v4”线标记评分标准更改的日期，以免当天分数跃升被误认为商店页面变化。如果历史记录追溯得足够久，较早版本的更改也会保留各自的标记线。行动绝不会比较两个版本的分数。
 
-Audit score rows follow `RETENTION_AUDIT_SCORES_DAYS`, which defaults to `0` and therefore keeps them forever.
+诊断分数行遵循 `RETENTION_AUDIT_SCORES_DAYS`，默认值为 `0`，因此永久保留。
 
-## Troubleshooting
+## 故障排查
 
-- **The score changed after upgrading.** The rubric changed to v4: a description that is not in English is no longer scored on its call to action and social proof. An app without iPad screenshots is no longer marked down for them, because the App Store lists an iPhone app as compatible with iPad too. The opening of a description is judged by its first line, and awards count as social proof. Compare points after the "Rubric v4" marker with each other, not with the points before it.
-- **A factor says not measured.** None of its checks can be answered yet. Follow the unlock it shows, or read the limitation if public data cannot measure it.
-- **The analysis is outdated.** Your icon, screenshots, competitor icons or `AI_MODEL` changed since the last analysis. Its checks stay unanswered until you analyze again.
-- **The analysis failed.** The page shows the reason. See the error table in [Enable the optional AI features](/zh-Hans/guides/ai-features#troubleshooting).
-- **The score differs between an iOS and an Android listing of the same product.** Expected. The factors and weights differ by store.
+- **升级后分数发生变化。** 评分标准已更改为 v4：非英文描述不再根据行动号召和社会证明评分。没有 iPad 截图的应用不再因此被扣分，因为 App Store 也会将 iPhone 应用列为兼容 iPad。描述开头按第一行判断，奖项会计为社会证明。请只比较“Rubric v4”标记之后的点数，不要与之前的点数比较。
+- **某个因素显示未衡量。** 其检查尚无法回答。按照它显示的解锁条件操作；如果公开数据无法衡量，请阅读限制说明。
+- **分析已过期。** 自上次分析以来，你的图标、截图、竞品图标或 `AI_MODEL` 已更改。在再次分析之前，其检查保持未回答。
+- **分析失败。** 页面会显示原因。请参阅[启用可选 AI 功能](/zh-Hans/guides/ai-features#troubleshooting)中的错误表。
+- **同一产品的 iOS 和 Android 商店页面分数不同。** 这是预期情况。因素和权重因商店而异。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Optimize listing metadata" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
-    Fix what the audit found.
+  <Card title="优化商店页面元数据" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
+    修正诊断发现的问题。
   </Card>
 
-  <Card title="Work the Action Center" icon="list-checks" href="/zh-Hans/guides/action-center">
-    Weak audit factors you can edit become action items automatically.
+  <Card title="使用行动中心" icon="list-checks" href="/zh-Hans/guides/action-center">
+    可编辑且较弱的诊断因素会自动成为行动项。
   </Card>
 </CardGroup>
