@@ -1,290 +1,290 @@
 ---
-title: Countries and markets
-sidebarTitle: Countries
-description: "An app is one row with a home storefront. Each tracked keyword carries its own country, one search serves the app and every competitor, and the listing is captured in every market you track."
+title: 国家或地区与市场
+sidebarTitle: 国家或地区
+description: "一个应用对应一行记录并具有一个默认商店地区。每个已跟踪关键词携带自己的国家或地区，一次搜索可服务于该应用及其所有竞品，并且系统会在你跟踪的每个市场采集商店页面。"
 icon: globe
 keywords: ["country","storefront","market","multi country","keyword tracking","DEFAULT_COUNTRY","localization","listing"]
 ---
 
-You import an app once. The app row carries one home storefront, and every tracked keyword carries its own country, so a single app tracks keywords across as many markets as you want. Importing the same app from a second storefront adds a second app, with its own keywords, competitors and history.
+你只需导入应用一次。应用行携带一个默认商店地区，每个已跟踪关键词则携带自己的国家或地区，因此单个应用可以在任意多个市场跟踪关键词。从第二个商店地区导入同一应用会创建第二个应用，并拥有独立的关键词、竞品和历史记录。
 
-## What is the home storefront?
+## 什么是默认商店地区？
 
-The home storefront is `app.country`, and it comes from the URL you imported. A URL such as `apps.apple.com/de/app/...` imports a `de` home market, and the import dialog lets you override it. A bare iTunes id, or a URL with no country segment, falls back to `DEFAULT_COUNTRY`, which defaults to `us`.
+默认商店地区是 `app.country`，来自你导入时使用的 URL。诸如 `apps.apple.com/de/app/...` 的 URL 会导入 `de` 默认市场，导入对话框允许你覆盖该值。纯 iTunes ID 或没有国家或地区段的 URL 会回退到 `DEFAULT_COUNTRY`，其默认值为 `us`。
 
-Country codes are two lowercase letters, and each one must be a storefront of the app's store. See [Which codes are storefronts?](#which-codes-are-storefronts)
+国家或地区代码由两个小写字母组成，每个代码都必须是该应用所属商店的商店地区。请参阅[哪些代码是商店地区？](#which-codes-are-storefronts)
 
-The home storefront drives everything that AsoBeast stores once per app.
+默认商店地区决定 AsoBeast 按应用只保存一次的所有内容。
 
-| Stays on the home market | Per market |
+| 保留在默认市场 | 按市场保存 |
 | --- | --- |
-| Category ranks | Tracked keywords |
-| Reviews and ratings history | Positions and SERP snapshots |
-| Auto tracked keywords from the listing | Popularity and difficulty scores |
-|  | Market comparison in the Action Center |
-|  | Listings: metadata snapshots and their changes |
+| 类别排名 | 已跟踪关键词 |
+| 评分和评价历史记录 | 排名和 SERP 快照 |
+| 根据商店页面自动跟踪的关键词 | 热度和难度评分 |
+|  | 行动中心中的市场对比 |
+|  | 商店页面：元数据快照及其变更 |
 
-The iOS keyword field is kept once per App Store localization rather than per app or per market. See [How does AsoBeast keep a keyword field per localization?](#how-does-asobeast-keep-a-keyword-field-per-localization)
+iOS 关键词字段按每个 App Store 本地化版本保存一次，而不是按应用或市场保存。请参阅[AsoBeast 如何按本地化版本保存关键词字段？](#how-does-asobeast-keep-a-keyword-field-per-localization)
 
-A keyword is judged against the listing its own storefront serves. See [What is a market listing?](#what-is-a-market-listing)
+系统会根据关键词自己的商店地区所提供的商店页面评判该关键词。请参阅[什么是市场商店页面？](#what-is-a-market-listing)
 
-## How does one search serve everyone?
+## 为什么一次搜索可以服务所有人？
 
-A position check searches `keyword.country`, not `app.country`. From that single search AsoBeast records positions for the primary app and for every competitor attached to it in that storefront.
+排名检查搜索的是 `keyword.country`，而不是 `app.country`。AsoBeast 通过这一次搜索，同时记录主应用以及该商店地区中与其关联的每个竞品的排名。
 
-That is why adding a competitor costs no extra store requests. Ten competitors on a keyword are still one search.
+因此，添加竞品不会产生额外的商店请求。一个关键词下有十个竞品，仍然只需一次搜索。
 
-## What does a market cost?
+## 一个市场的成本是多少？
 
-The same phrase tracked in `us` and in `pl` is two keyword rows, checked by two searches. Markets multiply, keywords multiply, and both draw on the same fixed request budget.
+同一词组在 `us` 和 `pl` 中跟踪会形成两个关键词行，需要两次搜索。市场会成倍增加，关键词也会成倍增加，二者都会消耗同一个固定请求预算。
 
-Rankings, difficulty and popularity all differ per storefront, so the second market is real data rather than a copy.
+排名、难度和热度都因商店地区而异，因此第二个市场是真实数据，而不是副本。
 
-Two places show you the cost before it bites.
+有两个地方会在成本造成影响之前向你展示它。
 
-- The settings page shows the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is) a daily request budget card with the estimated requests broken down by kind, the capacity and a utilization meter.
-- `GET /jobs/budget` returns the same estimate, and the dashboard warns the platform operator when the daily pipeline would exceed 85 percent of capacity.
+- 设置页面会向[平台运营者](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)显示每日请求预算卡片，其中按类型列出预估请求数、容量和利用率仪表。
+- `GET /jobs/budget` 返回相同的估算；当每日处理流程将超过容量的 85% 时，仪表盘会向平台运营者发出警告。
 
-Each market with keywords also adds one listing refresh per app and competitor to the daily run, and the budget counts them: `GET /jobs/budget` reports them as `marketListings`, a part of `apps`.
+每个有关键词的市场还会在每日采集中为应用和每个竞品增加一次商店页面刷新，预算会将这些计算在内：`GET /jobs/budget` 将其报告为 `marketListings`，属于 `apps` 的一部分。
 
-A seeded market adds its keywords as daily searches like any keyword you track. The countries step of the guided setup and `GET /apps/{id}/market-suggestions` show what a market would cost before you add it: the listing reads a day, for the app and each competitor, and the requests each keyword adds.
+已初始化关键词的市场会像你跟踪的任何关键词一样，将其关键词加入每日搜索。引导设置中的国家或地区步骤以及 `GET /apps/{id}/market-suggestions` 会在你添加市场之前显示其成本：应用和每个竞品每天的商店页面读取次数，以及每个关键词增加的请求数。
 
-When you are over budget, remove keywords or markets, or raise `SCRAPE_ITUNES_RPM` and accept the risk. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+超出预算时，请移除关键词或市场，或者提高 `SCRAPE_ITUNES_RPM` 并接受风险。请参阅[每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
 
-## What is a market listing? {#what-is-a-market-listing}
+## 什么是市场商店页面？ {#what-is-a-market-listing}
 
-A store serves a different listing in each storefront. The App Store returns the title, the description and the rating count of the storefront you ask, so the same app can have a German title, a Japanese title and a Brazilian one, and a rating count that differs in each. AsoBeast captures that listing, as its own snapshot, for every market where you track at least one keyword, for your app and for each of its competitors.
+商店在每个商店地区提供不同的商店页面。App Store 会返回你所请求商店地区的标题、描述和评分数，因此同一应用可以有德语、日语和巴西葡萄牙语标题，各地的评分数也可能不同。对于你至少跟踪了一个关键词的每个市场，AsoBeast 都会为你的应用及其每个竞品采集该商店页面，作为独立快照。
 
-| You | AsoBeast |
+| 你的操作 | AsoBeast 的行为 |
 | --- | --- |
-| Track a keyword in a new market, or resume a paused one there | asks for the listing of that market at once, for the app and its competitors, unless it already has one |
-| Do nothing | refreshes each market listing in the daily run, as one job on the same store budget |
-| Click Refresh while a market is selected | refreshes that market's listing and shows what changed |
+| 在新市场跟踪关键词，或恢复该市场中已暂停的关键词 | 立即请求该市场中应用及其竞品的商店页面，除非已经拥有页面 |
+| 不执行任何操作 | 在每日采集中刷新每个市场的商店页面，作为同一商店预算下的一个作业 |
+| 选中某个市场后点击刷新 | 刷新该市场的商店页面并显示发生的变化 |
 
-A keyword is then judged against the listing of its own market: its coverage on the metadata page and its relevance next to the opportunity score. Until a market has a listing, a keyword is judged against the home listing, as every keyword was before.
+随后，关键词会根据其所在市场的商店页面接受评判：包括它在元数据页面上的覆盖度，以及机会评分旁的相关性。在某个市场拥有商店页面之前，关键词会根据默认商店页面评判，就像以前所有关键词一样。
 
-### What about storefronts that default to English? {#what-about-storefronts-that-default-to-english}
+### 默认使用英语的商店地区呢？ {#what-about-storefronts-that-default-to-english}
 
-Sixty-five App Store storefronts show their listing in English by default although local users mostly read another language: Poland, Türkiye, Czechia, Greece, Saudi Arabia, Vietnam, India and Canada among them. Their search reads the English default and the native localization alike. For these storefronts AsoBeast asks for each native localization of the listing too, for your app and for each competitor, and keeps it as its own snapshot next to the default one when the store serves one.
+有 65 个 App Store 商店地区默认以英语显示商店页面，尽管当地用户大多阅读另一种语言，其中包括波兰、土耳其、捷克、希腊、沙特阿拉伯、越南、印度和加拿大。这些地区的搜索既会读取英语默认版本，也会读取本地语言本地化版本。对于这些商店地区，AsoBeast 还会为你的应用和每个竞品请求商店页面的每种本地语言本地化版本，并在商店提供时将其作为默认版本旁的独立快照保存。
 
-| Storefront default | What AsoBeast captures |
+| 商店地区默认情况 | AsoBeast 采集内容 |
 | --- | --- |
-| English, with native localizations (for example `pl`, `tr`, `be`, `in`) | the English default and each native localization the app has |
-| Native, such as `de`, `fr`, `jp` | the native default |
-| English (U.S.) | the default only |
+| 英语，且有本地语言本地化版本（例如 `pl`、`tr`、`be`、`in`） | 英语默认版本以及应用拥有的每种本地语言本地化版本 |
+| 本地语言，例如 `de`、`fr`、`jp` | 本地语言默认版本 |
+| 英语（美国） | 仅默认版本 |
 
-A localization the app does not have is answered by the store with the default text, so AsoBeast stores nothing for it. That includes a page that repeats the default title, description, screenshots and release notes and only shows its translated category where the default has a subtitle. AsoBeast still reads such a page every run to learn whether the app gained a localization, so it stays in the `localizations` count of `GET /jobs/budget`. Once stored, a localization is captured on every refresh, so removing it shows up as a change. An upgrade deletes the localizations that earlier versions stored from pages that only echoed the default.
+如果应用没有某个本地化版本，商店会返回默认文本，因此 AsoBeast 不会为其保存任何内容。这包括重复默认标题、描述、截图和版本说明，仅在默认版本有副标题的位置显示已翻译类别的页面。AsoBeast 仍会在每次采集中读取此类页面，以了解应用是否新增了本地化版本，因此它们仍计入 `GET /jobs/budget` 的 `localizations` 数量。本地化版本一旦保存，就会在每次刷新时采集，因此移除它会显示为一项变更。升级时会删除早期版本从仅重复默认内容的页面中保存的本地化版本。
 
-A native page that repeats another native page read at the same time is not stored either, such as a Russian page in Ukraine that shows the Ukrainian text: the localization in a language the app declares to Apple is kept.
+重复同时读取的另一个本地语言页面的本地语言页面也不会保存，例如乌克兰境内显示乌克兰语文本的俄语页面；但应用向 Apple 声明的语言所对应的本地化版本会保留。
 
-A market capture also reads every localization your app ships that the storefront reads besides its default, so French and Italian in Switzerland, Catalan in Spain or Spanish (Mexico) in the United States are captured once the app ships them. It stores one only when the store serves its own text, exactly as for a native localization, and the budget counts each read under `localizations`. Competitors are captured with the native localizations only, because the localizations on the list are your app's. See [Which localizations does an app ship?](#which-localizations-does-an-app-ship)
+市场采集还会读取你的应用提供且该商店地区除默认语言外也会读取的每种本地化版本，因此瑞士的法语和意大利语、西班牙的加泰罗尼亚语或美国的西班牙语（墨西哥）都会在应用提供这些版本后被采集。只有当商店提供其自有文本时，系统才会保存该版本，这与本地语言本地化版本的规则完全相同；预算将每次读取计入 `localizations`。竞品仅使用本地语言本地化版本采集，因为列表中的其他本地化版本属于你的应用。请参阅[应用提供哪些本地化版本？](#which-localizations-does-an-app-ship)
 
-In a storefront whose default is not English, the home capture of your app also asks for the one language its default page reads as, such as English (U.K.) in Germany. Once that language is the home localization it is read like any localization your app ships, at home and in every market that reads it, one more listing read per capture in each, counted under `localizations`.
+在默认语言不是英语的商店地区，对应用默认市场的采集还会请求其默认页面所对应的一种语言，例如德国的英语（英国）。一旦该语言成为默认市场本地化版本，系统就会像读取应用提供的任何本地化版本一样，在默认市场以及读取该语言的每个市场中读取它，每次采集在每个市场各增加一次商店页面读取，并计入 `localizations`。
 
-The native localizations are captured with the listing they belong to: when you import an app, when you refresh a listing and in the daily run. Each one costs one more listing read, and `GET /jobs/budget` reports them as `localizations`, a part of `apps`. India reads eleven localizations, so a market there costs the most.
+本地语言本地化版本会随其所属商店页面一起采集：导入应用时、刷新商店页面时以及每日采集中。每个版本都会额外消耗一次商店页面读取，`GET /jobs/budget` 将其报告为 `localizations`，属于 `apps` 的一部分。印度会读取 11 个本地化版本，因此在那里的市场成本最高。
 
-An import or a **Refresh** waits for the store at most twenty seconds. When the store does not answer a native localization in that time, or the time left is too short for another one, AsoBeast finishes with what it read and reads the rest in the background, retrying for up to about eight minutes. The home language is decided once those reads land, so a native only app may show the storefront's default for a few minutes after its import. An app from India always starts with a few of its native localizations and gets the others the same way.
+导入或 **刷新** 最多等待商店 20 秒。如果商店未在这段时间内响应某个本地语言本地化版本，或剩余时间不足以再读取一个版本，AsoBeast 会用已读取的内容完成本次操作，并在后台读取其余内容，重试最长约 8 分钟。默认市场语言会在这些读取完成后确定，因此仅有本地语言版本的应用在导入后的几分钟内可能显示商店地区的默认语言。来自印度的应用开始时总会先获得少数本地语言本地化版本，其余版本也通过同样方式获取。
 
-While those reads for the home market wait or run, the App Store localizations section of the metadata page says that more languages may be on their way and adds any the app ships by itself once they land, and `GET /apps/{id}/localizations` answers `pending: true`.
+当这些默认市场读取正在等待或运行时，元数据页面的 **App Store 本地化版本** 部分会提示可能还有更多语言即将到达，并在应用自行提供的语言到达后添加它们；`GET /apps/{id}/localizations` 会返回 `pending: true`。
 
-Coverage judges a keyword within each localization, because the words of one localization combine into phrases only with each other: a keyword in the Polish title is covered even when the English title does not contain it, and the metadata page names the localization that covers it. Auto tracked keywords take phrases from every localization of the home storefront in turn, native first, up to the same limit. The keyword field you saved for a localization is judged with that localization too. Changes to a native localization are recorded in that localization only and send no alert.
+覆盖度按每个本地化版本评判关键词，因为一个本地化版本中的词只会彼此组合成词组：即使英语标题不包含某个关键词，只要波兰语标题包含它，该关键词仍算已覆盖，元数据页面会指出覆盖它的本地化版本。自动跟踪的关键词会依次从默认商店地区的每个本地化版本中提取词组，本地语言版本优先，数量不超过同一上限。你为某个本地化版本保存的关键词字段也会根据该版本评判。本地语言本地化版本的变更仅记录在该版本中，并且不会发送提醒。
 
-A market listing carries its own screenshots. On the App Store their captions are read with that storefront's language, and the Screenshot text column of a keyword reads the captions of the same listing that judged the keyword. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions#how-do-market-listings-read-their-screenshots).
+市场商店页面带有自己的截图。在 App Store 上，系统会使用该商店地区的语言读取截图文案，关键词的 **Screenshot text** 列会读取评判该关键词的同一商店页面中的截图文案。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions#how-do-market-listings-read-their-screenshots)。
 
-Some things are still read once, from the home storefront, because they need more than the listing: category ranks, reviews and the ratings history, the ASO audit and the keywords AsoBeast tracks for you from your listing. Top charts are different: any storefront's chart can be read, followed or captured. See [Read top charts](/zh-Hans/guides/top-charts). In the Action Center, the rules for uncovered keywords, the push into the top 10 and store rule problems judge the listing of every market you track keywords in, while the rule for staleness reads the home listing. See [Action Center](/zh-Hans/guides/action-center#home-market-rules-and-market-rules).
+有些内容仍只从默认商店地区读取一次，因为它们需要的不只是商店页面：类别排名、评价和评分历史记录、ASO 诊断，以及 AsoBeast 根据你的商店页面自动跟踪的关键词。排行榜则不同：你可以读取、关注或采集任何商店地区的排行榜。请参阅[读取排行榜](/zh-Hans/guides/top-charts)。在行动中心中，未覆盖关键词、冲进前 10 名和商店规则问题的相关规则会评判你跟踪关键词的每个市场的商店页面，而过时规则读取默认商店页面。请参阅[行动中心](/zh-Hans/guides/action-center#home-market-rules-and-market-rules)。
 
-A keyword judged against a market listing is covered by the title and subtitle of every localization that storefront reads, and by the keyword field of each of those localizations you saved. A keyword whose market has no listing yet is judged against the whole home listing, keyword field included.
+根据市场商店页面评判的关键词，会由该商店地区读取的每个本地化版本的标题和副标题，以及你保存的每个版本的关键词字段共同覆盖。如果关键词所在市场尚无商店页面，则根据整个默认商店页面评判，包括关键词字段。
 
-A market whose keywords you all removed keeps its last listing readable in the switcher, but AsoBeast stops refreshing it, and the Refresh button says why instead of refreshing.
+如果你移除了某市场的全部关键词，其最后一个商店页面仍可在切换器中查看，但 AsoBeast 会停止刷新它，并且刷新按钮会说明原因而不执行刷新。
 
-If an app is not published in a market, AsoBeast tries again the next day and stores nothing, so a market with keywords and no listing simply shows no switcher entry.
+如果应用未在某个市场发布，AsoBeast 会在第二天重试且不保存任何内容，因此一个有关键词但没有商店页面的市场不会显示切换器条目。
 
-## What does the overview count? {#what-does-the-overview-count}
+## 概览统计什么？ {#what-does-the-overview-count}
 
-The market switcher on the app overview, labelled **Market**, also scopes the keyword numbers. Until you choose a market it shows **All markets**: visibility, the tracked keyword count, the rank bands, the movers and the history charts count every market the app tracks keywords in, as the portfolio dashboard does. Under the movers, **Closest to the top 10** lists up to five active keywords ranked 11 to 20 in the same scope, nearest first. An app with a single listing has no switcher and always counts every market.
+应用概览上标为 **市场** 的市场切换器也会限定关键词数字的范围。在你选择市场之前，它显示 **所有市场**：可见度、已跟踪关键词数、排名区间、排名变化词和历史图表会统计应用跟踪关键词的每个市场，与组合仪表盘一样。在排名变化词下方，**最接近前 10 名** 会在同一范围内列出最多 5 个排名第 11 至 20 位的活跃关键词，距离前 10 名最近的排在最前。只有一个商店页面的应用没有切换器，并始终统计所有市场。
 
-The **Ratings by market** card ignores the switcher's scope and lists every market, marking the one you chose. See [Compare ratings across markets](/zh-Hans/guides/reviews#compare-ratings-across-markets).
+**各市场评分** 卡片会忽略切换器的范围并列出每个市场，同时标记你选择的市场。请参阅[比较各市场评分](/zh-Hans/guides/reviews#compare-ratings-across-markets)。
 
-Choosing a market counts only the keywords tracked in it, and the 7 and 30 day changes are measured from that market's own latest check. The metadata coverage card counts every market whichever you choose, because it judges keywords against the home listing.
+选择某个市场后，只统计在该市场跟踪的关键词，7 天和 30 天变化以该市场自己的最新检查为基准衡量。无论你选择哪个市场，元数据覆盖度卡片都会统计所有市场，因为它根据默认商店页面评判关键词。
 
-The API takes the same choice as an optional `country` on `GET /apps/{id}/summary`, `GET /apps/{id}/visibility-history` and `GET /apps/{id}/rank-distribution-history`, and counts every market when it is omitted. The summary's `coverage` block counts every market either way. `GET /apps/{id}/peer-comparison` takes one market too, and reads the home storefront when it is omitted, because peers exist per market.
+API 在 `GET /apps/{id}/summary`、`GET /apps/{id}/visibility-history` 和 `GET /apps/{id}/rank-distribution-history` 上接受可选的 `country` 作为相同选择，省略时统计所有市场。无论采用哪种选择，摘要的 `coverage` 块都会统计所有市场。`GET /apps/{id}/peer-comparison` 也接受一个市场，省略时读取默认商店地区，因为竞品按市场存在。
 
-## How do you add a market? {#how-do-you-add-a-market}
+## 如何添加市场？ {#how-do-you-add-a-market}
 
-The countries step of the guided setup suggests storefronts from the languages your home listing declares, groups them by localization and lets you tick the ones to track. Each ticked storefront can be seeded with up to 15 keywords from its own title and subtitle, so the keyword monitor, the coverage check and the wasted words check have something to show on day one. A storefront whose default is the localization is ticked for seeding by default; one that reads it as an additional language is not.
+引导设置的国家或地区步骤会根据默认商店页面声明的语言推荐商店地区，按本地化版本分组，并允许你勾选要跟踪的地区。每个勾选的商店地区最多可使用其标题和副标题中的 15 个关键词进行初始化，让关键词监控、覆盖度检查和无效词检查在第一天就有内容可显示。默认语言就是该本地化版本的商店地区会默认勾选初始化；将其作为附加语言读取的商店地区则不会。
 
-| You | AsoBeast |
+| 你的操作 | AsoBeast 的行为 |
 | --- | --- |
-| Tick a storefront and leave seeding off | adds it to the markets of the setup, and tracks nothing until you add a keyword there |
-| Tick a storefront and seed it | captures its listing now, tracks the title and subtitle phrases of that listing, of its native localizations and of every localization your app ships that the storefront reads, as listing keywords, queues their first score and first position check and asks for the competitors' listings there |
-| Seed a storefront the app is not published in | answers that it is not published there, stores nothing and removes it from the setup |
-| Seed past the keyword limit of your plan | tracks the phrases that fit, counts the rest as left out and never refuses the request |
+| 勾选商店地区但关闭初始化 | 将其加入设置的市场，在你向那里添加关键词之前不跟踪任何内容 |
+| 勾选商店地区并初始化 | 立即采集其商店页面，将该页面、其本地语言本地化版本以及应用提供且该商店地区读取的每个本地化版本中的标题和副题词作为商店页面关键词跟踪，将它们加入首次评分和首次排名检查队列，并请求竞品在那里的商店页面 |
+| 初始化一个未发布该应用的商店地区 | 返回应用未在那里发布的响应，不保存任何内容，并将其从设置中移除 |
+| 初始化时超出套餐的关键词上限 | 跟踪能够容纳的词组，将其余词组计为未纳入，但绝不会拒绝请求 |
 
-A phrase the app already tracks in that market, active or paused, is left as it is, so seeding a market twice tracks nothing new. Seeding spends one refresh from your on demand allowance once the store is asked. See [A spent on demand allowance names its action](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action).
+应用已在该市场跟踪的词组，无论处于活跃还是暂停状态，都保持原样，因此两次初始化同一市场不会跟踪新内容。一旦请求商店，初始化就会消耗一次按需刷新额度。请参阅[已用尽的按需额度会指明对应操作](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action)。
 
-Later, on the keyword monitor, switch markets with the market menu, which shows the keyword count per market, then add keywords into the market you selected. A market with no keywords yet shows an empty state with an add button. The first keyword you add there asks for the market's listing, so the market appears in the listing market switcher after the next job runs.
+之后，在关键词监控中使用市场菜单切换市场，菜单会显示每个市场的关键词数量，然后向所选市场添加关键词。尚无关键词的市场会显示带添加按钮的空状态。你在那里添加的第一个关键词会请求该市场的商店页面，因此下一个作业运行后，该市场会出现在商店页面市场切换器中。
 
-The API has the same two steps. `GET /apps/{id}/market-suggestions` lists the suggested storefronts, each with its localization, its role, whether the app already tracks keywords there and its daily cost. `POST /apps/{id}/market-seed` with a `country` seeds one market and answers `seeded`, `skipped` and a `status` that is `unavailable` when the store has no listing of the app in that storefront.
+API 也有相同的两个步骤。`GET /apps/{id}/market-suggestions` 列出推荐的商店地区，以及每个地区的本地化版本、角色、应用是否已在那里跟踪关键词和每日成本。带 `country` 的 `POST /apps/{id}/market-seed` 会初始化一个市场，并返回 `seeded`、`skipped`，以及当商店在该商店地区没有应用商店页面时为 `unavailable` 的 `status`。
 
-### Why are storefronts suggested from languages, not availability?
+### 为什么根据语言而不是可用性推荐商店地区？
 
-The store lookup reports the languages a listing ships, and AsoBeast knows which localization every storefront reads, so joining the two costs no store request. The store has no call that lists where an app is published: availability is one request per storefront, 175 of them on the App Store, and a storefront can carry the app with the default listing only, so availability would answer a different question. Seeding captures the listing anyway and reports a storefront without the app from that same request.
+商店查询会报告商店页面提供的语言，而 AsoBeast 知道每个商店地区读取哪些本地化版本，因此将二者关联不需要额外的商店请求。商店没有列出应用发布地点的调用：检查可用性需要每个商店地区一次请求，App Store 共有 175 个地区，而且商店地区可能仅以默认商店页面提供应用，因此可用性回答的是另一个问题。初始化无论如何都会采集商店页面，并通过同一次请求报告没有该应用的商店地区。
 
-English is never suggested, because every storefront reads an English localization and your home market already covers it. An app whose listing declares English only, a competitor and every Google Play app get no suggestions, and the setup step keeps its country code field.
+系统绝不会推荐英语，因为每个商店地区都读取英语本地化版本，而你的默认市场已经覆盖它。商店页面仅声明英语的应用、竞品以及每个 Google Play 应用都不会获得推荐，设置步骤会保留其国家或地区代码字段。
 
-## Which codes are storefronts? {#which-codes-are-storefronts}
+## 哪些代码是商店地区？ {#which-codes-are-storefronts}
 
-A home storefront and every keyword market must be a place where the app's store operates. AsoBeast checks the code against the store before it reaches it, so a code that is not a storefront is refused at once instead of failing every job it would have queued.
+默认商店地区和每个关键词市场都必须是应用所属商店开展业务的地区。AsoBeast 会在访问商店之前根据商店检查代码，因此不是商店地区的代码会立即被拒绝，而不是让它排入的每个作业都失败。
 
-| Store | Storefronts | Source |
+| 商店 | 商店地区数量 | 来源 |
 | --- | --- | --- |
-| App Store | 175 | [App Store pricing and availability start times by country or region](https://developer.apple.com/help/app-store-connect/reference/pricing-and-availability/app-store-pricing-and-availability-start-times-by-country-or-region/) |
-| Google Play | 225 | [Supported locations for distribution to Google Play users](https://play.google.com/supported-locations?hl=en) |
+| App Store | 175 | [按国家或地区列出的 App Store 定价和可用时间](https://developer.apple.com/help/app-store-connect/reference/pricing-and-availability/app-store-pricing-and-availability-start-times-by-country-or-region/) |
+| Google Play | 225 | [可向 Google Play 用户分发内容的受支持地区](https://play.google.com/supported-locations?hl=en) |
 
-The two lists differ, so the check is made per store. `pw` is an App Store storefront that Google Play does not list, and 51 codes such as `ad`, `bd` and `li` are Google Play locations without an App Store storefront. Kosovo is `xk` in both stores.
+两个列表不同，因此按商店分别检查。`pw` 是 App Store 商店地区，但 Google Play 未列出它；`ad`、`bd` 和 `li` 等 51 个代码属于 Google Play 地区，但没有对应的 App Store 商店地区。科索沃在两个商店中的代码都是 `xk`。
 
-The refusal names the store, for example `zz is not an App Store storefront` or `pw is not a Google Play location`. It applies to importing an app, adding keywords, reactivating a paused keyword, deep search, keyword suggestions, the market availability check and saving the selected markets of the guided setup. A store URL whose country segment or `gl` parameter names no storefront is refused the same way.
+拒绝信息会指明商店，例如 `zz is not an App Store storefront` 或 `pw is not a Google Play location`。该检查适用于导入应用、添加关键词、重新激活已暂停关键词、深度搜索、关键词建议、市场可用性检查，以及保存引导设置中所选市场。如果商店 URL 的国家或地区段或 `gl` 参数未指明商店地区，也会以同样方式拒绝。
 
-An upgrade pauses any keyword that was already tracked in a code that is not a storefront. Its history stays, and it stops producing failed jobs.
+升级会暂停所有已经以非商店地区代码跟踪的关键词。其历史记录会保留，并且不再产生失败作业。
 
-The selected markets of the guided setup are checked against the store of the app when you save them (`PATCH /apps/{id}/setup` answers `400` for a code that is not a storefront). A code the setup already holds, and the home storefront of the app, are kept as they are, so saving a list you read back never fails; remove a code you do not want from the setup.
+保存引导设置中所选市场时，会根据应用所属商店检查这些市场（对于不是商店地区的代码，`PATCH /apps/{id}/setup` 返回 `400`）。设置中已有的代码以及应用的默认商店地区会保持原样，因此保存读回的列表绝不会失败；如果不想要某个代码，请从设置中移除。
 
-## Which localizations does a storefront read? {#which-localizations-does-a-storefront-read}
+## 商店地区读取哪些本地化版本？ {#which-localizations-does-a-storefront-read}
 
-Apple publishes, for every App Store storefront, a default language and the additional languages it supports, in [App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations/). AsoBeast carries that table unchanged, for the same 175 storefronts it accepts.
+Apple 在 [App Store 本地化版本](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations/)中公布每个 App Store 商店地区的默认语言及其支持的附加语言。AsoBeast 原样携带该表，覆盖其接受的同样 175 个商店地区。
 
-| From Apple's table | Value |
+| Apple 表中的项目 | 值 |
 | --- | --- |
-| Localizations a listing can have | 50 |
-| Storefronts with at least one additional language | 104 |
-| Storefronts with English (U.K.) and nothing else | 71 |
-| Additional languages of the United States | 9: Arabic, Chinese (Simplified), Chinese (Traditional), French, Korean, Portuguese (Brazil), Russian, Spanish (Mexico) and Vietnamese |
+| 商店页面可拥有的本地化版本数 | 50 |
+| 至少有一种附加语言的商店地区数 | 104 |
+| 仅有英语（英国）而无其他语言的商店地区数 | 71 |
+| 美国的附加语言 | 9 种：阿拉伯语、简体中文、繁体中文、法语、韩语、葡萄牙语（巴西）、俄语、西班牙语（墨西哥）和越南语 |
 
-Many ASO guides still name only Spanish (Mexico) for the United States. AsoBeast follows Apple's table.
+许多 ASO 指南仍只列出美国的西班牙语（墨西哥）。AsoBeast 遵循 Apple 的表格。
 
-Apple's page lists languages; it does not describe search. In practice, App Store search in a storefront reads the title, subtitle and keyword field of every localization on that storefront's list, and the words of one localization combine into phrases only with each other. Each additional language is therefore extra room: its own 30 character title, 30 character subtitle and 100 character keyword field.
+Apple 的页面列出语言，但没有描述搜索。实际上，某商店地区的 App Store 搜索会读取该地区列表中每个本地化版本的标题、副标题和关键词字段，并且一个本地化版本中的词只会彼此组合成词组。因此，每种附加语言都意味着额外空间：各自独立的 30 字符标题、30 字符副标题和 100 字符关键词字段。
 
-The one exception is your home localization in your home storefront: when the home listing is in a localization the storefront does not list, AsoBeast reads it there as the storefront's default. See [When your storefront does not read your language](#when-your-storefront-does-not-read-your-language).
+一个例外是你在默认商店地区的默认本地化版本：当默认商店页面使用该商店地区未列出的本地化版本时，AsoBeast 会将其作为该地区的默认版本读取。请参阅[当你的商店地区不读取你的语言时](#when-your-storefront-does-not-read-your-language)。
 
-### How does AsoBeast keep a keyword field per localization? {#how-does-asobeast-keep-a-keyword-field-per-localization}
+### AsoBeast 如何按本地化版本保存关键词字段？ {#how-does-asobeast-keep-a-keyword-field-per-localization}
 
-App Store Connect has one private keyword field per localization, and a new localization starts with it empty. AsoBeast keeps one keyword field per localization too, and it is edited in one place: the **App Store localizations** section of the metadata page, which has one editor for each localization your app ships. A storefront counts the fields of every localization it reads. The German field counts in Germany, Austria, Switzerland and Luxembourg, and the Spanish (Mexico) field counts in Mexico and in the United States.
+App Store Connect 为每个本地化版本提供一个私有关键词字段，新本地化版本的字段最初为空。AsoBeast 也为每个本地化版本保存一个关键词字段，并且只在一个位置编辑：元数据页面的 **App Store 本地化版本** 部分，其中为应用提供的每个本地化版本各有一个编辑器。商店地区会计算其读取的每个本地化版本的字段。德语字段在德国、奥地利、瑞士和卢森堡有效，西班牙语（墨西哥）字段在墨西哥和美国有效。
 
-The keywords page never edits a field. Its **What {market} search reads** card reports what one market reads and links each row to the editor. See [What does a market read?](#what-does-a-market-read)
+关键词页面绝不会编辑字段。其 **{market} 搜索读取的内容** 卡片会报告一个市场读取的内容，并将每一行链接到编辑器。请参阅[市场读取什么？](#what-does-a-market-read)
 
-| What you do | What AsoBeast does |
+| 你的操作 | AsoBeast 的行为 |
 | --- | --- |
-| Save a field | Stores the phrases for that localization and tracks every phrase, with the source `KEYWORD_FIELD`, in the markets you tick in the save dialog. It starts capturing the listing of each of those markets that was not captured yet |
-| Save a field and tick no market | Stores the field and tracks nothing new. Every market that reads the localization still counts the field for coverage |
-| Track a keyword in another market that reads the localization | Reports it as `KEYWORD_FIELD` while the field holds it |
-| Remove a phrase from the field | Stops tracking it as `KEYWORD_FIELD` in every market that reads the localization, unless another field read there still holds it |
-| Remove a localization | Deletes its field and stops tracking its phrases the same way |
-| Stop tracking a keyword | Leaves the field as you saved it, and shows the phrase as not tracked in that market |
+| 保存字段 | 保存该本地化版本的词组，并在保存对话框中勾选的市场中以 `KEYWORD_FIELD` 来源跟踪每个词组。对于这些市场中尚未采集商店页面的市场，会开始采集其页面 |
+| 保存字段但未勾选任何市场 | 保存字段，但不跟踪任何新内容。读取该本地化版本的每个市场仍会将该字段计入覆盖度 |
+| 在读取该本地化版本的另一个市场跟踪关键词 | 只要字段中仍包含该关键词，就将其报告为 `KEYWORD_FIELD` |
+| 从字段中移除词组 | 在读取该本地化版本的每个市场停止将其作为 `KEYWORD_FIELD` 跟踪，除非那里读取的另一个字段仍包含该词组 |
+| 移除本地化版本 | 删除其字段，并以同样方式停止跟踪其词组 |
+| 停止跟踪关键词 | 字段保持你保存的内容不变，并在该市场将词组显示为未跟踪 |
 
-You can tick only markets of your app whose storefront reads the localization. A market of your app is your home storefront and every storefront where you track at least one keyword.
+你只能勾选应用中其商店地区读取该本地化版本的市场。应用的市场包括默认商店地区以及你至少跟踪了一个关键词的每个商店地区。
 
-The field you saved before keyword fields were kept per localization is the field of your home storefront's default localization, English (U.S.) for an app whose home storefront is the United States. An app whose home listing is written in the native language of a storefront that defaults to English, such as a Polish app in Poland, gets that localization as its home localization on its next refresh, see [When your home listing is written in the native language](#when-your-home-listing-is-written-in-the-native-language). An app whose listing is only in English, added from a storefront whose default is another language such as Germany, gets English as its home localization on its next refresh, see [When your app has no listing in the language of its storefront](#when-your-app-has-no-listing-in-the-language-of-its-storefront). See [Edit the iOS keyword field](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field).
+在关键词字段改为按本地化版本保存之前，你保存的字段属于默认商店地区的默认本地化版本；如果应用的默认商店地区是美国，则属于英语（美国）。如果应用的默认商店页面使用默认语言为英语的商店地区的本地语言，例如在波兰的波兰语应用，下次刷新时会将该本地化版本作为默认市场本地化版本，请参阅[当你的默认商店页面使用本地语言时](#when-your-home-listing-is-written-in-the-native-language)。如果应用的商店页面只有英语，并且从默认语言为其他语言的商店地区添加，例如德国，下次刷新时会将英语作为默认市场本地化版本，请参阅[当你的应用没有商店地区语言的商店页面时](#when-your-app-has-no-listing-in-the-language-of-its-storefront)。请参阅[编辑 iOS 关键词字段](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field)。
 
-### Which localizations does an app ship? {#which-localizations-does-an-app-ship}
+### 应用提供哪些本地化版本？ {#which-localizations-does-an-app-ship}
 
-An app ships a localization when it has its own text in App Store Connect. AsoBeast cannot read App Store Connect, so it keeps a list of its own. A localization is on the list for one of three reasons.
+当应用在 App Store Connect 中拥有自己的文本时，即表示它提供该本地化版本。AsoBeast 无法读取 App Store Connect，因此会保存自己的列表。本地化版本进入列表有三种原因。
 
-| Origin | Which localization | How it got on the list |
+| 来源 | 哪个本地化版本 | 如何进入列表 |
 | --- | --- | --- |
-| Home | The localization your home listing is written in: your home storefront's default, or another localization when AsoBeast proved the listing is written in it | It is always shipped, it is never stored as a row and it cannot be removed |
-| Manual | Any of the 50 localizations | You added it, or you saved a non-empty keyword field for it |
-| Detected | A localization the store served | AsoBeast captured the native localization of a listing, the listing of a market proved the market's default localization, or **Find localizations** found the store serving it |
+| 默认市场 | 默认商店页面使用的本地化版本：默认商店地区的默认版本，或 AsoBeast 已证实商店页面使用的另一种本地化版本 | 始终视为已提供，从不作为行保存，也不能移除 |
+| 手动 | 50 个本地化版本中的任意一个 | 你添加了它，或为它保存了非空关键词字段 |
+| 检测到 | 商店提供的本地化版本 | AsoBeast 采集到商店页面的本地语言本地化版本、某个市场的商店页面证实了该市场的默认本地化版本，或 **查找本地化版本** 发现商店提供了它 |
 
-Saving a non-empty keyword field for a localization ships it, because writing a field for a language means shipping that language. A detected localization stays detected when you save its field. Emptying a field keeps the localization on the list. Only **Remove localization** takes one off, and it refuses the home localization and a localization that is not on the list.
+为某个本地化版本保存非空关键词字段会使其视为已提供，因为为某种语言写入字段意味着提供该语言。检测到的本地化版本在你保存其字段后仍保持检测到的状态。清空字段不会将其移出列表。只有 **移除本地化版本** 会将其移除，并且该操作会拒绝默认市场本地化版本以及不在列表中的版本。
 
-**Find localizations** asks the store, for each language that one of your markets reads, that is not on the list yet and that your home listing says the app supports, whether it serves that localization's text. The questions are store lookups that run behind the daily run, and each language is asked at most once a day, so a second click on the same day queues nothing. Finding localizations spends one refresh from your on demand allowance, and only when it queues at least one lookup. See [A spent on demand allowance names its action](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action). A localization the store proves is added as detected. If you removed it, it comes back the next time you run **Find localizations**, because the store still says you ship it.
+**查找本地化版本** 会针对你的某个市场读取、尚未列入列表且默认商店页面表明应用支持的每种语言，询问商店是否提供该本地化版本的文本。这些询问是在每日采集之后运行的商店查询，每种语言每天最多询问一次，因此同一天再次点击不会排入任何内容。查找本地化版本会消耗一次按需刷新额度，且仅当它至少排入一个查询时才消耗。请参阅[已用尽的按需额度会指明对应操作](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action)。商店证实的本地化版本会作为检测到的版本添加。如果你移除了它，下次运行 **查找本地化版本** 时它会重新出现，因为商店仍表明你提供该版本。
 
-AsoBeast also asks the store on its own. The lookups queue after the first capture of a market's listing, for the localizations that market reads, and once a week for every App Store app (`CRON_LOCALIZATION_SWEEP`, Monday 07:00 UTC, see the [configuration reference](/zh-Hans/configuration/reference)). Neither spends your allowance, so **Find localizations** is for when you want the answer today. A detected localization you removed comes back only if the store still serves it. An app its home storefront no longer lists is not asked about, by either, until a daily run finds it again.
+AsoBeast 也会自行询问商店。首次采集某个市场的商店页面后，会将该市场读取的本地化版本查询排入队列，并且每周对每个 App Store 应用执行一次（`CRON_LOCALIZATION_SWEEP`，周一 07:00 UTC，请参阅[配置参考](/zh-Hans/configuration/reference)）。这两种方式都不会消耗你的额度，因此 **查找本地化版本** 适用于你想在当天获得答案的情况。你移除的已检测本地化版本只有在商店仍提供它时才会回来。如果默认商店地区不再列出某个应用，在每日采集重新发现它之前，两种方式都不会询问该应用。
 
-The default localization of a market needs no lookup. Every capture of a market's listing compares it with your home listing and with every additional localization read in that market at the same time. When it differs from all of them, the store is serving the market's own language, and that localization is added as detected. Germany tracked with a German listing adds German after its next capture, so by the next daily run at the latest, or at once when you press **Refresh** on that market. A market whose listing repeats your home text adds nothing, because the store is not serving its language; add it by hand if you ship it with the same words.
+市场的默认本地化版本无需查询。每次采集市场商店页面时，会将其与你的默认商店页面以及同一时间在该市场读取的每个附加本地化版本进行比较。当它与所有版本都不同时，说明商店正在提供该市场自己的语言，该本地化版本会作为检测到的版本添加。跟踪德国市场并获得德语商店页面后，下次采集会添加德语，最迟在下一次每日采集时添加，或者你在该市场点击 **刷新** 时立即添加。如果某市场的商店页面重复你的默认文本，则不会添加任何内容，因为商店没有提供该语言；如果你以相同文字提供该语言，请手动添加。
 
-AsoBeast also records a native localization when it first captures one, which is how English storefronts such as Poland or India add their native languages without a click. See [What about storefronts that default to English?](#what-about-storefronts-that-default-to-english)
+AsoBeast 还会在首次采集本地语言本地化版本时记录它，波兰或印度等英语默认商店地区就是这样无需点击即可添加本地语言。请参阅[默认使用英语的商店地区呢？](#what-about-storefronts-that-default-to-english)
 
-#### When your home listing is written in the native language {#when-your-home-listing-is-written-in-the-native-language}
+#### 当你的默认商店页面使用本地语言时 {#when-your-home-listing-is-written-in-the-native-language}
 
-In a storefront that defaults to English but also reads a native language, such as Poland, an app that ships only the native language shows the same native page whatever language is asked for. After each capture of the home listing AsoBeast checks three things: the native page the store answered is the same as the default page, the description reads as that language, and the languages the app declares to Apple do not leave it out. When all three hold, the native localization becomes the home localization. The keyword field editor names it, the metadata audit reads the listing under it, and coverage joins its keyword field with the home title and subtitle.
+在默认语言为英语但也读取本地语言的商店地区，例如波兰，仅提供本地语言的应用无论请求哪种语言都会显示同一个本地语言页面。每次采集默认商店页面后，AsoBeast 会检查三件事：商店返回的本地语言页面是否与默认页面相同，描述是否可判定为该语言，以及应用向 Apple 声明的语言是否包含它。当三项都成立时，该本地语言本地化版本会成为默认市场本地化版本。关键词字段编辑器会标明它，元数据诊断会读取该版本下的商店页面，覆盖度会将其关键词字段与默认市场标题和副标题合并。
 
-A description reads as that language when its common words clearly outnumber those of every other language the storefront reads or the app declares. A close relative that neither the storefront reads nor the app declares, such as Polish for a Czech text or Danish for a Norwegian one, does not hold it back unless the text reads as that relative much more clearly. Danish and Norwegian share most of their common words, so in Denmark and Norway the storefront decides: Denmark reads Danish, Norway reads Norwegian. An app that declares both Danish and Norwegian to Apple, or declares no language at all, keeps the storefront's default.
+当描述中的常见词明显多于该商店地区读取或应用声明的其他每种语言时，即可判定描述使用该语言。对于商店地区未读取且应用未声明的近似语言，例如捷克语文本对应的波兰语或挪威语文本对应的丹麦语，除非文本明显更像该近似语言，否则不会阻碍判定。丹麦语和挪威语共享大部分常见词，因此在丹麦和挪威由商店地区决定：丹麦读取丹麦语，挪威读取挪威语。向 Apple 同时声明丹麦语和挪威语，或未声明任何语言的应用，会保留商店地区的默认版本。
 
-The check runs once every native localization of the capture was read, so it waits for localizations read in the background.
+检查会在本次采集的所有本地语言本地化版本读取完成后运行，因此会等待后台读取的版本。
 
-For a language AsoBeast has no word list for, such as Hungarian or Slovak, it also needs a description of at least fifty words, almost no English words, and Apple to declare only that language. Anything less keeps your home storefront's default as the home localization.
+对于 AsoBeast 没有词表的语言，例如匈牙利语或斯洛伐克语，还要求描述至少有 50 个词、几乎没有英语词，并且 Apple 仅声明该语言。条件不足时，会继续将默认商店地区的默认版本作为默认市场本地化版本。
 
-When the app later gets its own English page, the next capture sees that the native page differs, the default localization becomes the home localization again and the native one is listed as detected.
+当应用之后拥有自己的英语页面时，下次采集会发现本地语言页面不同，默认本地化版本会重新成为默认市场本地化版本，而本地语言版本会列为检测到的版本。
 
-A keyword field you saved under English (U.K.) before stays as it was. Every storefront that reads English (U.K.) still reads it, and you can remove it. To use those words for the native listing, copy them into the native field and remove the English one. A field saved under the native localization is read only by storefronts that read that language.
+你之前保存在英语（英国）下的关键词字段保持不变。读取英语（英国）的每个商店地区仍会读取它，你也可以将其移除。若要将这些词用于本地语言商店页面，请将它们复制到本地语言字段并移除英语字段。保存在本地语言本地化版本下的字段只会被读取该语言的商店地区读取。
 
-#### When your app has no listing in the language of its storefront {#when-your-app-has-no-listing-in-the-language-of-its-storefront}
+#### 当你的应用没有商店地区语言的商店页面时 {#when-your-app-has-no-listing-in-the-language-of-its-storefront}
 
-A storefront shows its default page in its own language when your app has that language. When it does not, it shows another of your localizations, so an app that ships only English and is added from Germany, France, Japan or another storefront whose default is not English shows its English page there.
+如果应用拥有商店地区的语言，商店地区会以该语言显示默认页面。如果没有，它会显示你的另一个本地化版本，因此仅提供英语并从德国、法国、日本或其他默认语言非英语的商店地区添加的应用，会在那里显示英语页面。
 
-After each capture of the home listing AsoBeast checks whether the description reads as another language the storefront reads, such as English (U.K.) in Germany or English (U.S.) in Japan, and if so asks the store for that language too. When the store answers the same page (a default page that shows your category where the page in that language shows your subtitle still counts as the same page), the description reads as that language clearly more than as the storefront's own language, and the languages the app declares to Apple do not leave it out, that localization becomes the home localization. The keyword field editor names it, the metadata audit reads the listing under it and the keywords picked from the listing at import keep its words. An app with a listing in the storefront's own language, such as German in Germany, keeps that language and costs no extra listing read.
+每次采集默认商店页面后，AsoBeast 会检查描述是否可判定为商店地区读取的另一种语言，例如德国的英语（英国）或日本的英语（美国）；如果是，还会向商店请求该语言。当商店返回同一页面（显示你类别的默认页面与该语言下显示副标题的页面仍可视为同一页面）、描述可明确判定为该语言而非商店地区自己的语言，并且应用向 Apple 声明的语言没有排除它时，该本地化版本会成为默认市场本地化版本。关键词字段编辑器会标明它，元数据诊断会读取该版本下的商店页面，导入时从商店页面选取的关键词会保留其中的词。拥有商店地区自有语言商店页面的应用，例如德国的德语页面，会保留该语言，并且不会产生额外的商店页面读取。
 
-Without App Store Connect, AsoBeast names a listing the storefront shows in English by the English the storefront lists: an app whose only English localization in App Store Connect is English (U.S.) is called English (U.K.) in Germany, the English Germany reads. Apple's [App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations/) table lists English (U.K.) as a language Germany supports, and a localization's keywords are searched in every storefront that supports its language, so adding an English (U.K.) localization with its own keyword field is how you choose the English keywords Germany reads.
+在无法读取 App Store Connect 的情况下，AsoBeast 会根据商店地区列出的英语为该商店地区以英语显示的商店页面命名：如果应用在 App Store Connect 中唯一的英语本地化版本是英语（美国），它在德国会被称为英语（英国），即德国读取的英语。Apple 的 [App Store 本地化版本](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations/)表将英语（英国）列为德国支持的语言，并且某个本地化版本的关键词会在支持其语言的每个商店地区中被搜索，因此添加带有关键词字段的英语（英国）本地化版本，就是选择德国读取的英语关键词的方式。
 
-With App Store Connect, when the app follows it (the keyword field import is on), AsoBeast compares the description of the page it captured with the description of each localization of the live version, and names the localization whose text it is, after the next refresh. An app whose German page is its English (U.S.) text is then called English (U.S.) in Germany, its imported English (U.S.) field is the home field, and its phrases are tracked in Germany. When several localizations carry the same description, the one the storefront lists wins, then the app's primary language. Right after a release, while the store page and App Store Connect show different versions, AsoBeast keeps the name it had; once both show the same version it checks again. When the name changes, AsoBeast imports the keyword fields once more, so the phrases of the new home field are tracked in your home country.
+连接 App Store Connect 后，如果应用遵循该连接（关键词字段导入已开启），AsoBeast 会在下次刷新后，将采集页面的描述与线上版本每个本地化版本的描述进行比较，并命名描述所属的本地化版本。这样，德语页面实际使用英语（美国）文本的应用在德国会被称为英语（美国），其导入的英语（美国）字段会成为默认市场字段，其中的词组会在德国跟踪。当多个本地化版本具有相同描述时，优先选择商店地区列出的版本，其次是应用的主要语言。版本发布后不久，当商店页面和 App Store Connect 显示不同版本时，AsoBeast 会保留已有名称；一旦两者显示相同版本，就会再次检查。名称变化时，AsoBeast 会再次导入关键词字段，使新的默认市场字段中的词组在你的默认国家或地区被跟踪。
 
-These cases keep the storefront's default as the home localization:
+以下情况会继续将商店地区的默认版本作为默认市场本地化版本：
 
-- The default page and the page the storefront gives customers who browse in English differ, which happens when your app has two English localizations with different text, such as English (U.S.) and English (U.K.) or English (Australia). The home listing is then in neither the storefront's language nor the English it lists. Turn on the keyword field import for the app and AsoBeast names it from App Store Connect. Without it, AsoBeast captures the page English readers get as a detected English (U.K.) localization of its own.
-- Your app is written in a language with its own script, such as Japanese, Chinese, Korean, Russian or Arabic, and its description mixes in more than a little of the storefront's language, such as a description that is half English and half Arabic in the United Arab Emirates, or it is a Ukrainian app added from Russia: the two languages cannot be told apart reliably, so nothing is recorded.
-- Your app is written in a language the storefront does not read and that has more than one App Store localization, such as Spanish, French, Portuguese or Chinese added from Germany, or in Arabic or Hindi, whose scripts other App Store languages share. Catalan added from Spain stays Spanish too, because Spain reads Catalan and its text cannot be told from Spanish reliably.
-- Your app is written in Simplified Chinese and added from a storefront that reads Chinese (Traditional), such as Hong Kong, Macao or Taiwan, or in Traditional Chinese and added from China. Apple lists both as Chinese and AsoBeast reads them as one language, so the storefront's Chinese stays the home localization. With the keyword field import on, AsoBeast names it from App Store Connect.
+- 默认页面与商店地区向浏览英语的客户提供的页面不同，这发生在应用有两个文本不同的英语本地化版本时，例如英语（美国）和英语（英国）或英语（澳大利亚）。此时默认商店页面既不使用商店地区的语言，也不使用其列出的英语。为应用开启关键词字段导入，AsoBeast 会根据 App Store Connect 为其命名。未开启时，AsoBeast 会将英语读者看到的页面采集为自行检测到的英语（英国）本地化版本。
+- 应用使用具有独立文字系统的语言，例如日语、中文、韩语、俄语或阿拉伯语，而其描述混入了不少商店地区的语言，例如阿联酋的描述一半英语一半阿拉伯语，或者是从俄罗斯添加的乌克兰应用：无法可靠区分两种语言，因此不记录任何内容。
+- 应用使用商店地区不读取的语言，且该语言有多个 App Store 本地化版本，例如从德国添加的西班牙语、法语、葡萄牙语或中文，或者使用阿拉伯语或印地语，因为其他 App Store 语言共用其文字系统。从西班牙添加的加泰罗尼亚语也仍会保持西班牙语，因为西班牙读取加泰罗尼亚语，而其文本无法可靠地与西班牙语区分。
+- 应用使用简体中文，并从读取繁体中文的商店地区添加，例如香港、澳门或台湾；或者使用繁体中文并从中国添加。Apple 将两者都列为中文，AsoBeast 也将它们视为一种语言，因此商店地区的中文会继续作为默认市场本地化版本。开启关键词字段导入后，AsoBeast 会根据 App Store Connect 为其命名。
 
-When your app later gets a listing in the storefront's language, the next capture reads it, the storefront's default becomes the home localization again and the other page is listed as detected.
+当应用之后拥有商店地区语言的商店页面时，下次采集会读取它，商店地区的默认版本会重新成为默认市场本地化版本，另一页面则列为检测到的版本。
 
-#### When your storefront does not read your language {#when-your-storefront-does-not-read-your-language}
+#### 当你的商店地区不读取你的语言时 {#when-your-storefront-does-not-read-your-language}
 
-A storefront shows an app it has no language for in the app's own language. When the description reads clearly as a language the home storefront does not read, that language has a single App Store localization, and the languages the app declares to Apple include it, that localization becomes the home localization: a Polish app added from Germany is Polish, a Russian app added from France is Russian. AsoBeast asks the store nothing more for it.
+对于商店地区没有对应语言的应用，商店地区会以应用自己的语言显示它。当描述可明确判定为默认商店地区不读取的语言、该语言只有一个 App Store 本地化版本，并且应用向 Apple 声明的语言包含它时，该本地化版本会成为默认市场本地化版本：从德国添加的波兰应用会判定为波兰语，从法国添加的俄罗斯应用会判定为俄语。AsoBeast 不会再为此向商店询问更多内容。
 
-The keyword field editor, the audit and the keywords picked at import use it, and Germany reads its keyword field as Germany's default. Apple documents that a localization's keywords count where the App Store supports its language. It does not say whether a storefront reads the keyword field of a localization it does not list when that is the page it shows. AsoBeast counts it in the home storefront, because that storefront shows the page and searches its title.
+关键词字段编辑器、诊断和导入时选取的关键词都会使用它，德国会将其关键词字段作为德国的默认字段读取。Apple 文档说明，本地化版本的关键词会在 App Store 支持其语言的位置计入。但它没有说明，当商店地区显示的是某个未列出的本地化版本页面时，是否会读取该版本的关键词字段。AsoBeast 会在默认商店地区计入它，因为该商店地区显示该页面并搜索其标题。
 
-AsoBeast names such a listing by the language it is written in. If the text sits in another localization in App Store Connect, such as Polish text in English (U.S.), the keyword field import names it correctly.
+AsoBeast 会根据商店页面使用的语言为此类商店页面命名。如果文本实际位于 App Store Connect 的另一个本地化版本中，例如英语（美国）下的波兰语文本，关键词字段导入会正确命名它。
 
-It only does so when Apple's declared languages for the app are that language, alone or with English. An app that declares several languages, or a language AsoBeast cannot tell from a close relative (Slovak from Czech, Malay from Indonesian, Bulgarian from Russian), keeps the storefront's language.
+只有当 Apple 为应用声明的语言就是该语言，或该语言与英语同时声明时，才会这样做。声明多种语言，或声明了 AsoBeast 无法与近似语言区分的语言（斯洛伐克语与捷克语、马来语与印度尼西亚语、保加利亚语与俄语）的应用，会保留商店地区的语言。
 
-A keyword field you saved under the storefront's language before stays where it was, as a localization you can remove. To use its words for the listing, copy them into the new home field and remove the old one.
+你之前保存在商店地区语言下的关键词字段会保留在原处，作为可移除的本地化版本。若要将其词用于当前商店页面，请将它们复制到新的默认市场字段并移除旧字段。
 
-What AsoBeast still cannot know:
+AsoBeast 仍无法知道以下内容：
 
-- A store page whose text equals the default listing looks the same as a page for a language you do not ship, so a localization with the default text is never detected. The store answers a language you do not ship with your app's primary text, so **Find localizations** never detects a localization whose text equals your home listing either, even in a market whose default language is another one. The default localization itself is never detected. Add such a localization by hand.
-- The keyword field of a localization is private, so AsoBeast never learns its contents. A localization you ship starts with an empty field until you type it.
-- A localization you never added, never saved a field for and the store never proved is not on the list. The list is what AsoBeast can prove or what you tell it.
+- 文本与默认商店页面相同的商店页面，看起来会与你未提供的语言页面相同，因此绝不会检测到文本为默认内容的本地化版本。对于你未提供的语言，商店会返回应用的主要文本，因此 **查找本地化版本** 也绝不会检测到文本与默认商店页面相同的本地化版本，即使市场的默认语言是另一种语言。默认本地化版本本身永远不会被检测到。请手动添加此类本地化版本。
+- 本地化版本的关键词字段是私有的，因此 AsoBeast 无法获知其内容。你提供的本地化版本在你输入之前，字段一直为空。
+- 你从未添加、从未保存字段且商店从未证实的本地化版本不会进入列表。列表只包含 AsoBeast 能证实的版本或你告知它的版本。
 
-### Which markets read a localization? {#which-markets-read-a-localization}
+### 哪些市场读取某个本地化版本？ {#which-markets-read-a-localization}
 
-A market of your app reads a localization when the localization is on its storefront's list. That market is a reader of the localization, and it has a role: **Default** when the localization is the first on the storefront's list, **Additional** otherwise. Spanish (Mexico) is the default in Mexico and an additional language in the United States.
+当本地化版本位于某应用市场的商店地区列表中时，该市场就会读取该本地化版本。该市场是此版本的读取方，并具有一个角色：如果该版本位于商店地区列表首位，则为 **默认**，否则为 **附加**。西班牙语（墨西哥）在墨西哥是默认语言，在美国是附加语言。
 
-The matrix at the top of the **App Store localizations** section crosses your shipped localizations with your markets and shows Default, Additional or nothing in each cell. It appears once the app has two markets or two shipped localizations. Each editor lists its readers as chips.
+**App Store 本地化版本** 部分顶部的矩阵会将你提供的本地化版本与你的市场交叉列出，并在每个单元格中显示默认、附加或空白。当应用拥有两个市场或两个已提供的本地化版本时，矩阵会出现。每个编辑器都会以标签形式列出其读取方。
 
-A shipped localization that none of your markets reads is still editable. Its editor says so and names storefronts that read it, and saving it tracks nothing, because no market of yours reads it. Add one of those storefronts as a keyword market to track its phrases there. See [How do you add a market?](#how-do-you-add-a-market)
+即使你的任何市场都不读取某个已提供的本地化版本，它仍可编辑。其编辑器会说明这一点并列出读取它的商店地区；保存它不会跟踪任何内容，因为你的市场没有读取它。将这些商店地区之一添加为关键词市场，即可在那里跟踪其词组。请参阅[如何添加市场？](#how-do-you-add-a-market)
 
-### What does a market read? {#what-does-a-market-read}
+### 市场读取什么？ {#what-does-a-market-read}
 
-The keywords page card **What {market} search reads** follows the market you selected. It lists, in read order, the shipped localizations that storefront reads, each with its role, the characters its field uses of the 100 available, and an **Edit** link to its editor. The localizations the storefront reads that your app does not ship are folded into a line you can open, with the room they would add, 100 characters each. A market that is not an App Store storefront says so and asks for nothing.
+关键词页面的 **{market} 搜索读取的内容** 卡片会跟随你选择的市场。它按读取顺序列出该商店地区读取且你已提供的本地化版本，以及每个版本的角色、其字段在可用 100 个字符中已使用的字符数，还有指向其编辑器的 **编辑** 链接。该商店地区读取但你未提供的本地化版本会折叠到一行中，你可以展开查看，其中显示它们将增加的空间，每个版本 100 个字符。非 App Store 商店地区的市场会说明这一点，并且不请求任何内容。
 
-Two hints on the card are diagnostics. They never change coverage, the audit or an Action Center rule.
+卡片上的两个提示属于诊断信息。它们绝不会改变覆盖度、诊断或行动中心规则。
 
-- **Words read twice.** A word saved in the keyword fields of two or more localizations that this market reads spends characters twice, because search combines the words of a localization only with each other and gains nothing from the repeat. Stopwords are skipped.
-- **Split phrases.** A tracked phrase of two or more words in this market, whose words are all read by the market but sit in different localizations, cannot match as typed. The card names the localization that holds each word. The words of a localization are those of its keyword field, its title and its subtitle where AsoBeast captured them.
+- **重复读取的词。** 如果某个词保存在该市场读取的两个或更多本地化版本的关键词字段中，就会重复消耗字符，因为搜索只会将一个本地化版本中的词彼此组合，重复不会带来任何收益。停用词会跳过。
+- **被拆分的词组。** 如果该市场中一个包含两个或更多词的已跟踪词组，其所有词都被市场读取，但位于不同本地化版本中，则无法按输入形式匹配。卡片会指出包含每个词的本地化版本。本地化版本中的词来自其关键词字段，以及 AsoBeast 采集到的标题和副标题。
 
-AsoBeast reads the default listing of every storefront, the native localizations of the storefronts that default to English and every localization on your list that a storefront reads besides its default. A localization that is not on the list, such as Spanish (Mexico) in the United States before it is detected or added, is not read, so AsoBeast cannot tell what your listing fills there until **Find localizations**, the weekly lookups or you add it. See [Edit the iOS keyword field](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field).
+AsoBeast 会读取每个商店地区的默认商店页面、默认使用英语的商店地区的本地语言本地化版本，以及你的列表中商店地区除默认版本外读取的每个本地化版本。不在列表中的本地化版本，例如美国的西班牙语（墨西哥）在被检测到或添加之前，不会被读取，因此在 **查找本地化版本**、每周查询或你添加它之前，AsoBeast 无法判断你的商店页面在那里填充了什么。请参阅[编辑 iOS 关键词字段](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field)。
 
-Google Play has no such list. It shows the listing that matches the device language, so storefront localizations are App Store only. AsoBeast asks each Google Play storefront for one language; see [Where else do the stores differ?](/zh-Hans/concepts/stores#where-else-do-the-stores-differ) for Taiwan and Hong Kong.
+Google Play 没有此类列表。它会显示与设备语言匹配的商店页面，因此商店地区本地化版本仅适用于 App Store。AsoBeast 会请求每个 Google Play 商店地区的一种语言；台湾和香港的情况请参阅[商店还有哪些不同？](/zh-Hans/concepts/stores#where-else-do-the-stores-differ)
 
-### Target keywords of a localization {#target-keywords-of-a-localization}
+### 本地化版本的目标关键词 {#target-keywords-of-a-localization}
 
-A target is a phrase a localization should rank for. Each App Store localization holds up to 10 targets in numbered slots. Slot 1 is meant for the title, slots 2 and 3 for the subtitle, and slots 4 to 10 are extra phrases you also want to cover. Removing a target empties its slot; the targets after it keep their places, so a subtitle target never moves into the title slot.
+目标是某个本地化版本希望获得排名的词组。每个 App Store 本地化版本最多可在编号槽位中保存 10 个目标。槽位 1 用于标题，槽位 2 和 3 用于副标题，槽位 4 至 10 是你还希望覆盖的额外词组。移除目标会清空其槽位；其后的目标仍保留原位置，因此副标题目标绝不会移入标题槽位。
 
-Picking a phrase tracks it as a keyword in every market of your app whose storefront reads the localization, within the keyword limit of your plan, and queues its first check and score. A paused keyword picked as a new target resumes. A phrase that does not fit the limit keeps its slot and is named as not tracked in that market. Saving the same targets in another order tracks nothing, so a keyword you paused stays paused. When a market that reads the localization is added later, the targets show as not tracked there until you track them in it.
+选择词组后，会在套餐关键词上限内，将其在商店地区读取该本地化版本的应用每个市场中跟踪，并将其首次检查和评分加入队列。被选为新目标的已暂停关键词会恢复。超出上限的词组会保留其槽位，并显示为在该市场未跟踪。以不同顺序保存相同目标不会跟踪任何新内容，因此你暂停的关键词仍保持暂停。当之后添加读取该本地化版本的市场时，目标在该市场会显示为未跟踪，直到你在其中跟踪它们。
 
-A localization that none of your markets reads keeps its targets and tracks nothing until a market reads it.
+你的任何市场都不读取的本地化版本会保留其目标，但在某个市场读取它之前不会跟踪任何内容。
 
-Stopping tracking a keyword removes it from the targets of every localization its market reads, once no other market reading that localization still tracks the phrase. Pausing a keyword leaves its targets alone.
+当某个市场读取的所有其他市场都不再跟踪某词组后，停止跟踪关键词会将其从该市场读取的每个本地化版本的目标中移除。暂停关键词不会影响其目标。
 
-The suggested phrases come from the active keywords your reader markets track, ordered by opportunity. A competitor's brand name is never suggested, because the stores do not allow it in your own listing. Targets are App Store only, because Google Play has no localizations here, and a competitor has none.
+建议词组来自你的读取方市场所跟踪的活跃关键词，并按机会排序。系统绝不会建议竞品品牌名，因为商店不允许在你自己的商店页面中使用它。目标仅适用于 App Store，因为 Google Play 在这里没有本地化版本，竞品也没有目标。

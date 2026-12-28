@@ -1,186 +1,186 @@
 ---
-title: App Store and Google Play
-sidebarTitle: Stores
-description: "Apple indexes a title, a subtitle and a private 100 character keyword field. Google Play indexes the title, short description and long description."
+title: App Store 和 Google Play
+sidebarTitle: 商店
+description: "Apple 会为标题、副标题和私有的 100 字符关键词字段建立索引。Google Play 会为标题、简短描述和完整描述建立索引。"
 icon: store
 keywords: ["App Store","Google Play","subtitle","keyword field","short description","indexed fields"]
 ---
 
-Both stores are live and equally supported. What differs is which fields each store indexes for search, and one of Apple's indexed fields cannot be read from the public listing at all.
+两个商店均已上线并受到同等支持。区别在于每个商店会为哪些搜索字段建立索引，而 Apple 的其中一个索引字段完全无法从公开商店页面读取。
 
-On the App Store, AsoBeast reads iPhone search, so it tracks listings that are available on iPhone. An app sold only on iPad, the Mac App Store, Apple Watch or Apple Vision Pro never appears in that search, so it is refused on import and as a competitor. Apple keeps a separate iPad catalogue that lists iPad only apps, and AsoBeast does not read it. An app imported before this rule shows a notice on its pages, because its positions cannot be found.
+在 App Store 上，AsoBeast 读取 iPhone 搜索，因此跟踪可在 iPhone 上使用的商店页面。仅在 iPad、Mac App Store、Apple Watch 或 Apple Vision Pro 上销售的应用绝不会出现在该搜索中，因此导入和添加为竞品时都会被拒绝。Apple 保留单独的 iPad 目录，其中列出仅适用于 iPad 的应用，AsoBeast 不读取该目录。在此规则之前导入的应用会在其页面上显示通知，因为无法找到其排名。
 
-## What does each store index? {#what-does-each-store-index}
+## 每个商店为哪些内容建立索引？ {#what-does-each-store-index}
 
-| Field | App Store limit | Google Play limit | Indexed for search | Readable from the listing |
+| 字段 | App Store 限制 | Google Play 限制 | 建立搜索索引 | 可从商店页面读取 |
 | --- | --- | --- | --- | --- |
-| Title | 30 | 30 | Both stores | Yes |
-| Subtitle | 30 | Not present | App Store | Yes |
-| Keyword field | 100 | Not present | App Store | No |
-| Short description | Not present | 80 | Google Play | Yes |
-| Long description | 4000, not indexed | 4000, indexed | Google Play | Yes |
-| Promotional text | 170, not indexed | Not present | Neither | Yes |
+| 标题 | 30 | 30 | 两个商店 | 是 |
+| 副标题 | 30 | 不存在 | App Store | 是 |
+| 关键词字段 | 100 | 不存在 | App Store | 否 |
+| 简短描述 | 不存在 | 80 | Google Play | 是 |
+| 完整描述 | 4000，不建立索引 | 4000，建立索引 | Google Play | 是 |
+| 推广文本 | 170，不建立索引 | 不存在 | 均不建立 | 是 |
 
-The App Store does not search the description, the promotional text or the what's new text, and the metadata page marks the ones it shows **Not searched by the store**. To see which words a description repeats, see [Read your description](/zh-Hans/guides/metadata-workbench#read-your-description).
+App Store 不搜索描述、推广文本或新功能文本，元数据页面会将其显示的这些字段标记为 **商店不搜索**。要查看描述重复了哪些词，请参阅[读取你的描述](/zh-Hans/guides/metadata-workbench#read-your-description)。
 
-Google Play search therefore reads three surfaces: the title, the 80 character short description and the 4000 character long description. There is no subtitle and no keyword field on Google Play, so those two stay Apple only concepts everywhere in AsoBeast, including the types, the metadata lints and the audit rubric.
+因此，Google Play 搜索会读取三个位置：标题、80 字符的简短描述和 4000 字符的完整描述。Google Play 没有副标题，也没有关键词字段，因此这两个概念在 AsoBeast 的所有位置都仅属于 Apple，包括类型、元数据检查和诊断评分规则。
 
-In a storefront that defaults to English, AsoBeast also captures the native localization. See [Countries and markets](/zh-Hans/concepts/countries#what-about-storefronts-that-default-to-english).
+在默认使用英语的商店地区，AsoBeast 还会采集本地语言本地化版本。请参阅[国家或地区与市场](/zh-Hans/concepts/countries#what-about-storefronts-that-default-to-english)。
 
-In practice, App Store search combines the words of the title, subtitle and keyword field into phrases within one localization, never across two, and the order of the words does not matter. Apple does not document either behaviour; both are the consistent observation of ASO practitioners.
+实际上，App Store 搜索会在同一个本地化版本内将标题、副标题和关键词字段中的词组合成词组，绝不会跨两个本地化版本组合，并且词序不重要。Apple 没有记录这两种行为，但 ASO 从业者的持续观察一致如此。
 
-## Is screenshot text indexed? {#is-screenshot-text-indexed}
+## 截图文本会建立索引吗？ {#is-screenshot-text-indexed}
 
-Apple has not documented screenshot text as an indexed field, and Google has not either. The App Store column of the table above therefore lists three fields, not four.
+Apple 没有记录截图文本属于索引字段，Google 也没有。因此上表的 App Store 列列出三个字段，而不是四个。
 
-Since early June 2025, ASO practitioners have reported that apps rank for words that appear only in their screenshot captions on the App Store. Appfigures measured it first, and Phiture and AppTweak repeated the report. Apple has been reported to deny it, and the one controlled test published, by ConsultMyApp, found 1 of 64 caption phrases ranking without an explanation in the title, subtitle or keyword field. AsoBeast treats screenshot text as a weak, unconfirmed signal: it reads it on the App Store, shows it beside keyword coverage and records its changes, but never counts it as an indexed field. Google Play screenshots are not read at all. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+自 2025 年 6 月初以来，ASO 从业者报告称，应用会因仅出现在 App Store 截图文案中的词而获得排名。Appfigures 首先测量到这一现象，Phiture 和 AppTweak 重复了该报告。据报道 Apple 否认此事，而 ConsultMyApp 发表的唯一一项对照测试发现，64 个截图文案词组中有 1 个获得排名，且无法用标题、副标题或关键词字段解释。AsoBeast 将截图文本视为微弱且未经证实的信号：在 App Store 上读取它，在关键词覆盖度旁显示它并记录其变更，但绝不将其计为索引字段。Google Play 截图完全不读取。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
 
-## Why is the iOS keyword field private?
+## 为什么 iOS 关键词字段是私有的？
 
-The 100 character iOS keyword field never appears on the public store page, so no amount of collection can read it. It exists only in App Store Connect.
+100 字符的 iOS 关键词字段绝不会出现在公开商店页面上，因此无论采集多少内容都无法读取它。它仅存在于 App Store Connect 中。
 
-AsoBeast handles this by asking you for it. Type or paste the field on the metadata page, one localization at a time, and AsoBeast stores those keywords with the source `KEYWORD_FIELD`, which lets coverage checks, the audit rubric and the Action Center reason about a surface they cannot otherwise see.
+AsoBeast 通过向你索取来处理这一点。在元数据页面逐种本地化版本输入或粘贴该字段，AsoBeast 会以来源 `KEYWORD_FIELD` 保存这些关键词，使覆盖度检查、诊断评分规则和行动中心能够对原本无法看到的位置进行判断。
 
-Leaving it empty is not neutral. Coverage will report the field as uncovered because AsoBeast has no evidence that it contains anything.
+将其留空并不是中性状态。覆盖度会报告该字段未覆盖，因为 AsoBeast 没有证据表明其中包含任何内容。
 
-## How do you read and write the keyword field? {#how-do-you-read-and-write-the-keyword-field}
+## 如何读取和写入关键词字段？ {#how-do-you-read-and-write-the-keyword-field}
 
-Each App Store localization has one field. The per-localization routes take the localization in the path and the markets to track in the body, and they are what the web app calls. The storefront shaped routes take the storefront and the localization as optional query parameters, and without them they read and write the default localization of the home storefront. They are unchanged. The two families store the same fields.
+每个 App Store 本地化版本都有一个字段。按本地化版本划分的路由在路径中接受本地化版本，在请求体中接受要跟踪的市场，Web 应用会调用这些路由。商店地区形式的路由将商店地区和本地化版本作为可选查询参数；不传时，读取和写入默认商店地区的默认本地化版本。这些路由保持不变。两组路由保存相同字段。
 
-| Operation | Endpoint |
+| 操作 | 端点 |
 | --- | --- |
-| List the localizations an app ships | `GET /apps/{id}/localizations` |
-| Add a localization | `POST /apps/{id}/localizations` |
-| Remove a localization | `DELETE /apps/{id}/localizations/{localization}` |
-| Find localizations in the store | `POST /apps/{id}/localizations/detect` |
-| Save a field and choose where to track it | `PUT /apps/{id}/keyword-fields/{localization}` |
-| Preview that save | `POST /apps/{id}/keyword-fields/{localization}/preview` |
-| Read what one market's search reads | `GET /apps/{id}/keyword-fields/market?country=` |
-| Submit a field for one storefront | `PUT /apps/{id}/keyword-field?country=&localization=` |
-| Read a stored field | `GET /apps/{id}/keyword-field?country=&localization=` |
-| List every stored field | `GET /apps/{id}/keyword-fields` |
+| 列出应用提供的本地化版本 | `GET /apps/{id}/localizations` |
+| 添加本地化版本 | `POST /apps/{id}/localizations` |
+| 移除本地化版本 | `DELETE /apps/{id}/localizations/{localization}` |
+| 在商店中查找本地化版本 | `POST /apps/{id}/localizations/detect` |
+| 保存字段并选择跟踪位置 | `PUT /apps/{id}/keyword-fields/{localization}` |
+| 预览该次保存 | `POST /apps/{id}/keyword-fields/{localization}/preview` |
+| 读取一个市场的搜索读取内容 | `GET /apps/{id}/keyword-fields/market?country=` |
+| 为一个商店地区提交字段 | `PUT /apps/{id}/keyword-field?country=&localization=` |
+| 读取已保存字段 | `GET /apps/{id}/keyword-field?country=&localization=` |
+| 列出所有已保存字段 | `GET /apps/{id}/keyword-fields` |
 
-The two storefront shaped reads answer the `KeywordFieldResult` shape and the list answers one per localization. The new routes answer `AppLocalizationsResult`, `AppLocalizationItem`, `LocalizedKeywordFieldResult`, `KeywordFieldSavePreview`, `MarketKeywordFields` and `LocalizationDetectionResult`, all described in the API reference.
+两个商店地区形式的读取返回 `KeywordFieldResult` 结构，列表为每个本地化版本返回一项。新路由返回 `AppLocalizationsResult`、`AppLocalizationItem`、`LocalizedKeywordFieldResult`、`KeywordFieldSavePreview`、`MarketKeywordFields` 和 `LocalizationDetectionResult`，全部在 API 参考中说明。
 
-Nine things the schema cannot tell you.
+有九件事是数据结构无法告诉你的。
 
-- **The value is the saved set, not your string.** AsoBeast normalizes each phrase, drops the empties and removes the duplicates before it tracks anything, so `Focus Timer, POMODORO ,pomodoro` reads back as `focus timer,pomodoro`. Spacing and casing can differ from what you submitted, a repeated phrase stays where it first appeared, and the character count is the count of the normalized set. Accented letters are stored in their composed form, so `zażółć` pasted as decomposed text, which macOS copy and paste can produce, is tracked and counted the same as `zażółć` typed directly. The phrases keep the order of the latest submission. `phrases` is the whole field in that order; `tracked` is those of its phrases tracked and active in `country`.
-- **A save is held to the 100 character limit.** App Store Connect counts the keyword field in characters, not bytes. AsoBeast counts Unicode code points, so a letter such as ą and a Chinese, Japanese or Korean character each count once, including the rarer Han characters outside the Basic Multilingual Plane such as 𠮷. Apple does not document how App Store Connect counts an emoji sequence or a letter written with combining marks, so AsoBeast counts each of their code points: a flag is two and a family emoji joined by zero width joiners is five. The limit is measured on the normalized set, the same count `charactersUsed` reports, so spacing and duplicates in the submitted text do not count against it. A save whose normalized set runs past 100 characters answers 400 and changes nothing. A single tracked phrase is held to 100 characters counted the same way, so a phrase of 51 such Han characters can be tracked.
-- **A field belongs to a localization, and you choose where its phrases are tracked.** The per-localization save takes `text` and `trackIn`, the markets in which to track every phrase of the field. `trackIn` may name only markets of the app whose storefront reads the localization, or the request answers 400 naming the country, and it may be empty, which stores the field and tracks nothing. A phrase dropped from the field stops being tracked as `KEYWORD_FIELD` in every market that reads the localization, whatever `trackIn` says, unless another field read there still holds it. The storefront shaped save keeps its old meaning: `localization` must be one the `country` storefront reads, or the request answers 400 naming the ones it reads, omitted it is the storefront's default, and the phrases are tracked in `country` only. The German field saved from Austria is the same field Germany reads. See [How does AsoBeast keep a keyword field per localization?](/zh-Hans/concepts/countries#how-does-asobeast-keep-a-keyword-field-per-localization)
-- **A preview writes nothing.** `POST .../preview` takes `text` and answers, for every market of the app that reads the localization, the phrases it would add, the keyword markets it would open and the daily store requests they cost, plus the phrases that join or leave the field and your plan's keyword market quota. It creates no keyword, spends no on demand allowance and works with a read only token. It answers the same 400 a save would for invalid input.
-- **A save records the localization as shipped.** Both save routes add a non-empty field's localization to the list `GET /apps/{id}/localizations` reads. See [Which localizations does an app ship?](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship)
-- **`duplicatesRemoved` is 0 on a read.** It reports what the last submission discarded, and a read submits nothing.
-- **A save never untracks a keyword something else tracks.** A phrase already tracked from the title, the subtitle, the short description or a manual add joins the field without losing that source, and the API reports it as `KEYWORD_FIELD` while it is in the field. A later save that leaves it out only takes it out of the field, so it stays tracked under its own source. A phrase that only a field tracks is deactivated, in every market that reads the localization, when a save leaves it out and no other field read there holds it. Adding such a phrase manually or reactivating it makes it a manual keyword, and a snapshot that finds it in the title, subtitle or short description gives it that source.
-- **Untracking a keyword leaves the field alone.** The field is what you submitted in App Store Connect, so `DELETE /apps/{id}/keywords/{keywordId}` stops tracking the phrase in that market and keeps it in `phrases`, and `charactersUsed` still counts it.
-- **The last save wins.** Saves to one app are written one at a time, so two saves that overlap never merge: the field holds the phrases of whichever save was written last. Each save answers with the field as it was stored when that save finished, so a save that overlapped another may be answered with the other save's phrases.
+- **值是保存后的集合，而不是你的原始字符串。** AsoBeast 在跟踪任何内容之前会规范化每个词组、丢弃空项并移除重复项，因此 `Focus Timer, POMODORO ,pomodoro` 读回为 `focus timer,pomodoro`。空格和大小写可能与你提交的内容不同，重复词组保留在首次出现的位置，字符数是规范化集合的计数。带重音字母以组合形式保存，因此以分解文本粘贴 `zażółć`（macOS 复制粘贴可能产生这种形式）与直接输入 `zażółć` 的跟踪和计数相同。词组保持最近一次提交的顺序。`phrases` 是按该顺序排列的整个字段；`tracked` 是其中在 `country` 内已跟踪且活跃的词组。
+- **保存受 100 字符限制。** App Store Connect 按字符而非字节计算关键词字段。AsoBeast 计算 Unicode 码点，因此 ą 等字母以及中文、日文或韩文字符各计一次，包括基本多文种平面之外较罕见的汉字，例如 𠮷。Apple 没有记录 App Store Connect 如何计算表情符号序列或带组合标记书写的字母，因此 AsoBeast 按其每个码点计数：旗帜为两个码点，由零宽连接符连接的家庭表情符号为五个。限制按规范化集合衡量，与 `charactersUsed` 报告的计数相同，因此提交文本中的空格和重复项不计入限制。规范化集合超过 100 字符的保存会返回 400，且不更改任何内容。单个已跟踪词组也按同样方式受 100 字符限制，因此包含 51 个此类汉字的词组仍可跟踪。
+- **字段属于某个本地化版本，你可以选择其词组的跟踪市场。** 按本地化版本保存接受 `text` 和 `trackIn`，后者是跟踪字段中每个词组的市场。`trackIn` 只能指定应用中其商店地区读取该本地化版本的市场，否则请求返回 400 并指明国家或地区；它可以为空，此时只保存字段而不跟踪任何内容。无论 `trackIn` 如何设置，从字段中移除的词组都会在读取该本地化版本的每个市场停止作为 `KEYWORD_FIELD` 跟踪，除非那里读取的另一个字段仍包含它。商店地区形式的保存保留旧含义：`localization` 必须是 `country` 商店地区读取的版本，否则请求返回 400 并列出其读取的版本；省略时表示商店地区的默认版本，并且词组仅在 `country` 中跟踪。从奥地利保存的德语字段与德国读取的是同一字段。请参阅[AsoBeast 如何按本地化版本保存关键词字段？](/zh-Hans/concepts/countries#how-does-asobeast-keep-a-keyword-field-per-localization)
+- **预览不会写入任何内容。** `POST .../preview` 接受 `text`，并针对应用中读取该本地化版本的每个市场，返回它将添加的词组、将开通的关键词市场及其每日商店请求成本，以及加入或离开字段的词组和你套餐的关键词市场配额。它不会创建关键词、不消耗按需额度，并且可使用只读令牌。对于无效输入，它返回与保存时相同的 400。
+- **保存会将该本地化版本记录为已提供。** 两个保存路由都会将非空字段所属的本地化版本加入 `GET /apps/{id}/localizations` 读取的列表。请参阅[应用提供哪些本地化版本？](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship)
+- **读取时 `duplicatesRemoved` 为 0。** 它报告上次提交丢弃的内容，而读取不会提交任何内容。
+- **保存绝不会取消跟踪由其他来源跟踪的关键词。** 已从标题、副标题、简短描述或手动添加而跟踪的词组加入字段时不会失去该来源，并且当它位于字段中时，API 将其报告为 `KEYWORD_FIELD`。之后保存若将其排除，只会将其移出字段，因此它仍按自身来源跟踪。仅由字段跟踪的词组在某次保存将其排除且那里读取的其他字段均不包含它时，会在读取该本地化版本的每个市场停用。手动添加或重新激活此类词组会使其成为手动关键词；如果快照在标题、副标题或简短描述中发现它，则会赋予该来源。
+- **停止跟踪关键词不会影响字段。** 字段对应你在 App Store Connect 中提交的内容，因此 `DELETE /apps/{id}/keywords/{keywordId}` 会停止在该市场跟踪词组，但将其保留在 `phrases` 中，`charactersUsed` 仍计入它。
+- **最后一次保存生效。** 对一个应用的保存会逐个写入，因此两次重叠保存绝不会合并：字段保留最后写入的那次保存中的词组。每次保存返回该次保存完成时的字段，因此与另一次保存重叠的保存可能返回另一次保存的词组。
 
-A localization that has no saved field reads as an empty result with 0 characters used rather than a 404, because an empty field is a normal state. A localization tag outside the 50 answers 400 naming it. Removing a localization that is not on the list answers 404, and removing the home localization answers 409. A Google Play app refuses every operation on this page with 400.
+没有已保存字段的本地化版本会读取为已使用 0 字符的空结果，而不是 404，因为空字段是正常状态。超出 50 个范围的本地化版本标签会返回 400 并指明该标签。移除不在列表中的本地化版本返回 404，移除默认市场本地化版本返回 409。Google Play 应用在此页面的每个操作都会返回 400 并拒绝。
 
-## Developer replies {#developer-replies}
+## 开发者回复 {#developer-replies}
 
-Each store shows one public developer reply under a review, and the developer can edit it.
+每个商店都会在一条评价下显示一条公开的开发者回复，开发者可以编辑它。
 
 |  | Google Play | App Store |
 | --- | --- | --- |
-| Length | Its API refuses a reply of more than about 350 characters | Apple publishes no limit. AsoBeast's composer stops at 2,000 characters of its own accord |
-| When it appears | Shortly after it is posted, and the reviewer is notified | Within up to 24 hours |
-| What AsoBeast reads | The reply's date and text, with every daily sync | With [App Store Connect connected](/zh-Hans/integrations/app-store-connect), the date and text of the published reply for the home storefront, once a day. Without it nothing, because the public review feed carries no response |
-| What AsoBeast posts | The reply you confirm on the reviews page, through the connected service account or Google sign in. Posting again edits it in place, and Google's API offers no removal | The reply you confirm on the reviews page, through the connected key. Posting again replaces it, and it can be withdrawn |
+| 长度 | 其 API 拒绝超过约 350 字符的回复 | Apple 未公布限制。AsoBeast 编辑器自行在 2,000 字符处停止 |
+| 出现时间 | 发布后不久，并通知评价者 | 最长 24 小时内 |
+| AsoBeast 读取内容 | 每次每日同步读取回复的日期和文本 | 连接 [App Store Connect](/zh-Hans/integrations/app-store-connect) 后，每天读取一次默认商店地区已发布回复的日期和文本。未连接时不读取，因为公开评价源不包含回复 |
+| AsoBeast 发布内容 | 你在评价页面确认的回复，通过已连接的服务账号或 Google 登录发布。再次发布会原位编辑，Google API 不提供移除功能 | 你在评价页面确认的回复，通过已连接的密钥发布。再次发布会替换原回复，并且可以撤回 |
 
-A review is **replied** when the store shows a reply, when you posted one from the reviews page, or when you marked it as replied there. On the App Store the first of these needs App Store Connect connected with a key that may read reviews; without it only a post from AsoBeast or the mark counts. A Google Play review edited after the reply the store shows is **updated after reply** instead, because the reviewer changed it once the reply was public. An App Store review never reads that way, because Apple's dates do not say which of the two came last. The counter in the composer counts characters the way the stores count them, so a letter such as ą or a Chinese, Japanese or Korean character counts once. See [Reply to reviews](/zh-Hans/guides/reviews#reply-to-reviews).
+当商店显示回复、你从评价页面发布回复，或你在该页面将评价标记为已回复时，评价即为 **已回复**。在 App Store 上，第一种情况要求已连接 App Store Connect 且密钥可读取评价；没有该连接时，只有从 AsoBeast 发布的回复或手动标记才计入。Google Play 评价如果在商店显示回复后被编辑，则改为 **回复后已更新**，因为评价者在回复公开后更改了评价。App Store 评价绝不会这样读取，因为 Apple 的日期无法说明两者中哪一个最后发生。编辑器中的计数器按商店的计数方式计算字符，因此 ą 等字母以及中文、日文或韩文字符各计一次。请参阅[回复评价](/zh-Hans/guides/reviews#reply-to-reviews)。
 
-App Store Connect and the public review feed name a review differently, so AsoBeast finds the review a reply belongs to by its author, stars, title and text, and remembers the match. That leaves four limits:
+App Store Connect 和公开评价源对评价的命名不同，因此 AsoBeast 会根据作者、星级、标题和文本查找回复所属评价，并记住匹配结果。这留下四个限制：
 
-- Only the home storefront is read, the one the reviews of the app come from.
-- A review the customer edited after AsoBeast stored it may not be recognized.
-- Two reviews with the same author, stars, title and text are left alone, because nothing says which one was answered.
-- Only the 2,000 newest answered reviews of an app are read. In an app with more, a reply removed in App Store Connect stays on the review here.
+- 只读取默认商店地区，即应用评价的来源地区。
+- 客户在 AsoBeast 存储评价后编辑过的评价可能无法识别。
+- 两条评价如果作者、星级、标题和文本相同，则保持不动，因为无法判断哪一条获得了回复。
+- 只读取应用最新的 2,000 条已回复评价。对于评价更多的应用，在 App Store Connect 中移除的回复仍会保留在这里的评价上。
 
-A reply edited in App Store Connect is updated here by the same daily read. A removed reply is cleared only after Apple confirms that the review has no response, so a reply that waits for Apple to publish an edit stays.
+在 App Store Connect 中编辑的回复会通过同一次每日读取在此更新。只有在 Apple 确认评价没有回复后，已移除的回复才会清除，因此等待 Apple 发布编辑内容的回复会保留。
 
-## Why is the Google Play short description its indexed surface?
+## 为什么 Google Play 简短描述是其索引位置？
 
-The 80 character short description, called `summary` in the store payload, is Google Play's equivalent of the surfaces Apple splits across a subtitle and a keyword field. AsoBeast treats it accordingly.
+80 字符的简短描述在商店负载中称为 `summary`，相当于 Apple 拆分到副标题和关键词字段的位置。AsoBeast 会相应地处理它。
 
-- Its keywords are tracked automatically with the source `DESCRIPTION`.
-- The metadata workbench lints it against the 80 character limit.
-- Keyword coverage counts it as an indexed field.
+- 其关键词以来源 `DESCRIPTION` 自动跟踪。
+- 元数据工作台会按 80 字符限制检查它。
+- 关键词覆盖度将其计为索引字段。
 
-The store page escapes some characters in the short description, so `Math & Music` arrives as `Math &amp; Music`. AsoBeast stores the short description as the plain text a user reads, keeps the payload exactly as received in `raw`, and counts characters the way Google Play does. An upgrade decodes short descriptions already stored and pauses the auto tracked keywords an escape produced, such as `amp music`, keeping their history.
+商店页面会转义简短描述中的某些字符，因此 `Math & Music` 到达时为 `Math &amp; Music`。AsoBeast 将简短描述保存为用户阅读的纯文本，在 `raw` 中保留完全按收到内容保存的负载，并按 Google Play 的方式计算字符。升级会解码已存储的简短描述，并暂停由转义产生的自动跟踪关键词，例如 `amp music`，同时保留其历史记录。
 
-## How are auto tracked keywords chosen? {#how-are-auto-tracked-keywords-chosen}
+## 如何选择自动跟踪的关键词？ {#how-are-auto-tracked-keywords-chosen}
 
-On import and on every refresh, AsoBeast reads the words of the title and of the subtitle (App Store) or the short description (Google Play), and tracks up to 15 phrases of one to three words. Title phrases come first, then longer phrases before shorter ones. Stopwords such as app, free and best are skipped, and so are words of one character. A phrase is tracked only when one of those two fields holds it word for word, so it never joins the words on either side of a skipped word, and a phrase the title breaks that way is still tracked from the other field when that field holds it whole. A listing outside the English storefronts also skips the function words of its own language, as described below.
+导入时和每次刷新时，AsoBeast 会读取标题和副标题（App Store）或简短描述（Google Play）中的词，并跟踪最多 15 个由一至三个词组成的词组。标题词组优先，其次是较长词组先于较短词组。跳过 app、free 和 best 等停用词，也跳过单字符词。只有当这两个字段之一逐字包含某个词组时才会跟踪它，因此绝不会将被跳过词两侧的词拼接起来；如果标题以这种方式打断词组，而另一个字段完整包含它，仍会从另一个字段跟踪。英语商店地区之外的商店页面还会跳过其自身语言的功能词，如下所述。
 
-Punctuation ends a phrase as well: a full stop, a comma, a colon, a semicolon, a question mark, an exclamation mark, the Spanish `¡` and `¿`, an ellipsis, `|`, `&`, a bullet, a line break, a dash with a space on each side, and the full width and native forms of these marks in Arabic, Greek, Hindi, Chinese and Japanese. So `Yle - journalismia` gives `yle` and `journalismia` and never `yle journalismia`, and `daire sat! Türkiye` never gives `sat türkiye`. A middle dot ends a phrase unless it stands between two letters, so `Bank · Pay` gives `bank` and `pay`, while `col·lecció`, `哈利·波特` and the Japanese `ハリー・ポッター` stay whole. A hyphen inside a word, as in `Wi-Fi` or `e-mail`, does not end the phrase either.
+标点也会结束词组：句号、逗号、冒号、分号、问号、感叹号、西班牙语 `¡` 和 `¿`、省略号、`|`、`&`、项目符号、换行、两侧带空格的横线，以及阿拉伯语、希腊语、印地语、中文和日文中这些符号的全角和本地形式。因此 `Yle - journalismia` 产生 `yle` 和 `journalismia`，绝不会产生 `yle journalismia`；`daire sat! Türkiye` 绝不会产生 `sat türkiye`。间隔号位于两个字母之间时不会结束词组，因此 `Bank · Pay` 产生 `bank` 和 `pay`，而 `col·lecció`、`哈利·波特` 和日语 `ハリー・ポッター` 保持完整。单词内部的连字符也不会结束词组，例如 `Wi-Fi` 或 `e-mail`。
 
-A word with an apostrophe is read as the word it contracts. The ending of `you've`, `it's`, `we'll` and `I'm` is dropped, so `RPG you've been waiting for!` gives `rpg` and `waiting` and never `ve`, and a possessive such as `Kid's Games` gives `kid` and `games`. A negated auxiliary such as `don't` or `can't` is dropped like a stopword. A number written with a separator between its digits, such as `10,000`, `1.000`, `2.0`, `24/7`, `10:30`, or `10 000` with a non breaking space, is a quantity and not a keyword. It is dropped together with a unit of up to three letters written right after it, as in `3.5mm` or `2.4GHz`, and ends the phrase before it, so `10,000+ magazines in one app` never gives `10` or `000`. A longer word written right after it stays a keyword, so `10,000Songs` gives `songs`. A number that is part of a word keeps that word, so `Web3.0` gives `web3`. A number without a separator, such as `2048`, `3D` or `100+`, is kept. A plain space between digit groups is not read as a separator, so `10 000` typed with a plain space still gives `10` and `000`.
+带撇号的词按其缩约形式读取。`you've`、`it's`、`we'll` 和 `I'm` 的结尾会被丢弃，因此 `RPG you've been waiting for!` 产生 `rpg` 和 `waiting`，绝不会产生 `ve`；`Kid's Games` 等所有格产生 `kid` 和 `games`。`don't` 或 `can't` 等否定助动词像停用词一样丢弃。数字位之间带分隔符的数字，例如 `10,000`、`1.000`、`2.0`、`24/7`、`10:30`，或使用不换行空格的 `10 000`，属于数量而非关键词。它会与紧接其后最多三个字母的单位一起丢弃，例如 `3.5mm` 或 `2.4GHz`，并结束其前面的词组，因此 `10,000+ magazines in one app` 绝不会产生 `10` 或 `000`。紧接其后的较长单词仍保留为关键词，因此 `10,000Songs` 产生 `songs`。作为单词一部分的数字会保留该单词，因此 `Web3.0` 产生 `web3`。不带分隔符的数字，例如 `2048`、`3D` 或 `100+`，会保留。数字组之间的普通空格不会被读作分隔符，因此用普通空格输入的 `10 000` 仍会产生 `10` 和 `000`。
 
-A web address that starts with `www.` or `http` is dropped, and the phrase ends where it stood, so `www.turkiye.gov.tr` gives no keyword. A domain written without them, such as `olx.pl`, is read as its words, because it cannot be told from a brand such as `NU.nl`.
+以 `www.` 或 `http` 开头的网址会被丢弃，词组在其所在位置结束，因此 `www.turkiye.gov.tr` 不产生关键词。没有这些前缀的域名，例如 `olx.pl`，会按其中的词读取，因为无法将其与 `NU.nl` 等品牌区分。
 
-Function words are skipped in the languages of the storefront. Next to English, AsoBeast reads the Spanish, Portuguese, French, German, Italian, Dutch, Swedish, Norwegian, Danish, Finnish, Polish, Turkish, Indonesian, Romanian, Czech, Russian, Ukrainian, Korean, Arabic, Greek, Hebrew and Japanese lists, and it applies a list only to the storefronts that read that language. Malay is read with the Indonesian list, so a Malaysian storefront skips `yang`, `untuk` and `dengan`. A language without a list is not filtered. That includes Hungarian, Hindi and Vietnamese, so a Hindi storefront and a Hindi review keep their function words. A Mexican, Argentine or Colombian storefront skips `de`, `la`, `el`, `en`, `para` and `tu`, a Swedish one skips `och`, `det` and `att`, a Russian one skips `для`, `на` and `при`, a Korean one skips `그리고` and `하지만`, and a Swiss or Belgian storefront skips the words of each language it is read in.
+功能词按商店地区的语言跳过。除英语外，AsoBeast 还读取西班牙语、葡萄牙语、法语、德语、意大利语、荷兰语、瑞典语、挪威语、丹麦语、芬兰语、波兰语、土耳其语、印度尼西亚语、罗马尼亚语、捷克语、俄语、乌克兰语、韩语、阿拉伯语、希腊语、希伯来语和日语词表，并且只将词表应用于读取该语言的商店地区。马来语使用印度尼西亚语词表读取，因此马来西亚商店地区会跳过 `yang`、`untuk` 和 `dengan`。没有词表的语言不过滤，包括匈牙利语、印地语和越南语，因此印地语商店地区和印地语评价会保留其功能词。墨西哥、阿根廷或哥伦比亚商店地区会跳过 `de`、`la`、`el`、`en`、`para` 和 `tu`，瑞典商店地区会跳过 `och`、`det` 和 `att`，俄罗斯商店地区会跳过 `для`、`на` 和 `при`，韩国商店地区会跳过 `그리고` 和 `하지만`，瑞士或比利时商店地区会跳过其读取的每种语言的词。
 
-- **The language comes from the storefront, not from the text.** `us`, `gb`, `au` and the other English storefronts keep reading English only. On the App Store, Canada, Belgium, Switzerland and Luxembourg read each of their languages, except that the default listing of the home market is read in its own language only when AsoBeast knows which one that is. A stored native localization, such as the French listing of `ca`, is read in its own language, and the default listing in the languages that have no localization of their own, so the English default of an app with a French listing in Canada is read as English. On Google Play a storefront reads the one language AsoBeast asks the store for, so Canada and Belgium read English and Switzerland reads German. Reviews are the exception: see [Sync reviews](/zh-Hans/guides/reviews#sync-reviews). A storefront AsoBeast has no language for reads English only.
-- **A skipped word ends the phrase, as an English stopword does.** `Juegos de Trivia` gives `juegos` and `trivia`, and never `de`, `juegos de`, `de trivia` or `juegos trivia`, because the title does not hold `juegos trivia` word for word and [keyword coverage](/zh-Hans/guides/metadata-workbench#check-keyword-coverage) would call it missing. The same holds in Korean, where coverage looks for each word of a phrase on its own: `열차 예매 그리고 여행` gives `열차 예매` and `여행`, and never `예매 여행`.
-- **Only function words are skipped.** Articles, prepositions, conjunctions, pronouns, possessives and the common forms of to be and to have. A word that is also a name stays, so `IO`, `UNO`, `Contra`, `Pro`, `ELLE` and `NU.nl` are kept, and so is the first person possessive that opens a name such as `Mi Claro`, `Mein Vodafone`, `Mijn KPN` or `Мой МТС`. A function word that is also an English keyword, such as `men` or `care`, stays too, because many listings in these storefronts are written in English. In Korean only words that stand alone are skipped, because a particle stays attached to its word, so `카카오톡은` is never cut to `카카오톡`.
-- **Review text skips a few more.** A name never appears in a review, so keyword ideas and review themes also skip the French `mon`, `ma`, `mes` and `sans` and the German `hat`, `war`, `man`, `bin`, `per`, `dass` and every form of `mein`, which a listing keeps for names such as `Mon Orange` or `Mein Vodafone` and for English keywords such as `war`. See [Mine reviews for keyword ideas](/zh-Hans/guides/reviews#mine-reviews-for-keyword-ideas).
-- **A review is read in its own language too.** AsoBeast guesses the language of each review from its script and its words, and skips that language's function words next to the storefront's. When a short review matches two languages equally, such as Spanish and Portuguese on `como` and `que`, it skips both lists, so `Que mal servicio` offers `mal servicio` and never `que`. A review that matches no word of any list is read with the storefront's languages only, and a language without a list is not filtered, as the paragraph above says.
-- **An accent makes a different word.** `te` is skipped and `té`, tea, is kept.
-- **An elided article is skipped with its word.** `qu'il` is read as `qu` and `il`, and `dell'Italia` as `dell` and `Italia`, so `qu`, `il` and `dell` are skipped and `italia` stays.
-- **In a Turkish listing, the suffix after an apostrophe is dropped and ends the phrase.** `Türkiye'nin haritası` gives `türkiye` and `haritası`, and never `nin` or `türkiye nin`. A suffix is lower case, or upper case after an upper case word, so a name such as `O'Brien` keeps `brien`. Upper case Turkish words are lowered without the dotless i, so `MACERASINA` is tracked as `macerasina`; track `macerasına` by hand if that is the form people search.
+- **语言来自商店地区，而不是文本。** `us`、`gb`、`au` 和其他英语商店地区仍只读取英语。在 App Store 上，加拿大、比利时、瑞士和卢森堡会读取其每种语言，但默认市场的默认商店页面只有在 AsoBeast 知道其语言时才按该语言读取。已存储的本地语言本地化版本，例如 `ca` 的法语商店页面，会按其自身语言读取；没有对应本地化版本的默认商店页面语言也按该语言读取，因此在加拿大拥有法语商店页面的应用，其英语默认版本按英语读取。在 Google Play 上，商店地区只读取 AsoBeast 请求商店使用的一种语言，因此加拿大和比利时读取英语，瑞士读取德语。评价是例外，请参阅[同步评价](/zh-Hans/guides/reviews#sync-reviews)。AsoBeast 没有对应语言的商店地区只读取英语。
+- **被跳过的词会结束词组，就像英语停用词一样。** `Juegos de Trivia` 产生 `juegos` 和 `trivia`，绝不会产生 `de`、`juegos de`、`de trivia` 或 `juegos trivia`，因为标题没有逐字包含 `juegos trivia`，[关键词覆盖度](/zh-Hans/guides/metadata-workbench#check-keyword-coverage)也会判定其缺失。韩语也是如此，覆盖度会分别查找词组中的每个词：`열차 예매 그리고 여행` 产生 `열차 예매` 和 `여행`，绝不会产生 `예매 여행`。
+- **只跳过功能词。** 包括冠词、介词、连词、代词、所有格以及 to be 和 to have 的常见形式。同时也是名称的词会保留，因此 `IO`、`UNO`、`Contra`、`Pro`、`ELLE` 和 `NU.nl` 都会保留，开启 `Mi Claro`、`Mein Vodafone`、`Mijn KPN` 或 `Мой МТС` 等名称的第一人称所有格也会保留。同时也是英语关键词的功能词，例如 `men` 或 `care`，也会保留，因为这些商店地区的许多商店页面使用英语。韩语中只跳过独立存在的词，因为助词仍附着在词上，因此 `카카오톡은` 绝不会被切成 `카카오톡`。
+- **评价文本会额外跳过一些词。** 名称绝不会出现在评价中，因此关键词想法和评价主题还会跳过法语 `mon`、`ma`、`mes` 和 `sans`，以及德语 `hat`、`war`、`man`、`bin`、`per`、`dass` 和 `mein` 的每种形式；商店页面会为 `Mon Orange` 或 `Mein Vodafone` 等名称以及 `war` 等英语关键词保留这些词。请参阅[从评价中挖掘关键词想法](/zh-Hans/guides/reviews#mine-reviews-for-keyword-ideas)。
+- **评价也按其自身语言读取。** AsoBeast 会根据文字和词语猜测每条评价的语言，并在商店地区语言之外跳过该语言的功能词。当一条短评价同样匹配两种语言时，例如西班牙语和葡萄牙语中的 `como` 和 `que`，会跳过两个词表，因此 `Que mal servicio` 提供 `mal servicio`，绝不提供 `que`。如果评价不匹配任何词表中的词，则只按商店地区语言读取；没有词表的语言不过滤，如上一段所述。
+- **重音符号会构成不同的词。** `te` 会被跳过，而 `té`（茶）会保留。
+- **省音冠词与其词一起跳过。** `qu'il` 读作 `qu` 和 `il`，`dell'Italia` 读作 `dell` 和 `Italia`，因此 `qu`、`il` 和 `dell` 会被跳过，而 `italia` 保留。
+- **在土耳其语商店页面中，撇号后的后缀会被丢弃并结束词组。** `Türkiye'nin haritası` 产生 `türkiye` 和 `haritası`，绝不会产生 `nin` 或 `türkiye nin`。后缀为小写，或在大写词后为大写，因此 `O'Brien` 等名称会保留 `brien`。大写土耳其语词转小写时不会处理无点 i，因此 `MACERASINA` 会跟踪为 `macerasina`；如果人们搜索的是 `macerasına`，请手动跟踪。
 
-Japanese, Chinese, Thai, Lao, Khmer and Burmese have no spaces between words, so AsoBeast splits them with the word segmenter that ships with the runtime, `Intl.Segmenter`, and joins the words of a phrase without spaces, the way a person types it in the store.
+日语、中文、泰语、老挝语、高棉语和缅甸语的词之间没有空格，因此 AsoBeast 使用运行时附带的分词器 `Intl.Segmenter` 拆分这些语言，并按人们在商店中的输入方式将词组中的词无空格连接。
 
-- **In these scripts a phrase never crosses a space, a dash or a punctuation mark.** `メルカリ` and `フリマアプリ` in a title are two keywords, never one joined keyword.
-- **Store noise words at the start and end of a run are removed first.** `無料アプリ` gives no keyword at all, and `無料ゲーム` gives `ゲーム`.
-- **A hiragana run of five characters or fewer stays whole.** The segmenter cuts hiragana into pieces it cannot tell from grammar, so `ふりま` and `ぐるなび` are kept as one keyword each, and `しまむら公式アプリ` gives `しまむら`. Any other short run is split like a long one, so `天気予報` gives `天気予報`, `天気` and `予報`, and `猫のゲーム` gives only `ゲーム`. A short Chinese title with a word such as `我的` in it is kept whole as well, so `我的世界` is a keyword next to `世界`.
-- **A grammar word ends a phrase.** Hiragana only fragments, single character Chinese particles such as `的` and `和`, and a short list of Japanese, Chinese and Thai noise words are dropped, and a phrase is never built across them. The Chinese particles apply only to text without kana, so a Japanese title keeps `東京都` and `就活`. A word written in hiragana inside a longer run is dropped with them, because the segmenter cannot tell it from grammar, so `ひまつぶしゲーム` gives only `ゲーム`.
-- **Thai is split with a word list first.** The segmenter cuts many Thai words into syllables, so `สนามบิน` (airport) would come out as `สนาม` and `บิน` and a phrase could start or end inside a word. AsoBeast splits Thai with the word list of the PyThaiNLP project, about 62,000 words dedicated to the public domain under CC0, together with a few store words the list lacks, such as `แอป`, `ช้อป` and `เดลิเวอรี่`. The segmenter only splits the text the list does not know. A compound the list knows is one keyword, so `แอปสั่งอาหาร` gives `สั่งอาหาร` and not `สั่ง` and `อาหาร`.
-- **A Thai function word ends a phrase, and a Thai prefix starts a word.** Words such as `ด้วย`, `ไป` and `กับ` are dropped like stopwords, and `การ`, `ความ`, `นัก` and `ผู้` join the word after them. So `จองการเดินทางไปสนามบินล่วงหน้า` gives the phrases `จองการเดินทาง` and `สนามบินล่วงหน้า` and the words `จอง`, `การเดินทาง`, `สนามบิน` and `ล่วงหน้า`, and never `จองการเดิน` or `สนามบินล่วง`.
-- **A single Chinese or Japanese character stays with its neighbours.** Two or more in a row form one word, as in `畅聊`. A lone one never stands alone and can end a phrase, so `家計簿` is kept and `簿` is not offered. It starts a phrase only at the very start of a run, as in `新機能` and `筋トレ`, and not after a Latin word, so `iPhone用カメラ` gives `カメラ`. Brand names the segmenter cuts into single characters are joined back this way, so `微信`, `淘宝` and `小红书` stay whole.
-- **A phrase of two or three words is at most 10 Chinese or Japanese characters, or 20 letters in Thai, Lao, Khmer and Burmese.** A letter counts together with its vowel and tone marks, so `สั่งอาหารออนไลน์` is a phrase. A single word is never cut, so a long loanword stays whole.
-- **A katakana word that the segmenter splits is joined again.** A piece of one or two characters, or one that starts with a small kana, `ン` or `ー`, joins the katakana before it. A piece that ends in `ッ`, a two character piece that ends in `ー`, a single character at the start of a katakana run, and a piece joined from such pieces that is still two characters or fewer join the katakana after them. So `スマホ` is not offered as `スマ`, `ネットフリックス` and `ユーチューブ` stay whole, and `プリティーダービー` gives `プリティー` and `ダービー` and never `プリ` or `ティー`. A two character word the segmenter returns whole, such as `ヨガ` in `ヨガレッスン`, stays a keyword of its own.
-- **Latin words in the same listing form phrases as usual.** A Latin brand next to Japanese text is its own phrase.
+- **在这些文字中，词组绝不会跨越空格、横线或标点。** 标题中的 `メルカリ` 和 `フリマアプリ` 是两个关键词，绝不会成为一个连接关键词。
+- **首先去除连续文本开头和结尾的商店噪声词。** `無料アプリ` 不产生任何关键词，`無料ゲーム` 产生 `ゲーム`。
+- **五个字符或更短的平假名连续片段保持完整。** 分词器会将平假名切成无法与语法区分的片段，因此 `ふりま` 和 `ぐるなび` 各保留为一个关键词，`しまむら公式アプリ` 产生 `しまむら`。其他短片段与长片段一样拆分，因此 `天気予報` 产生 `天気予報`、`天気` 和 `予報`，`猫のゲーム` 只产生 `ゲーム`。包含 `我的` 等词的短中文标题也会整体保留，因此 `我的世界` 与 `世界` 并列为关键词。
+- **语法词会结束词组。** 仅含平假名的片段、`的` 和 `和` 等单字符中文助词，以及一小部分日语、中文和泰语噪声词会被丢弃，绝不会跨越它们构造词组。中文助词仅适用于没有假名的文本，因此日语标题会保留 `東京都` 和 `就活`。较长连续片段中用平假名书写的词也会随它们一起丢弃，因为分词器无法将其与语法区分，因此 `ひまつぶしゲーム` 只产生 `ゲーム`。
+- **泰语首先使用词表拆分。** 分词器会将许多泰语词切成音节，因此 `สนามบิน`（机场）会变成 `สนาม` 和 `บิน`，词组可能在单词内部开始或结束。AsoBeast 使用 PyThaiNLP 项目的词表拆分泰语，该词表约有 62,000 个词，以 CC0 贡献给公共领域，并补充词表缺少的一些商店用词，例如 `แอป`、`ช้อป` 和 `เดลิเวอรี่`。分词器只拆分词表不认识的文本。词表认识的复合词是一个关键词，因此 `แอปสั่งอาหาร` 产生 `สั่งอาหาร`，而不是 `สั่ง` 和 `อาหาร`。
+- **泰语功能词结束词组，泰语前缀开启单词。** `ด้วย`、`ไป` 和 `กับ` 等词像停用词一样丢弃，`การ`、`ความ`、`นัก` 和 `ผู้` 与其后的词连接。因此 `จองการเดินทางไปสนามบินล่วงหน้า` 产生词组 `จองการเดินทาง` 和 `สนามบินล่วงหน้า`，以及单词 `จอง`、`การเดินทาง`、`สนามบิน` 和 `ล่วงหน้า`，绝不会产生 `จองการเดิน` 或 `สนามบินล่วง`。
+- **单个中文或日文字符会与相邻字符保留。** 连续两个或更多字符组成一个词，例如 `畅聊`。孤立单字符绝不会独立存在，但可以结束词组，因此 `家計簿` 会保留，而 `簿` 不会作为建议提供。它只有在连续文本的最开始才能开启词组，例如 `新機能` 和 `筋トレ`，且不会位于拉丁词之后，因此 `iPhone用カメラ` 产生 `カメラ`。被分词器切成单字符的品牌名会以这种方式重新连接，因此 `微信`、`淘宝` 和 `小红书` 保持完整。
+- **由两至三个词组成的词组最多为 10 个中文或日文字符，或泰语、老挝语、高棉语和缅甸语中的 20 个字母。** 字母与其元音和声调符号一起计数，因此 `สั่งอาหารออนไลน์` 是一个词组。单个词绝不会被截断，因此较长的外来词保持完整。
+- **被分词器拆分的片假名词会重新连接。** 一个或两个字符的片段，或以小假名、`ン` 或 `ー` 开头的片段，会与其前面的片假名连接。以 `ッ` 结尾的片段、以 `ー` 结尾的两字符片段、片假名连续片段开头的单字符，以及由此类片段连接后仍不超过两个字符的片段，会与其后的片假名连接。因此 `スマホ` 不会作为 `スマ` 提供，`ネットフリックス` 和 `ユーチューブ` 保持完整，`プリティーダービー` 产生 `プリティー` 和 `ダービー`，绝不会产生 `プリ` 或 `ティー`。分词器完整返回的两字符词，例如 `ヨガレッスン` 中的 `ヨガ`，仍会保留为独立关键词。
+- **同一商店页面中的拉丁词照常组成词组。** 日文文本旁的拉丁品牌是独立词组。
 
-Neither the segmenter nor the word list knows every word. A brand written in Thai letters still comes out in syllables, so `ลาซาด้า` gives `ลา` and `ซา` next to `ลาซาด้า`, and a katakana word cut into pieces of two characters and more, such as `ダンジョン` or `ソーセージレジェンド`, comes out in pieces too. Pause such a fragment on the keyword monitor.
+分词器和词表并不认识每个词。用泰文字母书写的品牌仍可能被切成音节，因此 `ลาซาด้า` 除完整的 `ลาซาด้า` 外还会产生 `ลา` 和 `ซา`；被切成两个或更多字符片段的片假名词，例如 `ダンジョン` 或 `ソーセージレジェンド`，也会以片段形式出现。请在关键词监控中暂停此类片段。
 
-Arabic is written with spaces, but a conjunction and an article attach to the word after them. AsoBeast drops the noise words it knows, and also the same word after the conjunction `و`, so `وأكثر` goes with `أكثر`. It keeps every other word that begins with `و`, because many Arabic words do, such as `وقت` and `واتساب`, and it never strips the article `ال`. A keyword like `وطعام` therefore stays as it was written. The tatweel and the short vowel marks are ignored when a word is compared with the noise words, so `وأكـثر` and `أَكْثَر` are dropped as well, and a keyword that stays keeps the marks it was written with.
+阿拉伯语使用空格书写，但连词和冠词会附着在其后的词上。AsoBeast 会丢弃它认识的噪声词，也会丢弃连词 `و` 后的同一个词，因此 `وأكثر` 按 `أكثر` 处理。它保留其他所有以 `و` 开头的词，因为许多阿拉伯语词都以此开头，例如 `وقت` 和 `واتساب`，并且绝不会去除冠词 `ال`。因此 `وطعام` 等关键词会保留原始写法。将词与噪声词比较时会忽略 Tatweel 和短元音符号，因此 `وأكـثر` 和 `أَكْثَر` 也会被丢弃；保留的关键词则保留其书写时带有的符号。
 
-Korean keeps its spaces, so a particle attached to a word, as in `메신저를`, also stays attached. AsoBeast has no morphological analysis for Korean or Arabic.
+韩语保留空格，因此附着在词上的助词，例如 `메신저를`，也保持附着。AsoBeast 没有针对韩语或阿拉伯语的形态分析。
 
-The metadata lints, the ASO audit, the review phrases and the keyword combinations card still read words between spaces, so on a Japanese, Chinese or Thai listing they treat a run of text as one word. The audit can therefore call a keyword missing from the title that the coverage table shows as covered. Keyword coverage, on the metadata workbench and on the overview, and keyword relevance find such a keyword anywhere in the listing, so a keyword tracked from a listing counts as covered by it and earns its full relevance. See [Check keyword coverage](/zh-Hans/guides/metadata-workbench#check-keyword-coverage) and [Where does relevance start?](/zh-Hans/concepts/scoring#where-does-relevance-start)
+元数据检查、ASO 诊断、评价词组和关键词组合卡片仍读取空格之间的词，因此在日语、中文或泰语商店页面上，它们会将一段连续文本视为一个词。因此，诊断可能称某个关键词缺失于标题，而覆盖度表却显示它已覆盖。元数据工作台和概览中的关键词覆盖度，以及关键词相关性，会在商店页面的任何位置查找此类关键词，因此从商店页面跟踪的关键词会被计为已覆盖并获得完整相关性。请参阅[检查关键词覆盖度](/zh-Hans/guides/metadata-workbench#check-keyword-coverage)和[相关性从哪里开始？](/zh-Hans/concepts/scoring#where-does-relevance-start)
 
-An upgrade does not change keywords already tracked. The next refresh of an app, which the daily run performs, adds the cleaner keywords next to the sentences and function words an earlier version tracked, and those stay active until you pause or remove them on the keyword monitor.
+升级不会更改已经跟踪的关键词。应用的下次刷新（由每日采集执行）会在早期版本跟踪的句子和功能词旁添加更干净的关键词，这些旧关键词会保持活跃，直到你在关键词监控中暂停或移除它们。
 
-## What stays Apple only?
+## 哪些功能仍仅属于 Apple？
 
-The subtitle and the keyword field. On a Google Play app they carry audit weight 0 and are hidden in the web app rather than shown empty, and the Action Center skips rules that would recommend an impossible edit.
+副标题和关键词字段。在 Google Play 应用上，它们的诊断权重为 0，并会在 Web 应用中隐藏而不是显示为空；行动中心也会跳过会建议无法执行的编辑的规则。
 
-## Are scores comparable across stores?
+## 评分可以跨商店比较吗？
 
-No. Popularity and difficulty are derived from different public evidence on each store, so an Apple difficulty of 60 and a Google Play difficulty of 60 do not mean the same thing.
+不可以。热度和难度来自每个商店不同的公开证据，因此 Apple 难度 60 与 Google Play 难度 60 含义不同。
 
-Compare a keyword against other keywords in the same store. See [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring).
+请将某个关键词与同一商店中的其他关键词比较。请参阅[热度、难度和机会](/zh-Hans/concepts/scoring)。
 
-## Where else do the stores differ? {#where-else-do-the-stores-differ}
+## 商店还有哪些不同？ {#where-else-do-the-stores-differ}
 
-| Difference | Effect |
+| 差异 | 影响 |
 | --- | --- |
-| Neither store's suggest endpoint carries a popularity value | On Google Play AsoBeast probes how early the store suggests the keyword; on the App Store it estimates popularity from the first 25 search results. See [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring#how-is-popularity-estimated) |
-| Google Play search results carry no rating counts | SERP rating columns stay empty for Google Play |
-| The App Store publishes no install count | `installs` stays empty for App Store apps and their competitors |
-| Google Play words an app's release date in the storefront's language, such as `16.07.2010` in Germany or `16 ก.ค. 2553` in Thailand | AsoBeast reads `releasedAt` as that UTC day in the language it asked for, or in English, and leaves it empty when the store words the date in a form neither reads. A snapshot stored before this reading keeps its old value: empty in many languages, day and month swapped for a day first numeric date whose day is 12 or less, and a day early in every storefront on a server ahead of UTC. The next capture of each listing stores the right day, and `raw.released` keeps the store's own wording |
-| Some Google Play apps publish a different build per device | Google Play reports their version as `VARY`. AsoBeast stores no version for them, so the overview and the competitor list show none and a refresh records no version change while the app keeps varying. When the app later reports a real version, the change reads from no version to that version. The payload in `raw` keeps `VARY`, and an upgrade clears the marker from snapshots and version changes already stored, dropping a stored version change that only moved between no version and `VARY` |
-| Google Play reads a bare `zh` as Simplified Chinese | AsoBeast asks for Taiwan as `zh-TW` and for Hong Kong as `zh-HK`, so the stored title, short description and description, the keywords tracked from them, rank checks, suggestions and reviews all use the listing people there see, in Traditional Chinese when the developer publishes one. Every other storefront is requested in its own language, or in English where AsoBeast has none. An app imported before the change keeps its Simplified listing until its next refresh, which records a change for each field the two listings word differently, usually the title and often What's New and the screenshots, and one `metadata.changed` alert for each app, competitors included, whose home storefront is Taiwan or Hong Kong. Keywords already tracked from the Simplified text stay tracked, so untrack the ones you do not want. Reviews already stored stay, and the first sync after the change can store reviews of the Traditional feed and send one negative review report for them. Rank history and keyword scores in these two storefronts step once, because the store now ranks a different language |
-| An App Store product page without a subtitle shows one of the app's categories in its place | AsoBeast reads a subtitle equal to any category of the listing as no subtitle: the primary category for most apps and a subcategory such as Action for a game. The category never counts toward coverage, is never tracked as a keyword, and a refresh records no subtitle change for it. A real subtitle that is exactly a category name is read the same way, because the page cannot tell the two apart. An upgrade clears these subtitles from snapshots already stored and from each side of a stored subtitle change that was read from such a snapshot, drops a stored subtitle change that only moved between no subtitle and a category, and stops tracking the keywords AsoBeast added from a category unless they are paused, sit in the keyword field, carry tags, a note or a relevance, or also appear in the title or subtitle |
-| An App Store product page that does not offer the localization asked for answers in another one | AsoBeast asks for Traditional Chinese as `zh-Hant-TW`, the value the page offers, and reads the language every localized page answers in. A page that answered in another localization gives no subtitle of its own: the pages of Australia and New Zealand answer only in English (Australia), so the English (U.K.) listing captured there keeps the title, description and screenshots the lookup returns in English (U.K.) and takes its subtitle from the newest default listing AsoBeast stored since the day before in a storefront whose default is English (U.K.), such as the United Kingdom. That costs no extra store request, because a localization shows the same subtitle in every storefront. Without such a listing, or when its subtitle was never read, the subtitle is unknown: it is stored as no subtitle, a keyword it could hold is never counted as uncovered, and a refresh records no subtitle change into or out of it. A subtitle taken from another storefront stores a new listing only for an app that records the localization as one it ships, so an app imported from the United Kingdom, whose English (U.K.) may only be the storefront's fallback, gets no English (U.K.) listing in Australia from a copied subtitle alone. The default listing of a storefront is read in whatever language its page answers in. A listing captured before the change keeps the other localization's subtitle until its next refresh: the English (U.K.) listing in Australia and New Zealand then records one subtitle change without an alert to the United Kingdom subtitle, or drops the old subtitle without a change while the right one is unknown, and the Traditional Chinese listing in the United States of an app that ships Traditional Chinese reads its own subtitle instead of the Simplified one. Before the change **Find localizations** could also take that Simplified subtitle as proof of Traditional Chinese for an app that ships only Simplified Chinese; such a localization stays on the list until you remove it |
+| 两个商店的建议端点都不提供热度值 | 在 Google Play 上，AsoBeast 探测商店多早建议该关键词；在 App Store 上，它根据前 25 个搜索结果估算热度。请参阅[热度、难度和机会](/zh-Hans/concepts/scoring#how-is-popularity-estimated) |
+| Google Play 搜索结果不携带评分数 | Google Play 的 SERP 评分列保持为空 |
+| App Store 不发布安装量 | App Store 应用及其竞品的 `installs` 保持为空 |
+| Google Play 按商店地区语言表述应用发布日期，例如德国的 `16.07.2010` 或泰国的 `16 ก.ค. 2553` | AsoBeast 会按请求使用的语言或英语将 `releasedAt` 读取为该 UTC 日期；当商店使用这两种语言都无法读取的形式表述日期时，该字段留空。在此读取方式之前存储的快照保留旧值：许多语言下为空；对于日在前且为数字形式、日期中的日不超过 12 的情况，日和月会互换；在 UTC 之前时区的服务器上，每个商店地区都会提前一天。下次采集每个商店页面时会存储正确日期，`raw.released` 保留商店自己的表述 |
+| 某些 Google Play 应用按设备发布不同构建 | Google Play 将其版本报告为 `VARY`。AsoBeast 不为其存储版本，因此概览和竞品列表不显示版本；只要应用仍在变化，刷新就不会记录版本变更。当应用之后报告真实版本时，变更会显示为从无版本到该版本。`raw` 中的负载保留 `VARY`，升级会清除已存储快照和版本变更中的该标记，并丢弃仅在无版本与 `VARY` 之间变化的已存储版本变更 |
+| Google Play 将裸 `zh` 读作简体中文 | AsoBeast 将台湾请求为 `zh-TW`，香港请求为 `zh-HK`，因此存储的标题、简短描述和描述，以及从中跟踪的关键词、排名检查、建议和评价，都使用当地用户看到的商店页面；开发者发布繁体中文时即使用繁体中文。其他每个商店地区都以其自身语言请求，AsoBeast 没有对应语言时使用英语。变更前导入的应用会保留简体中文商店页面直到下次刷新；刷新会记录两个商店页面表述不同的每个字段的变更，通常是标题，经常还有新功能和截图；每个默认商店地区为台湾或香港的应用（包括竞品）会收到一条 `metadata.changed` 提醒。已从简体文本跟踪的关键词保持跟踪，因此请停止跟踪不想要的关键词。已存储评价会保留，变更后的首次同步可能存储繁体中文评价源的评价，并为其发送一条负面评价报告。这两个商店地区的排名历史和关键词评分会出现一次阶跃，因为商店现在对不同语言进行排名 |
+| 没有副标题的 App Store 产品页会在副标题位置显示应用的某个类别 | AsoBeast 会将等于商店页面任何类别的副标题视为无副标题：大多数应用使用主要类别，游戏则使用动作等子类别。类别绝不会计入覆盖度，也绝不会作为关键词跟踪，刷新不会因此记录副标题变更。恰好等于类别名称的真实副标题也会以同样方式读取，因为页面无法区分二者。升级会从已存储快照中清除这些副标题，并从读取自此类快照的已存储副标题变更两侧清除它们；丢弃仅在无副标题与类别之间变化的已存储副标题变更；并停止跟踪 AsoBeast 从类别添加的关键词，除非它们已暂停、位于关键词字段中、带有标签、备注或相关性，或者也出现在标题或副标题中 |
+| App Store 产品页不提供所请求的本地化版本时，会以另一种版本回答 | AsoBeast 将繁体中文请求为页面提供的 `zh-Hant-TW`，并读取每个本地化页面回答所用的语言。以另一种本地化版本回答的页面没有自己的副标题：澳大利亚和新西兰页面仅以英语（澳大利亚）回答，因此在那里采集的英语（英国）商店页面保留查询以英语（英国）返回的标题、描述和截图，并从 AsoBeast 自前一天以来存储的、默认语言为英语（英国）的商店地区（例如英国）的最新默认商店页面取得副标题。这不会消耗额外商店请求，因为同一本地化版本在每个商店地区显示相同副标题。如果没有此类商店页面，或从未读取其副标题，则副标题未知：存储为无副标题，它可能包含的关键词绝不会计为未覆盖，刷新也不会记录进入或离开它的副标题变更。从另一个商店地区取得的副标题只为将该本地化版本记录为已提供的应用存储新商店页面，因此从英国导入、其英语（英国）可能只是商店地区回退版本的应用，不会仅因复制副标题而在澳大利亚获得英语（英国）商店页面。商店地区的默认商店页面按其回答所用的任何语言读取。变更前采集的商店页面会保留另一种本地化版本的副标题直到下次刷新：澳大利亚和新西兰的英语（英国）商店页面随后会记录一次无提醒的副标题变更，改为英国副标题；或者在正确副标题未知时丢弃旧副标题而不记录变更；提供繁体中文的应用在美国的繁体中文商店页面会读取自己的副标题，而不是简体中文副标题。变更前，**查找本地化版本** 还可能将该简体中文副标题当作仅提供简体中文的应用具有繁体中文的证据；此类本地化版本会保留在列表中，直到你移除它 |
 
-## What happens when a store changes its response?
+## 当商店更改响应时会发生什么？
 
-A parser breaks, for every installation at once. Only the provider layer parses store responses, so the break is one module, failed jobs stay contained, and no history is lost. See [Recover from a broken store parser](/zh-Hans/operations/scraper-breakage).
+解析器会同时对每个安装实例失效。只有数据提供方层解析商店响应，因此故障集中在一个模块，失败作业保持可控，并且不会丢失历史记录。请参阅[从商店解析器故障中恢复](/zh-Hans/operations/scraper-breakage)。
 
-## Why does a Google Play job cost more?
+## 为什么 Google Play 作业成本更高？
 
-Because one logical job fans out to many requests. A Google Play score job makes 12 to 20 sequential requests: one search, one to nine suggest probes and ten detail enrichments. An Apple score job makes 3 to 11: one search, one to nine suggest probes and one lookup of the phrase followed by a space, which counts the searches that continue it. A keyword the store never suggests costs a single probe, plus that lookup on the App Store. A Google Play position check usually takes one request, as an Apple one does, because Google usually lists about 30 apps.
+因为一个逻辑作业会展开为许多请求。Google Play 评分作业发出 12 至 20 个连续请求：一次搜索、一至九次建议探测和十次详情补充。Apple 评分作业发出 3 至 11 个请求：一次搜索、一至九次建议探测，以及一次在词组后加空格的查询，用于统计延续该词组的搜索。商店从未建议的词组只花费一次探测，在 App Store 上还需加上那次查询。Google Play 排名检查通常与 Apple 一样花费一个请求，因为 Google 通常列出约 30 个应用。
 
-That is why `SCRAPE_GPLAY_RPM` spaces job starts rather than individual requests, and why its default of 10 is lower than the Apple default of 15. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+这就是 `SCRAPE_GPLAY_RPM` 间隔控制作业启动而不是单个请求，以及其默认值 10 低于 Apple 默认值 15 的原因。请参阅[每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。

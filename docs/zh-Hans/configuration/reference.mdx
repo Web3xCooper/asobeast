@@ -1,320 +1,320 @@
 ---
-title: Configuration reference
-sidebarTitle: Reference
-description: "Every environment variable the AsoBeast API reads, with its default and its effect. AUTH_SECRET is required and must be at least 32 characters."
+title: 配置参考
+sidebarTitle: 参考
+description: "AsoBeast API 读取的每个环境变量，以及其默认值和作用。AUTH_SECRET 为必需项，且至少需要 32 个字符。"
 icon: sliders
 keywords: ["environment variables","configuration","AUTH_SECRET","DATABASE_URL","cron","retention","SMTP","defaults"]
 boost: 3
 mode: wide
 ---
 
-Every variable below is read by the API from `apps/api/.env`, or from the environment of the API container. Everything except `DATABASE_URL` and `AUTH_SECRET` has a working default.
+以下每个变量都由 API 从 `apps/api/.env` 或 API 容器的环境中读取。除 `DATABASE_URL` 和 `AUTH_SECRET` 外，所有变量都有可用的默认值。
 
-Write a comment on its own line in these files. Compose reads `KEY=   # note` as the value `# note`, because it treats `#` as a comment only when a space precedes it inside the value, so an empty variable with a trailing comment reaches the container holding that comment.
+在这些文件中，请将注释单独写在一行。Compose 会将 `KEY=   # note` 读取为值 `# note`，因为只有当值内部的 `#` 前有空格时，它才将其视为注释，因此带行尾注释的空变量会带着该注释进入容器。
 
 <Warning>
-  Three settings stop a deployment cold. `AUTH_SECRET` must be at least 32 characters or the API refuses to boot, and changing it signs out every user. Compose refuses to start when `POSTGRES_PASSWORD` or `AUTH_SECRET` is missing or empty from the root `.env`.
+  有三项设置会直接阻止部署启动。`AUTH_SECRET` 必须至少为 32 个字符，否则 API 拒绝启动；更改它会使所有用户退出登录。如果根目录 `.env` 中缺少 `POSTGRES_PASSWORD` 或 `AUTH_SECRET`，Compose 会拒绝启动。
 </Warning>
 
-## Required
+## 必需项
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | `postgresql://asobeast:asobeast@localhost:5433/asobeast` | Yes | PostgreSQL connection string. Compose sets it from `POSTGRES_PASSWORD` |
-| `AUTH_SECRET` | None | Yes | Signs session cookies. At least 32 characters. Generate with `openssl rand -hex 32` |
+| `DATABASE_URL` | `postgresql://asobeast:asobeast@localhost:5433/asobeast` | 是 | PostgreSQL 连接字符串。Compose 根据 `POSTGRES_PASSWORD` 设置它 |
+| `AUTH_SECRET` | 无 | 是 | 为会话 Cookie 签名。至少 32 个字符。可使用 `openssl rand -hex 32` 生成 |
 
-## Core
+## 核心
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `REDIS_HOST` | `localhost` | No | Host holding the BullMQ queues |
-| `REDIS_PORT` | `6380` | No | Redis port |
-| `REDIS_DB` | `0` | No | Redis database index for the queues. The end to end suite uses a separate index |
-| `PORT` | `4000` | No | Port the API listens on |
-| `DATABASE_POOL_MAX` | `10` | No | Most PostgreSQL connections the API opens. Requests and background jobs share them, and a request that waits longer than 10 seconds for a free one answers `503`. At least 2. Each connection takes memory on the database server, so raise it together with `POSTGRES_MEMORY_LIMIT` and keep it well under the server's `max_connections` |
-| `REQUEST_STATEMENT_TIMEOUT_MS` | `20000` | No | Longest a single database statement may run while it serves an HTTP or MCP request. PostgreSQL stops a statement that runs longer and the request answers `503` with `Retry-After`, so a slow page nobody waits for any more cannot keep the database busy. The default sits under the MCP gateway's 25 seconds and the web proxy's `API_PROXY_TIMEOUT_MS` (30 seconds): keep it at least 5 seconds under both if you raise it, or the caller gives up first and the statement runs on for nobody. A `statement_timeout` set on the database itself also stops migrations, so leave the database default alone. A transaction that asks for a longer timeout keeps it. `0` turns the limit off |
-| `BACKGROUND_STATEMENT_TIMEOUT_MS` | `300000` | No | Longest a single database statement may run for work nobody waits for: jobs, the daily run, retention and store index scoring. PostgreSQL stops a statement that runs longer and that attempt of the job fails, so one slow statement cannot hold a connection for hours. Retention leaves only that table for its next run and still cleans the others. It limits each statement, never the whole job. Migrations are never limited. `0` turns the limit off and leaves only the `statement_timeout` of the database |
-| `DEFAULT_COUNTRY` | `us` | No | Home storefront used when an import URL carries no country segment |
-| `LOG_LEVEL` | `debug`, and `log` in the Compose stack | No | One of `error`, `warn`, `log`, `debug`, `verbose`. Logs are JSON in production and human readable in development, and every line inside a request or job carries its workspace and correlation id. Every request except the health and metrics reads writes a line at `log`, `debug` and `verbose`, so set `warn` to keep only problems. Compose lowers it to `log` because `debug` adds a line for each step of a job, and container logs rotate at 10 MB across 3 files |
-| `ACCOUNT_DELETION_GRACE_DAYS` | `7` | No | Days a scheduled workspace deletion stays reversible. The retention job erases the workspace on the first run after the grace period ends |
-| `ERROR_TRACKING_DSN` | Empty | No | Sentry dsn for scrubbed error reports. Ignored unless `NODE_ENV` is `production` **and** `BILLING_ENABLED` is `true`, so a self-hosted deployment never reports its errors to anyone else. Reports carry the error type, a secret scrubbed message and stack, the workspace and correlation id, and the request method with identifiers masked out of the path. They never carry headers, cookies, query strings, request bodies or account details. See [Hosted observability](/zh-Hans/operations/hosted-observability#error-reporting) |
+| `REDIS_HOST` | `localhost` | 否 | 承载 BullMQ 队列的主机 |
+| `REDIS_PORT` | `6380` | 否 | Redis 端口 |
+| `REDIS_DB` | `0` | 否 | 队列使用的 Redis 数据库索引。端到端测试套件使用单独索引 |
+| `PORT` | `4000` | 否 | API 监听端口 |
+| `DATABASE_POOL_MAX` | `10` | 否 | API 打开的最大 PostgreSQL 连接数。请求和后台作业共享这些连接，等待空闲连接超过 10 秒的请求会返回 `503`。至少为 2。每个连接都会占用数据库服务器内存，因此提高该值时应同时提高 `POSTGRES_MEMORY_LIMIT`，并使其远低于服务器的 `max_connections` |
+| `REQUEST_STATEMENT_TIMEOUT_MS` | `20000` | 否 | 为 HTTP 或 MCP 请求服务时，单条数据库语句允许运行的最长时间。PostgreSQL 会终止运行更久的语句，请求返回带 `Retry-After` 的 `503`，因此无人继续等待的慢页面不会一直占用数据库。默认值低于 MCP 网关的 25 秒和 Web 代理的 `API_PROXY_TIMEOUT_MS`（30 秒）：如果提高该值，请至少使其比二者低 5 秒，否则调用方会先放弃，而语句仍会继续无意义运行。数据库自身设置的 `statement_timeout` 也会终止迁移，因此请保持数据库默认设置不变。请求要求更长超时时会保留该值。`0` 关闭限制 |
+| `BACKGROUND_STATEMENT_TIMEOUT_MS` | `300000` | 否 | 无人等待的工作（作业、每日采集、清理和商店指数评分）中单条数据库语句允许运行的最长时间。PostgreSQL 会终止运行更久的语句，该次作业尝试会失败，因此一条慢语句不会占用连接数小时。清理会在下次运行时仅保留该表待处理，仍清理其他表。它限制每条语句，绝不限制整个作业。迁移不受限制。`0` 关闭限制，仅保留数据库的 `statement_timeout` |
+| `DEFAULT_COUNTRY` | `us` | 否 | 导入 URL 没有国家或地区段时使用的默认商店地区 |
+| `LOG_LEVEL` | `debug`，Compose 堆栈中为 `log` | 否 | `error`、`warn`、`log`、`debug`、`verbose` 之一。生产环境日志为 JSON，开发环境为人类可读格式；请求或作业内的每一行都带有工作区和关联 ID。除健康检查和指标读取外，每个请求都会在 `log`、`debug` 和 `verbose` 级别写入一行，因此设置为 `warn` 可只保留问题。Compose 将其降为 `log`，因为 `debug` 会为作业的每个步骤增加一行；容器日志按 3 个文件、每个 10 MB 轮转 |
+| `ACCOUNT_DELETION_GRACE_DAYS` | `7` | 否 | 计划删除工作区后仍可撤销的天数。清理作业会在宽限期结束后的首次运行中抹除工作区 |
+| `ERROR_TRACKING_DSN` | 空 | 否 | 用于发送经过脱敏的错误报告的 Sentry dsn。仅当 `NODE_ENV` 为 `production` **且** `BILLING_ENABLED` 为 `true` 时生效，因此自托管部署绝不会向其他方报告错误。报告包含错误类型、经过密钥脱敏的消息和堆栈、工作区和关联 ID，以及请求方法和路径中标识符已掩码的路径。绝不包含标头、Cookie、查询字符串、请求体或账号详情。请参阅[托管可观测性](/zh-Hans/operations/hosted-observability#error-reporting) |
 
-## Scheduling
+## 计划任务
 
-Every cron expression is evaluated in UTC. A `CRON_` value anywhere on this page that is not a cron expression refuses to boot, rather than leaving that schedule and every one registered after it silently unscheduled. The exception is an empty `CRON_STORE_CANARY`, `CRON_STORE_STATUS`, `CRON_LOCALIZATION_SWEEP`, `CRON_DISCOVERY` or `CRON_STORE_INDEX`, which removes that schedule. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+每个 cron 表达式都按 UTC 求值。本页任意位置的 `CRON_` 值如果不是 cron 表达式，API 会拒绝启动，而不是静默取消该计划及其后注册的每个计划。例外是空的 `CRON_STORE_CANARY`、`CRON_STORE_STATUS`、`CRON_LOCALIZATION_SWEEP`、`CRON_DISCOVERY` 或 `CRON_STORE_INDEX`，空值会移除该计划。请参阅[每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `CRON_DAILY` | `0 3 * * *` | No | Starts the daily pipeline, at most once per UTC day. See [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down). Batched alerts flush after its processing completes, not on a clock |
-| `CRON_SCORING` | `0 4 * * 0` | No | Recomputes popularity and difficulty weekly on Sunday |
-| `CRON_RETENTION` | `0 5 * * *` | No | Prunes rows past their retention window |
-| `CRON_AUDIT` | `0 6 * * *` | No | Writes the daily audit score snapshot |
-| `CRON_LOCALIZATION_SWEEP` | `0 7 * * 1` | No | Probes the store once a week for the localizations every App Store app ships, so a localization added later is found and a removed one comes back only if the store still serves it. An empty value removes the schedule. See [Which localizations does an app ship?](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship) |
-| `CRON_DISCOVERY` | `30 7 * * 1` | No | Finds, once a week for every primary app, the keywords the app ranks for that it does not track yet, within a fixed number of store searches per app. An empty value removes the schedule |
-| `CRON_STORE_INDEX` | `30 0 * * *` | No | Scores, for every store and country, how far the search results moved on each UTC day that closed, from the results already captured. Fills up to seven missed days. Shows nothing yet. An empty value removes the schedule |
-| `CRON_DIGEST` | `0 8 * * 1` | No | Sends the weekly digest webhook on Monday |
-| `CRON_PROXY_SYNC` | `0 2 * * *` | No | Reconciles the egress proxy pool against the provider. Never scheduled while `PROXY_PROVIDER` is `none` |
-| `CRON_STORE_CANARY` | `0 2,8,14,20 * * *` | No | Asks each store whether it still parses, one hour before the daily run so the day's first collection meets a known state. An empty value removes the schedule and switches the canary off. See [Recover from a broken store parser](/zh-Hans/operations/scraper-breakage) |
+| `CRON_DAILY` | `0 3 * * *` | 否 | 启动每日处理流程，每个 UTC 日期最多一次。请参阅[实例停机时会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)。批量提醒在其处理完成后发送，而不是按时钟发送 |
+| `CRON_SCORING` | `0 4 * * 0` | 否 | 每周日重新计算热度和难度 |
+| `CRON_RETENTION` | `0 5 * * *` | 否 | 清理超过保留窗口的行 |
+| `CRON_AUDIT` | `0 6 * * *` | 否 | 写入每日诊断评分快照 |
+| `CRON_LOCALIZATION_SWEEP` | `0 7 * * 1` | 否 | 每周探测一次商店，查询每个 App Store 应用提供的本地化版本，以便发现之后添加的版本；已移除版本只有在商店仍提供时才会回来。空值移除该计划。请参阅[应用提供哪些本地化版本？](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship) |
+| `CRON_DISCOVERY` | `30 7 * * 1` | 否 | 每周为每个主应用发现一次其已上榜但尚未跟踪的关键词，每个应用的商店搜索次数有固定上限。空值移除该计划 |
+| `CRON_STORE_INDEX` | `30 0 * * *` | 否 | 根据已采集结果，为每个商店和国家或地区评分每个刚结束 UTC 日期中搜索结果的变化幅度。最多补填错过的七天。尚不显示任何内容。空值移除该计划 |
+| `CRON_DIGEST` | `0 8 * * 1` | 否 | 周一发送每周摘要 Webhook |
+| `CRON_PROXY_SYNC` | `0 2 * * *` | 否 | 根据提供方核对出口代理池。`PROXY_PROVIDER` 为 `none` 时绝不安排 |
+| `CRON_STORE_CANARY` | `0 2,8,14,20 * * *` | 否 | 在每日采集前一小时询问每个商店是否仍可解析，使当天首次采集处于已知状态。空值移除计划并关闭金丝雀检查。请参阅[从商店解析器故障中恢复](/zh-Hans/operations/scraper-breakage) |
 
-## Collection rate limits
+## 采集速率限制
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `SCRAPE_ITUNES_RPM` | `15` | No | iTunes requests per minute. The App Store worker runs concurrency 1 behind this limiter |
-| `SCRAPE_GPLAY_RPM` | `10` | No | Google Play job starts per minute, not requests, because one job fans out to many |
+| `SCRAPE_ITUNES_RPM` | `15` | 否 | 每分钟 iTunes 请求数。App Store 工作进程在此限制器之后以并发数 1 运行 |
+| `SCRAPE_GPLAY_RPM` | `10` | 否 | 每分钟 Google Play 作业启动数，而非请求数，因为一个作业会展开为许多请求 |
 
-Raising either value risks the host IP address being throttled by the store. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+提高任一值都有主机 IP 地址被商店限流的风险。请参阅[每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
 
-## Egress proxy pool {#egress-proxy-pool}
+## 出口代理池 {#egress-proxy-pool}
 
-Optional. With `PROXY_PROVIDER` left at `none` every store request leaves from the host address, which is what a self-hosted instance wants. Point it at a provider when one address cannot carry the collection volume, or when you track Google Play keywords outside the host's country, because Google Play ranks a search by the country it comes from.
+可选。`PROXY_PROVIDER` 保持为 `none` 时，每个商店请求都从主机地址发出，这正是自托管实例所需的方式。当一个地址无法承载采集量，或你跟踪主机所在国家之外的 Google Play 关键词时，请将其指向代理提供方，因为 Google Play 会按请求来源国家对搜索排名。
 
-Webshare is the supported provider. Get its proxies through [the AsoBeast referral link](https://asobeast.com/webshare).
+支持的提供方是 Webshare。可通过 [AsoBeast 推荐链接](https://asobeast.com/webshare)获取其代理。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `PROXY_PROVIDER` | `none` | No | `none` disables the pool. `webshare` reconciles the pool against that account's proxy list |
-| `PROXY_API_URL` | `https://proxy.webshare.io/api/v2` | No | Provider API base URL |
-| `PROXY_API_KEY` | Empty | When a provider is set | Provider API key. The API refuses to boot when a provider is configured without one |
-| `PROXY_USERNAME` | Empty | No | Credentials shared across the pool. Leave empty for an IP authorized account |
-| `PROXY_PASSWORD` | Empty | No | Password for `PROXY_USERNAME` |
-| `PROXY_ENDPOINT_RPM` | `15` | No | Requests per minute allowed per pool endpoint. This is the limiter that replaces the single host budget once the pool is on |
-| `PROXY_ACQUIRE_TIMEOUT_MS` | `120000` | No | How long a job waits for a free endpoint each time it asks. A saturated pool delays work rather than dropping it: once this budget runs out the job goes back to the queue, delayed by a few seconds, without spending one of its attempts, and only a job still waiting a day after it was queued fails. A weekly score is the exception: after a day it ends with a warning in the log, the keyword keeps its last score, and the next weekly run scores it again. A shutdown ends the wait at once, so the budget never holds up a drain |
-| `PROXY_WORKER_MAX_CONCURRENCY` | `8` | No | Ceiling for store worker concurrency once the pool is on. Actual concurrency tracks the healthy endpoint count and falls back as endpoints cool down. Ignored while `PROXY_PROVIDER` is `none` |
-| `PROXY_INTERACTIVE_RESERVE` | `1` | No | Healthy endpoints per store that queued work leaves free, so an import, a refresh, a competitor add or a lookup someone waits for finds an endpoint while the daily run keeps the rest busy. Queued work runs on the remaining endpoints, and the worker count and the run projection count them, not the reserve. A pool with no more healthy endpoints than this ignores it. `0` lets queued work take every endpoint. Ignored while `PROXY_PROVIDER` is `none` |
+| `PROXY_PROVIDER` | `none` | 否 | `none` 禁用代理池。`webshare` 根据该账号的代理列表核对代理池 |
+| `PROXY_API_URL` | `https://proxy.webshare.io/api/v2` | 否 | 提供方 API 基础 URL |
+| `PROXY_API_KEY` | 空 | 设置提供方时必需 | 提供方 API 密钥。配置了提供方但未设置该值时，API 拒绝启动 |
+| `PROXY_USERNAME` | 空 | 否 | 代理池共享凭据。对于已授权 IP 的账号请留空 |
+| `PROXY_PASSWORD` | 空 | 否 | `PROXY_USERNAME` 的密码 |
+| `PROXY_ENDPOINT_RPM` | `15` | 否 | 每个代理池端点每分钟允许的请求数。代理池开启后，该限制器取代单一主机预算 |
+| `PROXY_ACQUIRE_TIMEOUT_MS` | `120000` | 否 | 作业每次请求空闲端点时的等待时长。饱和的代理池会延迟工作而不是丢弃工作：该预算耗尽后，作业会退回队列并延迟数秒，不消耗一次尝试；只有入队一天后仍在等待的作业才会失败。每周评分是例外：一天后它会以日志警告结束，关键词保留上次评分，下次每周运行会再次评分。关闭时会立即结束等待，因此该预算绝不会阻碍排空 |
+| `PROXY_WORKER_MAX_CONCURRENCY` | `8` | 否 | 代理池开启后商店工作进程并发数上限。实际并发数随健康端点数量变化，并在端点冷却时回退。`PROXY_PROVIDER` 为 `none` 时忽略 |
+| `PROXY_INTERACTIVE_RESERVE` | `1` | 否 | 每个商店为排队工作保留而不占用的健康端点数，使导入、刷新、添加竞品或用户等待的查询在每日采集占用其余端点时仍能找到端点。排队工作在剩余端点上运行，工作进程数和运行预估计数只计算这些端点，不计算保留端点。健康端点不多于该值的代理池会忽略它。`0` 允许排队工作占用每个端点。`PROXY_PROVIDER` 为 `none` 时忽略 |
 
-A job holds its endpoint for its whole run, so two requests to the same store never leave through one address at once, unless a job outlives the five minute hold. When the job ends, the endpoint stays paced until the requests it made fit `PROXY_ENDPOINT_RPM`, counted from the moment the job took it, and never less than one request interval after the last request it sent. A job that failed is paced the same way.
+作业在整个运行期间持有其端点，因此发往同一商店的两个请求绝不会同时从同一地址发出，除非作业超过五分钟持有期。作业结束后，端点仍会保持节奏限制，直到其发出的请求满足 `PROXY_ENDPOINT_RPM`（从作业取得端点时开始计算），并且距其发送最后一个请求至少一个请求间隔。失败作业也按同样方式保持节奏。
 
-Google Play orders its search results by the country of the address a request comes from, so a queued Google Play job for a storefront waits for a healthy pool endpoint in that country instead of leaving through one abroad, and borrows another country's endpoint only while every endpoint in its own country is cooling down. Anything someone waits for takes a free endpoint abroad rather than wait for a busy one in its own country: a name search, the keyword and competitor suggestion lookups, an import, a new competitor, a listing refresh and a market check. A Google Play listing, its price and its availability follow the storefront AsoBeast asks for, not the address the request leaves from, so these answers are the same through any endpoint. Queued work also leaves `PROXY_INTERACTIVE_RESERVE` healthy endpoints free, so a request someone waits for finds one while the daily run keeps the rest busy, and it stops looking 8 seconds into its 20 second deadline, keeping the rest for the store. If none came free by then it answers `503` with `Retry-After` instead of waiting out the deadline. The App Store answers the same from any address and takes whichever endpoint is free first. Google Play collection for a storefront is therefore bounded by the endpoints in that country: place them where your Google Play keywords are, because a job that finds its country's endpoints busy for longer than `PROXY_ACQUIRE_TIMEOUT_MS` goes back to the queue and waits its turn again. Give such a country at least two endpoints: with one, every daily check and weekly score of that country waits for the same address.
+Google Play 按请求来源地址所在国家对搜索结果排序，因此某商店地区的排队 Google Play 作业会等待该国家的健康代理池端点，而不是从国外地址发出；只有当本国的每个端点都在冷却时，才会借用其他国家的端点。用户等待的任何操作都会使用国外空闲端点，而不是等待本国繁忙端点，包括名称搜索、关键词和竞品建议查询、导入、添加新竞品、商店页面刷新和市场检查。Google Play 商店页面、价格和可用性跟随 AsoBeast 请求的商店地区，而不是请求来源地址，因此这些答案通过任何端点都相同。排队工作还会保留 `PROXY_INTERACTIVE_RESERVE` 个健康端点，使用户等待的请求在每日采集占用其余端点时能找到一个；它会在 20 秒期限的第 8 秒停止寻找，将剩余时间留给商店。如果届时仍无空闲端点，则返回带 `Retry-After` 的 `503`，而不是等待期限结束。App Store 从任何地址返回相同答案，并使用最先空闲的端点。因此，某商店地区的 Google Play 采集受该国家端点数量约束：请将端点部署在 Google Play 关键词所在位置，因为如果作业发现其国家端点繁忙的时间超过 `PROXY_ACQUIRE_TIMEOUT_MS`，就会退回队列重新等待。此类国家至少应提供两个端点：只有一个时，该国家的每次每日检查和每周评分都会等待同一地址。
 
-With `PROXY_PROVIDER` at `none` the store workers keep concurrency 1 behind `SCRAPE_ITUNES_RPM` and `SCRAPE_GPLAY_RPM`. Those two variables never change meaning: they describe the budget of a single egress address, which is exactly what a self-hosted instance has.
+`PROXY_PROVIDER` 为 `none` 时，商店工作进程在 `SCRAPE_ITUNES_RPM` 和 `SCRAPE_GPLAY_RPM` 之后保持并发数 1。这两个变量的含义始终不变：它们描述单一出口地址的预算，而自托管实例正是这种情况。
 
-Credentials stay in configuration. The database records only which credential a pool endpoint uses, never the secret itself.
+凭据保留在配置中。数据库只记录代理池端点使用哪项凭据，绝不记录秘密本身。
 
-### App Store product page proxy
+### App Store 产品页代理
 
-The App Store product page carries the subtitle and the page extract, while the screenshots come from the lookup response. On some networks Apple answers a product page request with the home page of the storefront serving the host's network instead of the requested app page. A redirect like that is refused rather than stored as an app without a subtitle, so the next collection can read the page again instead of recording empty text. Set this proxy when the host address reaches Apple only that way, with `PROXY_PROVIDER` at its default `none`; the API refuses to boot when both are set. Only product page requests use it, and every other store request keeps its route.
+App Store 产品页携带副标题和页面摘要，截图则来自查询响应。在某些网络上，Apple 对产品页请求返回的是提供主机网络所在商店地区的首页，而不是请求的应用页面。此类重定向会被拒绝，不会被存储为没有副标题的应用，以便下次采集重新读取页面，而不是记录空文本。当主机地址只能通过这种方式访问 Apple 时，请设置此代理，并将 `PROXY_PROVIDER` 保持为默认值 `none`；二者同时设置时 API 拒绝启动。只有产品页请求使用它，其他每个商店请求保持原有路由。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `APP_STORE_PAGE_PROXY` | Empty | No | HTTP or HTTPS proxy used only for App Store product page requests. The user name and password may be part of the URL, and a password needs a user name. Empty sends them directly |
+| `APP_STORE_PAGE_PROXY` | 空 | 否 | 仅用于 App Store 产品页请求的 HTTP 或 HTTPS 代理。用户名和密码可以是 URL 的一部分，密码需要同时提供用户名。为空时直接发送请求 |
 
-### Residential fallback
+### 住宅代理回退
 
-Datacenter addresses carry the traffic. A residential gateway is an emergency path for a single request that a datacenter address was blocked on, never a primary route, because residential bandwidth is metered and costs orders of magnitude more per request.
+数据中心地址承载流量。住宅网关是数据中心地址被封禁时用于单个请求的紧急路径，绝不是主要路由，因为住宅带宽按流量计费，每请求成本高出几个数量级。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `PROXY_RESIDENTIAL_URL` | Empty | No | Gateway used only after a datacenter address is blocked. Empty disables the fallback |
-| `PROXY_RESIDENTIAL_USERNAME` | Empty | No | Gateway credentials |
-| `PROXY_RESIDENTIAL_PASSWORD` | Empty | No | Password for `PROXY_RESIDENTIAL_USERNAME` |
-| `PROXY_RESIDENTIAL_MONTHLY_CAP_USD` | `0` | No | Hard monthly ceiling. Every residential request is claimed against it before it leaves, so a job that fans out to many requests stops at the ceiling rather than crossing it. At `0` every fallback is refused, so a broad block cannot turn into an unbounded bill |
-| `PROXY_RESIDENTIAL_COST_PER_GB` | `3` | No | Provider list price, used to price the cap |
-| `PROXY_RESIDENTIAL_MB_PER_REQUEST` | `1.2` | No | Measured average response size. With the price per gigabyte this estimates month to date spend |
-| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | No | `0` disables the gate. Above `0`, registration is refused with `503` once tracked collection passes this share of daily capacity. Applied only when `BILLING_ENABLED` is `true`, so a self-hosted instance is never gated |
+| `PROXY_RESIDENTIAL_URL` | 空 | 否 | 仅在数据中心地址被封禁后使用的网关。为空禁用回退 |
+| `PROXY_RESIDENTIAL_USERNAME` | 空 | 否 | 网关凭据 |
+| `PROXY_RESIDENTIAL_PASSWORD` | 空 | 否 | `PROXY_RESIDENTIAL_USERNAME` 的密码 |
+| `PROXY_RESIDENTIAL_MONTHLY_CAP_USD` | `0` | 否 | 月度硬上限。每个住宅请求在发出前都会占用额度，因此展开为许多请求的作业会在上限处停止，而不会突破上限。为 `0` 时拒绝所有回退，因此大范围封禁不会变成无上限账单 |
+| `PROXY_RESIDENTIAL_COST_PER_GB` | `3` | 否 | 提供方目录价格，用于计算上限 |
+| `PROXY_RESIDENTIAL_MB_PER_REQUEST` | `1.2` | 否 | 测得的平均响应大小。结合每 GB 价格估算月初至今的支出 |
+| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | 否 | `0` 禁用门槛。高于 `0` 时，一旦已跟踪采集超过每日容量的该比例，注册会以 `503` 拒绝。仅在 `BILLING_ENABLED` 为 `true` 时应用，因此自托管实例绝不会受到此限制 |
 
-## Alerts
+## 提醒
 
-See [Send alerts](/zh-Hans/guides/alerts).
+请参阅[发送提醒](/zh-Hans/guides/alerts)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `ALERT_DELIVERY` | `batched` | No | `batched` sends up to two scoped reports per channel after daily processing completes, or at `ALERT_DEADLINE_HOURS` for a workspace whose keywords are all checked when the run is late. `instant` sends one notification per event. Warns in production when `instant` has no SMTP configured. Webhook subscriptions live in the database, so configuration validation cannot see them |
-| `ALERT_DEADLINE_HOURS` | `4` | No | Hours after the daily run started, from `0` to `24`. A run still going by then sends the report of every workspace whose keywords are all checked and reports one error that names what is left per store. The other workspaces get theirs when it completes. `0` always waits for completion. Above 0 and below 12, a run still going 12 hours after it started also sends every recorded alert to every workspace. Raise it when your run normally takes longer, or every day brings that error. See [When the run is late](/zh-Hans/guides/alerts#when-the-run-is-late) |
-| `ALERT_RANK_DROP_THRESHOLD` | `5` | No | Positions a primary app must move before `rank.dropped` or `rank.improved` fires for a channel that sets no value of its own. It is also the lowest value a channel can use: a channel's own value from 1 to 200, set in its rules, filters what that channel receives and counts as this value when it is smaller. The Action Center's rank rules always use this value |
-| `ALERT_REVIEW_SCORE_MAX` | `2` | No | Highest star rating treated as a negative review. Accepts 1 to 4 |
-| `ALERT_ACTIONS_MIN_PRIORITY` | `high` | No | Lowest priority that fires `action.opened`. One of `critical`, `high`, `medium`, `low` |
-| `WEBHOOK_ALLOW_PRIVATE_TARGETS` | `false` | No | `false` keeps alert webhooks on public addresses. Loopback, private, carrier grade NAT, link local and cloud metadata targets are refused when the webhook is registered and again when the connection is made, so a hostname that resolves to an internal address cannot reach it either. `true` opts a self-hosted instance in to delivery on its own network, including a receiver named by a bare hostname such as a Compose service, or by `localhost`. Refuses to boot when `true` with `BILLING_ENABLED` set to `true`, because the url belongs to the customer, and warns in production otherwise |
-| `WEB_PUBLIC_URL` | Empty | No | Public web origin, `http` or `https` only, and any other scheme refuses to boot. Builds every link in an email (confirmation, password reset, invitation, the button back into the app, the logo and the unsubscribe link), deep links inside alert payloads and the Stripe return address, and is the single origin CORS allows. One click unsubscribe headers are added only when it is `https`. Unset leaves an alert link `null`, sends emails without buttons, logo or unsubscribe links, closes checkout, sends no CORS headers, refuses account recovery with `503` because its link would carry no host, and refuses to boot when `BILLING_ENABLED` is `true` with SMTP configured, because confirmation is mandatory there. A new email alert recipient always waits for confirmation, and without this no confirmation email can be sent, so the recipient never receives an alert. Warns in production when SMTP is configured and this is empty, or names this machine (`localhost`, `127.0.0.1` or `[::1]`), because no recipient elsewhere can open its links. The Compose stacks set it themselves, see [Compose only](#compose-only) |
+| `ALERT_DELIVERY` | `batched` | 否 | `batched` 在每日处理完成后，每个渠道最多发送两份按范围区分的报告；如果运行较晚且某工作区关键词全部检查完毕，则在 `ALERT_DEADLINE_HOURS` 发送。`instant` 为每个事件发送一条通知。生产环境中 `instant` 未配置 SMTP 时会发出警告。Webhook 订阅位于数据库中，因此配置验证无法看到它们 |
+| `ALERT_DEADLINE_HOURS` | `4` | 否 | 每日采集开始后的小时数，范围 `0` 至 `24`。到那时仍在运行的采集会向关键词全部检查完毕的每个工作区发送报告，并报告一个错误，指明每个商店还剩什么。其他工作区在完成后收到报告。`0` 始终等待完成。高于 0 且低于 12 时，开始 12 小时后仍在运行的采集也会向每个工作区发送目前记录的每条提醒。如果运行通常耗时更久，或每天都出现该错误，请提高该值。请参阅[当运行较晚时](/zh-Hans/guides/alerts#when-the-run-is-late) |
+| `ALERT_RANK_DROP_THRESHOLD` | `5` | 否 | 当渠道未设置自己的值时，主应用触发 `rank.dropped` 或 `rank.improved` 前必须移动的位置数。它也是渠道可使用的最低值：渠道在规则中设置的 1 至 200 的自有值用于筛选该渠道接收的内容，小于该值时按此值计算。行动中心的排名规则始终使用该值 |
+| `ALERT_REVIEW_SCORE_MAX` | `2` | 否 | 视为负面评价的最高星级。接受 1 至 4 |
+| `ALERT_ACTIONS_MIN_PRIORITY` | `high` | 否 | 触发 `action.opened` 的最低优先级。为 `critical`、`high`、`medium`、`low` 之一 |
+| `WEBHOOK_ALLOW_PRIVATE_TARGETS` | `false` | 否 | `false` 使提醒 Webhook 仅使用公共地址。注册 Webhook 时和建立连接时都会拒绝回环、私有、运营商级 NAT、链路本地和云元数据目标，因此解析到内部地址的主机名也无法访问。`true` 允许自托管实例发送到自身网络，包括由 Compose 服务等裸主机名或 `localhost` 指定的接收方。当 `true` 且 `BILLING_ENABLED` 为 `true` 时拒绝启动，因为 URL 属于客户；其他情况下在生产环境发出警告 |
+| `WEB_PUBLIC_URL` | 空 | 否 | 公共 Web 源，仅允许 `http` 或 `https`，其他任何协议都会拒绝启动。用于构建电子邮件中的每个链接（确认、密码重置、邀请、返回应用的按钮、徽标和退订链接）、提醒负载中的深层链接以及 Stripe 返回地址，并且是 CORS 允许的唯一源。仅当它为 `https` 时才添加一键退订标头。未设置时，提醒链接为 `null`，发送的电子邮件没有按钮、徽标或退订链接，结账关闭，不发送 CORS 标头，账号恢复因链接没有主机而以 `503` 拒绝；当 `BILLING_ENABLED` 为 `true` 且配置了 SMTP 时拒绝启动，因为这种情况下必须完成确认。新的电子邮件提醒接收方始终需要确认，没有该变量就无法发送确认邮件，因此接收方绝不会收到提醒。生产环境中，如果配置了 SMTP 而该值为空，或指向本机（`localhost`、`127.0.0.1` 或 `[::1]`），会发出警告，因为其他位置的接收方无法打开其链接。Compose 堆栈会自行设置，请参阅[仅 Compose](#compose-only) |
 
-## Email delivery {#email-delivery}
+## 电子邮件发送 {#email-delivery}
 
-Email stays disabled until both `SMTP_HOST` and `SMTP_FROM` are set.
+只有同时设置 `SMTP_HOST` 和 `SMTP_FROM`，电子邮件才会启用。
 
-Email is optional on a self-hosted instance and mandatory on a metered one. With `BILLING_ENABLED=true` in production and no mail path, the API warns at boot that it can confirm no address, warn nobody before a trial ends, and recover no forgotten password. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+电子邮件在自托管实例上是可选的，在计量计费实例上是必需的。生产环境中 `BILLING_ENABLED=true` 且没有邮件通道时，API 启动时会警告：无法确认任何地址、无法在试用结束前提醒任何人，也无法恢复忘记的密码。请参阅[TLS 和反向代理之后的托管](/zh-Hans/security/hosting)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `SMTP_HOST` | Empty | No | SMTP server host. Required to enable email |
-| `SMTP_PORT` | `587` | No | Use `465` with `SMTP_SECURE=true`, otherwise 587 or 25 |
-| `SMTP_SECURE` | `false` | No | `true` wraps the connection in TLS from the start, which port 465 expects. Warns in production when `true` on any other port |
-| `SMTP_USER` | Empty | No | Leave empty for an unauthenticated relay |
-| `SMTP_PASSWORD` | Empty | No | Paired with `SMTP_USER` |
-| `SMTP_FROM` | Empty | No | From address such as `asobeast <alerts@example.com>`. Required to enable email |
-| `SMTP_DKIM_DOMAIN` | Empty | No | Signs every email with DKIM for this domain, which should be the `SMTP_FROM` domain or its parent so DMARC aligns. The three `SMTP_DKIM_` variables are set together or not at all, and the API refuses to boot when only some are set |
-| `SMTP_DKIM_SELECTOR` | Empty | No | DKIM selector. Publish the public key at `<selector>._domainkey.<domain>` |
-| `SMTP_DKIM_PRIVATE_KEY_PATH` | Empty | No | RSA private key in PEM, for example `keys/dkim-private.pem`. A relative path resolves against `apps/api`, which both Compose stacks mount read only at `apps/api/keys`. The API refuses to boot when the three are set and the file cannot be read. Its contents are never logged |
+| `SMTP_HOST` | 空 | 否 | SMTP 服务器主机。启用电子邮件所必需 |
+| `SMTP_PORT` | `587` | 否 | `SMTP_SECURE=true` 时使用 `465`，否则使用 587 或 25 |
+| `SMTP_SECURE` | `false` | 否 | `true` 从一开始就使用 TLS 包装连接，端口 465 需要如此。生产环境中在任何其他端口上为 `true` 都会警告 |
+| `SMTP_USER` | 空 | 否 | 对于无需身份验证的中继请留空 |
+| `SMTP_PASSWORD` | 空 | 否 | 与 `SMTP_USER` 配对 |
+| `SMTP_FROM` | 空 | 否 | 发件地址，例如 `asobeast <alerts@example.com>`。启用电子邮件所必需 |
+| `SMTP_DKIM_DOMAIN` | 空 | 否 | 使用 DKIM 为每封电子邮件按此域签名，该域应是 `SMTP_FROM` 的域或其父域，以便 DMARC 对齐。三个 `SMTP_DKIM_` 变量要么全部设置，要么全部不设置；仅设置部分时 API 拒绝启动 |
+| `SMTP_DKIM_SELECTOR` | 空 | 否 | DKIM 选择器。在 `<selector>._domainkey.<domain>` 发布公钥 |
+| `SMTP_DKIM_PRIVATE_KEY_PATH` | 空 | 否 | PEM 格式的 RSA 私钥，例如 `keys/dkim-private.pem`。相对路径相对于 `apps/api` 解析，两个 Compose 堆栈都将该目录只读挂载到 `apps/api/keys`。三个变量均已设置且文件无法读取时，API 拒绝启动。其内容绝不会记录到日志 |
 
-## Action Center
+## 行动中心
 
-See [Work the Action Center](/zh-Hans/guides/action-center).
+请参阅[使用行动中心](/zh-Hans/guides/action-center)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `ACTIONS_MAX_OPEN_PER_APP` | `20` | No | New and returning actions one generation run may open per app, highest impact first. Existing open and snoozed actions always refresh |
-| `ACTIONS_SNOOZE_MAX_DAYS` | `90` | No | Furthest a snooze may be set into the future |
+| `ACTIONS_MAX_OPEN_PER_APP` | `20` | 否 | 一次生成运行可为每个应用打开的新增和回归行动数量，影响最大的优先。现有的已打开和已暂缓行动始终刷新 |
+| `ACTIONS_SNOOZE_MAX_DAYS` | `90` | 否 | 暂缓可设置到未来的最长期限 |
 
-## Screenshot captions {#screenshot-captions}
+## 截图文案 {#screenshot-captions}
 
-See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `SCREENSHOT_OCR` | `true` | No | Reads the large caption text printed on App Store screenshots on this machine. `false` still records the screenshot list and detects replaced or reordered screenshots, but downloads and reads no screenshots. A changed icon address still downloads its two renditions to compare the pixels, so a store-side address rotation is not recorded as a change |
-| `SCREENSHOT_OCR_LANGUAGES` | `eng,deu,fra,spa,por,ita,jpn,kor,chi_sim,chi_tra,rus,ara,tha,pol` | No | The bundled language packs the reader may use. A storefront reads English plus its own language when that pack is listed. The API refuses to boot on a name that is not bundled |
+| `SCREENSHOT_OCR` | `true` | 否 | 在此机器上读取 App Store 截图上印制的大号文案。`false` 仍会记录截图列表并检测截图替换或重新排序，但不会下载或读取截图。图标地址变化仍会下载其两个版本以比较像素，因此商店侧的地址轮换不会被记录为变更 |
+| `SCREENSHOT_OCR_LANGUAGES` | `eng,deu,fra,spa,por,ita,jpn,kor,chi_sim,chi_tra,rus,ara,tha,pol` | 否 | 读取器可使用的捆绑语言包。商店地区会读取英语及其自身语言（如果列出了对应语言包）。名称未捆绑时 API 拒绝启动 |
 
-## Data retention
+## 数据保留
 
-`0` means keep forever. Pruning runs on `CRON_RETENTION`.
+`0` 表示永久保留。清理按 `CRON_RETENTION` 运行。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `RETENTION_RANKINGS_DAYS` | `365` | No | Prunes keyword positions older than N days |
-| `RETENTION_SERP_DAYS` | `90` | No | Prunes SERP entries older than N days, and the Google Play short descriptions kept from keyword scores and inspections 16 days later |
-| `RETENTION_SERP_DEEP_DAYS` | `30` | No | Prunes SERP entries below the top 10 older than N days; `0` keeps them as long as `RETENTION_SERP_DAYS` |
-| `RETENTION_SHELF_DAYS` | `365` | No | Prunes the You Might Also Like reads and rows older than N days. `0` keeps forever |
-| `RETENTION_SNAPSHOTS_DAYS` | `180` | No | Prunes app snapshots older than N days. The newest snapshot per app and market is always kept |
-| `RETENTION_CATEGORY_RANKS_DAYS` | `365` | No | Prunes category ranks older than N days |
-| `RETENTION_CHARTS_DAYS` | `365` | No | Prunes top chart captures older than N days. `0` keeps forever |
-| `RETENTION_CHANGE_EVENTS_DAYS` | `0` | No | Prunes metadata change events older than N days |
-| `RETENTION_DELIVERIES_DAYS` | `30` | No | Prunes alert delivery log rows older than N days |
-| `RETENTION_ALERT_EVENTS_DAYS` | `30` | No | Prunes completed alert claims older than N days. Unfinished claims are always retained |
-| `RETENTION_AUDIT_SCORES_DAYS` | `0` | No | Prunes audit score history older than N days |
-| `RETENTION_ACTIONS_DAYS` | `180` | No | Prunes closed action items only, and only when their rule has not fired for that long. Open and snoozed actions are never pruned by age |
-| `RETENTION_AI_CALLS_DAYS` | `400` | No | Days the AI call ledger is kept. Never prunes the current month, which the monthly AI allowance still counts. `0` keeps forever |
-| `RETENTION_STORE_REPORTS_DAYS` | `35` | No | Days a downloaded store console report file is kept so it can be read again after a parser change. The funnel rows built from it are never pruned by age. `0` keeps forever, which is not recommended because the files grow with every app and day |
-| `RETENTION_BILLING_EVENTS_DAYS` | `90` | No | Days to keep stored Stripe webhook payloads, which carry customer billing details. `0` keeps them forever |
-| `RETENTION_KEYWORD_INSPECTIONS_DAYS` | `180` | No | Prunes keyword inspections requested more than N days ago. Each holds its search results and suggestions. `0` keeps them forever |
+| `RETENTION_RANKINGS_DAYS` | `365` | 否 | 清理超过 N 天的关键词排名 |
+| `RETENTION_SERP_DAYS` | `90` | 否 | 清理超过 N 天的 SERP 条目，并在 16 天后清理从关键词评分和分析中保留的 Google Play 简短描述 |
+| `RETENTION_SERP_DEEP_DAYS` | `30` | 否 | 清理超过 N 天的前 10 名之后 SERP 条目；`0` 表示保留时间与 `RETENTION_SERP_DAYS` 相同 |
+| `RETENTION_SHELF_DAYS` | `365` | 否 | 清理超过 N 天的“你可能还喜欢”读取和行。`0` 永久保留 |
+| `RETENTION_SNAPSHOTS_DAYS` | `180` | 否 | 清理超过 N 天的应用快照。每个应用和市场的最新快照始终保留 |
+| `RETENTION_CATEGORY_RANKS_DAYS` | `365` | 否 | 清理超过 N 天的类别排名 |
+| `RETENTION_CHARTS_DAYS` | `365` | 否 | 清理超过 N 天的排行榜采集。`0` 永久保留 |
+| `RETENTION_CHANGE_EVENTS_DAYS` | `0` | 否 | 清理超过 N 天的元数据变更事件 |
+| `RETENTION_DELIVERIES_DAYS` | `30` | 否 | 清理超过 N 天的提醒发送日志行 |
+| `RETENTION_ALERT_EVENTS_DAYS` | `30` | 否 | 清理超过 N 天的已完成提醒认领。未完成认领始终保留 |
+| `RETENTION_AUDIT_SCORES_DAYS` | `0` | 否 | 清理超过 N 天的诊断评分历史记录 |
+| `RETENTION_ACTIONS_DAYS` | `180` | 否 | 仅清理已关闭行动项，且仅在其规则未再次触发达到该时长时清理。已打开和已暂缓行动绝不会按存在时间清理 |
+| `RETENTION_AI_CALLS_DAYS` | `400` | 否 | AI 调用账本保留天数。绝不清理当月记录，因为每月 AI 额度仍会计数。`0` 永久保留 |
+| `RETENTION_STORE_REPORTS_DAYS` | `35` | 否 | 已下载商店控制台报告文件的保留天数，以便解析器变更后再次读取。由其构建的转化漏斗行绝不会按存在时间清理。`0` 永久保留，但不推荐，因为文件会随每个应用和日期增长 |
+| `RETENTION_BILLING_EVENTS_DAYS` | `90` | 否 | 已存储 Stripe Webhook 负载的保留天数，这些负载包含客户账单详情。`0` 永久保留 |
+| `RETENTION_KEYWORD_INSPECTIONS_DAYS` | `180` | 否 | 清理超过 N 天前请求的关键词分析。每次分析都包含其搜索结果和建议。`0` 永久保留 |
 
-## Runtime
+## 运行时
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `NODE_ENV` | `development` | No | `development`, `test` or `production`. The Docker image sets `production`, which turns on the configuration guards below |
-| `PSEUDO_LOCALE` | Empty | No | `true` lets a signed in browser ask for the test language `en-XA`, which rewrites every sentence that already lives in a message catalog so untranslated text stands out. `false` refuses it. Empty speaks it everywhere except in production. Meant for development and for tests against a production build. Any other value is refused at startup. The web app reads a variable of the same name, see [Web configuration](/zh-Hans/configuration/web) |
+| `NODE_ENV` | `development` | 否 | `development`、`test` 或 `production`。Docker 镜像设置为 `production`，这会开启以下配置保护 |
+| `PSEUDO_LOCALE` | 空 | 否 | `true` 允许已登录浏览器请求测试语言 `en-XA`，它会改写消息目录中已有的每个句子，使未翻译文本凸显出来。`false` 拒绝该语言。为空时，除生产环境外的所有环境都会使用它。用于开发以及针对生产构建的测试。任何其他值都会在启动时拒绝。Web 应用读取同名变量，请参阅 [Web 配置](/zh-Hans/configuration/web) |
 
-Two combinations are individually valid and jointly unsafe, so the API refuses to start on them rather than logging a warning nobody reads. Five more warn at startup. See [Hosting and network exposure](/zh-Hans/security/hosting).
+有两种组合各自有效，但同时使用会不安全，因此 API 会拒绝启动，而不是记录无人阅读的警告。另有五种组合会在启动时警告。请参阅[托管和网络暴露](/zh-Hans/security/hosting)。
 
-## Authentication
+## 身份验证
 
-See [Authentication and accounts](/zh-Hans/security/authentication).
+请参阅[身份验证和账号](/zh-Hans/security/authentication)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `AUTH_SESSION_DAYS` | `7` | No | Session cookie lifetime in days |
-| `AUTH_ALLOW_REGISTRATION` | `false` | No | `true` keeps signups open. `false` closes registration once the first account exists. The first account always bootstraps as owner |
-| `AUTH_REGISTRATION_WORKSPACE` | `own` | No | Where a self registration lands. `own` gives every sign up a workspace of its own, so someone who registers never sees the apps, keywords and rankings already tracked on the instance. `shared` puts every sign up in the bootstrap workspace as a member, which suits an instance whose sign ups are all trusted with that data. Refuses to boot when `shared` and `BILLING_ENABLED` is `true`. Warns in production when `shared` and `AUTH_ALLOW_REGISTRATION` is `true`. See [Authentication and accounts](/zh-Hans/security/authentication) |
-| `SIGNUPS_PER_VISITOR_PER_HOUR` | `10` | No | Accounts one visitor may create in an hour. Counted only when `BILLING_ENABLED=true`, the instance sends confirmation email and `TRUST_PROXY` is above `0`. `0` turns it off. See [Limits on repeated sign ups](/zh-Hans/security/authentication#limits-on-repeated-sign-ups) |
-| `STRIPE_SECRET_KEY` | empty | No | Enables billing. Absent, every Stripe path is inert and the API boots normally. Never logged. Give every environment its own sandbox, because a sandbox shared with another stack posts that stack's events here. Warns in production when `BILLING_ENABLED=true` on a sandbox key (`sk_test_` or `rk_test_`) |
-| `STRIPE_PUBLISHABLE_KEY` | empty | No | The key the web app mounts Stripe's embedded Checkout with on the billing wall, branded after the page theme, answered on `GET /billing/catalog` while `STRIPE_SECRET_KEY` is set too. Empty keeps the hosted Checkout redirect, branded the same way. Refuses to boot when its mode (`pk_test_` or `pk_live_`) differs from the mode of `STRIPE_SECRET_KEY`, because the wall would open against another account |
-| `STRIPE_WEBHOOK_SECRET` | empty | No | Verifies [the webhook endpoint](/zh-Hans/operations/billing#the-webhook-endpoint). Absent, the endpoint refuses every delivery, because an unverified endpoint hands out subscriptions, and checkout stays closed so nobody pays for access that could never be provisioned |
-| `STRIPE_PORTAL_RETURN_URL` | empty | No | Where the customer portal and a purchase return to. Falls back to `WEB_PUBLIC_URL` plus `/settings`. A trial checkout returns to the web app's root instead, so the first thing a new customer sees is the portfolio |
-| `STRIPE_TAX_ENABLED` | `false` | No | Adds automatic tax to every checkout session. Needs Stripe Tax active with its registrations and prices that carry a tax behaviour, or Checkout refuses to open. Address and tax id are collected either way. Refuses to boot together with `STRIPE_MANAGED_PAYMENTS=true`. See [Billing](/zh-Hans/operations/billing) |
-| `STRIPE_MANAGED_PAYMENTS` | `false` | No | Sells every checkout through Stripe Managed Payments, so Stripe is the merchant of record and calculates, collects and remits the tax. Needs Managed Payments activated in the Stripe dashboard. Refuses to boot together with `STRIPE_TAX_ENABLED=true`. Warns in production when `BILLING_ENABLED=true` runs on a live key with neither this nor `STRIPE_TAX_ENABLED`. See [Billing](/zh-Hans/operations/billing) |
-| `STRIPE_PRICE_INDIE_MONTHLY` | empty | No | Price id for Indie monthly. Empty resolves it from the lookup key `asobeast_indie_month`, which `pnpm --filter api stripe:catalog` creates, at boot and before every reconciliation. Setting any of the four `STRIPE_PRICE_*` replaces the lookup key catalog with the ids they name, so set all four or none |
-| `STRIPE_PRICE_INDIE_YEARLY` | empty | No | Price id for Indie annual. Empty resolves it from `asobeast_indie_year` |
-| `STRIPE_PRICE_ULTIMATE_MONTHLY` | empty | No | Price id for Ultimate monthly. Empty resolves it from `asobeast_ultimate_month` |
-| `STRIPE_PRICE_ULTIMATE_YEARLY` | empty | No | Price id for Ultimate annual. Empty resolves it from `asobeast_ultimate_year` |
-| `CRON_BILLING_RECONCILE` | `0 7 * * *` | No | Daily reconciliation of local subscription state against Stripe, UTC |
-| `CRON_TRIAL_NOTICES` | `0 * * * *` | No | Hourly sweep that sends the trial emails, which name the plan, the first charge and how to cancel, so the reminder lands at least 72 hours before the charge. It also sends the reminders after a declined first charge and an unfinished sign up. A daily value makes them late, UTC |
-| `AUTH_COOKIE_SECURE` | `false` | No | Marks the session cookie `Secure`. **Refuses to boot** when `false` and `NODE_ENV` is `production`. The Docker image sets `NODE_ENV=production`, so the Compose stack defaults this to `true` |
-| `TRUST_PROXY` | `0`, and `1` pinned in the Compose stack | No | How many proxies you control sit between the internet and the API, counting the web app as one. Compose pins it to `1` because the web app is always exactly one hop in front of the API there. `true` means 1 and `false` means 0. The API reads that many entries back from the right of `X-Forwarded-For`, so auth throttling keys on the real client address. Both apps warn at startup in production when `0`. See [Hosting](/zh-Hans/security/hosting) |
+| `AUTH_SESSION_DAYS` | `7` | 否 | 会话 Cookie 有效期，以天为单位 |
+| `AUTH_ALLOW_REGISTRATION` | `false` | 否 | `true` 保持开放注册。`false` 在第一个账号存在后关闭注册。第一个账号始终在引导流程中成为所有者 |
+| `AUTH_REGISTRATION_WORKSPACE` | `own` | 否 | 自助注册的归属位置。`own` 为每次注册提供独立工作区，因此注册者看不到实例上已跟踪的应用、关键词和排名。`shared` 将每个注册者作为成员加入引导工作区，适用于所有注册者都可信任这些数据的实例。`shared` 且 `BILLING_ENABLED` 为 `true` 时拒绝启动。生产环境中 `shared` 且 `AUTH_ALLOW_REGISTRATION` 为 `true` 时警告。请参阅[身份验证和账号](/zh-Hans/security/authentication) |
+| `SIGNUPS_PER_VISITOR_PER_HOUR` | `10` | 否 | 一个访客每小时可创建的账号数。仅当 `BILLING_ENABLED=true`、实例发送确认邮件且 `TRUST_PROXY` 大于 `0` 时计数。`0` 关闭限制。请参阅[重复注册限制](/zh-Hans/security/authentication#limits-on-repeated-sign-ups) |
+| `STRIPE_SECRET_KEY` | 空 | 否 | 启用计费。未设置时，每个 Stripe 路径都不生效，API 正常启动。绝不记录到日志。请为每个环境使用独立沙箱，因为与另一个堆栈共享沙箱会将该堆栈的事件发布到这里。生产环境中 `BILLING_ENABLED=true` 且使用沙箱密钥（`sk_test_` 或 `rk_test_`）时警告 |
+| `STRIPE_PUBLISHABLE_KEY` | 空 | 否 | Web 应用在计费墙上挂载 Stripe 嵌入式 Checkout 时使用的密钥，品牌样式随页面主题；当同时设置 `STRIPE_SECRET_KEY` 时，在 `GET /billing/catalog` 上返回。为空时保留托管 Checkout 重定向，并采用相同品牌样式。其模式（`pk_test_` 或 `pk_live_`）与 `STRIPE_SECRET_KEY` 的模式不同时拒绝启动，因为计费墙会针对另一个账号打开 |
+| `STRIPE_WEBHOOK_SECRET` | 空 | 否 | 验证 [Webhook 端点](/zh-Hans/operations/billing#the-webhook-endpoint)。未设置时，端点拒绝每次发送，因为未经验证的端点会发放订阅；结账保持关闭，因此无人能为永远无法开通的访问权限付款 |
+| `STRIPE_PORTAL_RETURN_URL` | 空 | 否 | 客户门户和购买完成后的返回位置。回退到 `WEB_PUBLIC_URL` 加 `/settings`。试用结账则返回 Web 应用根路径，使新客户首先看到组合 |
+| `STRIPE_TAX_ENABLED` | `false` | 否 | 为每个结账会话添加自动税费。需要激活 Stripe Tax 并完成注册、价格配置税务行为，否则 Checkout 拒绝打开。无论如何都会收集地址和税号。与 `STRIPE_MANAGED_PAYMENTS=true` 同时设置时拒绝启动。请参阅[计费](/zh-Hans/operations/billing) |
+| `STRIPE_MANAGED_PAYMENTS` | `false` | 否 | 通过 Stripe Managed Payments 销售每次结账，因此 Stripe 是记录商户，负责计算、收取和代缴税费。需要在 Stripe 仪表盘中激活 Managed Payments。与 `STRIPE_TAX_ENABLED=true` 同时设置时拒绝启动。生产环境中 `BILLING_ENABLED=true` 且使用正式密钥，而该变量和 `STRIPE_TAX_ENABLED` 均未启用时警告。请参阅[计费](/zh-Hans/operations/billing) |
+| `STRIPE_PRICE_INDIE_MONTHLY` | 空 | 否 | Indie 月度价格 ID。为空时，在启动时及每次核对前从查找键 `asobeast_indie_month` 解析，该查找键由 `pnpm --filter api stripe:catalog` 创建。设置四个 `STRIPE_PRICE_*` 中的任意一个都会用它们指定的 ID 替代查找键目录，因此请全部设置或全部不设置 |
+| `STRIPE_PRICE_INDIE_YEARLY` | 空 | 否 | Indie 年度价格 ID。为空时从 `asobeast_indie_year` 解析 |
+| `STRIPE_PRICE_ULTIMATE_MONTHLY` | 空 | 否 | Ultimate 月度价格 ID。为空时从 `asobeast_ultimate_month` 解析 |
+| `STRIPE_PRICE_ULTIMATE_YEARLY` | 空 | 否 | Ultimate 年度价格 ID。为空时从 `asobeast_ultimate_year` 解析 |
+| `CRON_BILLING_RECONCILE` | `0 7 * * *` | 否 | 每天按 UTC 将本地订阅状态与 Stripe 核对 |
+| `CRON_TRIAL_NOTICES` | `0 * * * *` | 否 | 每小时扫描并发送试用电子邮件，其中说明套餐、首次扣款和取消方式，使提醒至少在扣款前 72 小时送达。它还会在首次扣款失败和注册未完成后发送提醒。按日设置会导致邮件延迟，按 UTC 运行 |
+| `AUTH_COOKIE_SECURE` | `false` | 否 | 将会话 Cookie 标记为 `Secure`。当 `false` 且 `NODE_ENV` 为 `production` 时**拒绝启动**。Docker 镜像设置 `NODE_ENV=production`，因此 Compose 堆栈默认将其设为 `true` |
+| `TRUST_PROXY` | `0`，Compose 堆栈中固定为 `1` | 否 | 互联网与 API 之间有多少个由你控制的代理，Web 应用也算一个。Compose 将其固定为 `1`，因为那里 Web 应用始终恰好位于 API 前一跳。`true` 表示 1，`false` 表示 0。API 从 `X-Forwarded-For` 右侧向前读取相应数量的条目，因此身份验证限流以真实客户端地址为键。生产环境中为 `0` 时两个应用都会在启动时警告。请参阅[托管](/zh-Hans/security/hosting) |
 
-## Entitlements
+## 权益
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `BILLING_ENABLED` | `false` | No | `true` offers every new account a trial at checkout on a verified card, and answers `402` until it starts the trial or buys `indie` or `ultimate` |
-| `TRIAL_DAYS` | `7` | No | Length of the Stripe trial Checkout offers a new account, in days, at least 1, when `BILLING_ENABLED=true`. **Refuses to boot** at `0` with billing enabled, because Stripe refuses a trial shorter than a day |
+| `BILLING_ENABLED` | `false` | 否 | `true` 会在结账时向每个新账号提供使用已验证卡片的试用，并在试用开始或购买 `indie`、`ultimate` 之前返回 `402` |
+| `TRIAL_DAYS` | `7` | 否 | `BILLING_ENABLED=true` 时，Checkout 向新账号提供的 Stripe 试用时长，以天为单位，至少为 1。启用计费时为 `0` 会**拒绝启动**，因为 Stripe 拒绝短于一天的试用 |
 
-## Published store status
+## 已发布商店状态
 
-An opt-in outbound integration, off by default. When `STORE_STATUS_URL` is empty **no request is ever made** and the poll is not even scheduled. See [What leaves your deployment](/zh-Hans/legal/data-collection) and [Recover from a broken store parser](/zh-Hans/operations/scraper-breakage).
+这是默认关闭的可选出站集成。`STORE_STATUS_URL` 为空时**绝不会发出任何请求**，甚至不会安排轮询。请参阅[哪些数据会离开你的部署](/zh-Hans/legal/data-collection)和[从商店解析器故障中恢复](/zh-Hans/operations/scraper-breakage)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `STORE_STATUS_URL` | Empty | No | Url of a published store status document. Setting it opts this deployment in to an hourly bare `GET` of that url, so a store breakage the maintainer already knows about can be announced without waiting for the local canary. Empty means no request is ever made. Give the final url: a redirect is not followed |
-| `CRON_STORE_STATUS` | `17 * * * *` | No | When the poll runs, UTC. The odd minute is deliberate, so installations do not all arrive at the top of the hour. Never scheduled while `STORE_STATUS_URL` is empty. An empty value removes the schedule |
+| `STORE_STATUS_URL` | 空 | 否 | 已发布商店状态文档的 URL。设置后，此部署会选择每小时对该 URL 发起一次裸 `GET`，以便无需等待本地金丝雀检查即可宣布维护者已知的商店故障。为空表示绝不发出请求。请提供最终 URL：系统不会跟随重定向 |
+| `CRON_STORE_STATUS` | `17 * * * *` | 否 | 轮询运行时间，按 UTC。使用非整点分钟是有意为之，以免所有安装实例都在整点到达。`STORE_STATUS_URL` 为空时绝不安排。空值移除该计划 |
 
-The poll goes through the same public only address guard that alert webhooks use, so a url resolving to a loopback, private, link local or cloud metadata address is refused at both configuration and connection time. A failed or stale poll never changes what the local canary reported.
+轮询经过与提醒 Webhook 相同的仅公共地址保护，因此解析到回环、私有、链路本地或云元数据地址的 URL 会在配置时和连接时被拒绝。失败或过期的轮询绝不会改变本地金丝雀报告的结果。
 
-## Optional AI
+## 可选 AI
 
-See [Enable the optional AI features](/zh-Hans/guides/ai-features).
+请参阅[启用可选 AI 功能](/zh-Hans/guides/ai-features)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `OPENAI_API_KEY` | Empty | No | Empty disables every env configured AI feature. With `OPENAI_BASE_URL` set, the key of that provider; any non empty value for a local server that checks none. Setting any of `OPENAI_API_KEY`, `OPENAI_BASE_URL` or `AI_MODEL` locks all three fields in `/admin/ai` and makes the API ignore saved database AI settings |
-| `OPENAI_BASE_URL` | Empty | No | Address of an OpenAI compatible API the AI features call instead of OpenAI, for example `https://openrouter.ai/api/v1`. Empty uses `https://api.openai.com/v1`. Refuses to boot when it is not an http or https URL, carries a user name or password, or holds a `#` fragment. See [Use an OpenAI compatible provider](/zh-Hans/guides/ai-features#use-an-openai-compatible-provider) |
-| `AI_MODEL` | `gpt-5.6-luna` | No | The model name as the provider spells it. Must support vision and structured outputs, because the audit reads screenshots. Setting it in env locks `/admin/ai` like the other two AI variables; an `.env` copied from an older example sets `AI_MODEL`, so clear it to leave the form unlocked |
-| `AI_MAX_OUTPUT_TOKENS` | `16384` | No | The most tokens one AI answer may use, reasoning included, sent as `max_completion_tokens`. Lower it for a model or server whose limit is smaller, such as a vLLM `--max-model-len`. Refuses to boot below 1024 |
-| `AI_CALLS_PER_MONTH` | Empty | No | AI calls each workspace may make per calendar month (UTC) on a self-hosted instance. Empty means unlimited and `0` turns AI calls off. Ignored when `BILLING_ENABLED` is true, where each plan sets its own allowance. Warns in production when empty while `OPENAI_API_KEY` is set and registration is open |
+| `OPENAI_API_KEY` | 空 | 否 | 为空会禁用所有通过环境变量配置的 AI 功能。设置 `OPENAI_BASE_URL` 时，使用该提供方的密钥；对于不检查密钥的本地服务器，可使用任意非空值。设置 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 或 `AI_MODEL` 中任意一个都会锁定 `/admin/ai` 中的全部三个字段，并使 API 忽略数据库中保存的 AI 设置 |
+| `OPENAI_BASE_URL` | 空 | 否 | AI 功能调用的 OpenAI 兼容 API 地址，用于替代 OpenAI，例如 `https://openrouter.ai/api/v1`。为空时使用 `https://api.openai.com/v1`。如果不是 http 或 https URL、包含用户名或密码，或包含 `#` 片段，则拒绝启动。请参阅[使用 OpenAI 兼容提供方](/zh-Hans/guides/ai-features#use-an-openai-compatible-provider) |
+| `AI_MODEL` | `gpt-5.6-luna` | 否 | 提供方拼写的模型名称。必须支持视觉和结构化输出，因为诊断会读取截图。与另外两个 AI 变量一样，在环境中设置它会锁定 `/admin/ai`；从旧示例复制的 `.env` 会设置 `AI_MODEL`，因此请清除它以保持表单可编辑 |
+| `AI_MAX_OUTPUT_TOKENS` | `16384` | 否 | 一次 AI 回答最多可使用的令牌数，包括推理令牌，以 `max_completion_tokens` 发送。对于限制更小的模型或服务器，例如 vLLM 的 `--max-model-len`，请降低该值。低于 1024 时拒绝启动 |
+| `AI_CALLS_PER_MONTH` | 空 | 否 | 自托管实例上每个工作区每个日历月（UTC）可进行的 AI 调用次数。为空表示无限制，`0` 关闭 AI 调用。`BILLING_ENABLED` 为 true 时忽略，此时每个套餐设置自己的额度。生产环境中，设置了 `OPENAI_API_KEY` 且开放注册时，该值为空会警告 |
 
-## Apple search popularity {#apple-search-popularity}
+## Apple 搜索热度 {#apple-search-popularity}
 
-Optional, off by default. With an Apple Ads API key, AsoBeast reads Apple's own weekly search popularity for the App Store terms it covers instead of estimating them. See [Keyword scoring](/zh-Hans/concepts/scoring).
+可选，默认关闭。配置 Apple Ads API 密钥后，AsoBeast 会为其覆盖的 App Store 词读取 Apple 自身的每周搜索热度，而不是估算。请参阅[关键词评分](/zh-Hans/concepts/scoring)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `APPLE_ADS_CLIENT_ID` | Empty | No | Client id from the API page of your Apple Ads account settings. The four credentials are set together or not at all, and a partial set refuses to boot |
-| `APPLE_ADS_TEAM_ID` | Empty | No | Team id from the same page |
-| `APPLE_ADS_KEY_ID` | Empty | No | Key id Apple returned when you uploaded the public key |
-| `APPLE_ADS_PRIVATE_KEY_PATH` | Empty | No | Path to the `prime256v1` private key PEM. A relative path resolves against `apps/api`, and both Compose stacks mount `apps/api/keys` there read only, so `keys/apple-ads-private.pem` works with and without Docker. When the four credentials are set and the path is not a readable file, the API refuses to boot. Its contents are never logged |
-| `APPLE_ADS_AD_ACCOUNT_ID` | Empty | No | Ad account to read through. Empty uses the first one the credentials can read |
-| `CRON_APPLE_POPULARITY` | `0 9 * * 1` | No | When the weekly sync runs, UTC. Never scheduled while the credentials are unset |
+| `APPLE_ADS_CLIENT_ID` | 空 | 否 | Apple Ads 账号设置 API 页面中的客户端 ID。四项凭据要么全部设置，要么全部不设置；仅设置部分会拒绝启动 |
+| `APPLE_ADS_TEAM_ID` | 空 | 否 | 同一页面中的团队 ID |
+| `APPLE_ADS_KEY_ID` | 空 | 否 | 上传公钥时 Apple 返回的密钥 ID |
+| `APPLE_ADS_PRIVATE_KEY_PATH` | 空 | 否 | `prime256v1` 私钥 PEM 的路径。相对路径相对于 `apps/api` 解析，两个 Compose 堆栈都将 `apps/api/keys` 只读挂载到该位置，因此 `keys/apple-ads-private.pem` 在使用和不使用 Docker 时都有效。四项凭据均已设置且该路径不是可读文件时，API 拒绝启动。其内容绝不会记录到日志 |
+| `APPLE_ADS_AD_ACCOUNT_ID` | 空 | 否 | 用于读取的广告账号。为空时使用凭据可读取的第一个账号 |
+| `CRON_APPLE_POPULARITY` | `0 9 * * 1` | 否 | 每周同步运行时间，按 UTC。凭据未设置时绝不安排 |
 
-## Store consoles {#store-consoles}
+## 商店控制台 {#store-consoles}
 
-Optional, off by default. Owners connect their store consoles in Integrations; these keys protect what they paste. The step by step guides are [Connect App Store Connect](/zh-Hans/integrations/app-store-connect) and [Connect Google Play](/zh-Hans/integrations/google-play), and what the numbers mean is in [Read impressions and conversion from your console](/zh-Hans/guides/store-funnel).
+可选，默认关闭。所有者在集成中连接其商店控制台；这些密钥会保护他们粘贴的内容。分步指南为[连接 App Store Connect](/zh-Hans/integrations/app-store-connect)和[连接 Google Play](/zh-Hans/integrations/google-play)，数字含义请参阅[从控制台读取曝光和转化](/zh-Hans/guides/store-funnel)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `STORE_CONNECT_ENCRYPTION_KEY` | Empty | No | Base64 of 32 random bytes, generated with `openssl rand -base64 32`. Seals the App Store Connect and Play Console keys owners connect in Integrations and the AI API key saved in `/admin/ai`. Empty keeps every store connection off, nothing contacts Apple or Google, and `/admin/ai` refuses saves. A value that is not 32 bytes refuses to boot. Never logged |
-| `STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS` | Empty | No | The key being rotated away from. A stored credential sealed with it is opened and resealed with the current key on first use. Refuses to boot when set without `STORE_CONNECT_ENCRYPTION_KEY` |
-| `GOOGLE_PLAY_OAUTH_CLIENT_ID` | Empty | No | Client ID of a Google Cloud OAuth client of type Web application whose authorized redirect URI is `WEB_PUBLIC_URL` followed by `/integrations/google-play`. With the secret and `WEB_PUBLIC_URL` it lets owners connect Google Play by signing in with Google instead of a service account key. Set both `GOOGLE_PLAY_OAUTH_` variables or neither; one alone refuses to boot |
-| `GOOGLE_PLAY_OAUTH_CLIENT_SECRET` | Empty | No | Client secret of that OAuth client. Publish its consent screen to production, or Google expires every sign in after seven days. Never logged |
-| `GOOGLE_PLAY_OAUTH_PUBLISHED` | `true` | No | Whether the consent screen of that OAuth client is published to production. `false` keeps the client for the Google sign ins already connected but no longer offers **Sign in with Google**, because Google expires every sign in of a client in testing after seven days |
-| `CRON_STORE_REPORTS` | `30 5 * * *` | No | When the daily download of the reports each connected console published runs, UTC. Never scheduled while `STORE_CONNECT_ENCRYPTION_KEY` is empty |
+| `STORE_CONNECT_ENCRYPTION_KEY` | 空 | 否 | 32 个随机字节的 Base64，可使用 `openssl rand -base64 32` 生成。用于密封所有者在集成中连接的 App Store Connect 和 Play Console 密钥，以及 `/admin/ai` 中保存的 AI API 密钥。为空时所有商店连接保持关闭，没有任何内容联系 Apple 或 Google，`/admin/ai` 拒绝保存。不是 32 字节的值会拒绝启动。绝不记录到日志 |
+| `STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS` | 空 | 否 | 正在轮换掉的旧密钥。用它密封的已存储凭据会在首次使用时打开，并使用当前密钥重新密封。未设置 `STORE_CONNECT_ENCRYPTION_KEY` 时设置该值会拒绝启动 |
+| `GOOGLE_PLAY_OAUTH_CLIENT_ID` | 空 | 否 | 类型为 Web 应用的 Google Cloud OAuth 客户端 ID，其授权重定向 URI 为 `WEB_PUBLIC_URL` 后接 `/integrations/google-play`。与客户端密钥和 `WEB_PUBLIC_URL` 一起，使所有者可以通过 Google 登录连接 Google Play，而无需服务账号密钥。两个 `GOOGLE_PLAY_OAUTH_` 变量要么全部设置，要么全部不设置；仅设置一个会拒绝启动 |
+| `GOOGLE_PLAY_OAUTH_CLIENT_SECRET` | 空 | 否 | 该 OAuth 客户端的客户端密钥。请将其同意屏幕发布到生产环境，否则 Google 会在七天后使每次登录过期。绝不记录到日志 |
+| `GOOGLE_PLAY_OAUTH_PUBLISHED` | `true` | 否 | 该 OAuth 客户端的同意屏幕是否已发布到生产环境。`false` 会保留已连接的 Google 登录客户端，但不再提供 **使用 Google 登录**，因为 Google 会在七天后使测试中客户端的每次登录过期 |
+| `CRON_STORE_REPORTS` | `30 5 * * *` | 否 | 每日下载每个已连接控制台发布报告的运行时间，按 UTC。`STORE_CONNECT_ENCRYPTION_KEY` 为空时绝不安排 |
 
-## Admin surfaces
+## 管理后台入口
 
-See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces).
+请参阅[队列仪表盘和 OpenAPI 入口](/zh-Hans/security/admin-surfaces)。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `BULL_BOARD_ENABLED` | `true` | No | Serves the queue dashboard at `/admin/queues`. `false` removes it entirely |
-| `API_DOCS` | `owner` | No | Who may read `/docs`, `/docs-json` and `/docs-yaml`. `owner`, `public` or `off`. Warns in production when `public` |
-| `METRICS_CACHE_SECONDS` | `30` | No | How long one `/metrics` scrape is reused before the collectors run again. `0` collects on every scrape |
-| `BACKUP_MAX_AGE_HOURS` | `0` | No | Hours a backup may go without reporting a completed run before `backup.stale` fires. `0` expects no backup and never alerts. See [Backups](/zh-Hans/operations/backups) |
-| `DISK_BUDGET_BYTES` | `0` | No | Bytes the database may occupy before `storage.headroom.low` fires, which is what the partition can spare rather than what it holds. `0` declares no budget and never alerts. See [Capacity and limits](/zh-Hans/operations/capacity) |
+| `BULL_BOARD_ENABLED` | `true` | 否 | 在 `/admin/queues` 提供队列仪表盘。`false` 会完全移除它 |
+| `API_DOCS` | `owner` | 否 | 谁可以读取 `/docs`、`/docs-json` 和 `/docs-yaml`。为 `owner`、`public` 或 `off`。生产环境中为 `public` 时警告 |
+| `METRICS_CACHE_SECONDS` | `30` | 否 | 一次 `/metrics` 抓取结果在收集器再次运行前复用的时长。`0` 表示每次抓取都收集 |
+| `BACKUP_MAX_AGE_HOURS` | `0` | 否 | 备份可以多久没有报告完成运行，超过后触发 `backup.stale`。`0` 表示不预期备份且绝不提醒。请参阅[备份](/zh-Hans/operations/backups) |
+| `DISK_BUDGET_BYTES` | `0` | 否 | 触发 `storage.headroom.low` 前数据库可占用的字节数，该指标关注分区可腾出的空间，而不是已占用空间。`0` 表示不声明预算且绝不提醒。请参阅[容量和限制](/zh-Hans/operations/capacity) |
 
-## Compose only {#compose-only}
+## 仅 Compose {#compose-only}
 
-These live in the root `.env` and are read by Compose, not by the API directly.
+这些变量位于根目录 `.env`，由 Compose 读取，而不是由 API 直接读取。
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `POSTGRES_PASSWORD` | None | Yes | Sets the PostgreSQL role password and is interpolated into `DATABASE_URL` |
-| `AUTH_SECRET` | None | Yes | Passed through to the API container |
-| `ASOBEAST_PORT` | `3001` | No | Host port number the web container's port 3000 is published on, such as `3002`. Change it when another service already uses 3001. It takes a port number only: an address such as `127.0.0.1:3002` makes the default `WEB_PUBLIC_URL` unreadable, and the API refuses to boot with a message that names `ASOBEAST_PORT`. The default `WEB_PUBLIC_URL` follows it. The tunnel overlay publishes no port, so it has no effect there |
-| `WEB_PUBLIC_URL` | `http://localhost:` and `ASOBEAST_PORT` | No | Passed to the API container in place of any value in `apps/api/.env`, which `pnpm dev` reads on port 3000. Unset, it follows `ASOBEAST_PORT`. Set it to the origin a person would type when a proxy or another host serves the stack. The tunnel overlay replaces it with `https://` and `ASOBEAST_DOMAIN` |
-| `TRUST_PROXY` | `0` | No | Hops you control in front of the web app. The tunnel overlay pins `1` for the web app whatever this file says, because the tunnel is always exactly one hop. Set it yourself when you run `cloudflared` on the host or bring your own proxy |
-| `POSTGRES_MEMORY_LIMIT` | `512M` | No | Memory ceiling of the `postgres` container, in Compose units such as `3G`. Raise the settings below with it. See [Sizing PostgreSQL](/zh-Hans/operations/capacity#sizing-postgresql) |
-| `POSTGRES_SHARED_BUFFERS` | `96MB` | No | PostgreSQL's own page cache, in PostgreSQL units such as `1GB`; a bare number counts 8 kB blocks. A quarter to a third of `POSTGRES_MEMORY_LIMIT`. It is taken as pages are used, so a value above the ceiling starts and is killed later under load |
-| `POSTGRES_EFFECTIVE_CACHE_SIZE` | `4GB` | No | How much of the database the planner assumes sits in memory, PostgreSQL's default. It allocates nothing. Set it to about three quarters of `POSTGRES_MEMORY_LIMIT`, never above, because the container's cache lives under that ceiling |
-| `POSTGRES_WORK_MEM` | `4MB` | No | Memory each sort or hash of a query may take before it spills to disk; a bare number counts kB. One query can take it several times, and every connection can run one, so raise it in small steps |
-| `POSTGRES_MAINTENANCE_WORK_MEM` | `32MB` | No | Memory for `VACUUM`, `ANALYZE` and index builds, which run in the background and during migrations |
-| `POSTGRES_SLOW_QUERY_MS` | `2000` | No | Statements slower than this many whole milliseconds are written to the `postgres` log, without the values bound to them; a value written into the statement text is logged with it. `-1` turns it off. See [Find slow queries](/zh-Hans/operations/capacity#find-slow-queries) |
-| `API_HEAP_MB` | `640` | No | Memory the API's JavaScript may take, in whole megabytes without a unit. Compose passes it to the `api` container as `NODE_OPTIONS`, in place of a `NODE_OPTIONS` in `apps/api/.env`. Keep it at about two thirds of the container's memory limit. See [Sizing the API](/zh-Hans/operations/capacity#sizing-the-api) |
-| `TUNNEL_TOKEN` | None | With the tunnel overlay | Token of the Cloudflare Tunnel you created in the dashboard. Read only by `docker-compose.tunnel.yml` |
-| `ASOBEAST_DOMAIN` | None | With the tunnel overlay | Public hostname attached to that tunnel. Becomes `WEB_PUBLIC_URL` |
+| `POSTGRES_PASSWORD` | 无 | 是 | 设置 PostgreSQL 角色密码，并插值到 `DATABASE_URL` 中 |
+| `AUTH_SECRET` | 无 | 是 | 传递到 API 容器 |
+| `ASOBEAST_PORT` | `3001` | 否 | Web 容器端口 3000 发布到的主机端口号，例如 `3002`。当 3001 已被其他服务使用时请更改。它只接受端口号：诸如 `127.0.0.1:3002` 的地址会使默认 `WEB_PUBLIC_URL` 无法读取，API 会拒绝启动并显示指明 `ASOBEAST_PORT` 的消息。默认 `WEB_PUBLIC_URL` 会跟随它。隧道覆盖配置不发布端口，因此它在那里无效 |
+| `WEB_PUBLIC_URL` | `http://localhost:` 加 `ASOBEAST_PORT` | 否 | 传递给 API 容器，替代 `apps/api/.env` 中的任何值；`pnpm dev` 会在端口 3000 读取该文件。未设置时跟随 `ASOBEAST_PORT`。当代理或其他主机承载堆栈时，将其设置为用户输入的源。隧道覆盖配置会将其替换为 `https://` 和 `ASOBEAST_DOMAIN` |
+| `TRUST_PROXY` | `0` | 否 | Web 应用前由你控制的跳数。无论此文件写什么，隧道覆盖配置都会为 Web 应用固定为 `1`，因为隧道始终恰好是一跳。当你在主机上运行 `cloudflared` 或使用自己的代理时，请自行设置 |
+| `POSTGRES_MEMORY_LIMIT` | `512M` | 否 | `postgres` 容器的内存上限，使用 `3G` 等 Compose 单位。请随其提高以下设置。请参阅[PostgreSQL 大小规划](/zh-Hans/operations/capacity#sizing-postgresql) |
+| `POSTGRES_SHARED_BUFFERS` | `96MB` | 否 | PostgreSQL 自身的页面缓存，使用 `1GB` 等 PostgreSQL 单位；纯数字按 8 kB 块计数。应为 `POSTGRES_MEMORY_LIMIT` 的四分之一至三分之一。它会随页面使用而占用，因此高于上限的值可以启动，但之后会在负载下被终止 |
+| `POSTGRES_EFFECTIVE_CACHE_SIZE` | `4GB` | 否 | 规划器假定有多少数据库内容位于内存中，这是 PostgreSQL 的默认值。它不会分配内存。请设置为约 `POSTGRES_MEMORY_LIMIT` 的四分之三，绝不高于该值，因为容器缓存位于该上限内 |
+| `POSTGRES_WORK_MEM` | `4MB` | 否 | 查询的每次排序或哈希在溢出到磁盘前可使用的内存；纯数字按 kB 计数。一个查询可能多次使用该内存，每个连接也可能运行一个查询，因此请小步提高 |
+| `POSTGRES_MAINTENANCE_WORK_MEM` | `32MB` | 否 | `VACUUM`、`ANALYZE` 和索引构建使用的内存，这些操作在后台和迁移期间运行 |
+| `POSTGRES_SLOW_QUERY_MS` | `2000` | 否 | 慢于该整数毫秒数的语句会写入 `postgres` 日志，但不会写入绑定到语句的值；写入语句文本的值会随语句记录。`-1` 关闭该功能。请参阅[查找慢查询](/zh-Hans/operations/capacity#find-slow-queries) |
+| `API_HEAP_MB` | `640` | 否 | API 的 JavaScript 可使用的内存，以不带单位的整数兆字节表示。Compose 将其作为 `NODE_OPTIONS` 传给 `api` 容器，替代 `apps/api/.env` 中的 `NODE_OPTIONS`。请保持约为容器内存限制的三分之二。请参阅[API 大小规划](/zh-Hans/operations/capacity#sizing-the-api) |
+| `TUNNEL_TOKEN` | 无 | 使用隧道覆盖配置时必需 | 你在仪表盘中创建的 Cloudflare Tunnel 令牌。仅由 `docker-compose.tunnel.yml` 读取 |
+| `ASOBEAST_DOMAIN` | 无 | 使用隧道覆盖配置时必需 | 附加到该隧道的公共主机名。会成为 `WEB_PUBLIC_URL` |
 
-See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting) for the overlay and for how to verify the hop count against the real chain.
+有关覆盖配置以及如何根据真实链路验证跳数，请参阅[TLS 和反向代理之后的托管](/zh-Hans/security/hosting)。
 
-## Retired variables
+## 已废弃变量
 
-`BULL_BOARD_USER` and `BULL_BOARD_PASSWORD` are ignored. The queue dashboard now requires a session or a personal API token of the platform operator instead of basic authentication, and the API logs a warning at boot if either variable is still set. Remove them.
+`BULL_BOARD_USER` 和 `BULL_BOARD_PASSWORD` 会被忽略。队列仪表盘现在要求平台运营者的会话或个人 API 令牌，而不是基本身份验证；如果仍设置任一变量，API 会在启动时记录警告。请移除它们。
 
-## Keeping this page correct
+## 保持本页准确
 
-This page and the `.env.example` files change in the same commit. If a default here disagrees with `apps/api/.env.example`, the file is right and this page is a bug.
+本页与 `.env.example` 文件在同一提交中更改。如果此处默认值与 `apps/api/.env.example` 不一致，以该文件为准，本页属于错误。

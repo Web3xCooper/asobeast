@@ -1,73 +1,73 @@
 ---
-title: Keyword types
-sidebarTitle: Keyword types
-description: "Every tracked keyword is an own brand, a competitor brand or a generic search. AsoBeast decides the type from stored listings and search pages, and you can set it yourself."
+title: 关键词类型
+sidebarTitle: 关键词类型
+description: "每个已跟踪关键词都属于自有品牌、竞品品牌或通用搜索。AsoBeast 根据已存储的商店页面和搜索结果页面判定类型，你也可以自行设置。"
 icon: tag
 keywords: ["keyword type","brand","branded","competitor brand","generic","non branded","keywordClass"]
 ---
 
-Every tracked keyword has a type. A search for the name of your app behaves nothing like a search for what your app does: you rank first for your own name almost by default, and a competitor's name is a search you rarely win. Splitting the three kinds of search keeps a good position on your own name from hiding a weak one on the searches that bring new users.
+每个已跟踪关键词都有一种类型。搜索你的应用名称与搜索你的应用功能，表现完全不同：对于自己的名称，你几乎默认就会排名第一；而竞品名称则是你很少能胜出的搜索。将这三类搜索分开，可以避免自有名称的好排名掩盖带来新用户的搜索上的弱排名。
 
-## What is a keyword type?
+## 什么是关键词类型？
 
-| Type | The keyword holds | Example for an app titled **Forest: Stay Focused** |
+| 类型 | 关键词包含 | 标题为 **Forest: Stay Focused** 的应用示例 |
 | --- | --- | --- |
-| Own brand | the name of your app or of its developer | `forest`, `forest app` |
-| Competitor brand | the name of one of your competitors, or of another app that dominates the search | `todoist`, `todoist alternative` |
-| Generic | anything else | `focus timer`, `pomodoro` |
+| 自有品牌 | 你的应用名称或其开发者名称 | `forest`、`forest app` |
+| 竞品品牌 | 你的某个竞品名称，或主导搜索的另一个应用名称 | `todoist`、`todoist alternative` |
+| 通用 | 其他任何内容 | `focus timer`、`pomodoro` |
 
-## How is the type decided? {#how-is-the-type-decided}
+## 类型如何判定？ {#how-is-the-type-decided}
 
-AsoBeast reads the type from data it already stores, every time the keyword list is read, so it follows your listings and scores without a separate job.
+每次读取关键词列表时，AsoBeast 都会根据已存储的数据读取类型，因此类型会随你的商店页面和评分变化，无需单独作业。
 
-1. **Names.** The name of an app is the leading words of its title: the part before the first separator such as `:`, `|` or a spaced dash, or the whole title when it is a single word. A lead of more than three words reads as a description, not a name, and a title of two or more words with no separator gives no name. The developer name, without legal words such as `Inc`, `LLC`, `Labs` or `S.p.A.`, written with or without dots, is a second name of your own app, and the leading words of your title in the keyword's own market, such as a localized name, are a third. A title written as one hyphenated word, such as e-Devlet, is a name too.
-2. **Whole names only.** A keyword holds a name when it contains every word of it, whatever else it holds. Plurals and accents do not matter, so `forests` holds `forest` and `café` holds `cafe`. A keyword made only of filler words such as `the` or `app` is generic. A name also counts when the keyword writes it joined or apart: `edevlet` holds the name e-Devlet and `le bon coin` holds leboncoin, as long as the joined letters are the same and number at least four.
-3. **Your own names first.** A keyword that holds your name is an own brand even when a competitor uses the same word.
-4. **Category words are not names.** A competitor name whose every word your own listing of that market already uses, or a name two competitors share, even as singular and plural, is a category word and never makes a keyword a brand.
-5. **The top three results.** AsoBeast also reads the stored search results of the keyword, leaving out your own app and the apps of your own developer. The keyword is a competitor brand when the results name it in one of these ways, even when you track no such competitor:
-   - One of the first three apps starts its title with the words of the keyword, or has a developer name made of exactly those words. The part of a title that counts is the lead before a spaced dash or the first separator such as a colon, so `Scrabble GO: Fun with Words` names `scrabble`.
-   - One developer holds at least three of the first four results, and its own name holds a word of the keyword that no other developer's title holds, so `dainik jagran` names the publisher Jagran Prakashan though none of its titles starts with both words.
-   - The whole name of the first result sits inside a longer keyword, such as a common word followed by the brand, when at least five results are stored and that name passes the test below.
-   - One of the first three results opens its title with the keyword and publishes under that name, while at most two other developers in the top ten carry it, as `pushover` names Pushover Notifications by Pushover, LLC although another app is called Pushover 3D. The developer name must be the keyword alone or the keyword as a registered company, such as Inc., Ltd or Software, LLC, so a name that only describes what a developer makes, such as Budget Apps or Weather Team, proves nothing. A title that joins the keyword to a capitalised word counts too, as AnkiMobile does for `anki`, while a longer word such as Notebook never counts for `note`. A word your own listing in that market uses is never named this way.
-   - The name of any app in the top ten sits inside a longer keyword and its developer name starts with that name, as `whatsapp stickers` holds WhatsApp by WhatsApp Inc., when no other developer starts a title with the name and at most one other carries it.
-   - On Google Play, the first two parts of an app's package spell the keyword and hold a word of its developer name, as `com.paymaya` by Maya Philippines names `paymaya`.
-   - No result writes any word of a keyword in a non Latin script, while the first two results and at least one more belong to the first result's publisher: a developer whose name starts with the first result's whole developer name, or one that shares its first word when both titles carry that word, as `فودافون كاش` brings up Ana Vodafone and Vodafone Business.
+1. **名称。** 应用名称是其标题开头的词，即第一个分隔符之前的部分，分隔符可以是 `:`、`|` 或带空格的分隔横线；如果标题只有一个词，则整个标题都是名称。开头部分超过三个词时会被视为描述而不是名称；标题有两个或更多词且没有分隔符时，不提供名称。开发者名称去掉 `Inc`、`LLC`、`Labs` 或 `S.p.A.` 等法律用语后（无论是否带句点），是你自己应用的第二个名称；标题在关键词所在市场的开头词，例如本地化名称，是第三个名称。写成一个带连字符单词的标题，例如 e-Devlet，也是名称。
+2. **仅限完整名称。** 只要关键词包含名称的每个词，无论还包含其他什么内容，都视为包含该名称。复数和重音符号不影响判断，因此 `forests` 包含 `forest`，`café` 包含 `cafe`。仅由 `the` 或 `app` 等填充词组成的关键词属于通用词。关键词将名称连写或分开写时也算包含名称：`edevlet` 包含名称 e-Devlet，`le bon coin` 包含 leboncoin，前提是连写后的字母相同且至少有四个。
+3. **优先判断你自己的名称。** 包含你的名称的关键词属于自有品牌，即使竞品也使用同一个词。
+4. **类别词不是名称。** 如果竞品名称的每个词都已被你在该市场的商店页面使用，或者两个竞品共享一个名称（即使分别使用单数和复数），该名称就是类别词，绝不会使关键词成为品牌。
+5. **前三个结果。** AsoBeast 还会读取关键词已存储的搜索结果，排除你自己的应用以及与你同一开发者的应用。当结果通过以下方式之一指明该关键词时，即使你没有跟踪这样的竞品，该关键词也属于竞品品牌：
+   - 前三个应用之一的标题以关键词中的词开头，或其开发者名称恰好由这些词组成。标题中计入的部分是带空格的分隔横线或冒号等第一个分隔符之前的开头内容，因此 `Scrabble GO: Fun with Words` 会指明 `scrabble`。
+   - 某个开发者至少占据前四个结果中的三个，并且其名称包含关键词中的某个词，而其他开发者的标题都不包含该词，因此 `dainik jagran` 会指明发行商 Jagran Prakashan，尽管其任何标题都没有同时以这两个词开头。
+   - 第一个结果的完整名称位于较长关键词内，例如一个通用词后接品牌，且至少存储了五个结果并且该名称通过下述测试。
+   - 前三个结果之一以关键词开头作为标题，并以该名称发布，同时前 10 名中至多还有两个其他开发者使用该名称，例如 `pushover` 指明 Pushover, LLC 的 Pushover Notifications，尽管另一个应用名为 Pushover 3D。开发者名称必须仅为关键词本身，或关键词加上注册公司形式，例如 Inc.、Ltd 或 Software, LLC，因此仅描述开发者制作什么的名称，例如 Budget Apps 或 Weather Team，不能证明什么。标题将关键词与一个首字母大写的词相连也算，例如 AnkiMobile 对应 `anki`，而 Notebook 等较长单词绝不会对应 `note`。你在该市场的商店页面使用的词绝不会以这种方式被判定为名称。
+   - 前 10 名中任何应用的名称位于较长关键词内，且其开发者名称以该名称开头，例如 `whatsapp stickers` 包含 WhatsApp Inc. 的 WhatsApp，前提是没有其他开发者以该名称开头作为标题，且至多还有一个其他开发者使用它。
+   - 在 Google Play 上，应用包名的前两部分拼出关键词，并包含其开发者名称中的一个词，例如 Maya Philippines 的 `com.paymaya` 会指明 `paymaya`。
+   - 没有结果使用非拉丁文字写出关键词的任何词，同时前两个结果和至少另一个结果属于第一个结果的发行商：开发者名称以第一个结果的完整开发者名称开头，或者当两个标题都包含第一个词时，该开发者与其共享第一个词，例如 `فودافون كاش` 会出现 Ana Vodafone 和 Vodafone Business。
 
-   A keyword written in Cyrillic is also compared in its Latin spelling, so `приват24` matches `Privat24`. AsoBeast then looks at the whole top ten: when apps of two or more developers carry the words anywhere in their titles or developer names, joined or apart, the words are a category word and stay generic. Developers whose own name holds the words and who title an app after them count as one, so the regional banks of one group stay one brand, while `bank` stays generic beside Bank of America and U.S. Bank. That is why `storm tracker` stays generic beside `Storm Tracker°` and `WDAY StormTRACKER`. Two cases keep a brand that another developer echoes. When the first result is titled exactly with the words, one other developer may start a longer title with them, such as a lite edition by a partner; two apps both titled exactly with the words are two names and stay generic. When at least three of the apps carrying the words belong to one developer, and they are at least twice as many as every other developer's together, the name stays that developer's wherever those apps rank, as with a game series and a licensed spin off. A phrase of two or more words that only one app carries describes apps rather than naming one when at least three other developers use its words in their titles and each word appears in at least one of them, so `kids games` stays generic beside one app titled Kids Games, unless the search is flagged as a brand search as in the next step; a phrase written without spaces, such as Chinese, is split into its words first. When your own app is in the top ten and carries the words too, they are never a competitor brand. A name that an app of your own developer starts its title with in the first three, and that no competitor carries, such as a sister app of the same company, is your own brand. A search that was flagged as a brand search still reads as a competitor brand, as in the next step.
-6. **The search page.** When the last scoring run flagged the search as a brand search, because one app with far more ratings than the rest holds the phrase in its name, the keyword is a competitor brand even when no name you track matches, unless it holds a category word from the step above. When the search was not flagged and at least half of the top 10 titles already target the phrase, the keyword is generic, because nobody types a phrase that half the page uses as a name, unless one developer alone names it in the first three results and no other developer carries it, as `amazon` stays a brand on a page of shopping apps. Developers that share the name do not count as one here.
-7. **Keywords you track.** A keyword read as generic that holds the whole of another keyword you track in the same market as a competitor brand is a competitor brand too, whether that type was detected or set by you, so `halyk переводы` follows `halyk`. A longer keyword whose type you set yourself keeps it.
+   以西里尔字母书写的关键词也会按拉丁字母拼写进行比较，因此 `приват24` 匹配 `Privat24`。随后 AsoBeast 会查看整个前 10 名：当两个或更多开发者的应用在标题或开发者名称的任何位置以连写或分开形式包含这些词时，这些词属于类别词并保持通用。开发者自身名称包含这些词并以此为应用标题时算同一个开发者，因此同一集团的地区银行仍属于一个品牌，而 `bank` 在 Bank of America 和 U.S. Bank 旁边仍为通用词。这就是 `storm tracker` 在 `Storm Tracker°` 和 `WDAY StormTRACKER` 旁边仍为通用词的原因。有两种情况会保留另一个开发者呼应的品牌。当第一个结果的标题恰好使用这些词时，允许另一个开发者以这些词开头撰写较长标题，例如合作伙伴推出的精简版；两个应用都恰好以这些词作为标题时，则是两个名称并保持通用。当包含这些词的应用中至少三个属于同一开发者，且其数量至少是其他每个开发者应用数量总和的两倍时，无论这些应用排名如何，该名称仍属于该开发者，游戏系列和授权衍生作品就是这种情况。对于两个或更多词的词组，如果只有一个应用包含它，但至少三个其他开发者在标题中使用其中的词且每个词至少出现在其中一个标题中，则该词组是在描述应用而不是命名某个应用，因此 `kids games` 在一个名为 Kids Games 的应用旁边仍为通用词，除非搜索按下一步被标记为品牌搜索；没有空格的词组，例如中文词组，会先拆分为词。当你自己的应用位于前 10 名且也包含这些词时，它们绝不会成为竞品品牌。与你同一开发者的某个应用在前三个结果中以该名称开头作为标题，且没有竞品使用它，例如同公司的姐妹应用，则属于你自己的品牌。被标记为品牌搜索的搜索仍会读取为竞品品牌，如下一步所述。
+6. **搜索结果页面。** 当最近一次评分运行将搜索标记为品牌搜索时（因为一个评分数远多于其他结果的应用在名称中包含该词组），即使没有你跟踪的名称匹配，关键词也属于竞品品牌，除非它包含上一步中的类别词。当搜索未被标记，且前 10 名中至少一半标题已经针对该词组时，关键词为通用词，因为没有人会输入一个页面上半数都用作名称的词组；但如果只有一个开发者在前三个结果中以该名称命名，且没有其他开发者使用它，则为例外，例如 `amazon` 在购物应用页面上仍为品牌。在此处，共享该名称的开发者不会被视为同一个。
+7. **你跟踪的关键词。** 如果一个读取为通用词的关键词完整包含你在同一市场跟踪且属于竞品品牌的另一个关键词，那么它也属于竞品品牌，无论该类型是检测到的还是你设置的，因此 `halyk переводы` 会跟随 `halyk`。你自行设置类型的较长关键词会保留其类型。
 
-The type is a judgement from stored data. It can change after a listing changes, a competitor is added or removed, the weekly scoring run reads the search page again, or another keyword you track changes its type.
+类型是根据已存储数据作出的判断。商店页面变化、添加或移除竞品、每周评分运行重新读取搜索结果页面，或你跟踪的另一个关键词类型变化后，类型都可能改变。
 
-## Why does a keyword read as a brand or not?
+## 为什么关键词会被判定为品牌或非品牌？
 
-A brand that is also a common word, such as **Notion** or **Things**, is where the rules disagree most. The name says brand, while a search page full of apps that use the word says generic. A keyword your own title describes, such as `focus timer` for **Focus Timer: Pomodoro**, reads as an own brand until the search page shows that most results target it. When the type is wrong for your market, set it yourself.
+同时也是常见词的品牌，例如 **Notion** 或 **Things**，是规则分歧最大的地方。名称表明它是品牌，而搜索结果页面上全是使用该词的应用，又表明它是通用词。你自己的标题所描述的关键词，例如 **Focus Timer: Pomodoro** 的 `focus timer`，会先读取为自有品牌，直到搜索结果页面显示大多数结果都针对它。当类型不适合你的市场时，请自行设置。
 
-A name that no stored result carries stays generic, such as `mhrs`, the short name of a health appointment service that no app in its results is titled after. A word that many apps put in their titles, such as `ptt` in Taiwan, is not a name either. A name written in another script than the store listing that has no simple Latin spelling, such as `toss` for an app titled in Korean, or a Hebrew, Bengali or Thai name, is not matched unless one publisher holds the top of its search as described above, and neither is traditional Chinese against simplified. A brand that shares its search with other publishers, such as `сбербанк`, also reads as generic. A name that an imitator writes apart, such as `Tune Lab` beside `tunelab`, can read as a word two developers share. A common word that opens the name of one app in the first three, when no other app in the top ten carries it, such as `aumentar` beside `Aumentar Volumen`, reads as that app's brand. Set the type yourself for these.
+没有任何已存储结果包含的名称会保持通用，例如 `mhrs`，这是一个医疗预约服务的简称，但结果中没有应用以此命名。许多应用在标题中使用的词，例如台湾的 `ptt`，也不是名称。以不同于商店页面的文字书写且没有简单拉丁拼写的名称，例如标题为韩语的应用对应的 `toss`，或希伯来语、孟加拉语、泰语名称，不会被匹配，除非某个发行商如上所述占据其搜索结果首位；繁体中文与简体中文之间也不会匹配。与其他发行商共享搜索结果的品牌，例如 `сбербанк`，也会读取为通用词。模仿者分开书写的名称，例如 `tunelab` 旁边的 `Tune Lab`，可能会读取为两个开发者共享的词。一个常见词在前三个结果中打开某个应用的名称，且前 10 名中没有其他应用使用它，例如 `Aumentar Volumen` 旁边的 `aumentar`，会读取为该应用的品牌。这些情况请自行设置类型。
 
-## Set the type yourself
+## 自行设置类型
 
-Open the row menu of a keyword on the keywords page and choose **Keyword type**, then **Own brand**, **Competitor brand** or **Generic**. Your choice wins over the detected type until you choose **Detected automatically**, which goes back to what AsoBeast reads. The badge of a brand type you set adds "set by you" to the words a screen reader announces and a pointer shows.
+在关键词页面打开关键词的行菜单，选择 **关键词类型**，然后选择 **自有品牌**、**竞品品牌** 或 **通用**。你的选择优先于检测到的类型，直到你选择 **自动检测**，恢复为 AsoBeast 读取的类型。你设置的品牌类型徽标会在屏幕阅读器播报的文字和指针提示中增加“由你设置”。
 
-Through the API, `PATCH /apps/{id}/keywords/{keywordId}` takes `keywordClass` with `ownBrand`, `competitorBrand` or `generic`, or `null` to go back to the detected type. See the [API reference](/zh-Hans/api-reference/introduction).
+通过 API，`PATCH /apps/{id}/keywords/{keywordId}` 接受 `keywordClass`，值为 `ownBrand`、`competitorBrand` 或 `generic`；传入 `null` 可恢复为检测到的类型。请参阅 [API 参考](/zh-Hans/api-reference/introduction)。
 
-## Where the type shows
+## 类型显示在哪里
 
-| Place | What you see |
+| 位置 | 你会看到什么 |
 | --- | --- |
-| Keywords table | a **B** badge on an own brand and a **CB** badge on a competitor brand, after the keyword; a generic keyword has no badge |
-| **Type** filter | keeps the types you tick, written to the page address as `type` |
-| CSV export | the `keywordClass` column, see [Export data](/zh-Hans/guides/export-data#export-keywords-to-csv) |
-| API and MCP | `keywordClass` and `keywordClassSource` on every item of `GET /apps/{id}/keywords` and of the [`list_keywords`](/zh-Hans/mcp/tools) tool, where the source is `detected` or `owner` |
+| 关键词表格 | 自有品牌在关键词后有 **B** 徽标，竞品品牌有 **CB** 徽标；通用关键词没有徽标 |
+| **类型** 筛选条件 | 保留你勾选的类型，并以 `type` 写入页面地址 |
+| CSV 导出 | `keywordClass` 列，请参阅[导出数据](/zh-Hans/guides/export-data#export-keywords-to-csv) |
+| API 和 MCP | `GET /apps/{id}/keywords` 的每一项以及 [`list_keywords`](/zh-Hans/mcp/tools) 工具中都有 `keywordClass` 和 `keywordClassSource`，来源为 `detected` 或 `owner` |
 
-## Competitor brands stay out of advice {#competitor-brands-stay-out-of-advice}
+## 竞品品牌不会进入建议 {#competitor-brands-stay-out-of-advice}
 
-Apple's App Review Guidelines and Google Play's metadata policy forbid the names of other apps in your title, subtitle, keyword field and screenshots. So AsoBeast never tells you to put a competitor brand into your listing: the Action Center opens no `keyword.add_uncovered` or `keyword.push_to_top10` action for it, the audit leaves it out of every fix that adds a keyword to a field or a caption, the keyword field suggestion and the AI drafts skip it, and the overview's list of keywords missing from your metadata leaves it out. A `keyword.defend` action for it still reports who entered its top 10, without asking you to use the phrase in a field.
+Apple 的 App 审核指南和 Google Play 的元数据政策禁止在标题、副标题、关键词字段和截图中使用其他应用的名称。因此，AsoBeast 绝不会建议你将竞品品牌放入商店页面：行动中心不会为其打开 `keyword.add_uncovered` 或 `keyword.push_to_top10` 行动，诊断会在每个向字段或截图文案添加关键词的修正建议中排除它，关键词字段建议和 AI 草稿会跳过它，概览中缺失于元数据的关键词列表也会排除它。针对它的 `keyword.defend` 行动仍会报告谁进入了其前 10 名，但不会要求你在字段中使用该词组。
 
-You still track a competitor brand like any other keyword: its position, its search results and who ranks for it stay where they are. When AsoBeast took a generic phrase for a brand, set its type to generic and the advice includes it again from the next run.
+你仍可以像跟踪任何其他关键词一样跟踪竞品品牌：其排名、搜索结果和上榜应用保持原样。当 AsoBeast 将通用词组误认为品牌时，将其类型设为通用，下次运行起建议会重新包含它。
 
-### A word that may be a brand {#a-word-that-may-be-a-brand}
+### 可能是品牌的词 {#a-word-that-may-be-a-brand}
 
-One generic word can also be the whole name of an app, such as `obsidian`, and the steps above cannot always prove which one people search for. When one of the first three results of another developer is named with exactly that word, or is published under it, by its developer name or by the publisher part of its Google Play package, AsoBeast asks before it advises. It also asks about a longer keyword that holds such a name, such as `whatsapp alternative`, about a phrase of two or three words that is the whole name of an app and is spelled in its Google Play package, such as `bingo cash`, and about a keyword that adds words to your own name and spells another developer's, such as `chess com` for an app named Chess. A longer keyword or phrase raises no question when two or more other publishers use the name too. One word that is exactly the name of a leading app does, however many others use it, so an ordinary word such as `dns` can be asked about. The action says **Check whether "obsidian" is another app's name**, names no field and takes no room in your listing. Set the keyword's type to **Competitor brand** and the action closes once two daily runs agree, or to **Generic**, or **Own brand** when it names your own app, and the next daily run judges the keyword again. A `keyword.defend` action for such a keyword reports who entered its top 10 and asks you to check it, instead of telling you to strengthen it. Until you answer, the audit, the target keyword picks, the keyword field suggestion and the AI drafts leave the keyword out. A word your own title, subtitle or short description already shows raises no question.
+一个通用词也可能是某个应用的完整名称，例如 `obsidian`，上述步骤并不总能证明人们搜索的是哪一种含义。当另一个开发者的前三个结果之一恰好以该词命名，或以该词作为其开发者名称或 Google Play 包名中的发行商部分发布时，AsoBeast 会先询问再提供建议。对于包含此类名称的较长关键词，例如 `whatsapp alternative`；对于恰好是某个应用完整名称且拼出现在其 Google Play 包名中的两个或三个词的词组，例如 `bingo cash`；以及对于在你自己的名称上增加词并拼出另一个开发者名称的关键词，例如名为 Chess 的应用对应的 `chess com`，AsoBeast 也会询问。当两个或更多其他发行商也使用该名称时，较长关键词或词组不会引发问题。但一个词如果恰好是某领先应用的名称，无论有多少其他应用使用它，都会引发询问，因此 `dns` 等普通词也可能被询问。该行动显示 **检查“obsidian”是否是另一个应用的名称**，不指定字段，也不占用商店页面空间。将关键词类型设为 **竞品品牌**，连续两次每日采集结果一致后该行动关闭；设为 **通用**，或在它命名你自己的应用时设为 **自有品牌**，下一次每日采集会重新评判该关键词。针对此类关键词的 `keyword.defend` 行动会报告谁进入了其前 10 名并要求你检查，而不是建议你增强它。在你回答之前，诊断、目标关键词选择、关键词字段建议和 AI 草稿都会排除该关键词。你自己的标题、副标题或简短描述已经显示的词不会引发问题。
 
-AsoBeast does not ask about every such name. A name none of the first three results is known by and a short name nobody writes in a title raise no question, and most App Store names of two or more words do not either, so check every suggestion against what you know.
+AsoBeast 不会询问每一个此类名称。前三个结果都不以其闻名的名称，以及没有人写在标题中的简称，不会引发问题；大多数由两个或更多词组成的 App Store 名称也不会，因此请结合你所了解的信息检查每条建议。

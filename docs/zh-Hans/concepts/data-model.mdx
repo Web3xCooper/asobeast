@@ -1,62 +1,62 @@
 ---
-title: Data model
-description: "An app is a single tracking entity with a home storefront. Keywords are scoped by text, store and country, so one app tracks keywords across many markets."
+title: 数据模型
+description: "一个应用是具有默认商店地区的单一跟踪实体。关键词按文本、商店和国家或地区界定范围，因此一个应用可以跨多个市场跟踪关键词。"
 icon: database
 keywords: ["data model","workspace","app","keyword","ranking","snapshot","action item"]
 ---
 
-An app is one row with a home storefront. Keywords are separate rows scoped by text, store and country, and a join table connects the two. That shape is what lets a single app track keywords in many markets without duplicating the app.
+一个应用对应一行记录，并具有一个默认商店地区。关键词是按文本、商店和国家或地区界定范围的独立行，由关联表连接应用与关键词。这种结构使单个应用能够在许多市场跟踪关键词，而无需重复创建应用。
 
-## Entities
+## 实体
 
-| Entity | Purpose | Key rule |
+| 实体 | 用途 | 关键规则 |
 | --- | --- | --- |
-| `Workspace` | The tenant boundary | One seeded default workspace in v1 |
-| `User` | An account with a role and a plan | Email is unique. The first account bootstraps as owner. Holds the person's time zone and clock choices, empty for automatic |
-| `ApiToken` | A revocable personal API token | Stored as a SHA-256 hash, never as plaintext |
-| `AppGroup` | A linked group of listings across stores | Unique on group and store, so a group holds one app per store |
-| `App` | One tracked listing, with the reply guidelines its AI drafts follow in `replyGuidelines` | Unique on workspace, store, store app id and country |
-| `AppSnapshot` | A captured copy of the listing metadata | Keeps the raw payload for reprocessing. A Google Play listing also keeps its counts per star beside the raw payload, which the ratings history reads. One stream per market: a snapshot with no market is the home listing. The app detail answers its genre, developer, content rating, dates, description and release notes from the stored row, and competitors answer the short facts without the text, with no new store request |
-| `Keyword` | A phrase in one store and one storefront | Unique on `text`, `store`, `country` |
-| `TrackedKeyword` | The link between an app and a keyword | Keyed on app and keyword, carries `source` and `relevance` |
-| `KeywordField` | The iOS keyword field of one App Store localization | Keyed on app and localization. Holds the normalized phrases in the order they were saved, and is private to the owner |
-| `AppLocalization` | One App Store localization the app ships beyond the default one of its home storefront | Keyed on app and localization. Origin is `manual` or `detected`. Deleted with its app |
-| `ListingTarget` | The target keywords of one App Store localization | Tenant owned. Keyed on app and localization. Holds up to 10 normalized phrases in slot order, where an empty string is an empty slot. Deleted with its app. See [Target keywords of a localization](/zh-Hans/concepts/countries#target-keywords-of-a-localization) |
-| `AppSetup` | The guided setup of one tracked app: status, skipped steps, countries reviewed, selected markets | Keyed on app. Started by the import and kept on the account, so every member and every device sees the same progress. Deleted with its app |
-| `KeywordDiscovery` | One phrase discovery proposed for an app, with the position its last check found, the depth that check covered, its `resultCount` and when it was dismissed | Tenant owned. Keyed on app and keyword. Its keyword and the search results it reads are shared like every `Keyword` and `SerpEntry`. Removed after 60 days without being proposed |
-| `KeywordMetric` | Persisted popularity and difficulty for a day | Keyed on keyword and date |
-| `KeywordInspection` | One on demand inspection of a keyword in one storefront: its scores and provenance, the top 50 search results, the autocomplete and its status | Tenant owned. Points at the shared keyword. Pruned after `RETENTION_KEYWORD_INSPECTIONS_DAYS`. See [Inspect any keyword](/zh-Hans/guides/keyword-inspections) |
-| `KeywordRanking` | One position observation | Keyed on app, keyword and date. Carries `depth` and `resultCount` |
-| `SerpEntry` | One search result row for a keyword and day | Keyed on keyword, date and position |
-| `PlayShortDescription` | The short description of one Google Play app in one country, as a keyword score or a keyword inspection read it on a day | Shared store data. Keyed on store app id, country and day, and the first read of a day stays. Pruned 16 days after the search results of `RETENTION_SERP_DAYS`. See [Read rankings](/zh-Hans/guides/read-rankings#what-a-row-shows) |
-| `ShelfEntry` | One row of the You Might Also Like list of an App Store product page on a day: the listed app's store id and its place on the list | Shared store data. Keyed on store, host app, country, date and position. The next capture of the page on the same day replaces its rows. Pruned after `RETENTION_SHELF_DAYS`. See [See which pages recommend your app](/zh-Hans/guides/competitors#see-which-pages-recommend-your-app) |
-| `ShelfRead` | The fact that an App Store product page was read on a day, with `size`, the number of apps its You Might Also Like list held, 0 for an empty list | Shared store data. Keyed on store, host app, country and date. Written by the same capture that stores the rows, and the next capture of the page on the same day replaces it. Pruned with the rows after `RETENTION_SHELF_DAYS` |
-| `CategoryRank` | A free, paid or grossing chart position | Keyed on app, date, collection and genre |
-| `ChartCapture` | One day of one top chart, captured once for every workspace | Shared store data with no workspace. Unique on store, country, collection, genre, device and date. Carries `depth`, the number of positions the store answered |
-| `ChartEntry` | One row of a top chart capture: a position and the app's title, developer, icon, genre and price class as that storefront showed them that day | Shared store data. Keyed on capture and position, deleted with its capture |
-| `ChartFollow` | One chart kind of a category a workspace wants captured every day; the plan's follow limit counts the categories the rows belong to | Tenant owned. Unique on workspace and chart key |
-| `Review` | A synced store review, with the text of the developer reply the store shows or AsoBeast posted in `replyText` and the translation kept for one language. `storeReviewId` is the id App Store Connect gives the review, kept to find it again. `firstReviewedAt` keeps the date the review had when AsoBeast first stored it. `firstRepliedAt` and `scoreAtReply` keep the date of the first reply the store showed or AsoBeast posted and the stars the review had then. Later edits of the review or the reply leave them alone, and withdrawing the reply clears the last two. They are empty when they cannot be known, as for a review edited after its reply before the upgrade that added them. For a review that already had a reply when AsoBeast first stored it, or was answered before that upgrade, the first reply date is the date the store showed then, which may be an edit of the reply | Unique on app and store review id |
-| `ReviewReply` | The reply kept for one review: its text, how it was made, the owner's replied mark and, once posted, when, what and by whom it was posted to the store | Keyed on review. Tenant owned, deleted with its review and its app |
-| `ReviewReplyTemplate` | A text a workspace keeps to start replies from, for one store or both | Tenant owned. Unique on workspace and name. Part of the workspace's data export |
-| `ChangeEvent` | A detected metadata change | Covers owned and competitor apps, in the home market or any other market you track |
-| `AuditScore` | A daily audit score snapshot | Keyed on app and date |
-| `ActionItem` | One Action Center recommendation | Unique on workspace and fingerprint |
-| `ActionEvent` | One lifecycle transition of an action | Tenant owned, pruned with its action |
-| `AiCall` | One AI call a workspace made, with its model and tokens | Tenant owned, counted against the monthly AI allowance, kept when its app is deleted |
-| `StoreConnection` | A store console key a workspace owner connected: issuer ID or service account email, key ID and fingerprint in clear, the Play bucket id, the private key sealed, its status and the report access it was granted | Tenant owned. Unique on workspace and store. The sealed key is never exported |
-| `StoreReportRequest` | One report request of one app at the store console, ongoing or the one time history | Tenant owned. Unique on app and access type. Deleted with its connection |
-| `StoreReportInstance` | One downloaded report file, an App Store daily file or a Google Play monthly file of one generation, kept so a parser change can read it again | Tenant owned. Pruned after `RETENTION_STORE_REPORTS_DAYS`. Exported without the file |
-| `StoreFunnelDay` | The impressions, page views and Get taps of one app on one day, by territory, source and page type | Tenant owned. Unique on app, date, territory, source and page type. The newest report wins, and the rows outlive a disconnect |
-| `StoreFunnelPageDay` | The same counters per custom product page, from the detailed report | Tenant owned. Unique on app, date, territory and page title |
-| `StoreFunnelSearchTerm` | The store listing visitors and acquisitions one Google Play search term brought one app in one month, with the term in its normalized form | Tenant owned. Unique on app, month and term. The rows of a month are replaced whenever Google writes a new version of its file |
-| `SnapshotScreenshot` | One screenshot of one snapshot: its position, address and the caption read from it | Tenant owned, deleted with its snapshot |
-| `ScreenshotText` | The text read from one public image under one reading recipe | Shared across workspaces like `Keyword`, no policy, pruned when unused for 90 days |
-| `DailyRun` | One row per UTC day the daily pipeline started: which job claimed it, when it started, fanned out and finished | Shared, no policy. Pruned with `RETENTION_RANKINGS_DAYS`, except the run that finished last, which health reads. See [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down) |
-| `StoreIndexDay` | One night's store index of one store, country and day under one method: the share of keywords that moved more than they usually do, the raw distances, how much of it one app explains, the counts and why a day was not scored | Shared across workspaces like `SerpEntry`, no policy, never pruned. Written only by the store index job. See [the store index](/zh-Hans/concepts/pipeline#what-is-the-store-index) |
-| `SearchSourceEpoch` | When this instance started searching a store in a given way: the store, its search revision and egress, and the time a start of the API first ran with it | Shared, no policy, never pruned. A store index day that straddles two of them is not scored |
-| `Webhook`, `EmailAlert` | Alert subscriptions | Deliveries are logged per channel |
+| `Workspace` | 租户边界 | v1 中会预置一个默认工作区 |
+| `User` | 具有角色和套餐的账号 | 电子邮件唯一。第一个账号在引导流程中成为所有者。保存用户的时区和时钟选择，为空表示自动 |
+| `ApiToken` | 可撤销的个人 API 令牌 | 以 SHA-256 哈希存储，绝不存为明文 |
+| `AppGroup` | 跨商店关联的商店页面组 | 在组和商店上唯一，因此一个组在每个商店至多有一个应用 |
+| `App` | 一个已跟踪商店页面，其 AI 草稿遵循 `replyGuidelines` 中的回复准则 | 在工作区、商店、商店应用 ID 和国家或地区上唯一 |
+| `AppSnapshot` | 商店页面元数据的采集副本 | 保留原始负载以便重新处理。Google Play 商店页面还会在原始负载旁保存各星级的数量，供评分历史记录读取。每个市场一条流：没有市场的快照即默认商店页面。应用详情从存储行回答其类型、开发者、内容分级、日期、描述和版本说明；竞品只回答简短事实而不返回文本，也不会发起新的商店请求 |
+| `Keyword` | 一个商店和一个商店地区中的词组 | 在 `text`、`store`、`country` 上唯一 |
+| `TrackedKeyword` | 应用与关键词之间的关联 | 以应用和关键词为键，携带 `source` 和 `relevance` |
+| `KeywordField` | 一个 App Store 本地化版本的 iOS 关键词字段 | 以应用和本地化版本为键。按保存顺序保存规范化词组，并且仅所有者可私有访问 |
+| `AppLocalization` | 应用在默认商店地区的默认版本之外提供的一个 App Store 本地化版本 | 以应用和本地化版本为键。来源为 `manual` 或 `detected`。随应用删除 |
+| `ListingTarget` | 一个 App Store 本地化版本的目标关键词 | 租户所有。以应用和本地化版本为键。按槽位顺序保存最多 10 个规范化词组，空字符串表示空槽位。随应用删除。请参阅[本地化版本的目标关键词](/zh-Hans/concepts/countries#target-keywords-of-a-localization) |
+| `AppSetup` | 一个已跟踪应用的引导设置：状态、已跳过步骤、已检查国家或地区、所选市场 | 以应用为键。由导入流程启动并保留在账号中，因此每个成员和每台设备看到相同进度。随应用删除 |
+| `KeywordDiscovery` | 为应用提议的一个词组发现项，包含上次检查发现的排名、该检查覆盖的深度、其 `resultCount` 以及被忽略的时间 | 租户所有。以应用和关键词为键。其关键词和读取的搜索结果像所有 `Keyword` 与 `SerpEntry` 一样共享。超过 60 天未再次被提议后移除 |
+| `KeywordMetric` | 某天持久化的热度和难度 | 以关键词和日期为键 |
+| `KeywordInspection` | 对一个商店地区中的关键词执行的一次按需分析：其评分和来源、前 50 个搜索结果、自动补全及其状态 | 租户所有。指向共享关键词。在 `RETENTION_KEYWORD_INSPECTIONS_DAYS` 后清理。请参阅[分析任意关键词](/zh-Hans/guides/keyword-inspections) |
+| `KeywordRanking` | 一次排名观测 | 以应用、关键词和日期为键。携带 `depth` 和 `resultCount` |
+| `SerpEntry` | 某关键词和某天的一行搜索结果 | 以关键词、日期和排名为键 |
+| `PlayShortDescription` | 某个 Google Play 应用在一个国家或地区的简短描述，由关键词评分或关键词分析在某天读取 | 共享商店数据。以商店应用 ID、国家或地区和日期为键，每天首次读取的内容会保留。在 `RETENTION_SERP_DAYS` 的搜索结果之后 16 天清理。请参阅[读取关键词排名](/zh-Hans/guides/read-rankings#what-a-row-shows) |
+| `ShelfEntry` | 某天某 App Store 产品页的“你可能还喜欢”列表中的一行：被列出应用的商店 ID 及其在列表中的位置 | 共享商店数据。以商店、宿主应用、国家或地区、日期和位置为键。当天下次采集该页面时替换其行。在 `RETENTION_SHELF_DAYS` 后清理。请参阅[查看哪些页面推荐你的应用](/zh-Hans/guides/competitors#see-which-pages-recommend-your-app) |
+| `ShelfRead` | 某天读取过某 App Store 产品页这一事实，包含 `size`，即其“你可能还喜欢”列表中的应用数，空列表为 0 | 共享商店数据。以商店、宿主应用、国家或地区和日期为键。由保存行的同一次采集写入，当天下次采集该页面时替换。在 `RETENTION_SHELF_DAYS` 后随行一起清理 |
+| `CategoryRank` | 免费、付费或畅销榜排名 | 以应用、日期、集合和类型为键 |
+| `ChartCapture` | 某个排行榜一天的数据，每个工作区采集一次 | 无工作区字段的共享商店数据。在商店、国家或地区、集合、类型、设备和日期上唯一。携带 `depth`，即商店返回的位置数 |
+| `ChartEntry` | 一次排行榜采集中的一行：位置，以及该商店地区当天显示的应用标题、开发者、图标、类型和价格类别 | 共享商店数据。以采集记录和位置为键，随采集记录删除 |
+| `ChartFollow` | 工作区希望每天采集的一种类别排行榜；套餐的关注限制按行所属类别计数 | 租户所有。在工作区和排行榜键上唯一 |
+| `Review` | 一条已同步的商店评价，`replyText` 中包含商店显示或 AsoBeast 发布的开发者回复文本，并保留一种语言的翻译。`storeReviewId` 是 App Store Connect 提供的评价 ID，保存它以便再次找到评价。`firstReviewedAt` 保存 AsoBeast 首次存储评价时评价的日期。`firstRepliedAt` 和 `scoreAtReply` 保存商店显示或 AsoBeast 发布首次回复的日期，以及当时评价的星级。之后对评价或回复的编辑不会改变这些字段，撤回回复会清除后两个字段。无法获知时这些字段为空，例如某条评价在首次回复后、新增这些字段的升级前被编辑。对于 AsoBeast 首次存储时已有回复，或在该升级前已获回复的评价，首次回复日期采用商店当时显示的日期，该日期可能对应回复的一次编辑 | 在应用和商店评价 ID 上唯一 |
+| `ReviewReply` | 为一条评价保留的回复：文本、生成方式、所有者的已回复标记，以及发布到商店的时间、内容和执行者 | 以评价为键。租户所有，随其评价和应用删除 |
+| `ReviewReplyTemplate` | 工作区保存的用于起草回复的文本，可适用于一个商店或两个商店 | 租户所有。在工作区和名称上唯一。属于工作区数据导出的一部分 |
+| `ChangeEvent` | 检测到的元数据变更 | 覆盖自有应用和竞品应用，可发生在默认市场或你跟踪的任何其他市场 |
+| `AuditScore` | 每日诊断评分快照 | 以应用和日期为键 |
+| `ActionItem` | 一条行动中心建议 | 在工作区和指纹上唯一 |
+| `ActionEvent` | 行动的一次生命周期转换 | 租户所有，随其行动清理 |
+| `AiCall` | 工作区进行的一次 AI 调用，包含模型和令牌数 | 租户所有，计入每月 AI 额度，应用删除后仍保留 |
+| `StoreConnection` | 工作区所有者连接的商店控制台密钥：明文形式的签发者 ID 或服务账号电子邮件、密钥 ID 和指纹、Play 存储桶 ID，密封的私钥、状态以及授予的报告访问权限 | 租户所有。在工作区和商店上唯一。密封密钥绝不会导出 |
+| `StoreReportRequest` | 应用在商店控制台的一个报告请求，可以是正在进行的请求，也可以是一次性历史记录 | 租户所有。在应用和访问类型上唯一。随其连接删除 |
+| `StoreReportInstance` | 一个已下载的报告文件，可以是某一代 App Store 每日文件或 Google Play 每月文件，保留它以便解析器变更后再次读取 | 租户所有。在 `RETENTION_STORE_REPORTS_DAYS` 后清理。导出时不包含文件 |
+| `StoreFunnelDay` | 某应用某天按地区、来源和页面类型划分的曝光量、产品页查看量和“获取”点击量 | 租户所有。在应用、日期、地区、来源和页面类型上唯一。以最新报告为准，断开连接后这些行仍会保留 |
+| `StoreFunnelPageDay` | 详细报告中按各自定义产品页划分的相同计数器 | 租户所有。在应用、日期、地区和页面标题上唯一 |
+| `StoreFunnelSearchTerm` | 某个 Google Play 搜索词在一个月内为某应用带来的商店页面访问者和获客数，词组采用规范化形式 | 租户所有。在应用、月份和搜索词上唯一。每当 Google 写入新版本文件时，都会替换该月的行 |
+| `SnapshotScreenshot` | 某个快照中的一张截图：位置、地址和从中读取的文案 | 租户所有，随其快照删除 |
+| `ScreenshotText` | 在一种读取方案下从一张公开图片读取的文本 | 像 `Keyword` 一样跨工作区共享，无访问策略，连续 90 天未使用后清理 |
+| `DailyRun` | 每日处理流程启动的每个 UTC 日期一行：哪个作业认领了它，以及它何时启动、展开和完成 | 共享，无访问策略。按 `RETENTION_RANKINGS_DAYS` 清理，但健康检查会读取最后完成的一次运行，因此该运行除外。请参阅[实例停机时会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down) |
+| `StoreIndexDay` | 某商店、国家或地区和日期在一种方法下的一晚商店指数：移动幅度超过常态的关键词占比、原始距离、某应用解释其中多少、各项计数以及某天未评分的原因 | 像 `SerpEntry` 一样跨工作区共享，无访问策略，绝不清理。仅由商店指数作业写入。请参阅[商店指数](/zh-Hans/concepts/pipeline#what-is-the-store-index) |
+| `SearchSourceEpoch` | 此实例开始以特定方式搜索某商店的时间：商店、其搜索修订版本和出口，以及 API 某次启动首次使用它的时间 | 共享，无访问策略，绝不清理。跨越两个时期的商店指数日期不予评分 |
+| `Webhook`、`EmailAlert` | 提醒订阅 | 按渠道记录发送日志 |
 
-## How do they relate?
+## 它们如何关联？
 
 ```mermaid
 erDiagram
@@ -85,18 +85,18 @@ erDiagram
   App ||--o{ StoreFunnelSearchTerm : "is found by"
 ```
 
-A workspace owns apps. Each app captures snapshots of its listing and tracks keywords through a join table, because the same keyword row is shared by every app that tracks it. Popularity and difficulty attach to the keyword, while a position attaches to the pair of an app and a keyword on a given date. Action items belong to the workspace, and each one records its lifecycle as events: one row per transition, such as opened, done or confirmed fixed, deleted together with the action.
+工作区拥有应用。每个应用采集其商店页面的快照，并通过关联表跟踪关键词，因为同一关键词行会被跟踪它的每个应用共享。热度和难度附着在关键词上，而排名附着在某日期的应用与关键词组合上。行动项属于工作区，每个行动项以事件记录其生命周期：每次转换一行，例如打开、完成或确认已修复，并随行动一起删除。
 
-## Rules that are easy to get wrong
+## 容易弄错的规则
 
-- **An app is one row per store id and home storefront.** The same app imported from `us` and from `de` is two apps. The markets of one app live on keyword tracking, not on extra app rows. See [Countries and markets](/zh-Hans/concepts/countries).
-- **`Keyword` is unique on `text`, `store` and `country`.** The same phrase tracked in two markets is two keyword rows checked by two searches.
-- **A competitor is an app row too.** It carries `isCompetitor` and points at the primary app it was added to.
-- **Popularity and difficulty persist in `KeywordMetric`. Opportunity does not persist.** It is computed in the read layer from the stored popularity and difficulty. See [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring).
-- **`installs` is a `BigInt`** and serializes as a JSON number.
-- **All dates are UTC.** Daily granularity uses a PostgreSQL `date` column, and today means the UTC date. The web app shows a moment, such as when the next run starts, when a store last synced, when an inspection ran or when an alert happened, in your time zone with its offset from UTC beside it, such as `UTC+2` or `UTC-7`. Your time zone is your browser's unless you choose one under **Settings**, **Time zone and clock**: **Automatic**, **UTC** or any named zone your browser can read, listed under its current name. The same section picks a 12 or 24 hour clock, and **Automatic** follows your browser's convention. The choice is saved with your account, so it follows you to every browser, and it never moves a day. The date of a moment follows your time zone too: when your trial ends or your plan renews, when a token expires or was last used, when a review was written, when a keyword was added, and when an app was captured or delisted. Hover a time or one of these dates to see it in UTC. A day, such as a chart axis, a check day, a change day, a captured day, a report day or a file name, stays the UTC day, and the screens that show one next to a local time say **Days in UTC**. A time AsoBeast cannot read shows a dash. The admin area, emails, CSV files, share images, the API and the MCP tools keep UTC whatever you choose, and Slack and Discord messages keep showing each reader's own time beside the UTC date. The web app remembers your browser's time zone and clock in cookies, so the first page a new browser opens can show a moment in UTC or on a 12 hour clock until it loads.
-- **Every tenant owned row carries `workspaceId`, and PostgreSQL enforces it.** Each of those tables has a `tenant_isolation` row level security policy, so a query with no workspace in scope returns nothing rather than everything. The policy holds the workspace check alone and applies only to the application role, so PostgreSQL reads a workspace's rows through that workspace's own indexes. Work that spans workspaces, such as the daily run and retention, runs as a separate role whose own policy opens every row, and the role the API connects with never inherits it. Service code does not filter by workspace in a `where` clause. `Keyword`, `KeywordMetric` and `SerpEntry` are deliberately global and carry no policy, because one search for a phrase serves every workspace tracking it. `ScreenshotText` is global for the same reason: a screenshot is public store data, so one read serves every workspace that tracks the app. `PlayShortDescription` is global too: it holds what a public product page said, never a listing a workspace captured. `StoreIndexDay` and `SearchSourceEpoch` are global too: they describe the stores as this instance sees them, never one workspace. `DailyRun` is global for the same reason: it records the instance's own daily runs. `ShelfEntry` and `ShelfRead` are global for the same reason: one App Store product page serves every workspace that tracks the app, so its You Might Also Like list and the reads of it are stored once. What is tenant owned is the tracking relation and the recorded position.
+- **一个应用在每个商店 ID 和默认商店地区下对应一行。** 同一应用分别从 `us` 和 `de` 导入会成为两个应用。一个应用的市场体现在关键词跟踪关系上，而不是额外的应用行。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
+- **`Keyword` 在 `text`、`store` 和 `country` 上唯一。** 同一词组在两个市场跟踪会形成两个关键词行，并由两次搜索检查。
+- **竞品也是应用行。** 它携带 `isCompetitor`，并指向其被添加到的主应用。
+- **热度和难度持久化在 `KeywordMetric` 中。机会不持久化。** 机会由读取层根据已存储的热度和难度计算。请参阅[热度、难度和机会](/zh-Hans/concepts/scoring)。
+- **`installs` 是 `BigInt`**，并序列化为 JSON 数字。
+- **所有日期均为 UTC。** 每日粒度使用 PostgreSQL 的 `date` 列，今天指 UTC 日期。Web 应用会按你的时区显示某个时刻，例如下次运行开始、商店上次同步、分析运行或提醒发生的时间，并在旁边显示其相对 UTC 的偏移，例如 `UTC+2` 或 `UTC-7`。除非你在 **设置**、**时区和时间格式** 中选择其他选项，否则使用浏览器时区；可选 **自动**、**UTC** 或浏览器可读取的任何命名时区，并以其当前名称列出。同一部分可选择 12 小时或 24 小时制，**自动** 遵循浏览器惯例。该选择与账号一起保存，因此在每个浏览器中都会跟随你，并且绝不会改变日期。某个时刻的日期也遵循你的时区：试用结束或套餐续费、令牌过期或最后使用、评价撰写、关键词添加以及应用采集或下架的日期。将鼠标悬停在时间或这些日期上可查看 UTC 时间。某一天，例如图表轴、检查日、变更日、采集日、报告日或文件名，仍使用 UTC 日期；在本地时间旁显示该日期的页面会标注 **日期按 UTC**。AsoBeast 无法读取的时间显示占位横线。无论你选择什么，管理后台、电子邮件、CSV 文件、分享图片、API 和 MCP 工具都保持 UTC，Slack 和 Discord 消息也会继续在 UTC 日期旁显示每位读者自己的时间。Web 应用将浏览器时区和时钟保存在 Cookie 中，因此新浏览器打开的第一个页面在加载前可能以 UTC 或 12 小时制显示时刻。
+- **每个租户所有的行都携带 `workspaceId`，并由 PostgreSQL 强制执行。** 每张此类表都有 `tenant_isolation` 行级安全策略，因此工作区范围内没有工作区的查询会返回空结果，而不是所有内容。该策略仅包含工作区检查，并仅应用于应用角色，因此 PostgreSQL 通过该工作区自己的索引读取其行。跨工作区工作，例如每日采集和清理，以单独角色运行，该角色自己的策略会打开每一行，而 API 连接使用的角色绝不继承它。服务代码不会在 `where` 子句中按工作区筛选。`Keyword`、`KeywordMetric` 和 `SerpEntry` 有意设为全局且不携带策略，因为针对某个词组的一次搜索可服务于跟踪它的每个工作区。`ScreenshotText` 出于同样原因是全局的：截图是公开商店数据，因此一次读取可服务于跟踪该应用的每个工作区。`PlayShortDescription` 也是全局的：它保存公开产品页的内容，而不是工作区采集的商店页面。`StoreIndexDay` 和 `SearchSourceEpoch` 也是全局的：它们描述此实例看到的商店，而不是某一个工作区。`DailyRun` 出于同样原因是全局的：它记录实例自己的每日运行。`ShelfEntry` 和 `ShelfRead` 出于同样原因是全局的：一个 App Store 产品页服务于跟踪该应用的每个工作区，因此其“你可能还喜欢”列表及相关读取只存储一次。租户所有的是跟踪关系和记录的排名。
 
-## How does the schema change?
+## 架构如何变更？
 
-Only forward. Every schema change ships as a forward Prisma migration and the API applies pending migrations on boot. There are no hand written SQL migrations and no down migrations, which is why a rollback is a database restore. See [Upgrade and roll back](/zh-Hans/install/upgrade).
+只能向前。每次架构变更都以向前的 Prisma 迁移交付，API 启动时会应用待执行迁移。没有手写 SQL 迁移，也没有回滚迁移，因此回滚意味着恢复数据库。请参阅[升级和回滚](/zh-Hans/install/upgrade)。

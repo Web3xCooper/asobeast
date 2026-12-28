@@ -1,71 +1,71 @@
 ---
-title: Positions and rank depth
-sidebarTitle: Positions
-description: "Positions are 1 based. A null position means the keyword was checked and the app was not found within the depth that check reached."
+title: 排名和排名深度
+sidebarTitle: 排名
+description: "排名从 1 开始。null 排名表示关键词已检查，但在该次检查达到的深度内未找到应用。"
 icon: list-ordered
 keywords: ["position","rank","depth","null","not ranked","1 based"]
 ---
 
-Positions are 1 based, so position 1 is the top result. A `null` position means AsoBeast checked the keyword and did not find the app within the captured depth. It never means zero.
+排名从 1 开始，因此位置 1 是首个结果。`null` 排名表示 AsoBeast 已检查关键词，但在采集深度内未找到应用。它绝不表示零。
 
-## How is a position recorded?
+## 排名如何记录？
 
-Each check writes one row per app, keyword and UTC date, and stores the depth that check covered alongside the position: the number of apps the store listed, at most 200. Each check also stores `resultCount`, a field whose only message is that the search listed no apps: the store's answer is asked again before a 0 is recorded, and 0 is written only when the answer stays empty. The App Store search sometimes answers a shorter list for the same search. When an app found in the top 100 the day before is missing, AsoBeast searches once more and keeps the second answer when it leaves out fewer of the apps you track. The extra search is rare, so the daily budget still counts one request for an App Store check.
+每次检查都会按应用、关键词和 UTC 日期写入一行，并在排名旁保存该次检查覆盖的深度，即商店列出的应用数，最多 200 个。每次检查还会保存 `resultCount`，该字段唯一能确认的是搜索没有列出任何应用：记录 0 之前会再次询问商店，只有答案仍为空时才写入 0。App Store 搜索有时会对同一搜索返回较短的列表。如果前一天在前 100 名中找到的应用缺失，AsoBeast 会再搜索一次，并在第二次答案遗漏的已跟踪应用更少时保留第二次答案。额外搜索很少发生，因此每日预算仍将一次 App Store 检查计为一个请求。
 
-| Field | Meaning |
+| 字段 | 含义 |
 | --- | --- |
-| `position` | 1 based rank, or `null` when the app was not found |
-| `depth` | How deep the search looked for that observation: the number of apps the store listed, at most 200 |
-| `resultCount` | 0 when the search listed no apps, otherwise the same as `depth`; `null` when the check could not confirm an empty answer or was stored before the count was recorded |
-| `date` | The UTC date of the observation |
+| `position` | 从 1 开始的排名；未找到应用时为 `null` |
+| `depth` | 该次观测搜索的深度：商店列出的应用数，最多 200 个 |
+| `resultCount` | 搜索未列出任何应用时为 0，否则与 `depth` 相同；检查无法确认空答案，或该行在计数记录功能之前保存时为 `null` |
+| `date` | 观测的 UTC 日期 |
 
-The row is written even when the app was not found. That is deliberate: an absent row and a `null` position mean different things, and only storing both lets you tell "we did not look" apart from "we looked and it was not there".
+即使未找到应用，也会写入该行。这是有意为之：不存在的行与 `null` 排名含义不同，只有同时保存两者，才能区分“我们没有查看”和“我们查看了，但应用不在那里”。
 
-## Why does a keyword read `>30` instead of `>200`?
+## 为什么关键词显示 `>30` 而不是 `>200`？
 
-The bound is how far the store's list went that day. Google Play's search usually lists about 30 apps, fewer for narrow terms and more for a few others, such as single characters or some app names, so a Play keyword that does not find you usually reads `>30` or lower. An App Store check reads as deep as Apple answered. A search that lists no apps at all reads `No apps`, because your app is not in it at any depth. Checks stored before version 2.0 keep the `>200` they were stored with.
+边界是当天商店列表实际达到的长度。Google Play 搜索通常列出约 30 个应用，狭窄词组的结果更少，少数其他词组会更多，例如单个字符或某些应用名称，因此找不到你的 Google Play 关键词通常显示 `>30` 或更小的边界。App Store 检查会读取到 Apple 返回的深度。完全没有列出任何应用的搜索显示 `No apps`，因为你的应用在任何深度都不在其中。版本 2.0 之前保存的检查保留保存时的 `>200`。
 
-## What does null mean?
+## null 是什么意思？
 
-Checked, and not found within `depth`. It does not mean any of the following.
+表示已检查，但在 `depth` 内未找到。它不表示以下任何含义。
 
-| `null` does not mean | Which is instead |
+| `null` 不表示 | 实际含义 |
 | --- | --- |
-| Position zero | Positions start at 1 |
-| The keyword is untracked | An untracked keyword has no rows at all |
-| The check failed | A failed job writes no row and is retried |
-| The app was removed | Nothing in a position row says that |
+| 排名为零 | 排名从 1 开始 |
+| 关键词未跟踪 | 未跟踪的关键词完全没有行 |
+| 检查失败 | 失败的作业不写入行，并会重试 |
+| 应用已移除 | 排名行中没有任何此类信息 |
 
-## How is null displayed? {#how-is-null-displayed}
+## null 如何显示？ {#how-is-null-displayed}
 
-As a bound derived from that row's own depth, never as `0`. A row captured at depth 200 renders as `>200`, and a row captured at depth 100 renders as `>100`. A Google Play check usually reaches about 30, because Google's search usually lists about 30 apps, so a Play keyword that does not find you usually reads `>30`. When the search listed no apps at all, the row reads `No apps`. A row stored before the count was recorded has no count to read, so it keeps its bound.
+显示为由该行自身深度得出的边界，绝不显示为 `0`。深度 200 时采集的行显示为 `>200`，深度 100 时采集的行显示为 `>100`。Google Play 检查通常达到约 30，因为 Google 搜索通常列出约 30 个应用，因此找不到你的 Google Play 关键词通常显示 `>30`。当搜索完全没有列出应用时，该行显示 `No apps`。在计数记录之前保存的行没有可读取的计数，因此保留其原有边界。
 
-Reading the bound from the row rather than from a constant matters, because historical rows may have been captured at a different depth than today's.
+从行而不是常量读取边界很重要，因为历史行采集时的深度可能与今天不同。
 
-A keyword that ranked before and was not found on its latest check shows its last ranked position under the bound, for example `>200` with `was #14` beneath it, and the day of that position when you hover it or open its **Position history**. On the day it drops out, the **Change** column reads **Lost**. The keywords table reads it from the stored checks, so it stays for as long as the keyword is out of the results, within the last 60 checks.
+以前有排名但最新检查未找到的关键词，会在边界下方显示其最后一次有排名的位置，例如 `>200` 下方显示 `was #14`；悬停或打开其 **排名历史记录** 时，还会显示该位置的日期。在掉出结果的当天，**变化** 列显示 **掉榜**。关键词表格从已存储的检查中读取该信息，因此只要关键词仍在结果之外，且处于最近 60 次检查内，它就会一直保留。
 
-## How do I know a position is current? {#how-do-i-know-a-position-is-current}
+## 如何知道排名是最新的？ {#how-do-i-know-a-position-is-current}
 
-Every tracked keyword reports `latestCheckedOn`, the UTC day of its newest check, whatever that check found. It is `null` for a keyword that has never been checked.
+每个已跟踪关键词都会报告 `latestCheckedOn`，即最新检查的 UTC 日期，无论该检查发现了什么。从未检查过的关键词该值为 `null`。
 
-The daily run checks every active keyword, so a newest check from today or yesterday UTC is current. An older one means the checks since that day did not finish, for example because the store refused the search. A failed check never writes a row, so it can never show up as a drop. The keywords table then shows a clock in place of the info button beside the position, opens the day of the last check from it, and hides the change since yesterday, because that change compares the last check with the day before it. A paused keyword is not checked on purpose and shows no day.
+每日采集会检查每个活跃关键词，因此最新检查来自今天或昨天 UTC 即为最新。更早的日期意味着从那天起的检查没有完成，例如商店拒绝了搜索。失败的检查绝不会写入行，因此绝不会显示为排名下降。此时关键词表格会在排名旁用时钟图标代替信息按钮，点击可打开最后一次检查的日期，并隐藏自昨天以来的变化，因为该变化比较的是最后一次检查与其前一天的检查。已暂停关键词按设计不会检查，因此不显示日期。
 
-## How many competitors are in the top 10? {#how-many-competitors-are-in-the-top-10}
+## 前 10 名中有多少竞品？ {#how-many-competitors-are-in-the-top-10}
 
-The keyword monitor can count, for each keyword, the competitors of the app that appear in the newest stored top 10 for that keyword in its market. The count reads the same SERP snapshot as the top 10 sheet and the volatility column, so it never makes a store request. It is a number from 0 to 10 when the app tracks at least one competitor and the snapshot is from today or yesterday UTC, and a dash otherwise, because a paused keyword is not checked and an older snapshot would describe a day that has passed. A competitor counts once however many times it appears. Your own app is never counted. The comparison matrix on the competitors page reads positions beyond 10 as well, so it can show a competitor that this count leaves out.
+关键词监控可以针对每个关键词，统计该应用出现在此关键词所在市场最新存储的前 10 名中的竞品数量。该计数读取与前 10 名抽屉和波动列相同的 SERP 快照，因此不会发起商店请求。当应用至少跟踪一个竞品且快照来自今天或昨天 UTC 时，它是 0 到 10 之间的数字，否则显示占位横线，因为已暂停关键词不会检查，而较旧快照描述的是已经过去的一天。同一竞品无论出现多少次都只计数一次。你自己的应用绝不计数。竞品页面上的对比矩阵也会读取 10 名之后的排名，因此它可以显示此计数未纳入的竞品。
 
-## When does a keyword count as dropping? {#when-does-a-keyword-count-as-dropping}
+## 关键词何时计为下降？ {#when-does-a-keyword-count-as-dropping}
 
-A keyword is dropping when its position got worse on each of its last three checks. The streak reads the stored checks newest first and counts each check whose position is a larger number than the one before it, or that did not find the app after a check that did. An equal or better position ends the run, and so do two checks in a row that did not find the app. The checks need not be on consecutive days, so a missed day does not reset the streak. A paused keyword, or one whose newest check is older than yesterday UTC, has no streak. The streak reads at most the last 60 checks and reaches the API as `dropStreak` on each item of the keyword list.
+当关键词连续最近三次检查的排名都变差时，即视为下降。连续记录从最新存储的检查开始向前读取，若某次检查的排名数字大于前一次，或者前一次找到应用而本次未找到，就计入一次。排名相同或改善会结束连续记录，连续两次检查未找到应用也会结束。检查不必发生在连续日期，因此错过一天不会重置连续记录。已暂停关键词，或最新检查早于昨天 UTC 的关键词，没有连续记录。连续记录最多读取最近 60 次检查，并作为关键词列表每项的 `dropStreak` 传给 API。
 
-## How are positions charted?
+## 排名如何绘制图表？
 
-Ranking charts use a reversed Y axis, so position 1 sits at the top and an improving line rises. A `null` breaks the series rather than dropping it to the bottom of the chart. Every UTC day from the first check in the range to yesterday, or to today once today has a check, sits on the chart's axis. A day without a check therefore leaves a gap in the line with no marker, while a check that did not find the app leaves a gap with a hollow marker at the depth line. A ranked day between two gaps is drawn as a dot.
+排名图表使用反向 Y 轴，因此位置 1 位于顶部，排名改善时折线上升。`null` 会中断系列，而不是将其降到图表底部。从范围内首次检查到昨天，或在今天已有检查时到今天，每个 UTC 日期都位于图表轴上。因此，没有检查的日期会在折线中留下无标记的缺口，而未找到应用的检查会在深度线处留下带空心标记的缺口。两个缺口之间有排名的日期会绘制为圆点。
 
 <Warning>
-  If you consume the API, treat `null` as absent rather than as `0`. Coercing `null` to zero makes every unranked keyword look like the best possible result and inverts every trend, average and delta you compute.
+  如果你使用 API，请将 `null` 视为不存在，而不是 `0`。将 `null` 强制转换为零会让每个未上榜关键词看起来取得了最佳结果，并颠倒你计算的每个趋势、平均值和差值。
 </Warning>
 
-## How deep does the SERP snapshot go? {#how-deep-does-the-serp-snapshot-go}
+## SERP 快照有多深？ {#how-deep-does-the-serp-snapshot-go}
 
-Position checks ask the store for 200 results. The App Store answers about 140 to 200 of them, and Google Play usually lists about 30. The stored SERP snapshot keeps the top 50 results for each keyword and date. The top 10 is kept for `RETENTION_SERP_DAYS`, positions 11 to 50 for `RETENTION_SERP_DEEP_DAYS`. Entrant alerts, SERP movers, volatility, competitors in the top 10 and competitor discovery read the top 10 only.
+排名检查会向商店请求 200 个结果。App Store 会返回其中约 140 至 200 个，Google Play 通常列出约 30 个。存储的 SERP 快照会保留每个关键词和日期的前 50 个结果。前 10 名保留 `RETENTION_SERP_DAYS`，第 11 至 50 名保留 `RETENTION_SERP_DEEP_DAYS`。新进入者提醒、SERP 波动、前 10 名中的竞品和竞品发现只读取前 10 名。

@@ -1,67 +1,67 @@
 ---
-title: Web app configuration
-sidebarTitle: Web app
-description: "The web app reads API_INTERNAL_URL and TRUST_PROXY at runtime and proxies browser traffic to the API, so one image can target any API without a rebuild."
+title: Web 应用配置
+sidebarTitle: Web 应用
+description: "Web 应用在运行时读取 API_INTERNAL_URL 和 TRUST_PROXY，并将浏览器流量代理到 API，因此一个镜像无需重新构建即可指向任意 API。"
 icon: globe
 keywords: ["API_INTERNAL_URL","API_PROXY_TIMEOUT_MS","TRUST_PROXY","runtime configuration","proxy"]
 ---
 
-The web app reads five variables, all at runtime. Nothing about the API address is baked into the image, so the same image can point at a different API by changing an environment variable and restarting.
+Web 应用读取五个变量，全部在运行时读取。API 地址不会烘焙到镜像中，因此同一镜像只需更改环境变量并重启，即可指向不同的 API。
 
-## Variables
+## 变量
 
-| Variable | Default | Required | Effect |
+| 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
-| `API_INTERNAL_URL` | `http://localhost:4000` | No | API base URL. Server rendered pages call it directly, and browser requests reach it through the `/api/backend/*` proxy |
-| `API_PROXY_TIMEOUT_MS` | `30000` | No | How long the proxy waits for the API to start answering. A response that has started streams until it ends. A timeout returns a `504` error envelope with `Retry-After: 30` instead of hanging. The app then shows the error instead of sending the read again, because the API may still be working on the first copy. Keep it above the API's `REQUEST_STATEMENT_TIMEOUT_MS`. [AI answers](#ai-answers-wait-longer) wait longer |
-| `TRUST_PROXY` | `0` | No | How many proxies you control sit between the internet and the web app. `true` means 1 and `false` means 0. Decides which `X-Forwarded-For` entry the proxy passes to the API, and therefore what auth throttling keys on. An unparseable value is refused rather than interpreted. See [Hosting](/zh-Hans/security/hosting) |
-| `STATUS_PAGE_URL` | Empty | No | An `http` or `https` status page hosted away from this machine. Set it and every error boundary offers a link to it; leave it empty and nothing is shown. A value that is not an http origin is ignored rather than linked, so a misconfiguration cannot turn into a `javascript:` link. See [Uptime probes and the status page](/zh-Hans/operations/uptime) |
-| `PSEUDO_LOCALE` | Empty | No | `true` renders the test language `en-XA` for a browser whose `asobeast_locale` cookie asks for it, `false` refuses it. Empty speaks it everywhere except in production. Meant for development and for tests against a production build. Any other value, such as `yes`, is ignored and reads as empty, while the API refuses to start with it. Set the API variable of the same name to the same value, or the web app and the API disagree about the language |
-| `SENTRY_DSN` | Empty | No | Sentry dsn for scrubbed browser and server error reports. Ignored unless `NODE_ENV` is `production`. No Compose file sets it, so a self-hosted deployment reports nothing until you opt in with a dsn of your own, and the reports go to that project. Read at runtime and served to the browser by `/api/health`, never baked into the image. See [Hosted observability](/zh-Hans/operations/hosted-observability#error-reporting) |
+| `API_INTERNAL_URL` | `http://localhost:4000` | 否 | API 基础 URL。服务端渲染页面直接调用它，浏览器请求通过 `/api/backend/*` 代理到达它 |
+| `API_PROXY_TIMEOUT_MS` | `30000` | 否 | 代理等待 API 开始响应的时间。已经开始的响应会持续流式传输直到结束。超时返回带 `Retry-After: 30` 的 `504` 错误封装，而不是一直挂起。随后应用会显示错误，而不会重新发送读取请求，因为 API 可能仍在处理第一次请求。请保持该值高于 API 的 `REQUEST_STATEMENT_TIMEOUT_MS`。[AI 回答](#ai-answers-wait-longer)会等待更久 |
+| `TRUST_PROXY` | `0` | 否 | 互联网与 Web 应用之间有多少个由你控制的代理。`true` 表示 1，`false` 表示 0。它决定代理将哪个 `X-Forwarded-For` 条目传给 API，进而决定身份验证限流以什么为键。无法解析的值会被拒绝，而不是按某种含义解释。请参阅[托管](/zh-Hans/security/hosting) |
+| `STATUS_PAGE_URL` | 空 | 否 | 托管在本机之外的 `http` 或 `https` 状态页。设置后，每个错误边界都会提供指向它的链接；留空则不显示任何内容。不是 http 源的值会被忽略而不会链接，因此错误配置不会变成 `javascript:` 链接。请参阅[运行时间探测和状态页](/zh-Hans/operations/uptime) |
+| `PSEUDO_LOCALE` | 空 | 否 | `true` 会为 `asobeast_locale` Cookie 提出请求的浏览器渲染测试语言 `en-XA`，`false` 拒绝该语言。为空时，除生产环境外的所有环境都会使用它。用于开发以及针对生产构建的测试。任何其他值，例如 `yes`，都会被忽略并视为空，而 API 会拒绝以此启动。请将 API 的同名变量设为相同值，否则 Web 应用和 API 对语言的判断会不一致 |
+| `SENTRY_DSN` | 空 | 否 | Sentry dsn，用于发送经过脱敏的浏览器和服务器错误报告。仅在 `NODE_ENV` 为 `production` 时生效。没有任何 Compose 文件设置它，因此自托管部署在你使用自己的 dsn 主动启用之前不会报告任何内容，报告将发送到该项目。它在运行时读取，并由 `/api/health` 提供给浏览器，绝不会烘焙到镜像中。请参阅[托管可观测性](/zh-Hans/operations/hosted-observability#error-reporting) |
 
-Compose sets `API_INTERNAL_URL` to `http://api:4000`, which resolves on the Docker network rather than on your machine.
+Compose 将 `API_INTERNAL_URL` 设置为 `http://api:4000`，该地址在 Docker 网络中解析，而不是在你的机器上解析。
 
-## How the proxy works
+## 代理如何工作
 
-The browser only ever talks to the web origin. A call to `/api/backend/apps` is handled by a Next.js route handler, which forwards the request, the session cookie and any bearer header to `API_INTERNAL_URL` and streams the answer back.
+浏览器始终只与 Web 源通信。对 `/api/backend/apps` 的调用由 Next.js 路由处理器处理，它将请求、会话 Cookie 和所有持有者标头转发到 `API_INTERNAL_URL`，再将答案流式传回。
 
-Two consequences follow from that, and both are the reason it works this way.
+由此产生两个结果，这也是采用这种方式的原因。
 
-- The browser never makes a cross origin request, so no CORS headers are involved on this path at all. The API still keeps its own allowlist for callers that do reach it directly. See [Hosting](/zh-Hans/security/hosting).
-- The API never needs to be published. In the Compose stack it stays on a private network and only host port 3001 is exposed to port 3000 in the web container.
+- 浏览器绝不会发出跨源请求，因此这条路径完全不涉及 CORS 标头。对于直接访问 API 的调用方，API 仍保留自己的允许列表。请参阅[托管](/zh-Hans/security/hosting)。
+- API 无需发布到外部。在 Compose 堆栈中，它停留在专用网络内，只将主机端口 3001 暴露给 Web 容器的端口 3000。
 
-## What the proxy does with the client address
+## 代理如何处理客户端地址
 
-The proxy never passes a caller supplied `X-Forwarded-For` or `X-Real-IP` through to the API, because a caller can write either one and the API keys authentication throttling on what it reads there.
+代理绝不会将调用方提供的 `X-Forwarded-For` 或 `X-Real-IP` 传给 API，因为调用方可以写入其中任意一个，而 API 会根据在那里读取的内容设置身份验证限流键。
 
-Instead it sends exactly one address, on the requests it forwards for the browser and on the ones it makes while rendering a page: the one `TRUST_PROXY` says it can trust, taken that many entries back from the right of the incoming header. At `0` it sends no address at all, so the API sees the web container as the client and throttles every browser client as one connection. That is blunt but safe, and it is why the documented deployment sets `TRUST_PROXY=1` on both apps.
+相反，它会在为浏览器转发的请求以及渲染页面时发出的请求中，恰好发送一个地址：即 `TRUST_PROXY` 表示可以信任的地址，从传入标头右侧向前取回相应数量的条目。值为 `0` 时完全不发送地址，因此 API 会将 Web 容器视为客户端，并将所有浏览器客户端作为一个连接进行限流。这种方式较粗暴但安全，因此文档中的部署会在两个应用上都设置 `TRUST_PROXY=1`。
 
-See [How AsoBeast works](/zh-Hans/concepts/architecture).
+请参阅[AsoBeast 的工作原理](/zh-Hans/concepts/architecture)。
 
-## What a timeout looks like
+## 超时是什么样子
 
-When the API does not start answering within `API_PROXY_TIMEOUT_MS`, the proxy returns a `504` in the standard error envelope, with `Retry-After: 30`, rather than leaving the request open. Once the API has started answering, the response streams until it ends, so a long download or an MCP event stream is never cut by this bound. Raise the value if you run a slow upstream, but a proxy timeout usually points at a saturated API rather than at a bound that is too tight.
+当 API 未在 `API_PROXY_TIMEOUT_MS` 内开始响应时，代理会在标准错误封装中返回 `504`，并带有 `Retry-After: 30`，而不是让请求保持打开。API 一旦开始响应，响应就会持续流式传输直到结束，因此较长的下载或 MCP 事件流绝不会被此时限切断。如果上游运行缓慢，可以提高该值，但代理超时通常表明 API 已饱和，而不是时限过紧。
 
-### AI answers wait longer {#ai-answers-wait-longer}
+### AI 回答等待更久 {#ai-answers-wait-longer}
 
-Four requests answer only once the model is done: metadata drafts, an action explanation, a review reply draft and a review translation. The API gives the model 90 seconds in total, retries included, and the proxy waits 110 seconds for these requests, or `API_PROXY_TIMEOUT_MS` when that is larger. A smaller value does not shorten them.
+有四个请求只有在模型完成后才会回答：元数据草稿、行动说明、评价回复草稿和评价翻译。API 为模型总共提供 90 秒，包括重试；代理为这些请求等待 110 秒，如果 `API_PROXY_TIMEOUT_MS` 更大，则采用后者。较小的值不会缩短这些请求的等待时间。
 
-A reverse proxy of your own in front of the web app must wait at least as long. nginx gives up after 60 seconds unless you set `proxy_read_timeout 120s`. A Cloudflare Tunnel waits about two minutes, so it needs no change.
+你在 Web 应用前自行部署的反向代理也必须至少等待同样长的时间。除非设置 `proxy_read_timeout 120s`，否则 nginx 会在 60 秒后放弃。Cloudflare Tunnel 约等待两分钟，因此无需更改。
 
-## MCP calls and the proxy timeout
+## MCP 调用和代理超时
 
-The MCP endpoint gives up on a tool call after 25 seconds and answers with a tool error that warns a change may or may not have been applied. Keep this value above `25000` so an agent connected through the web origin reads that error instead of the proxy's `504`.
+MCP 端点会在 25 秒后放弃工具调用，并返回工具错误，警告更改可能已应用，也可能未应用。请将该值保持在 `25000` 以上，以便通过 Web 源连接的智能体读取该错误，而不是代理的 `504`。
 
-Actions that wait on a store while you wait (importing an app, refreshing a listing, adding a competitor and keyword suggestions) stop after 20 seconds and answer `502` with a sentence naming the store. A market check stops at the same moment and reports the market as unknown. The store request is cancelled then, so nothing is saved afterwards. Keeping this value above `25000` keeps that answer inside the proxy's budget too.
+在你等待时需要访问商店的操作（导入应用、刷新商店页面、添加竞品和关键词建议）会在 20 秒后停止，并返回 `502`，其中有一句指明商店的文字。市场检查会在同一时刻停止，并将市场报告为未知。商店请求随后会取消，因此之后不会保存任何内容。将该值保持在 `25000` 以上，也能让该回答处于代理预算之内。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Configuration reference" icon="sliders" href="/zh-Hans/configuration/reference">
-    Every API variable with its default.
+  <Card title="配置参考" icon="sliders" href="/zh-Hans/configuration/reference">
+    每个 API 变量及其默认值。
   </Card>
 
-  <Card title="Hosting behind TLS and a reverse proxy" icon="shield" href="/zh-Hans/security/hosting">
-    What to set before exposing host port 3001.
+  <Card title="TLS 和反向代理之后的托管" icon="shield" href="/zh-Hans/security/hosting">
+    暴露主机端口 3001 之前需要设置的内容。
   </Card>
 </CardGroup>
