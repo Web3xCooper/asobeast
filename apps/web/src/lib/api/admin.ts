@@ -1,3 +1,10 @@
+import {
+  ADMIN_APP_BULK_ROUTES,
+  type AdminAppBulkDeleteRequest,
+  type AdminAppBulkEditRequest,
+  type AdminAppBulkDeleteResult,
+  type AdminAppBulkEditResult,
+} from "@asobeast/shared";
 import type {
   AdminAppList,
   AdminConversion,
@@ -106,4 +113,18 @@ export function getCapacityReport(): Promise<CapacityReport> {
 
 export function getProxyPool(): Promise<ProxyPoolHealth> {
   return apiFetch<ProxyPoolHealth>("/admin/proxy-pool");
+}
+
+export function bulkEditApps(request: AdminAppBulkEditRequest) {
+  return apiFetch<AdminAppBulkEditResult>(ADMIN_APP_BULK_ROUTES.edit, {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
+}
+
+export function bulkDeleteApps(request: AdminAppBulkDeleteRequest) {
+  return apiFetch<AdminAppBulkDeleteResult>(ADMIN_APP_BULK_ROUTES.delete, {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
 }

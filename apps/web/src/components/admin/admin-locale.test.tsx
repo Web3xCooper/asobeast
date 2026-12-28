@@ -27,6 +27,7 @@ import {
 } from "../../../e2e/admin-fixtures.mts";
 import { AdminAccessNotice } from "./AdminAccessNotice";
 import { AdminApps } from "./AdminApps";
+import { AppBulkActions } from "./AppBulkActions";
 import { AdminCapacity } from "./AdminCapacity";
 import { AdminConversion } from "./AdminConversion";
 import { AdminHeader } from "./AdminHeader";
@@ -126,6 +127,11 @@ it.each([
     "搜索工作区",
     "搜索账号",
     "搜索应用",
+    "全选当前页应用",
+    "已选 1 个应用",
+    "批量编辑",
+    "批量删除",
+    "取消选择",
     "停用工作区",
     "核对账单",
     "每月 AI 调用次数",
@@ -143,6 +149,11 @@ it.each([
     "Search workspaces",
     "Search accounts",
     "Search apps",
+    "Select all apps on this page",
+    "Selected apps: 1",
+    "Bulk edit",
+    "Bulk delete",
+    "Clear selection",
     "Suspended",
     "Reconcile billing",
     "AI calls per month",
@@ -173,6 +184,10 @@ it.each([
             <AdminWorkspaces />
             <AdminUsers />
             <AdminApps />
+            <AppBulkActions
+              apps={adminAppList(null, true).items.slice(0, 1)}
+              clear={vi.fn()}
+            />
             <WorkspaceFacts workspace={workspace} />
             <WorkspaceLimits workspace={workspace} />
             <WorkspaceAccessLog entries={workspace.recentAccess} />

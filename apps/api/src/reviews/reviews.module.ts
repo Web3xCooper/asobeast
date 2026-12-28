@@ -50,6 +50,6 @@ import { WorkspaceReviewsService } from './workspace-reviews.service';
     ReviewTranslator,
     WorkspaceReviewsService,
   ],
-  exports: [ReviewsService],
+  exports: [ReviewsService, ReviewRepliesService],
 })
 export class ReviewsModule {}

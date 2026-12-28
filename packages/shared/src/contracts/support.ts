@@ -10,6 +10,8 @@ export const SUPPORT_ACTIONS = [
   'restore',
   'run-daily',
   'replay',
+  'bulk-edit-app',
+  'bulk-delete-app',
 ] as const;
 
 export type SupportAction = (typeof SUPPORT_ACTIONS)[number];
@@ -28,6 +30,8 @@ export const SUPPORT_MUTATIONS: SupportAction[] = [
   'restore',
   'run-daily',
   'replay',
+  'bulk-edit-app',
+  'bulk-delete-app',
 ];
 
 export interface SupportWorkspaceSummary {
@@ -102,4 +106,41 @@ export const SUPPORT_REASON_MAX_LENGTH = 200;
 export interface SupportActionRequest {
   confirm: true;
   reason: string;
+}
+
+export const ADMIN_APP_BULK_LIMIT = 100;
+export const ADMIN_APP_NAME_MAX = 200;
+export const ADMIN_APP_BULK_ROUTES = {
+  edit: '/admin/support/apps/bulk-edit',
+  delete: '/admin/support/apps/bulk-delete',
+} as const;
+
+export interface AdminAppBulkDeleteRequest extends SupportActionRequest {
+  appIds: string[];
+}
+
+export interface AdminAppChanges {
+  name?: string;
+  replyGuidelines?: string;
+}
+
+export interface AdminAppBulkEditRequest extends AdminAppBulkDeleteRequest {
+  changes: AdminAppChanges;
+}
+
+export interface AdminAppFailure {
+  id: string;
+  reason: 'not_found' | 'operation_failed';
+}
+
+export interface AdminAppBulkDeleteResult {
+  deletedCount: number;
+  succeeded: string[];
+  failed: AdminAppFailure[];
+}
+
+export interface AdminAppBulkEditResult {
+  updatedCount: number;
+  succeeded: string[];
+  failed: AdminAppFailure[];
 }

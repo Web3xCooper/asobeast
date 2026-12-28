@@ -105,5 +105,18 @@ export const MESSAGE_ARGUMENTS = {
     "APPTWEAK_RATE_LIMITED": {},
     "APPTWEAK_UPSTREAM_FAILED": {},
     "APPTWEAK_UPSTREAM_TIMEOUT": {}
+  },
+  "admin": {
+    "selection": {
+      "limit": "text"
+    },
+    "confirmation": {
+      "min": "text",
+      "max": "text"
+    },
+    "changes": {
+      "nameMax": "text",
+      "guidelinesMax": "text"
+    }
   }
 } as const;

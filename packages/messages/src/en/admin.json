@@ -1,0 +1,5 @@
+{
+  "selection": "Select 1 to {limit} valid app IDs.",
+  "confirmation": "Confirm the action and give a reason of {min} to {max} characters.",
+  "changes": "Choose a display name of 1 to {nameMax} characters or reply guidelines of up to {guidelinesMax} characters, or both."
+}

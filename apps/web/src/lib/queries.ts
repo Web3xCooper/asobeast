@@ -477,8 +477,9 @@ export const adminKeys = {
     [...adminKeys.workspaces(), workspaceId] as const,
   users: (workspaceId?: string) =>
     [...adminKeys.all, "users", workspaceId ?? null] as const,
+  appLists: () => [...adminKeys.all, "apps"] as const,
   apps: (workspaceId?: string) =>
-    [...adminKeys.all, "apps", workspaceId ?? null] as const,
+    [...adminKeys.appLists(), workspaceId ?? null] as const,
 };
 
 const ADMIN_STALE_MS = 60 * 1000;
@@ -629,6 +630,14 @@ export function invalidateWorkspaceTeamMutation(client: QueryClient): void {
 
 export function invalidateWorkspaceDeletion(client: QueryClient): void {
   void client.invalidateQueries({ queryKey: workspaceDeletionKey });
+}
+
+export function invalidateAdminApps(client: QueryClient): void {
+  invalidateSupportAction(client);
+  void client.invalidateQueries({ queryKey: adminKeys.appLists() });
+  void client.invalidateQueries({ queryKey: appKeys.all });
+  void client.invalidateQueries({ queryKey: portfolioKey });
+  invalidateWorkspaceChecklist(client);
 }
 
 export function invalidateSupportAction(client: QueryClient): void {

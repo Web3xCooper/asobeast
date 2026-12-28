@@ -8658,6 +8658,70 @@
           "admin"
         ]
       }
+    },
+    "/admin/support/apps/bulk-edit": {
+      "post": {
+        "operationId": "AdminAppBulkController_edit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminAppBulkEditDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAppBulkEditResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit selected primary apps and audit each result",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/support/apps/bulk-delete": {
+      "post": {
+        "operationId": "AdminAppBulkController_remove",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminAppBulkDeleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAppBulkDeleteResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permanently delete selected primary apps and their tracking data",
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -10480,6 +10544,159 @@
         "required": [
           "confirm",
           "reason"
+        ]
+      },
+      "AdminAppChangesDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "replyGuidelines": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "An empty string clears the guidelines."
+          }
+        }
+      },
+      "AdminAppBulkEditDto": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true. A support action is never taken by accident"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200,
+            "description": "Why the action was taken. Spaces at its ends are removed before its length is checked. Stored in the support audit trail. A suspension also shows it to every member of the workspace on every page and in every refused write, so write it for the customer"
+          },
+          "appIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,100}$"
+            }
+          },
+          "changes": {
+            "description": "Supply at least one field. Omitted fields stay unchanged.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminAppChangesDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "confirm",
+          "reason",
+          "appIds",
+          "changes"
+        ]
+      },
+      "AdminAppFailureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "not_found",
+              "operation_failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ]
+      },
+      "AdminAppBulkEditResultDto": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "description": "IDs of apps that succeeded.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminAppFailureDto"
+            }
+          },
+          "updatedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "succeeded",
+          "failed",
+          "updatedCount"
+        ]
+      },
+      "AdminAppBulkDeleteDto": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true. A support action is never taken by accident"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200,
+            "description": "Why the action was taken. Spaces at its ends are removed before its length is checked. Stored in the support audit trail. A suspension also shows it to every member of the workspace on every page and in every refused write, so write it for the customer"
+          },
+          "appIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,100}$"
+            }
+          }
+        },
+        "required": [
+          "confirm",
+          "reason",
+          "appIds"
+        ]
+      },
+      "AdminAppBulkDeleteResultDto": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "description": "IDs of apps that succeeded.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminAppFailureDto"
+            }
+          },
+          "deletedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "succeeded",
+          "failed",
+          "deletedCount"
         ]
       }
     }

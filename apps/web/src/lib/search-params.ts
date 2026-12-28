@@ -39,6 +39,7 @@ import {
   createParser,
   parseAsArrayOf,
   parseAsBoolean,
+  parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   type SingleParser,
@@ -372,6 +373,7 @@ export const adminStoreParser = parseAsDistinctArrayOf(
 ).withDefault([]);
 
 export const adminAppListParsers = {
+  page: parseAsInteger.withDefault(1),
   q: searchParser,
   workspace: adminWorkspaceParser,
   store: adminStoreParser,
