@@ -1,60 +1,60 @@
 ---
-title: Daily run overrun
-sidebarTitle: Daily run overrun
-description: "The daily run did not finish before the next trigger. Decide whether to skip, resume or truncate, and keep one heavy tenant from starving everyone else."
+title: 每日运行超时
+sidebarTitle: 每日运行超时
+description: "每日运行未在下一次触发前完成。决定跳过、恢复还是截断，并防止一个高负载租户耗尽其他所有人的资源。"
 icon: clock-alert
 keywords: ["daily run","pipeline","backlog","fair scheduling","capacity"]
 ---
 
-The daily pipeline has one job: capture every tracked keyword market once per UTC day. An overrun means the previous run is still working when the next one is due, and left alone that backlog compounds until nobody's data is current.
+每日流水线只有一项工作：每个 UTC 日为每个已跟踪关键词市场采集一次。超时意味着下一次运行到期时，前一次仍在工作；如果置之不理，积压会不断累积，直到没有人的数据是最新的。
 
-## Symptoms
+## 症状
 
-- The API logs `the daily run of <date> is not finished after 4 hours` and names the waiting, running and delayed jobs per store. A store with running jobs and few waiting ones is slow to answer. This is the earliest sign, [`ALERT_DEADLINE_HOURS`](/zh-Hans/guides/alerts#when-the-run-is-late) after the start. Workspaces whose keywords were all checked by then have their report, and the others wait for the run to complete.
-- The API logs `the daily run of <date> is not finished after 12 hours` with the same counts when the run is still going at the cutoff. Every workspace has had the alerts recorded so far by then. The cutoff generates no actions; they follow, with everything checked later, in a second report when the run completes.
-- `daily.run.incomplete` pages, naming the workspaces that fell short.
-- `asobeast_workspace_daily_run_completed_seconds` sits well after the trigger, or does not move at all.
-- The health badge reports a stale pipeline, and `/admin/queues` shows waiting counts that do not drain.
-- `dependency.redis.unavailable` pages, which is a different fault with the same symptom.
+- API 记录 `the daily run of <date> is not finished after 4 hours`，并按商店指出等待、运行中和延迟的任务。某商店有运行中任务且等待任务很少，说明其响应缓慢。这是最早信号，出现在启动后的 [`ALERT_DEADLINE_HOURS`](/zh-Hans/guides/alerts#when-the-run-is-late)。届时关键词全部检查完的工作区已经获得报告，其他工作区则等待运行完成。
+- 如果运行在截止时间仍在继续，API 会在 12 小时记录 `the daily run of <date> is not finished after 12 hours` 及相同计数。届时每个工作区都已记录目前产生的提醒。截止时间不会生成行动；运行完成时，这些行动会连同之后检查的所有内容在第二份报告中生成。
+- `daily.run.incomplete` 触发呼叫，并指出未达到采集数量的工作区。
+- `asobeast_workspace_daily_run_completed_seconds` 远晚于触发时间，或完全不移动。
+- 健康徽章报告流水线陈旧，`/admin/queues` 显示等待数量没有下降。
+- `dependency.redis.unavailable` 触发呼叫，这是具有相同症状的另一种故障。
 
-## Triage
+## 分诊
 
-The commands run on the host and read a personal API token of the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is) from `ASOBEAST_API_TOKEN`. Behind the tunnel overlay, which publishes no host port, replace `http://127.0.0.1:3001` with your public origin. The `POST` requests need a write scoped one. See [API tokens](/zh-Hans/security/api-tokens).
+命令在主机上运行，并从 `ASOBEAST_API_TOKEN` 读取[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)的个人 API 令牌。在不发布主机端口的隧道覆盖层后，请将 `http://127.0.0.1:3001` 替换为你的公开源地址。`POST` 请求需要写权限令牌。请参阅[API 令牌](/zh-Hans/security/api-tokens)。
 
 <Steps>
-  <Step title="Rule out the dependencies first">
+  <Step title="首先排除依赖问题">
     ```bash
     curl --silent http://127.0.0.1:3001/api/backend/health | jq '{db, redis, pipeline}'
     ```
 
-    A `redis` of `down` means nothing is running at all. Restore Redis before reading anything else.
+    `redis` 为 `down` 意味着完全没有任务运行。先恢复 Redis，再查看其他内容。
   </Step>
-  <Step title="Ask whether it is demand or throughput">
-    `GET /jobs/budget` estimates the fan out against capacity. Compare the total demand with `asobeast_pool_endpoints_healthy` multiplied by the configured requests per minute.
+  <Step title="判断是需求还是吞吐量问题">
+    `GET /jobs/budget` 估算相对容量的扇出。将总需求与 `asobeast_pool_endpoints_healthy` 乘以配置的每分钟请求数进行比较。
 
-    | Reading | Cause |
+    | 读数 | 原因 |
     | --- | --- |
-    | Demand grew and capacity held | A tenant added markets or keywords |
-    | Capacity fell and demand held | Pool degradation. See [Proxy pool degradation](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
-    | Both steady, jobs failing | A parser break. See [Hosted parser breakage](/zh-Hans/operations/runbooks/hosted-parser-breakage) |
+    | 需求增长，容量保持稳定 | 某租户增加了市场或关键词 |
+    | 容量下降，需求保持稳定 | 代理池退化。请参阅[代理池退化](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
+    | 两者稳定，任务失败 | 解析器损坏。请参阅[托管服务解析器损坏](/zh-Hans/operations/runbooks/hosted-parser-breakage) |
   </Step>
-  <Step title="Find who grew">
-    Sort `asobeast_workspace_daily_requests_estimated` descending. The estimate counts a Google Play keyword check as roughly eight requests against one for the App Store, so a store mix change moves this number far more than a keyword count change.
+  <Step title="找出增长者">
+    将 `asobeast_workspace_daily_requests_estimated` 降序排列。估算将一次 Google Play 关键词检查计为约八个请求，而 App Store 为一个，因此商店组合变化对该数字的影响远大于关键词数量变化。
   </Step>
 </Steps>
 
-## Containment
+## 遏制
 
-The pipeline already sheds load under pressure, dropping the least valuable stages first and keeping keyword checks longest. It plans each store separately, because the App Store and Google Play budgets are separate: a buried Google Play queue never sheds healthy App Store work, and spare Google Play capacity never hides an App Store queue that is already over. Your decisions sit on top of that.
+流水线已会在压力下卸载负载，先放弃价值最低的阶段，尽可能保留关键词检查。它分别规划每个商店，因为 App Store 和 Google Play 的预算相互独立：严重积压的 Google Play 队列绝不会放弃健康的 App Store 工作，空闲的 Google Play 容量也绝不会掩盖已经超限的 App Store 队列。你的决策建立在此之上。
 
-1. **Skip rather than stack.** Let the running flow finish and allow the next trigger to be missed. Two overlapping runs halve the throughput of both.
-2. **Truncate the tail.** Category ranks, reviews and app refreshes can wait a day. Keyword rankings are the product.
-3. **Do not raise the requests per minute** to catch up. That is how a slow day becomes a blocked pool.
-4. If one workspace is over its plan limit, the keyword limiter already covers a rotating subset. Confirm with `asobeast_workspace_keyword_markets` against `asobeast_workspace_quota_keyword_markets_limit`.
+1. **跳过，而不是叠加。** 让正在运行的流程完成，允许错过下一次触发。两个重叠运行会使双方吞吐量减半。
+2. **截断尾部。** 类别排名、评论和应用刷新可以等待一天。关键词排名才是产品。
+3. **不要提高每分钟请求数**来追赶进度。那会让缓慢的一天演变为代理池被封锁。
+4. 如果一个工作区超过套餐限制，关键词限制器已会覆盖轮转的子集。通过比较 `asobeast_workspace_keyword_markets` 与 `asobeast_workspace_quota_keyword_markets_limit` 确认。
 
-## Recovery
+## 恢复
 
-1. Once the cause is fixed, requeue the affected workspaces one at a time from the support surface:
+1. 原因修复后，从支持界面一次为一个工作区重新排队：
 
    ```bash
    curl --silent --request POST \
@@ -63,11 +63,11 @@ The pipeline already sheds load under pressure, dropping the least valuable stag
      --data '{"confirm":true,"reason":"catching up after an overrun"}' \
      http://127.0.0.1:3001/api/backend/admin/support/workspaces/<id>/run-daily
    ```
-2. Watch `asobeast_workspace_rankings_captured` reach `asobeast_workspace_keyword_markets` for each one before queuing the next.
-3. If the overrun was demand rather than a fault, the fix is capacity, not scheduling. See [Capacity exhaustion](/zh-Hans/operations/runbooks/capacity-exhaustion).
+2. 在为下一个工作区排队前，观察每个工作区的 `asobeast_workspace_rankings_captured` 达到 `asobeast_workspace_keyword_markets`。
+3. 如果超时源于需求而不是故障，解决方法是容量，而不是计划。请参阅[容量耗尽](/zh-Hans/operations/runbooks/capacity-exhaustion)。
 
-## Who to tell
+## 通知谁
 
-- Affected customers, once, in app, naming the store and the delay. The delay notice already appears for a workspace whose own run is behind.
-- Everyone, on a status page, only when the run missed a full day for most tenants.
-- Nobody, for a run that finished late but complete. A late complete run is not an incident.
+- 在应用内通知受影响客户一次，指出商店和延迟。自身运行落后的工作区已经会显示延迟通知。
+- 仅当大多数租户的运行错过完整一天时，才在状态页通知所有人。
+- 如果运行较晚但完整完成，则无需通知。较晚但完整的运行不是事故。

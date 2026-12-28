@@ -1,74 +1,74 @@
 ---
-title: Proxy pool degradation
-sidebarTitle: Proxy pool degradation
-description: "Healthy endpoints fall below the threshold. Tell blocking apart from a transport fault, decide between waiting, buying more and falling back, and recover without burning residential budget."
+title: 代理池退化
+sidebarTitle: 代理池退化
+description: "健康端点低于阈值。区分封锁与传输故障，在等待、购买更多端点和回退之间决策，并在不消耗住宅代理预算的情况下恢复。"
 icon: shield-alert
 keywords: ["proxy","webshare","blocked","silent failure","residential"]
 ---
 
-Every hosted store request leaves through the egress pool. When the pool degrades, collection slows for every customer at once, and the worst version of the failure is the quiet one: endpoints that answer with plausible but wrong results.
+每个托管商店请求都通过出口代理池发出。代理池退化时，所有客户的采集会同时变慢，而最糟糕的故障形式是安静的那种：端点返回看似合理却错误的结果。
 
-## Symptoms
+## 症状
 
-- `pool.healthy.low` pages, or `pool.blocked.rising` and `pool.silent.rising` arrive for the same day.
-- `asobeast_pool_endpoints_healthy` falls while `asobeast_pool_endpoints` holds steady.
-- `asobeast_workspace_rankings_unresolved` climbs across many workspaces at once, which is what a silent failure looks like from the customer side.
-- Worker concurrency drops on its own, because it tracks the healthy pool size.
-- Google Play jobs for one storefront wait or time out while endpoints in other countries sit idle. That storefront's own endpoints are saturated, because a queued Google Play job never leaves through another country while one of its own is healthy. Each endpoint carries one job at a time, so a storefront with one endpoint finishes roughly one Google Play scoring job a minute and a backlog beyond that waits its turn in the queue. See [Egress proxy pool](/zh-Hans/configuration/reference#egress-proxy-pool).
-- The API log names a refused tunnel, `refused by the proxy (HTTP 402)`, and **Admin, Capacity** says how many endpoints the proxy provider refused and why while they rest. The provider answered the tunnel itself, so no request reached a store.
-- Imports, new competitors or refreshes answer `503` "This server is busy reaching Google Play." while queued work runs. Queued work already leaves `PROXY_INTERACTIVE_RESERVE` endpoints free, so this means the reserve itself is taken: several people wait at once, or the pool is so small that the reserve is ignored. The API log shows `acquire failed: no proxy endpoint was free within the request budget` at warn. Raise the reserve by one, or add endpoints.
+- `pool.healthy.low` 触发呼叫，或同一天出现 `pool.blocked.rising` 和 `pool.silent.rising`。
+- `asobeast_pool_endpoints_healthy` 下降，而 `asobeast_pool_endpoints` 保持稳定。
+- `asobeast_workspace_rankings_unresolved` 在许多工作区同时攀升，这是静默故障在客户侧的表现。
+- 工作进程并发自行下降，因为它随健康池大小变化。
+- 某个商店地区的 Google Play 任务等待或超时，而其他国家或地区的端点闲置。该商店地区自己的端点已饱和，因为只要其自有端点有一个健康，排队的 Google Play 任务就绝不会通过其他国家或地区离开。每个端点一次只承载一个任务，因此只有一个端点的商店地区每分钟大约完成一个 Google Play 评分任务，超出的积压只能在队列中等待。请参阅[出口代理池](/zh-Hans/configuration/reference#egress-proxy-pool)。
+- API 日志指出隧道被拒绝，`refused by the proxy (HTTP 402)`，而 **Admin、Capacity** 会说明代理提供商在这些端点休息时拒绝了多少端点以及原因。提供商亲自拒绝了隧道，因此没有请求到达商店。
+- 排队工作运行时，导入、新竞品或刷新返回 `503` 和“This server is busy reaching Google Play.”。排队工作本已留出 `PROXY_INTERACTIVE_RESERVE` 个端点，因此这意味着保留端点也已被占用：可能有多人同时等待，或者池太小而忽略保留数。API 日志在 warn 级别显示 `acquire failed: no proxy endpoint was free within the request budget`。将保留数提高一，或添加端点。
 
-## Triage
+## 分诊
 
 <Steps>
-  <Step title="Read the pool">
-    `GET /admin/proxy-pool` reports per store health, per endpoint outcomes and residential spend. The `alerts` array repeats what fired.
+  <Step title="读取代理池">
+    `GET /admin/proxy-pool` 报告每个商店的健康状况、每个端点的结果和住宅代理支出。`alerts` 数组会重复已触发的提醒。
   </Step>
-  <Step title="Classify the outcome that dominates">
-    | Last outcome | Cause | First move |
+  <Step title="分类占主导的结果">
+    | 最近结果 | 原因 | 第一步 |
     | --- | --- | --- |
-    | `TRANSPORT` | The provider or the network, not the store | Wait one cycle, then open a provider ticket |
-    | `RATE_LIMITED` | The pool is being paced too hard | Lower `SCRAPE_ITUNES_RPM` or `SCRAPE_GPLAY_RPM` |
-    | `BLOCKED` | A store is refusing the address range | Continue below |
-    | `SILENT` | Requests succeed and return results that are not real | Treat as the most serious. Continue below |
+    | `TRANSPORT` | 提供商或网络问题，不是商店 | 等待一个周期，然后向提供商提交工单 |
+    | `RATE_LIMITED` | 代理池受到过于频繁的限速 | 降低 `SCRAPE_ITUNES_RPM` 或 `SCRAPE_GPLAY_RPM` |
+    | `BLOCKED` | 商店正在拒绝该地址范围 | 继续阅读下文 |
+    | `SILENT` | 请求成功，但返回的结果不真实 | 视为最严重情况。继续阅读下文 |
   </Step>
-  <Step title="Read why the provider refuses">
-    A proxy can refuse the tunnel before any request reaches a store. A lease is judged by the refusal when every failure it saw was a refused tunnel, whether a refusal ended the work or the work answered anyway or ended in a failure that says nothing about the network, such as a parse failure. The endpoint then records `TRANSPORT` and keeps the refused status until its next success or its next failure that no refusal judged. `GET /admin/proxy-pool` reports it in `lastRefusalStatus` only while the endpoint is still cooling down, so a rarely used endpoint stops naming an old refusal once the provider lets requests through again, and **Admin, Capacity** explains it from the status alone, whatever the provider:
+  <Step title="读取提供商拒绝的原因">
+    代理可能在任何请求到达商店之前拒绝隧道。如果一次租约看到的每次失败都是隧道拒绝，则该租约由拒绝判定，无论拒绝是结束了工作，还是工作仍得到响应，或以不说明网络问题的失败（例如解析失败）结束。随后端点记录 `TRANSPORT` 并保持拒绝状态，直到下次成功或下次不由拒绝判定的失败。`GET /admin/proxy-pool` 仅在端点仍在冷却时通过 `lastRefusalStatus` 报告它，因此当提供商重新允许请求后，很少使用的端点不再指出旧拒绝；无论提供商是谁，**Admin、Capacity** 都能仅根据状态解释：
 
-    | Status | What it means | First move | Endpoint | Queued work |
+    | 状态 | 含义 | 第一步 | 端点 | 排队工作 |
     | --- | --- | --- | --- | --- |
-    | `402` | The plan or its quota is used up, often the monthly bandwidth | Top up or upgrade the plan with the provider | Rests a fixed five minutes | Waits five minutes without spending a retry |
-    | `407` | The provider does not accept the proxy credentials | Check the proxy username and password the provider issued | Rests a fixed five minutes | Waits five minutes without spending a retry |
-    | Any other | The provider refused for its own reason | Open a provider ticket with the status and the endpoint addresses | Backs off from 30 seconds, doubling with each failure in a row, up to one hour | Retries as usual, so it can reach another endpoint |
+    | `402` | 套餐或其配额已用完，通常是月度流量 | 在提供商处充值或升级套餐 | 固定休息五分钟 | 等待五分钟，不消耗重试次数 |
+    | `407` | 提供商不接受代理凭据 | 检查提供商签发的代理用户名和密码 | 固定休息五分钟 | 等待五分钟，不消耗重试次数 |
+    | 任何其他状态 | 提供商因自身原因拒绝 | 携带状态和端点地址向提供商提交工单 | 从 30 秒开始退避，每次连续失败翻倍，最长一小时 | 照常重试，以便到达另一个端点 |
 
-    A `402` or a `407` refuses every endpoint of the account at once, so a lease that refusal judged is retried after a fixed five minutes without growing the endpoint's failure streak, and collection resumes within minutes of the account being put right. Any other refused status can be one bad address, so it grows the streak and backs off like any network failure, starting at 30 seconds and never resting longer than one hour. A block, a rate limit, an answer that is not real or another network failure in the same lease is judged as before: its own cooldown applies, the streak grows and no refused status is kept. Queued work whose last failure is a `402` or a `407` goes back to the queue for those five minutes, unless a worse outcome (a block, a rate limit or an answer that is not real) was seen in the same lease, as it does when no endpoint is free, and spends none of its retries while the account is down. A refusal the work got past before failing another way, a parse failure included, keeps that failure and its usual retries, and so does any other refused status, which can be one bad address. A request someone waits for still answers that the store could not be reached. A refusal on its own never starts the residential fallback, because the fallback answers a store block, not a provider account; only a block the store itself gave in the same lease does.
+    `402` 或 `407` 会同时拒绝账户的每个端点，因此由该拒绝判定的租约在固定五分钟后重试，不会增加端点的连续失败次数；账户恢复后，采集会在几分钟内恢复。任何其他拒绝状态都可能只是一个坏地址，因此会像任何网络失败一样增加连续失败次数并退避，从 30 秒开始，休息绝不超过一小时。同一租约中的封锁、速率限制、不真实响应或其他网络失败仍按以前方式判定：应用自己的冷却，连续失败次数增加，不保留拒绝状态。最近失败为 `402` 或 `407` 的排队工作会回到队列等待五分钟，除非同一租约中出现更糟结果（封锁、速率限制或不真实响应），没有空闲端点时也会如此；账户停机期间不消耗重试次数。工作在被拒绝后继续执行并以另一种方式失败（包括解析失败）时，保留该失败及其正常重试；任何其他拒绝状态也一样，因为它可能只是一个坏地址。人员等待的请求仍会答复无法联系商店。仅发生拒绝绝不会启动住宅代理回退，因为回退应对商店封锁，而不是提供商账户问题；只有同一租约中商店本身给出封锁时才会启动。
   </Step>
-  <Step title="Separate one store from both">
-    Blocking on one store with the other healthy is a store decision about the range. Both stores failing at once is almost always the provider.
+  <Step title="区分单个商店与两个商店">
+    一个商店封锁而另一个健康，是商店对该范围作出的决定。两个商店同时失败几乎总是提供商问题。
   </Step>
 </Steps>
 
-## Containment
+## 遏制
 
 <Warning>
-  A silent failure writes wrong data. Contain it before you fix it, because every hour it runs adds ranking rows a customer will act on.
+  静默失败会写入错误数据。先遏制，再修复，因为它每运行一小时都会增加客户会据此行动的排名行。
 </Warning>
 
-1. **Silent failures**: pause the affected store's queue from `/admin/queues`. No capture is better than a wrong capture.
-2. **Blocking**: leave the pool to cool down. Blocked endpoints are already parked, and forcing them back accelerates the block.
-3. **Rate limiting**: reduce the store's requests per minute and let the current run finish late rather than fail.
-4. Do not raise the residential cap to ride out a datacenter block. Residential egress is metered and priced per gigabyte, and a mixed customer costs several times their subscription there.
+1. **静默失败**：从 `/admin/queues` 暂停受影响商店的队列。不采集也比错误采集好。
+2. **封锁**：让代理池冷却。被封锁端点已经停用，强迫它们恢复会加速封锁。
+3. **速率限制**：降低该商店每分钟请求数，让当前运行较晚但完整完成，而不是失败。
+4. 不要提高住宅代理上限来度过数据中心封锁。住宅出口按 GB 计量收费，一个混合客户在这方面的成本可能是其订阅费的数倍。
 
-## Recovery
+## 恢复
 
-1. Buy more datacenter endpoints from the provider and let `CRON_PROXY_SYNC` add them, or run the sync early.
-2. Confirm `asobeast_pool_endpoints_healthy` recovers above half of `asobeast_pool_endpoints` for both stores.
-3. If a store blocks the whole range, the options in order of preference are: a different datacenter range, and residential egress for a small share of traffic with `PROXY_RESIDENTIAL_MONTHLY_CAP_USD` set.
-4. Delete ranking rows captured during a confirmed silent window. They are worse than a gap.
-5. Unpause the queue and watch one full daily cycle.
+1. 从提供商购买更多数据中心端点，让 `CRON_PROXY_SYNC` 添加它们，或提前运行同步。
+2. 确认两个商店的 `asobeast_pool_endpoints_healthy` 都恢复到 `asobeast_pool_endpoints` 的一半以上。
+3. 如果商店封锁整个范围，按优先顺序可选择：使用不同的数据中心范围；为小部分流量使用住宅出口，并设置 `PROXY_RESIDENTIAL_MONTHLY_CAP_USD`。
+4. 删除已确认静默窗口期间采集的排名行。它们比缺口更糟。
+5. 取消暂停队列，并观察一个完整每日周期。
 
-## Who to tell
+## 通知谁
 
-- Customers, if collection paused for longer than one daily cycle. Say which store is delayed. A delay that is explained reads as a delay; silence reads as broken data.
-- The proxy provider, with endpoint addresses and outcome counts, for anything that looks like a transport fault.
-- Nobody outside, for a block. It is a normal cost of the business and does not affect customer data.
+- 如果采集暂停超过一个每日周期，请通知客户。说明哪个商店延迟。有解释的延迟会被理解为延迟；沉默则会被理解为数据损坏。
+- 对于任何看起来像传输故障的问题，携带端点地址和结果计数通知代理提供商。
+- 封锁无需通知外部人员。它是业务的正常成本，不会影响客户数据。

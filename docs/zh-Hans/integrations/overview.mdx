@@ -1,7 +1,7 @@
 ---
-title: "Connect AsoBeast to your stores and tools"
-sidebarTitle: "Overview"
-description: "What the Integrations page connects, App Store Connect, the Google Play Console, personal API tokens and the MCP server, what each one unlocks, who can connect it and what the instance must have turned on first."
+title: "将 AsoBeast 连接到你的商店和工具"
+sidebarTitle: "概览"
+description: "集成页面可以连接哪些内容：App Store Connect、Google Play Console、个人 API 令牌和 MCP 服务器；各自可以解锁什么、谁可以连接，以及实例必须先开启哪些设置。"
 icon: "plug"
 keywords:
   - "integrations"
@@ -13,52 +13,52 @@ keywords:
   - "setup"
 ---
 
-Everything AsoBeast connects to lives on one page: open **Integrations** in the sidebar. The page has two sections, **Store connections** for your store consoles and **API and MCP** for your own tools.
+AsoBeast 连接的所有内容都位于同一个页面：打开侧边栏中的 **集成**。页面分为两部分，**商店集成**用于商店控制台，**API 和 MCP**用于你自己的工具。
 
-## What you can connect
+## 可以连接什么
 
-| Integration | What you get | Who connects it | Guide |
+| 集成 | 你将获得什么 | 谁可以连接 | 指南 |
 | --- | --- | --- | --- |
-| App Store Connect | Impressions, product page views, Get taps and conversion by market, custom product pages, the private keyword field import, and reading and posting review replies | The workspace owner | [Connect App Store Connect](/zh-Hans/integrations/app-store-connect) |
-| Google Play Console | Store listing visitors, acquisitions and conversion by market, installs per search term, and posting review replies | The workspace owner | [Connect Google Play](/zh-Hans/integrations/google-play) |
-| Personal API tokens | Read, and with a write token change, your workspace from scripts and other tools | Every member, for themselves | [API tokens](/zh-Hans/security/api-tokens) |
-| MCP server | Ask an AI assistant such as Claude, Codex or Cursor about your apps, and let it act when the token allows | Every member, with their own token | [Set up the MCP server](/zh-Hans/mcp/setup) |
+| App Store Connect | 展示次数、产品页浏览次数、获取点击和按市场划分的转化率、自定义产品页、私有关键词字段导入，以及读取和发布评价回复 | 工作区所有者 | [连接 App Store Connect](/zh-Hans/integrations/app-store-connect) |
+| Google Play Console | 按市场划分的商店页面访问者、获取和转化率、每个搜索词带来的安装，以及发布评价回复 | 工作区所有者 | [连接 Google Play](/zh-Hans/integrations/google-play) |
+| 个人 API 令牌 | 通过脚本和其他工具读取工作区，并在使用写令牌时更改工作区 | 每个成员，为自己创建 | [API 令牌](/zh-Hans/security/api-tokens) |
+| MCP 服务器 | 向 Claude、Codex 或 Cursor 等 AI 助手询问应用相关问题，并在令牌允许时让其执行操作 | 每个成员，使用自己的令牌 | [设置 MCP 服务器](/zh-Hans/mcp/setup) |
 
-None of them is required. Without a store connection AsoBeast reads public store data only: rankings, listings, reviews, ratings and charts all work.
+这些连接都不是必需的。没有商店连接时，AsoBeast 只读取公开商店数据：排名、商店页面、评论、评分和排行榜都可使用。
 
-## Who can connect a store
+## 谁可以连接商店
 
-Only the workspace owner connects, verifies, syncs, replaces or disconnects a store console, because the key opens the whole developer account. Members see each connection's state and the apps it reports, and the cards tell them that only the owner can connect a store. A connection belongs to the workspace, so it keeps working when the owner signs out.
+只有工作区所有者可以连接、验证、同步、更换或断开商店控制台，因为密钥可访问整个开发者账号。成员可以查看每个连接的状态及其报告的应用，卡片会告知他们只有所有者可以连接商店。连接属于工作区，因此所有者退出登录后连接仍会继续工作。
 
-Every member creates their own API tokens and connects their own AI assistant. A token acts as the member who created it.
+每个成员创建自己的 API 令牌并连接自己的 AI 助手。令牌以创建它的成员身份执行操作。
 
-## What the instance needs first {#what-the-instance-needs-first}
+## 实例首先需要什么 {#what-the-instance-needs-first}
 
-An operator turns these on once for the whole instance. On the hosted service store connections are on, and sign in with Google is offered once Google has verified its consent screen.
+操作员为整个实例一次性开启这些设置。托管服务已开启商店集成，并且在 Google 验证其同意屏幕后会提供 Google 登录。
 
-| Setting | Needed for | Without it |
+| 设置 | 用于 | 未设置时 |
 | --- | --- | --- |
-| `STORE_CONNECT_ENCRYPTION_KEY` | Every store connection, because AsoBeast seals each key with it before storing it | The section says that store connections are off on this instance and offers no connect button |
-| `GOOGLE_PLAY_OAUTH_CLIENT_ID`, `GOOGLE_PLAY_OAUTH_CLIENT_SECRET` and `WEB_PUBLIC_URL`, with `GOOGLE_PLAY_OAUTH_PUBLISHED` left `true` | Connecting Google Play by signing in with Google | Google Play connects with a service account key only |
+| `STORE_CONNECT_ENCRYPTION_KEY` | 每个商店连接，因为 AsoBeast 会在存储前用它密封每个密钥 | 该部分提示此实例已关闭商店集成，并且不提供连接按钮 |
+| `GOOGLE_PLAY_OAUTH_CLIENT_ID`、`GOOGLE_PLAY_OAUTH_CLIENT_SECRET` 和 `WEB_PUBLIC_URL`，并保持 `GOOGLE_PLAY_OAUTH_PUBLISHED` 为 `true` | 通过 Google 登录连接 Google Play | Google Play 只能使用服务账号密钥连接 |
 
-How to create the key and the OAuth client is in the [configuration reference](/zh-Hans/configuration/reference#store-consoles) and in [Set up Google sign in for the instance](/zh-Hans/integrations/google-play#set-up-google-sign-in). How a stored key is protected is on [Store console credentials](/zh-Hans/security/store-credentials).
+如何创建密钥和 OAuth 客户端，请参阅[配置参考](/zh-Hans/configuration/reference#store-consoles)和[为实例设置 Google 登录](/zh-Hans/integrations/google-play#set-up-google-sign-in)。已存储密钥的保护方式请参阅[商店控制台凭据](/zh-Hans/security/store-credentials)。
 
-## Next steps
+## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="Connect App Store Connect" icon="tablet-smartphone" href="/zh-Hans/integrations/app-store-connect">
-    Create a team key, connect it and read Apple's own funnel.
+  <Card title="连接 App Store Connect" icon="tablet-smartphone" href="/zh-Hans/integrations/app-store-connect">
+    创建团队密钥、完成连接并读取 Apple 自己的转化漏斗。
   </Card>
 
-  <Card title="Connect Google Play" icon="play" href="/zh-Hans/integrations/google-play">
-    Sign in with Google or invite a service account.
+  <Card title="连接 Google Play" icon="play" href="/zh-Hans/integrations/google-play">
+    使用 Google 登录或邀请服务账号。
   </Card>
 
-  <Card title="Set up the MCP server" icon="bot" href="/zh-Hans/mcp/setup">
-    Connect an AI assistant to your workspace.
+  <Card title="设置 MCP 服务器" icon="bot" href="/zh-Hans/mcp/setup">
+    将 AI 助手连接到你的工作区。
   </Card>
 
-  <Card title="Create an API token" icon="key-round" href="/zh-Hans/security/api-tokens">
-    Read and change your workspace from your own scripts.
+  <Card title="创建 API 令牌" icon="key-round" href="/zh-Hans/security/api-tokens">
+    通过自己的脚本读取和更改工作区。
   </Card>
 </CardGroup>
