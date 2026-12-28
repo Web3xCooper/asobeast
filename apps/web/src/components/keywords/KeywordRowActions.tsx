@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import {
   useIsMutating,
@@ -60,6 +61,7 @@ export function KeywordRowActions({
   onOpenSerp: () => void;
   onOpenIdeas?: (seed: string) => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -81,7 +83,10 @@ export function KeywordRowActions({
         "Popularity, difficulty and opportunity land after the run.",
       );
     },
-    onError: () => toast.error(`Could not queue scoring for ${keyword.text}`),
+    onError: () =>
+      toast.error(
+        translateKeywords("couldNotQueueScoringFor", { keyword: keyword.text }),
+      ),
   });
   const scoreOnce = useSingleFlight(score);
 
@@ -94,7 +99,9 @@ export function KeywordRowActions({
             variant="ghost"
             size="icon-sm"
             className="text-muted-foreground hover:text-foreground data-[state=open]:text-foreground pointer-coarse:size-11"
-            aria-label={`Keyword actions for ${keyword.text}`}
+            aria-label={translateKeywords("keywordActionsFor", {
+              keyword: keyword.text,
+            })}
             data-serp-keyword={keyword.keywordId}
             {...{ [KEYWORD_MENU_ATTRIBUTE]: keyword.keywordId }}
           >
@@ -113,17 +120,17 @@ export function KeywordRowActions({
             }}
           >
             <ListOrdered />
-            View search results
+            {translateKeywords("viewSearchResults")}
           </DropdownMenuItem>
           {ideas.item}
           <DropdownMenuItem onSelect={() => setEditOpen(true)}>
             <Tag />
-            Edit tags and note
+            {translateKeywords("research.editTagsAndNote")}
           </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <Shapes />
-              Keyword type
+              {translateKeywords("keywordType")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuRadioGroup
@@ -136,7 +143,7 @@ export function KeywordRowActions({
                 }}
               >
                 <DropdownMenuRadioItem value={DETECTED_CHOICE}>
-                  <span>Detected automatically</span>
+                  <span>{translateKeywords("detectedAutomatically")}</span>
                 </DropdownMenuRadioItem>
                 {KEYWORD_CLASS_OPTIONS.map((option) => (
                   <DropdownMenuRadioItem
@@ -151,7 +158,7 @@ export function KeywordRowActions({
           </DropdownMenuSub>
           <DropdownMenuItem disabled={scoring} onSelect={() => scoreOnce()}>
             <Sparkles />
-            Score now
+            {translateKeywords("scoreNow")}
           </DropdownMenuItem>
           <DropdownMenuItem
             aria-disabled={update.isPending || undefined}
@@ -162,7 +169,11 @@ export function KeywordRowActions({
             }}
           >
             {keyword.active ? <Pause /> : <Play />}
-            <span>{keyword.active ? "Pause tracking" : "Resume tracking"}</span>
+            <span>
+              {keyword.active
+                ? translateKeywords("pauseTracking")
+                : translateKeywords("resumeTracking")}
+            </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -170,7 +181,7 @@ export function KeywordRowActions({
             onSelect={() => setConfirmOpen(true)}
           >
             <Trash2 />
-            Stop tracking
+            {translateKeywords("stopTracking")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

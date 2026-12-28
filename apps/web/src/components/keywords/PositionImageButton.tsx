@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { Copy } from "lucide-react";
 import type { Store, TrackedKeywordItem } from "@asobeast/shared";
@@ -23,6 +24,7 @@ export function PositionImageButton({
   chart: RankingChartData;
   chartRef: RefObject<HTMLDivElement | null>;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const image = useChartImage();
   const detail = useCachedQueryData(appDetailOptions(appId).queryKey);
 
@@ -48,7 +50,9 @@ export function PositionImageButton({
     <Button
       variant="ghost"
       size="icon-xs"
-      aria-label={`Copy image of the position history of ${keyword.text}`}
+      aria-label={translateKeywords("copyImageOfThePositionHistory", {
+        keyword: keyword.text,
+      })}
       aria-disabled={image.pending || undefined}
       className="text-muted-foreground hover:text-foreground print:hidden"
       onClick={copy}

@@ -34,7 +34,9 @@ export function DynamicsChips({
           key={keywordId}
           type="button"
           id={dynamicsChipId(keywordId)}
-          aria-label={`Remove ${labels.get(keywordId) ?? keywordId} from the chart`}
+          aria-label={translate("removeFromTheChart", {
+            keyword: labels.get(keywordId) ?? keywordId,
+          })}
           onClick={(event) => onRemove(keywordId, event.currentTarget)}
           className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-label hover:bg-muted"
         >

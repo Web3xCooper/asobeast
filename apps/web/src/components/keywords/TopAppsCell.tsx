@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import type { KeywordTopApp, TrackedKeywordItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
@@ -23,6 +24,7 @@ export function TopAppsCell({
   keyword: Pick<TrackedKeywordItem, "keywordId" | "text" | "topApps">;
   onOpen: () => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const appsId = useId();
   const apps = keyword.topApps;
   if (!apps || apps.length === 0) {
@@ -30,7 +32,7 @@ export function TopAppsCell({
       <span className="text-muted-foreground">
         <span aria-hidden>—</span>
         <span className="sr-only">
-          No search results from today or yesterday
+          {translateKeywords("noSearchResultsFromTodayOr")}
         </span>
       </span>
     );
@@ -39,7 +41,9 @@ export function TopAppsCell({
   return (
     <button
       type="button"
-      aria-label={`View search results for ${keyword.text}`}
+      aria-label={translateKeywords("viewSearchResultsFor", {
+        keyword: keyword.text,
+      })}
       aria-describedby={appsId}
       data-serp-keyword={keyword.keywordId}
       onClick={(event) => {
@@ -49,7 +53,7 @@ export function TopAppsCell({
       className={cn("group/apps flex items-center", ROW_PEEK)}
     >
       <span id={appsId} className="sr-only">
-        {`Top apps: ${apps.map(appLine).join(", ")}`}
+        {translateKeywords("topApps", { apps: apps.map(appLine).join(", ") })}
       </span>
       {apps.map((app) => (
         <span
@@ -70,7 +74,9 @@ export function TopAppsCell({
           aria-hidden
           data-slot="own-rank"
           className="numeric ml-1.5 text-tick font-medium text-foreground keywords-snug:hidden"
-        >{`you #${own.position}`}</span>
+        >
+          {translateKeywords("you", { position: `#${own.position}` })}
+        </span>
       ) : null}
     </button>
   );

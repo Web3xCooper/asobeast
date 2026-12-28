@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   listsNoApps,
   NO_APPS_LABEL,
@@ -39,6 +40,8 @@ export function PositionReadout({
   chip?: boolean;
   className?: string;
 }) {
+  const translateKeywords = useTranslations("keywords");
+  const translateAppManagement = useTranslations("appManagement");
   const tier = grade("position", keyword.latestPosition);
   const noApps =
     keyword.latestPosition === null && listsNoApps(keyword.latestResultCount);
@@ -55,7 +58,10 @@ export function PositionReadout({
     noApps
       ? `${NO_APPS_LABEL}: ${NO_APPS_SENTENCE}`
       : `Not found in the top ${keyword.latestDepth}`,
-    lostTitle ?? (lost ? `was #${lost.position}` : null),
+    lostTitle ??
+      (lost
+        ? translateKeywords("was", { position: `#${lost.position}` })
+        : null),
   ]
     .filter((part): part is string => part !== null)
     .join(", ");
@@ -76,10 +82,9 @@ export function PositionReadout({
         >
           <span aria-hidden={worded || undefined}>{label}</span>
           {lost ? (
-            <span
-              aria-hidden
-              className="text-tick text-faint-foreground"
-            >{`was #${lost.position}`}</span>
+            <span aria-hidden className="text-tick text-faint-foreground">
+              {translateKeywords("was", { position: `#${lost.position}` })}
+            </span>
           ) : null}
           {worded ? <span className="sr-only">{name}</span> : null}
         </span>
@@ -87,7 +92,7 @@ export function PositionReadout({
         <GradedNumber
           value={label}
           grade={tier}
-          label="Position"
+          label={translateAppManagement("overview.position")}
           marker={!chip}
           className={cn(chip && positionChipClass(tier), className)}
         />

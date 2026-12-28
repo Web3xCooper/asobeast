@@ -17,11 +17,14 @@ import { useFocusAfterCommit } from "@/lib/focus-handoff";
 import { EMPTY_COPY, USED_BY_NOUN } from "./suggestion-strategies";
 
 function SuggestionMeta({ suggestion }: { suggestion: KeywordSuggestion }) {
+  const translateKeywords = useTranslations("keywords");
   const noun = USED_BY_NOUN[suggestion.strategy] ?? "app";
   return (
     <span className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
       {suggestion.seed ? (
-        <span className="wrap-anywhere">from “{suggestion.seed}”</span>
+        <span className="wrap-anywhere">
+          {translateKeywords("suggestionSeed", { seed: suggestion.seed })}
+        </span>
       ) : null}
       {suggestion.usedByCount !== undefined ? (
         <span className="numeric">
@@ -135,7 +138,11 @@ function TrackAction({
       ref={ref}
       variant={already ? "ghost" : "outline"}
       size="sm"
-      aria-label={already ? `Tracked: ${text}` : `Track ${text}`}
+      aria-label={
+        already
+          ? translate("tracked2", { keyword: text })
+          : translate("track", { keyword: text })
+      }
       aria-disabled={inert || undefined}
       aria-busy={(pending && !already) || undefined}
       onClick={() => {
@@ -150,7 +157,7 @@ function TrackAction({
       ) : (
         <>
           {pending ? <Loader2 className="animate-spin" /> : <Plus />}
-          Track
+          {translate("spiderTrack")}
         </>
       )}
     </Button>
@@ -216,6 +223,7 @@ export function SuggestionList({
   action: SuggestionAction;
   onRetry: () => void;
 }) {
+  const translateAppManagement = useTranslations("appManagement");
   const translate = useTranslations("keywords");
   const idPrefix = useId();
 
@@ -235,11 +243,11 @@ export function SuggestionList({
         <span>
           {state.error instanceof ApiError
             ? state.error.envelope.message
-            : "Could not load suggestions."}
+            : translate("couldNotLoadSuggestions")}
         </span>
         <Button variant="outline" size="sm" onClick={onRetry}>
           <RotateCw />
-          Retry
+          {translateAppManagement("retry")}
         </Button>
       </div>
     );
@@ -248,8 +256,7 @@ export function SuggestionList({
   if (state.suggestions.length === 0) {
     return (
       <p className="max-w-prose text-body text-muted-foreground">
-        {EMPTY_COPY[strategy] ??
-          "No new suggestions from this source right now."}
+        {EMPTY_COPY[strategy] ?? translate("noNewSuggestionsFromThisSource")}
       </p>
     );
   }

@@ -25,7 +25,6 @@ import {
 import { ExportCsvButton } from "@/components/ExportCsvButton";
 import { Button } from "@/components/ui/button";
 import { applyKeywordBulk } from "@/lib/api";
-import { pluralize } from "@/lib/format";
 import { bulkInChunks, bulkReport } from "@/lib/keyword-bulk";
 import { invalidateKeywordMutation } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
@@ -49,6 +48,8 @@ function ConfirmRemove({
   removed: RefObject<boolean>;
   onConfirm: () => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
+  const translateCommon = useTranslations("common");
   const settle = closeUnlessPending(pending, onOpenChange);
   return (
     <AlertDialog
@@ -61,7 +62,7 @@ function ConfirmRemove({
       <AlertDialogTrigger asChild>
         <Button variant="outline" size="sm" aria-disabled={busy || undefined}>
           <Trash2 />
-          Stop tracking
+          {translateKeywords("stopTracking")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent
@@ -71,17 +72,19 @@ function ConfirmRemove({
       >
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Stop tracking {pluralize(count, "keyword")}?
+            {translateKeywords("stopTrackingCount", {
+              quantity: count,
+              count: String(count),
+            })}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Ranking history for the selected keywords stops accruing. You can
-            add them again later, but the gap in history will remain.
+            {translateKeywords("rankingHistoryForTheSelectedKeywords")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={pending}
-          label="Stop tracking"
-          pendingLabel="Removing…"
+          label={translateKeywords("stopTracking")}
+          pendingLabel={translateCommon("removing")}
           onConfirm={onConfirm}
         />
       </AlertDialogContent>
@@ -108,6 +111,7 @@ export function KeywordsBulkActions({
   onShowDynamics: () => void;
   fieldAction?: ReactNode;
 }) {
+  const translateStoreAnalysis = useTranslations("storeAnalysis");
   const translate = useTranslations("keywords");
   const queryClient = useQueryClient();
   const selectedIds = selectedKeywords.map((keyword) => keyword.keywordId);
@@ -154,7 +158,7 @@ export function KeywordsBulkActions({
       className="flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 text-body shadow-overlay"
     >
       <span className="numeric font-medium">
-        {`${selectedIds.length} selected`}
+        {translate("selected", { count: String(selectedIds.length) })}
       </span>
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -167,7 +171,7 @@ export function KeywordsBulkActions({
           }}
         >
           <ChartLine />
-          Show dynamics
+          {translate("showDynamics")}
         </Button>
         {overCap ? (
           <span className="text-caption text-muted-foreground">
@@ -182,7 +186,7 @@ export function KeywordsBulkActions({
             onClick={() => run("pause")}
           >
             <Pause />
-            Pause
+            {translate("pause")}
           </Button>
         ) : null}
         {anyPaused ? (
@@ -193,7 +197,7 @@ export function KeywordsBulkActions({
             onClick={() => run("resume")}
           >
             <Play />
-            Activate
+            {translate("activate")}
           </Button>
         ) : null}
         <BulkTagPopover
@@ -223,7 +227,7 @@ export function KeywordsBulkActions({
           aria-label={translate("clearSelection")}
         >
           <X />
-          Clear
+          {translateStoreAnalysis("rankings.clear")}
         </Button>
       </div>
     </div>

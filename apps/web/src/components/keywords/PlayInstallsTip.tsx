@@ -15,7 +15,7 @@ export function PlayInstallsTip() {
   return (
     <InfoTip
       label={translate("aboutPlayInstalls")}
-      title="Play installs"
+      title={translate("playInstalls")}
       summary={PLAY_INSTALLS_SUMMARY}
     >
       {noSearchTermsStatement ? (

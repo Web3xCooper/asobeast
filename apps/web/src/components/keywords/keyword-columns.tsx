@@ -1,5 +1,6 @@
 "use client";
 
+import type { useTranslations } from "next-intl";
 import type { FilterFn } from "@tanstack/react-table";
 import { isSpiderTerm } from "@asobeast/shared";
 import type {
@@ -106,6 +107,10 @@ function gradeFilter(
     );
 }
 
+export type KeywordTranslations = ReturnType<
+  typeof useTranslations<"keywords">
+>;
+
 export function keywordColumns({
   appId,
   store,
@@ -115,6 +120,7 @@ export function keywordColumns({
   trend,
   onOpenSerp,
   onOpenIdeas,
+  translateKeywords,
 }: {
   appId: string;
   store: Store;
@@ -122,29 +128,30 @@ export function keywordColumns({
   multiMarket: boolean;
   today: string;
   trend: TrendView;
+  translateKeywords: KeywordTranslations;
   onOpenSerp: (keywordId: string) => void;
   onOpenIdeas: (seed: string) => void;
 }) {
   return columnHelper.columns([
-    ...identityColumns(),
-    positionColumn(today),
-    changeColumn(today),
+    ...identityColumns(translateKeywords),
+    positionColumn(translateKeywords, today),
+    changeColumn(translateKeywords, today),
     deltaColumn(today, trend, { appId, store, homeCountry, multiMarket }),
-    ...scoreColumns(),
-    insightsColumn(today, multiMarket),
-    ...(store === "GOOGLE_PLAY" ? [acquisitionsColumn()] : []),
-    topAppsColumn(onOpenSerp),
-    ...attributeColumns(),
-    volatilityColumn(),
-    addedColumn(),
-    competitorsColumn(),
-    revealColumn(),
-    actionsColumn({ appId, onOpenSerp, onOpenIdeas }),
+    ...scoreColumns(translateKeywords),
+    insightsColumn(translateKeywords, today, multiMarket),
+    ...(store === "GOOGLE_PLAY" ? [acquisitionsColumn(translateKeywords)] : []),
+    topAppsColumn(translateKeywords, onOpenSerp),
+    ...attributeColumns(translateKeywords),
+    volatilityColumn(translateKeywords),
+    addedColumn(translateKeywords),
+    competitorsColumn(translateKeywords),
+    revealColumn(translateKeywords),
+    actionsColumn(translateKeywords, { appId, onOpenSerp, onOpenIdeas }),
     ...filterColumns(),
   ]);
 }
 
-function identityColumns() {
+function identityColumns(translateKeywords: KeywordTranslations) {
   return [
     columnHelper.display({
       id: "select",
@@ -166,7 +173,9 @@ function identityColumns() {
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label={`Select ${row.original.text}`}
+          aria-label={translateKeywords("select3", {
+            keyword: row.original.text,
+          })}
         />
       ),
     }),
@@ -176,9 +185,12 @@ function identityColumns() {
       sortFn: "text",
       sortDescFirst: false,
       header: ({ column }) => (
-        <SortableHeader column={column} label="Keyword" />
+        <SortableHeader
+          column={column}
+          label={translateKeywords("importColumnKeyword")}
+        />
       ),
-      footer: keywordCountFooter,
+      footer: (context) => keywordCountFooter(context, translateKeywords),
       cell: ({ row }) => <KeywordCell keyword={row.original} />,
     }),
   ];
@@ -216,10 +228,10 @@ function filterColumns() {
   ];
 }
 
-function positionColumn(today: string) {
+function positionColumn(translateKeywords: KeywordTranslations, today: string) {
   return columnHelper.accessor((row) => nullsLast(row.latestPosition), {
     id: "position",
-    meta: { label: "Position", phone: true },
+    meta: { label: translateKeywords("position"), phone: true },
     ...SORTABLE,
     sortDescFirst: false,
     filterFn: (row, _id, selected: PositionBand[]) =>
@@ -228,23 +240,27 @@ function positionColumn(today: string) {
         row.original.latestDepth,
         selected,
       ),
-    header: ({ column }) => <SortableHeader column={column} label="Position" />,
-    footer: positionFooter,
+    header: ({ column }) => (
+      <SortableHeader column={column} label={translateKeywords("position")} />
+    ),
+    footer: (context) => positionFooter(context, translateKeywords),
     cell: ({ row }) => <PositionCell keyword={row.original} today={today} />,
   });
 }
 
-function changeColumn(today: string) {
+function changeColumn(translateKeywords: KeywordTranslations, today: string) {
   return columnHelper.accessor(
     (row) => nullsLast(dayChangeRank(dayChange(row, today))),
     {
       id: "change",
-      meta: { label: "Change", phone: true },
+      meta: { label: translateKeywords("change"), phone: true },
       ...SORTABLE,
       sortDescFirst: true,
       filterFn: (row, _id, filter: KeywordMoveFilter) =>
         matchesMoveFilter(row.original, today, filter),
-      header: ({ column }) => <SortableHeader column={column} label="Change" />,
+      header: ({ column }) => (
+        <SortableHeader column={column} label={translateKeywords("change")} />
+      ),
       footer: ({ table }) => dayChangeFooter({ table }, today),
       cell: ({ row }) => (
         <DayChangeCell
@@ -300,67 +316,79 @@ function deltaColumn(
   );
 }
 
-function scoreColumns() {
+function scoreColumns(translateKeywords: KeywordTranslations) {
   return [
     columnHelper.accessor((row) => nullsLast(row.opportunity), {
       id: "opportunity",
-      meta: { label: "Opportunity", numeric: true },
+      meta: { label: translateKeywords("opportunity"), numeric: true },
       ...SORTABLE,
       sortDescFirst: true,
       filterFn: gradeFilter("opportunity"),
       header: ({ column }) => (
-        <SortableHeader column={column} label="Opportunity" />
+        <SortableHeader
+          column={column}
+          label={translateKeywords("opportunity")}
+        />
       ),
-      footer: opportunityFooter,
+      footer: (context) => opportunityFooter(context, translateKeywords),
       cell: ({ row }) => (
         <DerivedScoreCell {...opportunityEvidence(row.original)} />
       ),
     }),
     columnHelper.accessor((row) => nullsLast(scoreValue(row, "traffic")), {
       id: "traffic",
-      meta: { label: "Popularity", numeric: true },
+      meta: { label: translateKeywords("popularity"), numeric: true },
       ...SORTABLE,
       sortDescFirst: true,
       filterFn: gradeFilter("popularity"),
       header: ({ column }) => (
         <span className="inline-flex items-center gap-1">
-          <SortableHeader column={column} label="Popularity" />
+          <SortableHeader
+            column={column}
+            label={translateKeywords("popularity")}
+          />
           <InfoTip
-            label="About popularity"
-            title="Popularity"
+            label={translateKeywords("aboutPopularity")}
+            title={translateKeywords("popularity")}
             summary={`${SCORE_COMPARABILITY}.`}
           />
         </span>
       ),
-      footer: popularityFooter,
+      footer: (context) => popularityFooter(context, translateKeywords),
       cell: ({ row }) => <ScoreCell {...popularityEvidence(row.original)} />,
     }),
     columnHelper.accessor((row) => nullsLast(scoreValue(row, "difficulty")), {
       id: "difficulty",
-      meta: { label: "Difficulty", numeric: true },
+      meta: { label: translateKeywords("difficulty"), numeric: true },
       ...SORTABLE,
       sortDescFirst: true,
       filterFn: gradeFilter("difficulty"),
       header: ({ column }) => (
-        <SortableHeader column={column} label="Difficulty" />
+        <SortableHeader
+          column={column}
+          label={translateKeywords("difficulty")}
+        />
       ),
-      footer: difficultyFooter,
+      footer: (context) => difficultyFooter(context, translateKeywords),
       cell: ({ row }) => <ScoreCell {...difficultyEvidence(row.original)} />,
     }),
   ];
 }
 
-function acquisitionsColumn() {
+function acquisitionsColumn(translateKeywords: KeywordTranslations) {
   return columnHelper.accessor(
     (row) => nullsLast(row.playAcquisitions?.acquisitions ?? null),
     {
       id: "acquisitions",
-      meta: { label: "Play installs", numeric: true },
+      meta: { label: translateKeywords("playInstalls"), numeric: true },
       ...SORTABLE,
       sortDescFirst: true,
       header: ({ column }) => (
         <span className="inline-flex items-center gap-1">
-          <SortableHeader column={column} label="Installs" />
+          <SortableHeader
+            column={column}
+            label={translateKeywords("installs")}
+          />
           <PlayInstallsTip />
         </span>
       ),
@@ -371,19 +399,24 @@ function acquisitionsColumn() {
   );
 }
 
-function actionsColumn({
-  appId,
-  onOpenSerp,
-  onOpenIdeas,
-}: {
-  appId: string;
-  onOpenSerp: (keywordId: string) => void;
-  onOpenIdeas: (seed: string) => void;
-}) {
+function actionsColumn(
+  translateKeywords: KeywordTranslations,
+  {
+    appId,
+    onOpenSerp,
+    onOpenIdeas,
+  }: {
+    appId: string;
+    onOpenSerp: (keywordId: string) => void;
+    onOpenIdeas: (seed: string) => void;
+  },
+) {
   return columnHelper.display({
     id: "actions",
     enableHiding: false,
-    header: () => <span className="sr-only">Actions</span>,
+    header: () => (
+      <span className="sr-only">{translateKeywords("actions")}</span>
+    ),
     cell: ({ row, table }) => (
       <KeywordRowActions
         appId={appId}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { SerpEntryItem, Store } from "@asobeast/shared";
 import { TrackButton } from "@/components/competitors/TrackButton";
 import { StoreLinkButton } from "@/components/StoreLinkButton";
@@ -21,6 +22,7 @@ export function SerpRowActions({
   entry: SerpEntryItem;
   role: SerpRole;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const trackable = role === "other";
   const focusKey = serpTrackFocusKey(entry.storeAppId);
   const group = useFocusGroupClaim(focusKey, trackable);
@@ -38,7 +40,10 @@ export function SerpRowActions({
           id={appId}
           storeAppId={entry.storeAppId}
           title={entry.title}
-          label={`Track ${entry.title} at #${entry.position}`}
+          label={translateKeywords("trackAt", {
+            app: entry.title,
+            position: `#${entry.position}`,
+          })}
           focusKey={focusKey}
           className="max-sm:[&>span]:sr-only"
         />

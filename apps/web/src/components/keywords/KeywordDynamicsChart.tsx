@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   keepPreviousData,
   useQuery,
@@ -112,6 +113,7 @@ function KeywordDynamicsBody({
   onClear: () => void;
   onWiden: () => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const [, setKeywords] = useQueryState(
     "keywords",
     keywordChartSelectionParser,
@@ -144,7 +146,7 @@ function KeywordDynamicsBody({
   if (failedRead(rankingsRead)) {
     return (
       <InlineQueryError
-        message="Could not load the rank positions."
+        message={translateKeywords("loadRankPositions")}
         read={rankingsRead}
       />
     );
@@ -261,17 +263,18 @@ function DynamicsReadErrors({
   rankingsRead: UseQueryResult<RankingSeriesContract>;
   changesRead: UseQueryResult<ChangeTimeline>;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <>
       {rankingsRead.isError ? (
         <InlineQueryError
-          message="Could not refresh the rank positions."
+          message={translateKeywords("refreshRankPositions")}
           read={rankingsRead}
         />
       ) : null}
       {failedRead(changesRead) ? (
         <InlineQueryError
-          message="Could not load the listing changes."
+          message={translateKeywords("loadListingChanges")}
           read={changesRead}
         />
       ) : null}

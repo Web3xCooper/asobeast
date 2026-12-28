@@ -43,6 +43,7 @@ export function AddKeywordsDialog({
   children: ReactNode;
 }) {
   const translate = useTranslations("keywords");
+  const common = useTranslations("common");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [raw, setRaw] = useState("");
@@ -103,21 +104,20 @@ export function AddKeywordsDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{translate("addKeywords")}</DialogTitle>
-          <DialogDescription>
-            Separate phrases with commas or new lines. Each is normalized to
-            lowercase and de-duplicated before tracking.
-          </DialogDescription>
+          <DialogDescription>{translate("addDescription")}</DialogDescription>
         </DialogHeader>
 
         <DialogBody className="gap-3">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="add-keywords-market">Market</Label>
+            <Label htmlFor="add-keywords-market">
+              {translate("marketLabel")}
+            </Label>
             <CountrySelect
               id="add-keywords-market"
               store={store}
               value={market}
               onChange={setMarket}
-              ariaLabel="Keyword market"
+              ariaLabel={translate("addMarketLabel")}
             />
             <MarketAvailabilityNotice
               appId={appId}
@@ -126,7 +126,9 @@ export function AddKeywordsDialog({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="add-keywords-text">Keywords</Label>
+            <Label htmlFor="add-keywords-text">
+              {translate("keywordsLabel")}
+            </Label>
             <Textarea
               id="add-keywords-text"
               value={raw}
@@ -137,7 +139,7 @@ export function AddKeywordsDialog({
               rows={4}
               spellCheck={false}
               autoComplete="off"
-              placeholder="One phrase per line, or separated by commas"
+              placeholder={translate("addPlaceholder")}
               autoFocus
               aria-invalid={error !== null}
             />
@@ -152,7 +154,11 @@ export function AddKeywordsDialog({
             </div>
           ) : null}
           <p className="numeric text-caption text-muted-foreground">
-            {`${chips.length} of ${KEYWORD_BULK_ADD_LIMIT} keyword${chips.length === 1 ? "" : "s"} ready`}
+            {translate("addReady", {
+              quantity: chips.length,
+              count: String(chips.length),
+              limit: String(KEYWORD_BULK_ADD_LIMIT),
+            })}
           </p>
           {error ? (
             <p role="alert" className="text-body text-destructive">
@@ -163,14 +169,20 @@ export function AddKeywordsDialog({
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline">
+              <span>{common("cancel")}</span>
+            </Button>
           </DialogClose>
           <Button
             disabled={mutation.isPending || chips.length === 0 || !validMarket}
             onClick={submit}
           >
             {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-            {mutation.isPending ? "Adding…" : "Add keywords"}
+            <span>
+              {mutation.isPending
+                ? translate("addingKeywords")
+                : translate("addKeywords")}
+            </span>
           </Button>
         </DialogFooter>
       </DialogContent>

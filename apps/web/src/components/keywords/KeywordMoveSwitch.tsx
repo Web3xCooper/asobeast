@@ -27,6 +27,7 @@ export function KeywordMoveSwitch({
   value: KeywordMoveFilter | null;
   onChange: (next: KeywordMoveFilter | null) => void;
 }) {
+  const translateDashboard = useTranslations("dashboard");
   const translate = useTranslations("keywords");
   return (
     <Tabs
@@ -35,7 +36,7 @@ export function KeywordMoveSwitch({
     >
       <TabsList aria-label={translate("changeSinceYesterday")}>
         <TabsOption value={EVERY}>
-          <span>All</span>
+          <span>{translateDashboard("appsToolbar.all")}</span>
         </TabsOption>
         {KEYWORD_MOVE_FILTERS.map((filter) => (
           <TabsOption key={filter} value={filter}>

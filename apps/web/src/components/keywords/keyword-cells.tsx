@@ -18,7 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatMonth, formatNumber, pluralize } from "@/lib/format";
+import { formatMonth, formatNumber } from "@/lib/format";
 import { isChecking, lostPosition, staleCheckDay } from "@/lib/keyword-checks";
 import { tagsLabel, visibleTags } from "@/lib/keyword-tags";
 import { NoSearchTermsContext } from "./PlayInstallsTip";
@@ -84,8 +84,7 @@ export function PositionCell({
           </span>
         </TooltipTrigger>
         <TooltipContent>
-          Queued for its first check. Scores can land first; the table updates
-          on its own.
+          {translate("queuedForItsFirstCheckScores")}
         </TooltipContent>
       </Tooltip>
     );
@@ -101,7 +100,9 @@ export function PositionCell({
             —
           </span>
         </TooltipTrigger>
-        <TooltipContent>This keyword has not been checked yet</TooltipContent>
+        <TooltipContent>
+          {translate("thisKeywordHasNotBeenChecked")}
+        </TooltipContent>
       </Tooltip>
     );
   }
@@ -121,12 +122,15 @@ export function PositionCell({
 }
 
 export function TrendHeading({ trendWindow }: { trendWindow: TrendWindow }) {
+  const translateKeywords = useTranslations("keywords");
   const prefixClass =
     trendWindow === DEFAULT_TREND_WINDOW ? undefined : "keywords-tight:hidden";
   return (
     <span>
-      <span className={prefixClass}>Last </span>
-      <span>{trendSpan(trendWindow)}</span>
+      {translateKeywords.rich("trendWindowLabel", {
+        window: trendSpan(trendWindow),
+        prefix: (text) => <span className={prefixClass}>{text}</span>,
+      })}
     </span>
   );
 }
@@ -186,13 +190,16 @@ export function TrendCell({
 }
 
 export function VolatilityCell({ value }: { value: number | null }) {
+  const translateKeywords = useTranslations("keywords");
   if (value === null) {
     return (
       <Tooltip>
         <TooltipTrigger asChild>
           <span className="text-muted-foreground">—</span>
         </TooltipTrigger>
-        <TooltipContent>Not enough snapshots yet</TooltipContent>
+        <TooltipContent>
+          {translateKeywords("notEnoughSnapshotsYet")}
+        </TooltipContent>
       </Tooltip>
     );
   }
@@ -200,7 +207,10 @@ export function VolatilityCell({ value }: { value: number | null }) {
   return (
     <span
       className="inline-flex items-center justify-end gap-1.5"
-      aria-label={`${band.label} volatility, ${value} out of 100`}
+      aria-label={translateKeywords("volatilityOutOf100", {
+        band: band.label,
+        value: String(value),
+      })}
     >
       <span className={band.text}>{band.label}</span>
       <span className="numeric w-6 text-right text-muted-foreground">
@@ -215,6 +225,7 @@ export function PlayAcquisitionsCell({
 }: {
   value: PlayAcquisitions | null;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const noSearchTermsStatement = useContext(NoSearchTermsContext);
   if (!value) {
     const message = noSearchTermsStatement ?? "No Play Console data";
@@ -237,14 +248,19 @@ export function PlayAcquisitionsCell({
       <TooltipTrigger asChild>
         <span
           className="numeric whitespace-nowrap"
-          aria-label={`${acquisitions} acquisitions from ${visitors} store listing visitors in ${month}`}
+          aria-label={translateKeywords(
+            "acquisitionsFromStoreListingVisitorsIn",
+            { acquisitions, visitors, month },
+          )}
         >
           <span>{acquisitions}</span>
           <span className="text-muted-foreground">{` · ${visitors}`}</span>
         </span>
       </TooltipTrigger>
       <TooltipContent>
-        {`Store listing acquisitions and visitors from this search term in ${month}`}
+        {translateKeywords("storeListingAcquisitionsAndVisitorsFrom", {
+          month,
+        })}
       </TooltipContent>
     </Tooltip>
   );
@@ -278,7 +294,7 @@ export function NoteButton({ note }: { note: string }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Note: ${note}`}
+          aria-label={translate("note", { note })}
           className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=open]:text-foreground"
         >
           <StickyNote className="size-3.5" aria-hidden />
@@ -337,6 +353,7 @@ function KeywordName({
 }
 
 export function KeywordCell({ keyword }: { keyword: TrackedKeywordItem }) {
+  const translateKeywords = useTranslations("keywords");
   const t = useTranslations("keywords");
   const marks = useContext(ListingMarksContext);
   const onChart = useContext(ChartedKeywordsContext).has(keyword.keywordId);
@@ -347,7 +364,9 @@ export function KeywordCell({ keyword }: { keyword: TrackedKeywordItem }) {
           segments={marks ? keyword.matchedIn : null}
           fallback={keyword.text}
         />
-        {onChart ? <span className="sr-only">, on the chart</span> : null}
+        {onChart ? (
+          <span className="sr-only">{translateKeywords("keywordOnChart")}</span>
+        ) : null}
       </KeywordName>
       {onChart ? (
         <ChartLine
@@ -370,6 +389,7 @@ export function KeywordCell({ keyword }: { keyword: TrackedKeywordItem }) {
 }
 
 export function CompetitorsInTop10Cell({ value }: { value: number | null }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords");
   if (value === null) {
     return (
@@ -383,7 +403,7 @@ export function CompetitorsInTop10Cell({ value }: { value: number | null }) {
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs">
-          No competitors tracked, or no top 10 snapshot from today or yesterday
+          {translate("noCompetitorsTrackedOrNoTop")}
         </TooltipContent>
       </Tooltip>
     );
@@ -391,7 +411,10 @@ export function CompetitorsInTop10Cell({ value }: { value: number | null }) {
   return (
     <span
       className="numeric"
-      aria-label={`${pluralize(value, "competitor")} in the top 10`}
+      aria-label={translateKeywords("competitorsInTopTen", {
+        quantity: value,
+        count: String(value),
+      })}
     >
       {value}
     </span>

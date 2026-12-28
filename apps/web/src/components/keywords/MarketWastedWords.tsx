@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { SplitPhrase, WastedWord } from "@asobeast/shared";
 import { formatCountry } from "@/lib/format";
 import {
@@ -45,20 +46,23 @@ export function MarketWastedWords({
   wastedWords: readonly WastedWord[];
   splitPhrases: readonly SplitPhrase[];
 }) {
+  const translateKeywords = useTranslations("keywords");
   if (wastedWords.length === 0 && splitPhrases.length === 0) return null;
   return (
     <div className="flex flex-col gap-3">
       {wastedWords.length > 0 ? (
         <WasteNote
-          title="Words read twice"
-          intro={`${formatCountry(country)} search reads these localizations together, so each repeat spends characters without adding a word.`}
+          title={translateKeywords("wordsReadTwice")}
+          intro={translateKeywords("searchReadsTheseLocalizationsTogetherSo", {
+            market: formatCountry(country),
+          })}
           lines={wastedWords.map(wastedWordLine)}
         />
       ) : null}
       {splitPhrases.length > 0 ? (
         <WasteNote
-          title="Phrases split across localizations"
-          intro="Words combine only within one localization, so search cannot match these phrases as typed."
+          title={translateKeywords("phrasesSplitAcrossLocalizations")}
+          intro={translateKeywords("wordsCombineOnlyWithinOneLocalization")}
           lines={splitPhrases.map(splitPhraseLine)}
         />
       ) : null}

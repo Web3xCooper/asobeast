@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -78,6 +79,7 @@ export function KeywordsTable({
   chartedIds: readonly string[];
   onFindKeywords?: (leaving: HTMLElement) => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const serp = useSerpSheet();
   const showDynamics = useShowDynamics();
   const [filters, setFilters] = useQueryStates(keywordFilterParsers);
@@ -127,6 +129,7 @@ export function KeywordsTable({
         trend: { window: trendWindow, series, state },
         onOpenSerp: openSerp,
         onOpenIdeas: openIdeas,
+        translateKeywords,
       }),
     [
       id,
@@ -137,6 +140,7 @@ export function KeywordsTable({
       trendWindow,
       openSerp,
       openIdeas,
+      translateKeywords,
     ],
   );
   const shellColumns = useMemo(() => buildColumns(undefined), [buildColumns]);
@@ -231,7 +235,7 @@ export function KeywordsTable({
         />
         {state === "failed" ? (
           <InlineQueryError
-            message="Could not load the 30 day trend."
+            message={translateKeywords("couldNotLoadThe30Day")}
             read={trendRead}
           />
         ) : null}

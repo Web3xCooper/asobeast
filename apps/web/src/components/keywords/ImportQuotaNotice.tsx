@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { UPGRADE_PATH, type KeywordImportResult } from "@asobeast/shared";
@@ -12,6 +13,7 @@ export function ImportQuotaNotice({
 }: {
   result: Pick<KeywordImportResult, "summary" | "quota">;
 }) {
+  const translate = useTranslations("keywords");
   const notice = quotaNotice(result);
   if (notice === null) return null;
   return (
@@ -23,7 +25,7 @@ export function ImportQuotaNotice({
           <>
             {" "}
             <Button asChild variant="link" className="h-auto p-0">
-              <Link href={UPGRADE_PATH}>See plans</Link>
+              <Link href={UPGRADE_PATH}>{translate("importSeePlans")}</Link>
             </Button>
           </>
         ) : null}

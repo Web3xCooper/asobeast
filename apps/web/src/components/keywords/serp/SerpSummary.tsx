@@ -88,6 +88,7 @@ function PositionValue({
   position: PositionSummary;
   comparedTo: string | null;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   switch (position.kind) {
     case "listed":
@@ -96,7 +97,9 @@ function PositionValue({
           <Button
             variant="link"
             className="h-auto p-0 numeric text-body font-medium"
-            aria-label={`Jump to your row at #${position.position}`}
+            aria-label={translateKeywords("jumpToYourRowAt", {
+              position: `#${position.position}`,
+            })}
             onClick={() => jumpToRow(position.position)}
           >
             #{position.position}
@@ -105,7 +108,7 @@ function PositionValue({
             <MovementCell
               entry={position.moved}
               period={comparedTo ? `since ${formatDayMonth(comparedTo)}` : ""}
-              noneText="No earlier position"
+              noneText={translateKeywords("noEarlierPosition")}
               compact
             />
           </span>
@@ -115,11 +118,19 @@ function PositionValue({
       return (
         <>
           <Value>{`#${position.position}`}</Value>
-          <Note>{`below the top ${position.listed}`}</Note>
+          <Note>
+            {translateKeywords("belowTheTop", {
+              count: String(position.listed),
+            })}
+          </Note>
         </>
       );
     case "notFound":
-      return <Note>{`Not in the top ${position.depth}`}</Note>;
+      return (
+        <Note>
+          {translateKeywords("notInTheTop", { count: String(position.depth) })}
+        </Note>
+      );
     case "noApps":
       return <Note>{NO_APPS_SENTENCE}</Note>;
     default:
@@ -149,8 +160,17 @@ function SecondLine({
   placements: PlacementSummary;
   store: Store;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return placements.secondKnown >= 2 ? (
-    <Line>{`${placements.inSecond} of ${placements.secondKnown} in the ${SECOND_FIELD_NAMES[store]}`}</Line>
+    <Line>
+      {translateKeywords("ofInThe", {
+        count: String(placements.inSecond),
+        total: String(placements.secondKnown),
+        field: translateKeywords(
+          store === "APP_STORE" ? "serpSubtitle" : "serpShortDescription",
+        ),
+      })}
+    </Line>
   ) : (
     <LineSpace>{secondLineSpace(store)}</LineSpace>
   );
@@ -163,24 +183,30 @@ function PlacementsValue({
   placements: PlacementSummary | null;
   store: Store;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   if (!placements) return <Note>{translate("notReported")}</Note>;
   return (
     <>
-      <Value>{`${placements.inTitle} of ${placements.of}`}</Value>
-      <Note>in the title</Note>
+      {translateKeywords.rich("serpTitlePlacements", {
+        matches: String(placements.inTitle),
+        total: String(placements.of),
+        value: (text) => <Value>{text}</Value>,
+        note: (text) => <Note>{text}</Note>,
+      })}
       <SecondLine placements={placements} store={store} />
     </>
   );
 }
 
 function RatingsValue({ ratings }: { ratings: RatingSummary }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   if (ratings.kind === "median") {
     return (
       <>
         <Value>{formatCompact(ratings.value)}</Value>
-        <Note>median</Note>
+        <Note>{translateKeywords("serpMedian")}</Note>
       </>
     );
   }
@@ -188,7 +214,7 @@ function RatingsValue({ ratings }: { ratings: RatingSummary }) {
     return (
       <>
         <Value>{formatRating(ratings.value)}</Value>
-        <Note>average</Note>
+        <Note>{translateKeywords("serpAverage")}</Note>
       </>
     );
   }
@@ -277,13 +303,16 @@ export function SerpSummary({
   );
 }
 
-const ValueSkeleton = ({ className }: { className?: string }) => (
-  <Skeleton
-    className={cn("w-16 text-transparent *:text-transparent", className)}
-  >
-    <Value>0</Value> <Note>median</Note>
-  </Skeleton>
-);
+function ValueSkeleton({ className }: { className?: string }) {
+  const translateKeywords = useTranslations("keywords");
+  return (
+    <Skeleton
+      className={cn("w-16 text-transparent *:text-transparent", className)}
+    >
+      <Value>0</Value> <Note>{translateKeywords("serpMedian")}</Note>
+    </Skeleton>
+  );
+}
 
 export function SerpSummarySkeleton({ store }: { store: Store }) {
   const value = <ValueSkeleton className="border border-transparent" />;

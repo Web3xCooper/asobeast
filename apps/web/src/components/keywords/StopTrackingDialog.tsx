@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -44,15 +45,22 @@ export function StopTrackingDialog({
   keyword: Pick<TrackedKeywordItem, "keywordId" | "text">;
   returnFocus: RefObject<HTMLElement | null>;
 }) {
+  const translateKeywords = useTranslations("keywords");
+  const translateCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const { handOff, onCloseAutoFocus } = useCloseFocusHandoff();
   const remove = useMutation({
     mutationFn: () => removeKeyword(appId, keyword.keywordId),
     onSuccess: () => {
       invalidateKeywordMutation(queryClient, appId);
-      toast.success(`Stopped tracking ${keyword.text}`);
+      toast.success(
+        translateKeywords("stoppedTracking", { keyword: keyword.text }),
+      );
     },
-    onError: () => toast.error(`Could not stop tracking ${keyword.text}`),
+    onError: () =>
+      toast.error(
+        translateKeywords("couldNotStopTracking", { keyword: keyword.text }),
+      ),
   });
 
   return (
@@ -67,16 +75,17 @@ export function StopTrackingDialog({
         }}
       >
         <AlertDialogHeader>
-          <AlertDialogTitle>Stop tracking {keyword.text}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {translateKeywords("stopTracking")} {keyword.text}?
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Ranking history for this keyword stops accruing. You can add it
-            again later, but the gap in history will remain.
+            {translateKeywords("rankingHistoryForThisKeywordStops")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={remove.isPending}
-          label="Stop tracking"
-          pendingLabel="Removing…"
+          label={translateKeywords("stopTracking")}
+          pendingLabel={translateCommon("removing")}
           onConfirm={() => {
             const successor = focusSuccessor(returnFocus.current);
             void remove.mutateAsync().then(

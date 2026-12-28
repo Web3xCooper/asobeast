@@ -1,12 +1,22 @@
+import { SOURCE_LOCALE } from "@asobeast/shared";
+import { createTranslator } from "next-intl";
+import englishCatalog from "../../../messages/en/keywords.json";
+import type { KeywordTranslations } from "./keyword-columns";
 import type { Table } from "@tanstack/react-table";
 import type { TrackedKeywordItem } from "@asobeast/shared";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { keywordMoves } from "@/lib/keyword-day-change";
 import { keywordTotals, type KeywordTotals } from "@/lib/keyword-totals";
 import { TREND_STATE_TEXT, type TrendState } from "@/lib/trend-window";
 import type { KeywordTableFeatures } from "./keyword-table-features";
 
 type KeywordTable = Table<KeywordTableFeatures, TrackedKeywordItem>;
+
+const englishKeywords = createTranslator({
+  locale: SOURCE_LOCALE,
+  messages: { keywords: englishCatalog },
+  namespace: "keywords",
+});
 
 interface FooterContext {
   table: KeywordTable;
@@ -50,11 +60,19 @@ const countsOf = ({ ranked, notFound, unchecked }: KeywordTotals): string =>
     ...(unchecked > 0 ? [`${formatNumber(unchecked)} not checked`] : []),
   ].join(", ");
 
-export function keywordCountFooter({ table }: FooterContext) {
+export function keywordCountFooter(
+  { table }: FooterContext,
+  translateKeywords: KeywordTranslations = englishKeywords,
+) {
   const totals = totalsOf(table);
   return (
     <span className="flex flex-col gap-0.5">
-      <span className="font-medium">{pluralize(totals.count, "keyword")}</span>
+      <span className="font-medium">
+        {translateKeywords("totalKeywordCount", {
+          count: totals.count,
+          formatted: formatNumber(totals.count),
+        })}
+      </span>
       <span className="text-caption text-muted-foreground">
         {countsOf(totals)}
       </span>
@@ -62,14 +80,17 @@ export function keywordCountFooter({ table }: FooterContext) {
   );
 }
 
-export function positionFooter({ table }: FooterContext) {
+export function positionFooter(
+  { table }: FooterContext,
+  translateKeywords: KeywordTranslations = englishKeywords,
+) {
   const { averagePosition, topTen } = totalsOf(table);
   return averagePosition === null ? (
-    <Missing label="No ranked keywords" />
+    <Missing label={translateKeywords("noRankedKeywords")} />
   ) : (
     <Figures
       lead={`avg ${averagePosition}`}
-      detail={`${formatNumber(topTen)} in the top 10`}
+      detail={translateKeywords("inTheTop10", { count: formatNumber(topTen) })}
     />
   );
 }
@@ -122,22 +143,52 @@ export function movedFooter(
   );
 }
 
-export function opportunityFooter({ table }: FooterContext) {
-  return <Average value={totalsOf(table).averageOpportunity} />;
+export function opportunityFooter(
+  { table }: FooterContext,
+  translateKeywords: KeywordTranslations = englishKeywords,
+) {
+  return (
+    <Average
+      value={totalsOf(table).averageOpportunity}
+      translateKeywords={translateKeywords}
+    />
+  );
 }
 
-function Average({ value }: { value: number | null }) {
+function Average({
+  value,
+  translateKeywords,
+}: {
+  value: number | null;
+  translateKeywords: KeywordTranslations;
+}) {
   return value === null ? (
-    <Missing label="No scored keywords" />
+    <Missing label={translateKeywords("noScoredKeywords")} />
   ) : (
     <Figures lead={`avg ${value}`} />
   );
 }
 
-export function popularityFooter({ table }: FooterContext) {
-  return <Average value={totalsOf(table).averagePopularity} />;
+export function popularityFooter(
+  { table }: FooterContext,
+  translateKeywords: KeywordTranslations = englishKeywords,
+) {
+  return (
+    <Average
+      value={totalsOf(table).averagePopularity}
+      translateKeywords={translateKeywords}
+    />
+  );
 }
 
-export function difficultyFooter({ table }: FooterContext) {
-  return <Average value={totalsOf(table).averageDifficulty} />;
+export function difficultyFooter(
+  { table }: FooterContext,
+  translateKeywords: KeywordTranslations = englishKeywords,
+) {
+  return (
+    <Average
+      value={totalsOf(table).averageDifficulty}
+      translateKeywords={translateKeywords}
+    />
+  );
 }

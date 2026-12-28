@@ -46,6 +46,7 @@ function CapturedResults({
   keyword: TrackedKeywordItem;
   onOpenAll: () => void;
 }) {
+  const translateStoreAnalysis = useTranslations("storeAnalysis");
   const translate = useTranslations("keywords.research");
   const comparedTo = snapshot.comparedTo ?? null;
   const topTen = snapshot.entries.filter(
@@ -72,7 +73,7 @@ function CapturedResults({
             />
             {topTen.length > 0 ? (
               <SerpList
-                heading="Top 10"
+                heading={translateStoreAnalysis("rankings.figureTop10")}
                 entries={topTen}
                 viewer={viewer}
                 comparedTo={comparedTo}
@@ -142,11 +143,12 @@ function ResultsBody({
   keyword: TrackedKeywordItem;
   onOpenAll: () => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   if (failedRead(read)) {
     return (
       <InlineQueryError
-        message="The search results could not be loaded."
+        message={translateKeywords("theSearchResultsCouldNotBe")}
         read={read}
       />
     );
@@ -187,6 +189,7 @@ export function KeywordSheetListing({
   appId: string;
   keywordId: string;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   const read = useQuery(keywordBreakdownOptions(appId, keywordId));
   const own = read.data?.apps.find((app) => app.isYou);
@@ -196,7 +199,7 @@ export function KeywordSheetListing({
     <SheetSection title={translate("inYourListing")}>
       {failedRead(read) ? (
         <InlineQueryError
-          message="Your listing fields could not be loaded."
+          message={translateKeywords("yourListingFieldsCouldNotBe")}
           read={read}
         />
       ) : null}

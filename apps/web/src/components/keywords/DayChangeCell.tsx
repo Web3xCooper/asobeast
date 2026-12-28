@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { DeltaChip } from "@/components/ui/delta-chip";
 import type { DayChange } from "@/lib/keyword-day-change";
 import { cn } from "@/lib/utils";
@@ -30,11 +31,12 @@ export function DayChangeCell({
   change: DayChange | null;
   muted: boolean;
 }) {
+  const translate = useTranslations("keywords");
   if (change === null) {
     return (
       <span className="text-muted-foreground">
         <span aria-hidden>—</span>
-        <span className="sr-only">No change since yesterday to show</span>
+        <span className="sr-only">{translate("noDayChange")}</span>
       </span>
     );
   }

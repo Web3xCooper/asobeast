@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -25,6 +26,7 @@ export function AddToKeywordField({
   market: string;
   keywords: readonly string[];
 }) {
+  const translate = useTranslations("keywords");
   const { data } = useSuspenseQuery(marketKeywordFieldsOptions(appId, market));
   const target = keywordFieldTarget(data.localizations);
   if (!target) return null;
@@ -36,7 +38,7 @@ export function AddToKeywordField({
         href={keywordFieldAdditionHref(appId, target.localization, addition)}
       >
         <TextCursorInput aria-hidden />
-        Add to keyword field
+        <span>{translate("addToField")}</span>
       </Link>
     </Button>
   );

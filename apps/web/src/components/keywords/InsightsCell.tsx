@@ -58,7 +58,10 @@ export function InsightsCell({
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label={`${labels.join(", ")}: reasons for ${subject}`}
+            aria-label={translate("reasonsFor", {
+              labels: labels.join(", "),
+              subject,
+            })}
             className={cn("inline-flex items-center gap-1", ROW_PEEK)}
           >
             {insights.map((insight, index) => (

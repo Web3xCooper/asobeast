@@ -20,7 +20,7 @@ import {
   SECTION_CHEVRON,
   SECTION_TOGGLE,
 } from "@/components/layout/panel-classes";
-import { formatCountry, pluralize } from "@/lib/format";
+import { formatCountry } from "@/lib/format";
 import { buildCombinations } from "@/lib/keyword-combinations";
 import {
   appDetailOptions,
@@ -38,11 +38,6 @@ import { KeywordCombinationsSkeleton } from "./skeletons";
 
 const TITLE_ID = "keyword-combinations-title";
 
-const LISTING_FIELDS: Record<Store, string> = {
-  APP_STORE: "title, subtitle and keyword field",
-  GOOGLE_PLAY: "title and short description",
-};
-
 function UntrackedCount({
   id,
   store,
@@ -52,6 +47,7 @@ function UntrackedCount({
   store: Store;
   homeCountry: string;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const { data: app } = useQuery(appDetailOptions(id));
   const { data: tracked } = useQuery(keywordsOptions(id, homeCountry));
   const { data: field } = useQuery({
@@ -75,10 +71,14 @@ function UntrackedCount({
     return { count, truncated };
   }, [app, tracked, field, store, homeCountry]);
   if (untracked === null) return null;
-  const phrases = pluralize(untracked.count, "untracked phrase");
   return (
     <span className="numeric">
-      {untracked.truncated ? `At least ${phrases}. ` : `${phrases}. `}
+      {translateKeywords(
+        untracked.truncated
+          ? "atLeastUntrackedCombinations"
+          : "untrackedCombinations",
+        { quantity: untracked.count, count: String(untracked.count) },
+      )}
     </span>
   );
 }
@@ -96,6 +96,7 @@ export function KeywordCombinations({
   market: string;
   countUntracked: boolean;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords");
   const [params, setParams] = useQueryStates(combinationParsers, {
     urlKeys: COMBINATION_URL_KEYS,
@@ -126,7 +127,7 @@ export function KeywordCombinations({
           <InfoTip
             label={translate("aboutKeywordCombinations")}
             title={translate("keywordCombinations")}
-            summary="Every phrase of one to three words that your listing words can form, in any order, and whether you track it in your home market. Coverage on the metadata page checks the reverse: whether each tracked keyword appears word for word in one field."
+            summary={translate("everyPhraseOfOneToThree")}
           />
         </CardAction>
       </CardHeader>
@@ -140,7 +141,15 @@ export function KeywordCombinations({
             {countUntracked && market === homeCountry ? (
               <UntrackedCount id={id} store={store} homeCountry={homeCountry} />
             ) : null}
-            <span>{`Phrases the words in your ${LISTING_FIELDS[store]} can form.`}</span>
+            <span>
+              {translateKeywords("listingCombinationDescription", {
+                fields: translateKeywords(
+                  store === "APP_STORE"
+                    ? "iosCombinationFields"
+                    : "playCombinationFields",
+                ),
+              })}
+            </span>
           </p>
           {market === homeCountry ? (
             <Suspense fallback={<KeywordCombinationsSkeleton />}>
@@ -155,14 +164,14 @@ export function KeywordCombinations({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-body text-muted-foreground">
-                Combinations come from the listing in your home market, {home}.
+                {translateKeywords("combinationHomeMarket", { home })}
               </p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => void setCountry(null)}
               >
-                Switch to {home}
+                {translateKeywords("switchCombinationMarket", { home })}
               </Button>
             </div>
           )}

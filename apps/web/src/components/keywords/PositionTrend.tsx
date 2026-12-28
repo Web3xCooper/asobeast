@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { KeywordRecentPosition } from "@asobeast/shared";
 import {
   positionTrendShape,
@@ -15,6 +16,7 @@ export function PositionTrend({
   frame: TrendFrame;
   checked: boolean;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const shape = positionTrendShape(checks, frame);
   if (!shape) {
     return checked ? (
@@ -22,7 +24,7 @@ export function PositionTrend({
         style={{ width: TREND_WIDTH }}
         className="shrink-0 whitespace-normal text-caption leading-tight text-muted-foreground keywords-tight:hidden"
       >
-        Not enough checks
+        {translateKeywords("notEnoughChecks")}
       </span>
     ) : (
       <span
@@ -35,7 +37,11 @@ export function PositionTrend({
   return (
     <svg
       role="img"
-      aria-label={`Position over the last ${frame.days} days, from ${shape.first} to ${shape.last}`}
+      aria-label={translateKeywords("positionOverTheLastDaysFrom", {
+        days: String(frame.days),
+        first: String(shape.first),
+        last: String(shape.last),
+      })}
       data-slot="position-trend"
       width={TREND_WIDTH}
       height={TREND_HEIGHT}

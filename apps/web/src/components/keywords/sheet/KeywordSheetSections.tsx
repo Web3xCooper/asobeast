@@ -74,11 +74,12 @@ function ScoreFact({
   outdated?: boolean;
   floorAnswer?: boolean;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const shown = shownScore(value);
   return (
     <Fact label={label}>
       {shown === null ? (
-        <Missing label={`${label}: not scored yet`} />
+        <Missing label={translateKeywords("notScoredYet", { label })} />
       ) : (
         <ScoreReadout
           value={shown}
@@ -156,6 +157,7 @@ export function KeywordSheetInsights({
   keyword: TrackedKeywordItem;
   today: string;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   const insights = insightsOf(keyword, today);
   if (keyword.active && insights.length === 0) return null;
@@ -163,8 +165,7 @@ export function KeywordSheetInsights({
     <SheetSection title={translate("whatToKnow")}>
       {keyword.active ? null : (
         <p className="text-muted-foreground">
-          Tracking is paused, so this keyword is no longer checked. Resume it
-          from the keyword actions menu.
+          {translateKeywords("trackingIsPausedSoThisKeyword")}
         </p>
       )}
       {insights.length === 0 ? null : (
@@ -196,13 +197,16 @@ function EvidenceRow({
   value: number | null;
   children: ReactNode;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const shown = shownScore(value);
   return (
     <div className="flex flex-col gap-1">
       <p className="flex items-baseline gap-2">
         <span className="font-medium">{label}</span>
         {shown === null ? (
-          <span className="text-muted-foreground">not scored yet</span>
+          <span className="text-muted-foreground">
+            {translateKeywords("notScoredYet3")}
+          </span>
         ) : null}
       </p>
       {shown === null ? null : <div className={EVIDENCE}>{children}</div>}

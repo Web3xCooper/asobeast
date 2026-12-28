@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { SetValues } from "nuqs";
 import type { Row, Table } from "@tanstack/react-table";
 import {
@@ -85,6 +86,7 @@ function TagFacet({
   selected: readonly string[];
   setFilters: SetValues<typeof keywordFilterParsers>;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const counts = table.getColumn("tags")?.getFacetedUniqueValues() ?? new Map();
   const options = tagOptions(
     [...counts.keys()].filter((tag): tag is string => typeof tag === "string"),
@@ -93,7 +95,7 @@ function TagFacet({
   if (options.length === 0) return null;
   return (
     <FacetFilter
-      title="Tags"
+      title={translateKeywords("importColumnTags")}
       options={options}
       selected={selected}
       counts={counts}
@@ -111,10 +113,14 @@ export function KeywordFacets({
   filters: KeywordFilters;
   setFilters: SetValues<typeof keywordFilterParsers>;
 }) {
+  const translateAppManagement = useTranslations("appManagement");
+  const translateKeywords = useTranslations("keywords");
+  const translateActions = useTranslations("actions");
+  const translateAudit = useTranslations("audit");
   return (
     <>
       <FacetFilter
-        title="Position"
+        title={translateAppManagement("overview.position")}
         options={POSITION_OPTIONS}
         selected={filters.pos}
         counts={facetCounts(table, "position", (row) =>
@@ -123,21 +129,21 @@ export function KeywordFacets({
         onChange={(pos) => void setFilters({ pos })}
       />
       <FacetFilter
-        title="Opportunity"
+        title={translateKeywords("opportunity")}
         options={GRADE_OPTIONS}
         selected={filters.opp}
         counts={gradeCounts(table, "opportunity", "opportunity")}
         onChange={(opp) => void setFilters({ opp })}
       />
       <FacetFilter
-        title="Popularity"
+        title={translateKeywords("research.popularity")}
         options={GRADE_OPTIONS}
         selected={filters.pop}
         counts={gradeCounts(table, "traffic", "popularity")}
         onChange={(pop) => void setFilters({ pop })}
       />
       <FacetFilter
-        title="Difficulty"
+        title={translateActions("evidenceLabels.difficulty")}
         options={GRADE_OPTIONS}
         selected={filters.diff}
         counts={gradeCounts(table, "difficulty", "difficulty")}
@@ -145,7 +151,7 @@ export function KeywordFacets({
       />
       <span className="inline-flex items-center gap-1">
         <FacetFilter
-          title="Type"
+          title={translateActions("type")}
           options={KEYWORD_CLASS_OPTIONS}
           selected={filters.type}
           counts={facetCounts(
@@ -159,20 +165,20 @@ export function KeywordFacets({
       </span>
       <TagFacet table={table} selected={filters.tag} setFilters={setFilters} />
       <SelectFilter
-        title="Status"
+        title={translateAudit("status")}
         value={filters.status}
         options={STATUS_OPTIONS}
         onChange={(status) => void setFilters({ status })}
       />
       <FacetFilter
-        title="Source"
+        title={translateKeywords("source")}
         options={SOURCE_OPTIONS}
         selected={filters.source}
         counts={facetCounts(table, "source", (row) => row.original.source)}
         onChange={(source) => void setFilters({ source })}
       />
       <FacetFilter
-        title="Bucket"
+        title={translateKeywords("bucket")}
         options={BUCKET_OPTIONS}
         selected={filters.bucket}
         counts={facetCounts(table, "bucket", (row) => row.original.bucket)}

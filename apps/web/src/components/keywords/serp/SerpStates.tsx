@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { NO_APPS_SENTENCE, type Store } from "@asobeast/shared";
+import type { Store } from "@asobeast/shared";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDay } from "@/lib/format";
 import { SERP_ROW_GRID } from "./SerpRow";
@@ -15,27 +15,28 @@ function Panel({ children }: { children: ReactNode }) {
 }
 
 export function SerpNeverChecked() {
-  return (
-    <Panel>
-      Not checked yet. The search results appear after the next daily check.
-    </Panel>
-  );
+  const translateKeywords = useTranslations("keywords");
+  return <Panel>{translateKeywords("notCheckedYetTheSearchResults")}</Panel>;
 }
 
 export function SerpNothingCaptured({ date }: { date: string }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <Panel>
-      {`Nothing was captured on ${formatDay(date)}. Pick a captured day.`}
+      {translateKeywords("nothingWasCapturedOnPickA", {
+        date: formatDay(date),
+      })}
     </Panel>
   );
 }
 
 export function SerpNoApps({ date }: { date?: string }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <Panel>
       {date === undefined
-        ? `${NO_APPS_SENTENCE}.`
-        : `${NO_APPS_SENTENCE} on ${formatDay(date)}.`}
+        ? translateKeywords("serpNoApps")
+        : translateKeywords("serpNoAppsOnDay", { date: formatDay(date) })}
     </Panel>
   );
 }
@@ -47,10 +48,14 @@ export function SerpNewerNoApps({
   checkedOn: string;
   shownOn: string;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <p className="px-4 pt-3 text-caption text-muted-foreground">
       <span>
-        {`${NO_APPS_SENTENCE} on ${formatDay(checkedOn)}. The results below are from ${formatDay(shownOn)}.`}
+        {translateKeywords("serpNoAppsWithFallback", {
+          checked: formatDay(checkedOn),
+          shown: formatDay(shownOn),
+        })}
       </span>
     </p>
   );

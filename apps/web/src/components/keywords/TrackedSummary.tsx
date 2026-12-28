@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { utcDayOf } from "@asobeast/shared";
 import { LEDE } from "@/components/layout/panel-classes";
@@ -10,6 +11,7 @@ import { keywordCountriesOptions, keywordsOptions } from "@/lib/queries";
 const FIGURE = "numeric font-medium text-foreground";
 
 export function TrackedSummary({ id, market }: { id: string; market: string }) {
+  const translateKeywords = useTranslations("keywords");
   const { data: markets } = useSuspenseQuery(keywordCountriesOptions(id));
   const { data: keywords, dataUpdatedAt } = useSuspenseQuery(
     keywordsOptions(id, market),
@@ -21,15 +23,18 @@ export function TrackedSummary({ id, market }: { id: string; market: string }) {
   return (
     <p className={LEDE} aria-live="polite">
       <span>
-        Tracking <span className={FIGURE}>{formatNumber(keywords.length)}</span>
-        {keywords.length === total ? null : (
-          <span>
-            {" of "}
-            <span className={FIGURE}>{formatNumber(total)}</span>
-          </span>
+        {translateKeywords.rich(
+          keywords.length === total
+            ? "trackedSummaryAll"
+            : "trackedSummaryPart",
+          {
+            count: keywords.length,
+            countText: formatNumber(keywords.length),
+            total: formatNumber(total),
+            active: formatNumber(active),
+            figure: (text) => <span className={FIGURE}>{text}</span>,
+          },
         )}
-        <span>{` keyword${keywords.length === 1 ? "" : "s"} · `}</span>
-        <span className={FIGURE}>{formatNumber(active)}</span> active
       </span>
       {moved === null ? null : <span>{`. ${moved}`}</span>}
     </p>

@@ -1,5 +1,9 @@
 "use client";
 
+import type { KeywordTranslations } from "./keyword-columns";
+import { SOURCE_LOCALE } from "@asobeast/shared";
+import { createTranslator } from "next-intl";
+import englishCatalog from "../../../messages/en/keywords.json";
 import { InfoTip } from "@/components/ui/info-tip";
 import { SortableHeader } from "@/components/data-table/SortableHeader";
 import { nullsLast } from "@/lib/table/sorting";
@@ -12,39 +16,53 @@ import {
   RevealCell,
   VolatilityCell,
 } from "./keyword-cells";
-import { REVEAL_WORDS, revealLabel, revealRank } from "./score-signals";
+import { revealLabel, revealRank } from "./score-signals";
 import { TopAppsCell } from "./TopAppsCell";
 import {
   keywordColumnHelper as columnHelper,
   SORTABLE,
 } from "./keyword-column-helper";
 
-export function addedColumn() {
+const englishKeywords = createTranslator({
+  locale: SOURCE_LOCALE,
+  messages: { keywords: englishCatalog },
+  namespace: "keywords",
+});
+
+export function addedColumn(translateKeywords: KeywordTranslations) {
   return columnHelper.accessor((row) => nullsLast(row.trackedAt ?? null), {
     id: "added",
-    meta: { label: "Added", hiddenByDefault: true },
+    meta: { label: translateKeywords("added"), hiddenByDefault: true },
     ...SORTABLE,
     sortDescFirst: true,
-    header: ({ column }) => <SortableHeader column={column} label="Added" />,
+    header: ({ column }) => (
+      <SortableHeader column={column} label={translateKeywords("added")} />
+    ),
     cell: ({ row }) => <AddedCell trackedAt={row.original.trackedAt ?? null} />,
   });
 }
 
-export function revealColumn() {
+export function revealColumn(
+  translateKeywords: KeywordTranslations = englishKeywords,
+) {
   return columnHelper.accessor(
     (row) => nullsLast(revealRank(row.scoreSignals ?? null)),
     {
       id: "reveal",
-      meta: { label: "Reveal", hiddenByDefault: true },
+      meta: { label: translateKeywords("reveal"), hiddenByDefault: true },
       ...SORTABLE,
       sortDescFirst: false,
       header: ({ column }) => (
         <span className="inline-flex items-center gap-1">
-          <SortableHeader column={column} label="Reveal" />
+          <SortableHeader column={column} label={translateKeywords("reveal")} />
           <InfoTip
-            label="About the reveal"
-            title="When the store suggests the keyword"
-            summary={`How many letters a shopper types before the store suggests this keyword, and at which position of the suggestions. ${REVEAL_WORDS.full} means the store only suggests it once the whole phrase is typed, and ${REVEAL_WORDS.absent} means it never does. ${REVEAL_WORDS.dash} means the store could not answer, or the keyword has no stored score yet.`}
+            label={translateKeywords("aboutTheReveal")}
+            title={translateKeywords("whenTheStoreSuggestsTheKeyword")}
+            summary={translateKeywords("howManyLettersAShopperTypes", {
+              full: translateKeywords("revealFullPhrase"),
+              absent: translateKeywords("revealNotSuggested"),
+              dash: translateKeywords("revealDash"),
+            })}
           />
         </span>
       ),
@@ -55,13 +73,13 @@ export function revealColumn() {
   );
 }
 
-export function competitorsColumn() {
+export function competitorsColumn(translateKeywords: KeywordTranslations) {
   return columnHelper.accessor(
     (row) => nullsLast(row.competitorsInTop10 ?? null),
     {
       id: "competitors",
       meta: {
-        label: "Competitors in top 10",
+        label: translateKeywords("competitorsInTop10"),
         hiddenByDefault: true,
         numeric: true,
       },
@@ -69,11 +87,14 @@ export function competitorsColumn() {
       sortDescFirst: true,
       header: ({ column }) => (
         <span className="inline-flex items-center gap-1">
-          <SortableHeader column={column} label="Competitors in top 10" />
+          <SortableHeader
+            column={column}
+            label={translateKeywords("competitorsInTop10")}
+          />
           <InfoTip
-            label="About competitors in the top 10"
-            title="Competitors in the top 10"
-            summary="How many of your competitors rank in the top 10 of this keyword's newest stored search results. A dash means you track no competitors, or the keyword has no snapshot from today or yesterday."
+            label={translateKeywords("aboutCompetitorsInTheTop10")}
+            title={translateKeywords("competitorsInTheTop10")}
+            summary={translateKeywords("howManyOfYourCompetitorsRank")}
           />
         </span>
       ),
@@ -86,14 +107,18 @@ export function competitorsColumn() {
   );
 }
 
-export function insightsColumn(today: string, multiMarket: boolean) {
+export function insightsColumn(
+  translateKeywords: KeywordTranslations,
+  today: string,
+  multiMarket: boolean,
+) {
   return columnHelper.accessor((row) => insightsOf(row, today).length, {
     id: "insights",
-    meta: { label: "Insights" },
+    meta: { label: translateKeywords("insights") },
     enableSorting: false,
     header: () => (
       <span className="inline-flex items-center gap-1">
-        <span>Insights</span>
+        <span>{translateKeywords("insights")}</span>
         <InsightsTip />
       </span>
     ),
@@ -107,19 +132,26 @@ export function insightsColumn(today: string, multiMarket: boolean) {
   });
 }
 
-export function volatilityColumn() {
+export function volatilityColumn(translateKeywords: KeywordTranslations) {
   return columnHelper.accessor((row) => nullsLast(row.serpVolatility7d), {
     id: "volatility",
-    meta: { label: "Volatility", numeric: true, hiddenByDefault: true },
+    meta: {
+      label: translateKeywords("volatility"),
+      numeric: true,
+      hiddenByDefault: true,
+    },
     ...SORTABLE,
     sortDescFirst: true,
     header: ({ column }) => (
       <span className="inline-flex items-center gap-1">
-        <SortableHeader column={column} label="Volatility" />
+        <SortableHeader
+          column={column}
+          label={translateKeywords("volatility")}
+        />
         <InfoTip
-          label="About volatility"
-          title="Volatility"
-          summary="How much the top 10 changed day to day over the last week. High churn means rankings here are unstable."
+          label={translateKeywords("aboutVolatility")}
+          title={translateKeywords("volatility")}
+          summary={translateKeywords("howMuchTheTop10Changed")}
         />
       </span>
     ),
@@ -127,10 +159,13 @@ export function volatilityColumn() {
   });
 }
 
-export function topAppsColumn(onOpenSerp: (keywordId: string) => void) {
+export function topAppsColumn(
+  translateKeywords: KeywordTranslations,
+  onOpenSerp: (keywordId: string) => void,
+) {
   return columnHelper.accessor((row) => row.topApps ?? null, {
     id: "topApps",
-    meta: { label: "Top apps" },
+    meta: { label: translateKeywords("columnTopApps") },
     enableSorting: false,
     header: "Top apps",
     cell: ({ row }) => (

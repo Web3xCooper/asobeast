@@ -149,7 +149,7 @@ export function ImportMapping({
       ) : null}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="keyword-import-market">
-          Market for rows without a country
+          {translate("marketForRowsWithoutACountry")}
         </Label>
         <CountrySelect
           id="keyword-import-market"

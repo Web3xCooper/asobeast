@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import {
   FiltersPopover,
@@ -28,11 +29,12 @@ export function KeywordFiltersSheet({
   otherWidth,
   ...facets
 }: WidthBoundFilters) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <FiltersSheet
       active={active}
       otherWidth={otherWidth}
-      description="Narrow the keywords by source, bucket, status, type, grade and position."
+      description={translateKeywords("narrowTheKeywordsBySourceBucket")}
     >
       <KeywordFacets {...facets} />
     </FiltersSheet>

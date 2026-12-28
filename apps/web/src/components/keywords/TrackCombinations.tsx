@@ -1,5 +1,7 @@
 "use client";
 
+import { formatNumber } from "@/lib/format";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -13,10 +15,7 @@ import {
 import { invalidateKeywordMutation } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
 import type { CombinationTable } from "./CombinationFilters";
-import {
-  keywordCount,
-  TrackCombinationsDialog,
-} from "./TrackCombinationsDialog";
+import { TrackCombinationsDialog } from "./TrackCombinationsDialog";
 
 function errorMessage(error: unknown): string {
   return error instanceof ApiError
@@ -33,6 +32,7 @@ export function TrackCombinations({
   id: string;
   homeCountry: string;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<string[] | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -56,7 +56,12 @@ export function TrackCombinations({
       table.resetRowSelection();
       setPending(null);
       if (outcome.ok) {
-        toast.success(`Tracking ${keywordCount(outcome.tracked)}`);
+        toast.success(
+          translateKeywords("tracking", {
+            count: outcome.tracked,
+            formatted: formatNumber(outcome.tracked),
+          }),
+        );
         return;
       }
       toast.error(errorMessage(outcome.error), {
@@ -82,7 +87,9 @@ export function TrackCombinations({
             if (!busy) confirm(selected, event.currentTarget);
           }}
         >
-          {`Track selected (${selected.length})`}
+          {translateKeywords("trackSelected", {
+            count: String(selected.length),
+          })}
         </Button>
       ) : null}
       <Button
@@ -94,7 +101,7 @@ export function TrackCombinations({
           if (shown.length > 0 && !busy) confirm(shown, event.currentTarget);
         }}
       >
-        {`Track all shown (${shown.length})`}
+        {translateKeywords("trackAllShown", { count: String(shown.length) })}
       </Button>
       <TrackCombinationsDialog
         count={pending?.length ?? 0}

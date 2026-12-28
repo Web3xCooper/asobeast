@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTable, type RowSelectionState } from "@tanstack/react-table";
@@ -16,7 +17,7 @@ import {
   keywordsOptions,
 } from "@/lib/queries";
 import {
-  COMBINATION_COLUMNS,
+  combinationColumns,
   HIDDEN_COMBINATION_COLUMNS,
 } from "./combination-columns";
 import {
@@ -63,10 +64,15 @@ function ListingCombinations({
   setParams,
   keywordField,
 }: CombinationsProps & { keywordField: readonly string[] }) {
+  const translateKeywords = useTranslations("keywords");
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
   const { data: tracked } = useSuspenseQuery(keywordsOptions(id, homeCountry));
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const snapshot = app.latestSnapshot;
+  const columns = useMemo(
+    () => combinationColumns(translateKeywords),
+    [translateKeywords],
+  );
   const result = useMemo(
     () =>
       buildCombinations({
@@ -87,7 +93,7 @@ function ListingCombinations({
   const table = useTable({
     features: keywordTableFeatures,
     data: result.combinations,
-    columns: COMBINATION_COLUMNS,
+    columns,
     getRowId: (row) => row.key,
     state: {
       globalFilter: params.q,
@@ -106,8 +112,8 @@ function ListingCombinations({
   if (result.words.length === 0) {
     return (
       <EmptyState
-        title="No listing words to combine yet"
-        body="Combinations appear once AsoBeast has captured a listing with words in the fields this store indexes."
+        title={translateKeywords("noListingWordsToCombineYet")}
+        body={translateKeywords("combinationsAppearOnceAsobeastHasCaptured")}
       />
     );
   }
@@ -116,7 +122,10 @@ function ListingCombinations({
     <div className="flex flex-col gap-3">
       {result.truncated ? (
         <p role="note" className="text-caption text-muted-foreground">
-          {`Your listing forms ${formatNumber(result.total)} combinations. The first ${formatNumber(COMBINATION_LIMIT)}, shortest first, are listed.`}
+          {translateKeywords("yourListingFormsCombinationsTheFirst", {
+            total: formatNumber(result.total),
+            limit: formatNumber(COMBINATION_LIMIT),
+          })}
         </p>
       ) : null}
       <CombinationFilters
