@@ -1,232 +1,232 @@
 ---
-title: Authentication and accounts
-sidebarTitle: Authentication
-description: "Every request is authenticated. The first account on a fresh instance becomes the owner, and registration closes automatically afterwards."
+title: 认证与账号
+sidebarTitle: 认证
+description: "每个请求都需要认证。全新实例上的第一个账号会成为所有者，之后注册会自动关闭。"
 icon: lock
 keywords: ["authentication","owner account","registration","session cookie","AUTH_SECRET","entitlement","password rules"]
 ---
 
-Authentication is always on and cannot be disabled. The same image runs on `localhost` and on a public host, so a disable switch would be a setting somebody forgets to change on the day the instance becomes reachable.
+认证始终开启且无法禁用。同一镜像既运行在 `localhost`，也运行在公开主机上，因此提供关闭开关会导致实例可公开访问的那天，有人忘记更改设置。
 
-## First run
+## 首次运行
 
-A fresh installation redirects to registration. The account you create there becomes the owner.
+全新安装会重定向到注册页。你在那里创建的账号会成为所有者。
 
-The first account always bootstraps as owner regardless of `AUTH_ALLOW_REGISTRATION`, so a locked down deployment can still create its first user.
+无论 `AUTH_ALLOW_REGISTRATION` 如何设置，第一个账号始终会引导为所有者，因此严格锁定的部署仍可创建第一个用户。
 
-Set `AUTH_SECRET` before the first boot. The API refuses to start with fewer than 32 characters.
+请在首次启动前设置 `AUTH_SECRET`。少于 32 个字符时 API 会拒绝启动。
 
 ```bash
 openssl rand -hex 32
 ```
 
-## Registration {#registration}
+## 注册 {#registration}
 
-`AUTH_ALLOW_REGISTRATION` defaults to `false`, which closes registration the moment the owner account exists. That is the right default for a single operator deployment.
+`AUTH_ALLOW_REGISTRATION` 默认值为 `false`，所有者账号创建后立即关闭注册。对于单人运营的部署，这是正确的默认值。
 
-Set it to `true` when more people need to sign themselves up.
+需要更多人自行注册时，请将其设为 `true`。
 
-An address that hides an invisible character, such as a zero width space copied from a web page, is refused with `400` on every instance, for a registration and for an invitation. In the domain, email drops the character and reaches the same mailbox as the clean address. Before the `@`, the character stays and names a different mailbox, which rarely exists. Either way the account would hold an address nobody can type again. A character that decides which domain is meant, as a joiner does in a Persian name, is accepted. Accounts that already exist are not checked: they keep signing in and recovering their password.
+隐藏不可见字符的地址，例如从网页复制的零宽空格，在每个实例上都会因注册和邀请请求返回 `400`。在域名部分，电子邮件系统会忽略该字符，邮件仍会到达与干净地址相同的邮箱。在 `@` 之前，该字符会保留并指向另一个邮箱，而这样的邮箱通常不存在。无论哪种情况，账号都会持有一个任何人都无法再次输入的地址。如果某个字符用于确定域名，例如波斯语名称中的连接符，则会被接受。已存在的账号不会接受检查：它们仍可登录和恢复密码。
 
-### Where a self registration lands {#where-a-self-registration-lands}
+### 自助注册会落到哪里 {#where-a-self-registration-lands}
 
-Opening registration decides who may create an account. `AUTH_REGISTRATION_WORKSPACE` decides what that account can see, and it defaults to `own`.
+开放注册决定谁可以创建账号。`AUTH_REGISTRATION_WORKSPACE` 决定该账号可以看到什么，默认值为 `own`。
 
-| Value | Effect |
+| 值 | 效果 |
 | --- | --- |
-| `own` (default) | Every sign up after the owner gets a workspace of its own and owns it. Someone who registers starts empty and never sees the apps, keywords and rankings already tracked on the instance |
-| `shared` | Every sign up joins the bootstrap workspace as a member, with read and write access to everything in it |
+| `own`（默认） | 所有者之后的每个注册用户都会获得并拥有自己的工作区。注册者从空白状态开始，绝不会看到实例上已跟踪的应用、关键词和排名 |
+| `shared` | 每次注册都会以成员身份加入引导工作区，并拥有其中所有内容的读写权限 |
 
-Pick `shared` only when everyone who can reach the registration form is already trusted with the data on the instance. Anyone who finds an internet reachable instance with open registration and `shared` can read and edit the whole workspace, so the safe combination for a public host is open registration on `own`, or registration closed.
+只有当所有能够访问注册表单的人都已被信任可以访问实例数据时，才选择 `shared`。任何找到开放注册且使用 `shared` 的互联网可达实例的人，都能读取和编辑整个工作区，因此公开主机的安全组合是使用 `own` 的开放注册，或关闭注册。
 
-A hosted instance refuses to start on `shared`, because `BILLING_ENABLED=true` opens registration to strangers by design.
+托管实例会拒绝以 `shared` 启动，因为 `BILLING_ENABLED=true` 会按设计向陌生人开放注册。
 
-### Add somebody to your own workspace
+### 将成员添加到自己的工作区
 
-Self registration is not how a teammate joins you. Invite them from **Settings**, which sends a link that creates their account inside your workspace as a member. That works on `own` and needs no change to registration at all.
+队友不应通过自助注册加入。请从 **Settings** 邀请他们，系统会发送链接，让其在你的工作区内创建成员账号。该方式在 `own` 下即可使用，完全不需要更改注册设置。
 
-## Password rules
+## 密码规则
 
-A password is between 10 and 128 characters long and must contain at least 10 characters that are not whitespace. Spaces inside a passphrase are fine, so `correct horse battery` is accepted, while a password made only of spaces, tabs or other whitespace is refused with `400`.
+密码长度为 10 至 128 个字符，并且必须包含至少 10 个非空白字符。密码短语中的空格可以保留，因此 `correct horse battery` 可以接受；仅由空格、制表符或其他空白字符组成的密码会返回 `400`。
 
-The same rule applies everywhere a password is chosen: registration, accepting an invitation, redeeming a recovery link and changing the password from the account menu.
+选择密码的所有位置都适用同一规则：注册、接受邀请、使用恢复链接，以及从账号菜单修改密码。
 
-The password is stored exactly as it was sent. Nothing is trimmed, so the characters you type at sign in are the characters that were chosen.
+密码按发送时的原样存储，不会去除任何字符，因此登录时输入的字符就是当初选择的字符。
 
-Sign in does not apply the rule. An account created before the rule existed can still sign in with its old password and change it to one that meets the rule, and a wrong password within the length limit is answered with the same `401` whatever it contains.
+登录不应用该规则。在规则存在之前创建的账号仍可使用旧密码登录，并可将密码修改为符合规则的新密码；长度限制内的错误密码无论内容如何，都会得到相同的 `401`。
 
-## Sessions
+## 会话
 
-A session is a JWT in an `httpOnly`, `SameSite=Lax` cookie named `asobeast_session`, signed with `AUTH_SECRET`. Every session also has a record on the server, and the token carries a random id that names it. The API accepts the cookie only while that record exists and has not expired, so a signature alone is not enough. Registering, signing in and accepting an invitation each open a session. Confirming an email address opens a fresh one only for a visitor who is already signed in to that account.
+会话是一个 JWT，存放在名为 `asobeast_session`、具有 `httpOnly` 和 `SameSite=Lax` 属性的 Cookie 中，并使用 `AUTH_SECRET` 签名。每个会话在服务器上还有一条记录，令牌携带一个随机 ID 用于标识该记录。只有记录存在且未过期时，API 才接受 Cookie，因此仅有签名并不足够。注册、登录和接受邀请都会建立会话。确认电子邮件地址只会为已登录该账号的访问者建立新会话。
 
-**Signing out ends the session you are using on the server**, not only in the browser. A copy of that cookie stops working at once, whoever holds it, while your sessions on other devices stay signed in. Records of expired sessions are removed by the daily retention job, so there is nothing to configure.
+**退出登录会在服务器上结束你正在使用的会话**，而不只是清除浏览器中的状态。该 Cookie 的副本会立即失效，无论谁持有它；你在其他设备上的会话仍保持登录。过期会话记录由每日保留任务删除，无需配置。
 
-| Setting | Default | Effect |
+| 设置 | 默认值 | 作用 |
 | --- | --- | --- |
-| `AUTH_SESSION_DAYS` | `7` | Cookie lifetime in days |
-| `AUTH_COOKIE_SECURE` | `false` | Must be `true` behind TLS so the cookie is sent only over HTTPS |
+| `AUTH_SESSION_DAYS` | `7` | Cookie 有效期，以天为单位 |
+| `AUTH_COOKIE_SECURE` | `false` | 在 TLS 后必须为 `true`，以确保 Cookie 仅通过 HTTPS 发送 |
 
-Because the browser talks only to the web origin and the proxy forwards the cookie, there is nothing cross site to configure. A JSON only API plus `SameSite=Lax` is the CSRF story.
+由于浏览器只与 Web 源站通信且代理会转发 Cookie，无需配置任何跨站内容。仅 JSON API 加 `SameSite=Lax` 就是本项目的 CSRF 方案。
 
-Rotating `AUTH_SECRET` invalidates every existing session, so everyone is signed out. See [Rotate secrets](/zh-Hans/operations/rotate-secrets).
+轮换 `AUTH_SECRET` 会使所有现有会话失效，因此所有人都会退出。请参阅[轮换密钥](/zh-Hans/operations/rotate-secrets)。
 
-## Rotate a password
+## 修改密码
 
-Changing your password from the account menu ends every other session, by bumping a session version and deleting their records, while the one you are using keeps working. That is what you want after a laptop is lost. The same write deletes every personal API token the account holds, because a token minted during a session somebody else briefly held would otherwise keep working. Mint the tokens you still need again from **Integrations** afterwards.
+从账号菜单修改密码会提升会话版本并删除其他会话记录，从而结束所有其他会话，而你正在使用的会话继续有效。笔记本电脑丢失后，这正是你需要的行为。同一次写入还会删除该账号持有的每个个人 API 令牌，否则在他人短暂持有会话期间创建的令牌会继续有效。之后请从 **Integrations** 重新创建仍需使用的令牌。
 
-## How are sign in attempts throttled? {#how-are-sign-in-attempts-throttled}
+## 登录尝试如何限流？ {#how-are-sign-in-attempts-throttled}
 
-The authentication endpoints are rate limited per [client address](/zh-Hans/api-reference/rate-limits#limits-are-per-workspace).
+认证端点按[客户端地址](/zh-Hans/api-reference/rate-limits#limits-are-per-workspace)进行速率限制。
 
-| Endpoints | Attempts allowed |
+| 端点 | 允许尝试次数 |
 | --- | --- |
-| Register, sign in, confirm an email address, change a password, create a token, invite and accept an invite | 10 per minute |
-| Request a recovery link and redeem it | 10 per hour |
-| Resend a confirmation link | 3 per hour |
+| 注册、登录、确认电子邮件地址、修改密码、创建令牌、邀请和接受邀请 | 每分钟 10 次 |
+| 请求恢复链接并使用链接 | 每小时 10 次 |
+| 重新发送确认链接 | 每小时 3 次 |
 
-A refused attempt answers `429` with a `Retry-After` header and a `retryAfterSeconds` field in the error body, both in whole seconds, and the message names the same wait in words. A wait under a minute is counted in seconds, for example `Too many attempts from this address. Try again in 42 seconds.` A longer wait is rounded up to whole minutes and counted in hours and minutes, so the hourly limits read `Try again in 49 minutes.` or `Try again in 1 hour.` rather than a count of thousands of seconds. The sign in card and the recovery pages show that message as it is.
+被拒绝的尝试返回 `429`，并带有 `Retry-After` 响应头和错误正文中的 `retryAfterSeconds` 字段，两者均以整秒为单位；消息还会用文字说明相同的等待时间。不到一分钟的等待以秒计算，例如 `Too many attempts from this address. Try again in 42 seconds.`。较长等待会向上取整为整分钟，并按小时和分钟显示，因此每小时限制会显示 `Try again in 49 minutes.` 或 `Try again in 1 hour.`，而不是数千秒。登录卡片和恢复页面会原样显示该消息。
 
-While Redis cannot be reached an attempt cannot be counted, so these endpoints answer `503` with a `Retry-After` header instead of admitting it. See [When Redis is unreachable](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable).
+无法连接 Redis 时无法统计尝试次数，因此这些端点会返回 `503` 和 `Retry-After` 响应头，而不是允许尝试。请参阅[无法连接 Redis 时](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable)。
 
-Behind a reverse proxy, `TRUST_PROXY` decides what the client address is. Left at `0` behind a proxy, every browser shares the proxy's address and therefore one allowance. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+在反向代理后，`TRUST_PROXY` 决定客户端地址。在代理后保持为 `0` 时，所有浏览器共享代理地址，因此也共享一份配额。请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。
 
-### Limits on repeated sign ups {#limits-on-repeated-sign-ups}
+### 重复注册限制 {#limits-on-repeated-sign-ups}
 
-An instance that sells plans and sends confirmation email also counts how many accounts one visitor creates and how many confirmation links one account asks for.
+销售套餐并发送确认邮件的实例还会统计一个访问者创建多少账号，以及一个账号请求多少确认链接。
 
-| What is counted | Allowed |
+| 统计项 | 允许数量 |
 | --- | --- |
-| Accounts one visitor creates | 10 an hour, set by `SIGNUPS_PER_VISITOR_PER_HOUR` |
-| Extra confirmation links that reached the mail provider for an account that has not confirmed its address or chosen a plan | 5 a day, until midnight UTC |
+| 一个访问者创建的账号数 | 每小时 10 个，由 `SIGNUPS_PER_VISITOR_PER_HOUR` 设置 |
+| 尚未确认地址或选择套餐的账号，送达邮件提供方的额外确认链接数 | 每天 5 个，按 UTC 午夜重置 |
 
-People behind one public address share its sign up count, and confirmation links are counted for each account. There is no limit on sign ups for the whole instance, so a visitor who reaches the limit never stops one at another address. A sign up that creates no account, for example because the address is already registered, is not counted. The first link of a sign up is not counted either, nor is one the mail provider refused. A link works for 24 hours, so the newest one still opens after the last request is refused.
+同一公开地址后的用户共享其注册计数，确认链接则按每个账号分别计数。整个实例没有注册总数限制，因此达到限制的访问者无法阻止另一地址的注册。未创建账号的注册，例如地址已注册，不计入。注册的第一个链接也不计入，邮件提供方拒绝的链接同样不计入。链接有效期为 24 小时，因此即使最后一次请求被拒绝，最新链接仍可打开。
 
-A visitor is a public client address, or the /64 of an IPv6 address. A private or missing address is never counted, because it belongs to a proxy or the web container rather than to a person, and one count for it would be one count for everybody. The limit therefore needs `TRUST_PROXY` to name the proxies in front of the web app and, separately, the ones in front of the API. See [Set TRUST_PROXY correctly](/zh-Hans/security/hosting#set-trust_proxy-correctly).
+访问者是公开客户端地址，或 IPv6 地址的 /64 网段。私有地址或缺失地址绝不计数，因为它们属于代理或 Web 容器，而不是某个人；为其计数会变成所有人共享一个计数。因此，该限制需要 `TRUST_PROXY` 正确指定 Web 应用前的代理，以及单独指定 API 前的代理。请参阅[正确设置 TRUST_PROXY](/zh-Hans/security/hosting#set-trust_proxy-correctly)。
 
-#### Check which address is counted
+#### 检查哪个地址被计数
 
-After a test sign up from your own network, look for the key that names the counted address. Run this against the Redis server the API uses.
+从你自己的网络进行测试注册后，查找标明被计数地址的键。请在 API 使用的 Redis 服务器上运行以下命令。
 
 ```bash
 redis-cli --scan --pattern 'asobeast:signup:ip:*'
 ```
 
-| What you find | What it means |
+| 发现 | 含义 |
 | --- | --- |
-| A key with your own public address | Visitors are told apart |
-| No key | The API saw a private or missing address and counts nobody. Sign ups work and nothing is limited until `TRUST_PROXY` is right on the web app and the API |
-| A key with the public address of a proxy | Many visitors share one count. Raise the hop count, or set `SIGNUPS_PER_VISITOR_PER_HOUR=0` until it is fixed |
+| 包含你自己公开地址的键 | 访问者可以被区分 |
+| 没有键 | API 看到私有或缺失地址，因此不为任何人计数。注册仍可进行，在 Web 应用和 API 的 `TRUST_PROXY` 正确之前不会触发限制 |
+| 包含代理公开地址的键 | 许多访问者共享一个计数。请增加跳数，或在修复前设置 `SIGNUPS_PER_VISITOR_PER_HOUR=0` |
 
-#### What the operator is told
+#### 运营者会收到什么提示
 
-The API logs an error at most once an hour when a visitor is refused, and at most once an hour when a confirmation email could not be sent at sign up. Neither message carries an address. With `ERROR_TRACKING_DSN` set, both also reach your error reporting project, where an alert rule decides whether a repeat notifies you. Neither one changes what the visitor sees.
+访问者被拒绝时，API 每小时最多记录一次错误；注册时确认邮件无法发送，也每小时最多记录一次错误。两条消息都不包含地址。设置 `ERROR_TRACKING_DSN` 后，两者还会发送到你的错误报告项目，由其中的告警规则决定重复发生时是否通知你。两者都不会改变访问者看到的内容。
 
-## Recover a forgotten password
+## 找回忘记的密码
 
-Somebody who cannot remember their password asks for a recovery link from the sign in card and sets a new one without the operator touching the database. Redeeming the link signs out every session that account had open and revokes every personal API token it held. See [Account recovery](/zh-Hans/security/account-recovery).
+忘记密码的人可从登录卡片请求恢复链接，并设置新密码，无需运营者修改数据库。使用链接会退出该账号此前打开的所有会话，并撤销其持有的每个个人 API 令牌。请参阅[账号恢复](/zh-Hans/security/account-recovery)。
 
-## How is a request authorized?
+## 请求如何授权？
 
-Two guards run in order on every request.
+每个请求依次运行两个守卫。
 
-| Guard | Accepts | Rejects with |
+| 守卫 | 接受 | 拒绝时返回 |
 | --- | --- | --- |
-| `AuthGuard` | A session cookie or an `asob_` bearer token | `401` |
-| `EntitlementGuard` | An entitled account | `402` |
+| `AuthGuard` | 会话 Cookie 或 `asob_` bearer 令牌 | `401` |
+| `EntitlementGuard` | 具有有效使用权限的账号 | `402` |
 
-A small set of routes is marked public, and account plus paywall routes stay reachable even for an unentitled account so an expired user can sign in and pay.
+少数路由标记为公开；账号和付费墙路由即使对无有效权限的账号也保持可访问，以便过期用户登录并付款。
 
-Where a registration lands is the same on a self-hosted instance and a hosted one: by default every account after the first gets a workspace of its own, so accounts never see each other's apps. `AUTH_REGISTRATION_WORKSPACE=shared` is the opt in that puts them in the bootstrap workspace instead. See [Where a self registration lands](#where-a-self-registration-lands).
+自助注册的落点在自托管实例和托管实例上相同：默认情况下，第一个账号之后的每个账号都会获得自己的工作区，因此账号之间绝不能看到彼此的应用。`AUTH_REGISTRATION_WORKSPACE=shared` 是改为将其放入引导工作区的可选设置。请参阅[自助注册会落到哪里](#where-a-self-registration-lands)。
 
-## Entitlements and the paid plan seam {#entitlements-and-the-paid-plan-seam}
+## 使用权限和付费套餐衔接 {#entitlements-and-the-paid-plan-seam}
 
-`BILLING_ENABLED` defaults to `false`, which means every account is entitled and nothing is gated.
+`BILLING_ENABLED` 默认值为 `false`，这意味着每个账号都有使用权限，不设置任何限制。
 
-Setting it to `true` turns on an entitlement check without wiring a payment provider. Registration stays open, each new account is offered a `TRIAL_DAYS` trial defaulting to 7 at checkout, on a verified card (see [One trial per mailbox](#one-trial-per-mailbox)), and an unentitled request answers `402` through the standard error envelope, which the web app catches and turns into the upgrade page.
+设为 `true` 会开启使用权限检查，但不接入支付提供方。注册保持开放，每个新账号在结账时可获得 `TRIAL_DAYS` 定义的试用，默认 7 天，且需要已验证的银行卡（见[每个邮箱一次试用](#one-trial-per-mailbox)）；无权限请求会通过标准错误响应封装返回 `402`，Web 应用捕获后会转到升级页。
 
-Entitlement lives on the workspace, not the user, because a workspace has one plan whatever the size of the team. The seam writes only `plan`, `trialEndsAt`, `planExpiresAt`, `billingCustomerId` and `subscriptionId` on `Workspace`. The plans are `free`, `trial`, `indie` and `ultimate`; `indie` and `ultimate` are the paid tiers and carry the quota limits, so setting `plan` to either one in the database restores access with no code change. `premium` is accepted as a legacy spelling of `indie` so accounts written before the tiers were named keep working.
+使用权限位于工作区而不是用户，因为无论团队规模多大，一个工作区只有一个套餐。衔接层只写入 `Workspace` 上的 `plan`、`trialEndsAt`、`planExpiresAt`、`billingCustomerId` 和 `subscriptionId`。套餐包括 `free`、`trial`、`indie` 和 `ultimate`；`indie` 和 `ultimate` 是付费等级并承载配额限制，因此在数据库中将 `plan` 设为其中任一值即可恢复访问，无需修改代码。`premium` 作为 `indie` 的旧拼写仍被接受，以保证这些等级命名之前写入的账号继续工作。
 
-The plan in force is derived, not just stored. A paid plan past its `planExpiresAt` falls back to an app side trial written before the card backed trial if one is still running, and to `free` otherwise, so an expired subscription never keeps the limits it paid for.
+有效套餐是推导得出的，而不只是读取存储值。付费套餐超过 `planExpiresAt` 后，如果银行卡试用之前写入的应用侧试用仍在运行，则回退到该试用，否则回退到 `free`，因此过期订阅绝不会继续保留其已付费的限制。
 
-## Email confirmation before the trial {#email-confirmation-before-the-trial}
+## 试用前确认电子邮件 {#email-confirmation-before-the-trial}
 
-With billing enabled and SMTP configured, registration emails a single use link; opening it stamps the address as confirmed and nothing else. Only a hash of the link token is stored. On such an instance the billing wall and every signed in page wait for the confirmation, and the server refuses a checkout with `403` until then. A member is never asked to wait, and neither is a workspace that ever held a subscription, a trial or a paid period.
+启用计费并配置 SMTP 后，注册会发送一次性链接；打开链接只会将地址标记为已确认。系统仅存储链接令牌的哈希。在此类实例上，付费墙和每个已登录页面都会等待确认，确认前服务器会拒绝结账并返回 `403`。成员无需等待；曾经拥有订阅、试用或付费期间的工作区也无需等待。
 
-A workspace gets one trial, ever. `trialStartedAt` records it from the Stripe subscription and is never cleared, so a cancelled customer who returns is sold the plan rather than a second free week. A mailbox gets one too, as the next section explains. A workspace that holds a paid plan, or that ever held a subscription, is never offered one.
+一个工作区始终只有一次试用。`trialStartedAt` 从 Stripe 订阅记录，且绝不会清除，因此取消后返回的客户会被销售套餐，而不是获得第二个免费周。邮箱也只有一次试用，如下一节所述。持有付费套餐或曾经拥有订阅的工作区绝不会获得试用。
 
-`GET /auth/me` names the step a signed in account still owes as `entryStep`. It is `confirm-email` for an owner whose address is unconfirmed on an instance that sends confirmation email, and `choose-plan` for an owner whose workspace never held a subscription, a trial or a paid period. It is absent for everyone else: a member, an entitled owner, a workspace whose plan lapsed, and every instance with billing off. The web app sends an account with a step to `/confirm-email` or `/upgrade` from every signed in page. With billing on, the register form shows the same steps above it, **Create account**, **Email confirmed** and **Choose a plan**, or two steps on an instance that sends no confirmation email; a self-hosted instance shows the form alone. Two older fields stay beside it and are informational. `trialAwaitsConfirmation` is `true` for an account that has not confirmed its address, in a workspace that may still start a trial, on an instance that sends confirmation email. `trialAwaitsCheckout` is `true` for an owner who may start the trial. Both are `false` for a member.
+`GET /auth/me` 会以 `entryStep` 指出已登录账号仍需完成的步骤。在发送确认邮件的实例上，如果所有者地址未确认，则为 `confirm-email`；如果工作区从未拥有订阅、试用或付费期间，则为 `choose-plan`。其他所有人都没有该字段：成员、已有权限的所有者、套餐已失效的工作区，以及关闭计费的每个实例。Web 应用会在每个已登录页面将带有步骤的账号送到 `/confirm-email` 或 `/upgrade`。启用计费时，注册表单会在其上方显示相同步骤：**Create account**、**Email confirmed** 和 **Choose a plan**；不发送确认邮件的实例显示两步；自托管实例只显示表单。旁边还保留两个旧字段作为信息。在发送确认邮件的实例上，如果账号尚未确认地址且其工作区仍可开始试用，`trialAwaitsConfirmation` 为 `true`。如果所有者可以开始试用，`trialAwaitsCheckout` 为 `true`。成员的这两个字段均为 `false`。
 
-Registration survives a confirmation email that could not be sent, so a mail outage never costs the account. The signed in account asks for a fresh link with `POST /auth/verify/resend`, which retires the previous one; the confirmation page offers it whenever a link is refused. Opening a link while signed in as someone else is refused before the link is spent, so it stays usable for the account it belongs to. Opening it on a device that is not signed in confirms the address and leaves that device signed out: a link in a mailbox proves who reads the mailbox, not who chose the password. The page says to return to the tab where the sign up started or to sign in, and that tab asks every few seconds and moves on by itself. A deployment with billing and SMTP but no `WEB_PUBLIC_URL` refuses to boot, because every link it sent would carry no host.
+即使确认邮件无法发送，注册仍会保留，因此邮件中断绝不会让账号无法创建。已登录账号可通过 `POST /auth/verify/resend` 请求新链接，该操作会使前一个链接失效；链接被拒绝时，确认页也会提供此操作。以其他账号登录时打开链接，会在使用链接前被拒绝，因此链接仍可用于其所属账号。在未登录设备上打开链接会确认地址，但该设备仍保持未登录：邮箱中的链接只能证明谁能读取邮箱，不能证明谁选择了密码。页面会提示返回开始注册的标签页或登录，该标签页每隔几秒检查一次并自动继续。启用计费和 SMTP 但缺少 `WEB_PUBLIC_URL` 的部署会拒绝启动，因为它发送的每个链接都会缺少主机名。
 
-## One trial per mailbox {#one-trial-per-mailbox}
+## 每个邮箱一次试用 {#one-trial-per-mailbox}
 
-A trial is not a reason to register again. With billing enabled, an address is reduced to its mailbox before the trial is decided, and a mailbox gets one trial, ever, however many workspaces or addresses it has been registered under.
+试用不是重新注册的理由。启用计费后，系统会在决定试用前将地址归一化为邮箱，一个邮箱始终只有一次试用，无论它以多少工作区或地址注册过。
 
-| Rule | Example |
+| 规则 | 示例 |
 | --- | --- |
-| Case and surrounding spaces are ignored | `Person@Example.com` is `person@example.com` |
-| A plus tag is dropped, on every domain | `person+trial2@example.com` is `person@example.com` |
-| Dots are ignored on Gmail only | `p.erson@gmail.com` is `person@gmail.com` |
-| `googlemail.com` is Gmail | `person@googlemail.com` is `person@gmail.com` |
-| Quotes around the local part are ignored | `"person"@example.com` is `person@example.com` |
-| A unicode domain is its ASCII form | `person@bücher.de` is `person@xn--bcher-kva.de` |
+| 忽略大小写和首尾空格 | `Person@Example.com` 等同于 `person@example.com` |
+| 每个域名都会去掉加号标签 | `person+trial2@example.com` 等同于 `person@example.com` |
+| 仅 Gmail 忽略点 | `p.erson@gmail.com` 等同于 `person@gmail.com` |
+| `googlemail.com` 视为 Gmail | `person@googlemail.com` 等同于 `person@gmail.com` |
+| 忽略本地部分两侧的引号 | `"person"@example.com` 等同于 `person@example.com` |
+| Unicode 域名使用其 ASCII 形式 | `person@bücher.de` 等同于 `person@xn--bcher-kva.de` |
 
-Dots stay significant everywhere else, because most providers count them. The stored address and the sign in address are never changed: this is only how the trial is decided and how the daily limit on [confirmation emails to one recipient](/zh-Hans/guides/alerts#confirm-a-recipient) is counted.
+其他所有域名中的点仍然有效，因为大多数提供商会区分它们。存储地址和登录地址绝不会改变：归一化仅用于决定试用，以及计算[向单个收件人发送确认邮件](/zh-Hans/guides/alerts#confirm-a-recipient)的每日限制。
 
-An account whose mailbox already had a trial is created as usual and signs in, but its workspace gets no trial and sits on the paywall until it pays. The same holds for an address on a throwaway domain, taken from the [`mailchecker`](https://www.npmjs.com/package/mailchecker) list of disposable email providers. That list includes privacy relay alias domains such as `duck.com`, `mozmail.com`, `passmail.net` and the SimpleLogin domains, so an alias from one of them starts no trial either, because one relay account mints as many aliases as it likes. Each refusal is logged as a warning that names the address. Registration answers `201` in every case and `GET /auth/me` reports `entitled: false`, `trialEndsAt: null` and `trialAwaitsCheckout: false`, so the web app offers the plans at full price. The mailbox is claimed when the `trialing` subscription is first recorded, never at registration or at confirmation, so nobody can use up a mailbox without starting a trial on a card. A card is claimed beside it: when the saved payment method is a card, a keyed hash of its fingerprint is stored in the same table under its own prefix. A Link payment method exposes no fingerprint and claims nothing. A trial whose mailbox or card claim is lost is ended at Stripe at once, so its plan is charged, and the lost claim is never given back, because a trial that started was had.
+邮箱已经使用过试用的账号仍会正常创建并可以登录，但其工作区不会获得试用，并会停留在付费墙，直到付款。一次性域名上的地址也一样，这类域名取自 [`mailchecker`](https://www.npmjs.com/package/mailchecker) 的一次性电子邮件提供商列表。该列表包含 `duck.com`、`mozmail.com`、`passmail.net` 和 SimpleLogin 域名等隐私转发别名域名，因此来自这些服务的别名也不会开始试用，因为一个转发账号可以随意创建大量别名。每次拒绝都会记录一条包含地址的警告。注册在所有情况下都返回 `201`，`GET /auth/me` 报告 `entitled: false`、`trialEndsAt: null` 和 `trialAwaitsCheckout: false`，因此 Web 应用会提供全价套餐。邮箱在首次记录 `trialing` 订阅时才会被占用，而不是在注册或确认时，因此没有人能在未使用银行卡开始试用的情况下耗尽某个邮箱。银行卡也会同时被占用：保存的付款方式为银行卡时，其指纹的带密钥哈希会存储在同一张表中，并使用自己的前缀。Link 付款方式不暴露指纹，因此不会占用银行卡。邮箱或银行卡占用记录丢失的试用会立即在 Stripe 终止，使其套餐开始计费，且丢失的占用记录不会归还，因为已经开始的试用已经被使用。
 
-Each claim is stored as a keyed hash in `TrialClaim`, an operator table that belongs to no workspace and has no foreign key, so it survives the erasure of the workspace that took the trial. The key is an HMAC of the mailbox, or of the card fingerprint, under `AUTH_SECRET`, which means the table alone cannot be tested against a list of known addresses and holds neither an email nor any card data. Every read of the table goes through the cross tenant path, because no workspace owns it. [Rotating `AUTH_SECRET`](/zh-Hans/operations/rotate-secrets) therefore forgets every claim, and a returning mailbox or card is offered a trial again. Every start of the API claims, in the background, the mailbox of every owner whose workspace already had a trial, so an upgrade covers the existing accounts without delaying the start, and a failed attempt is retried every thirty seconds. Until the first pass after an upgrade finishes, a variant of such an owner's mailbox can still be offered a trial. Self-hosted instances without billing store no claims.
+每条占用记录都以带密钥哈希形式存储在 `TrialClaim` 中。该表属于运营者，不属于任何工作区，也没有外键，因此使用试用的工作区被清除后记录仍会保留。密钥是使用 `AUTH_SECRET` 对邮箱或银行卡指纹计算的 HMAC，这意味着无法仅凭该表对照已知地址列表进行测试，表中既不包含电子邮件，也不包含任何银行卡数据。每次读取该表都通过跨租户路径，因为没有工作区拥有它。因此，[轮换 `AUTH_SECRET`](/zh-Hans/operations/rotate-secrets) 会使所有占用记录失效，回访的邮箱或银行卡可能再次获得试用。API 每次启动都会在后台为工作区已有试用的每个所有者占用邮箱，因此升级可覆盖现有账号而不延迟启动；失败尝试每三十秒重试一次。升级后的首轮处理完成前，此类所有者邮箱的变体仍可能获得试用。未启用计费的自托管实例不存储任何占用记录。
 
-The mailbox rule slows trial farming down; it does not stop someone with a domain of their own, or with many real mailboxes. A card is required since the card backed trial shipped, and Radar's free trial abuse control sees cards across every merchant; a phone number is not required.
+邮箱规则会减缓批量刷试用，但无法阻止拥有自己域名或大量真实邮箱的人。自银行卡试用推出以来，必须提供银行卡；Radar 的免费试用滥用控制会跨所有商户识别银行卡，但不要求电话号码。
 
-## What an unentitled workspace keeps
+## 无有效权限的工作区保留什么
 
-Data belongs to the customer; capacity is what the plan pays for. An unentitled workspace therefore keeps every read:
+数据属于客户，容量才是套餐付费购买的内容。因此，无有效权限的工作区保留所有读取功能：
 
-| Still available | Refused with `402` |
+| 仍可使用 | 返回 `402` |
 | --- | --- |
-| Reading apps, keywords, rankings, audits and reviews in the web app | Importing an app, tracking a keyword, adding a competitor |
-| Exporting anything already collected as CSV or JSON | On demand refresh, daily run, scoring, keyword suggestions, deep search, name search and top chart captures |
-| Reaching the account, plan and upgrade routes | Every other request authenticated with a personal API token, including the MCP server |
+| 在 Web 应用中读取应用、关键词、排名、诊断和评论 | 导入应用、跟踪关键词、添加竞品 |
+| 将已采集的任何内容导出为 CSV 或 JSON | 按需刷新、每日采集、评分、关键词建议、深度搜索、名称搜索和排行榜采集 |
+| 访问账号、套餐和升级路由 | 使用个人 API 令牌认证的其他所有请求，包括 MCP 服务器 |
 
-A workspace that never held a plan is the exception: its owner is sent to the billing wall from every page, because there is nothing to read yet. Every other unentitled workspace keeps its reads as the table says.
+从未拥有套餐的工作区是例外：其所有者在每个页面都会被送到付费墙，因为尚无可读取内容。其他所有无有效权限的工作区都按表中说明保留读取功能。
 
-Reads stay open only to a browser session. A personal API token keeps the account, plan and upgrade routes, the account export among them, so a script can still take the data out, and is refused everywhere else, because the token surface is part of what the plan sells. Nothing is deleted when entitlement lapses.
+读取仅对浏览器会话保持开放。个人 API 令牌仍可访问账号、套餐和升级路由，包括账号导出，以便脚本仍能取出数据；其他位置都会被拒绝，因为令牌界面本身也是套餐销售内容的一部分。权限失效时不会删除任何数据。
 
-## Team members
+## 团队成员
 
-A workspace has one owner and any number of members. The owner manages billing and the team; a member does everything else. Nobody belongs to two workspaces.
+一个工作区有一名所有者和任意数量的成员。所有者管理计费和团队，成员执行其他所有操作。任何人都不同时属于两个工作区。
 
-A member sees the plan and its usage read only. The plan card in settings and the upgrade page say that the workspace owner manages billing, and neither offers a checkout or the billing portal, which the API refuses to anyone but the owner.
+成员只能只读查看套餐及其用量。设置中的套餐卡片和升级页会说明由工作区所有者管理计费，两者都不提供结账或计费门户；除所有者外，API 会拒绝任何人访问这些功能。
 
-- The owner invites by email from **Settings, Team**. The invitation expires after seven days.
-- AsoBeast emails the invitation when SMTP and `WEB_PUBLIC_URL` are both configured. The link then reaches the invited mailbox and nowhere else: the owner's response carries only the bare `/invite` page, so nobody but the person who can read that mailbox can accept it.
-- Where mail is not configured, the dialog shows the link for the owner to pass on. After a failed send it shows the link only while registration is closed, because no stranger can then sign up to send an invitation. With registration open and mail configured a failed send shows no link; fix the mail transport and invite again, which retires the earlier link.
-- The invitee opens the link, chooses a password, and joins the existing workspace as a member. The token is single use.
-- The owner can revoke a pending invitation or remove a member. A workspace always keeps its owner.
+- 所有者从 **Settings, Team** 通过电子邮件邀请成员。邀请在七天后过期。
+- 同时配置 SMTP 和 `WEB_PUBLIC_URL` 后，AsoBeast 会通过电子邮件发送邀请。链接只会到达被邀请的邮箱，不会传到其他地方：所有者的响应只包含裸 `/invite` 页面，因此除能够读取该邮箱的人之外，任何人都无法接受邀请。
+- 未配置邮件时，对话框会显示链接，由所有者转交。发送失败后，仅在注册关闭时显示链接，因为此时陌生人无法注册并发送邀请。注册开放且邮件已配置时，发送失败不会显示链接；请修复邮件传输并重新邀请，这会使先前链接失效。
+- 被邀请者打开链接、选择密码，然后以成员身份加入现有工作区。令牌为一次性使用。
+- 所有者可以撤销待处理邀请或移除成员。工作区始终保留其所有者。
 
-Invitations are the way to add a teammate when registration is closed, which is the normal self-hosted setting.
+注册关闭时，邀请是添加队友的方式，而注册关闭正是自托管实例的常见设置。
 
-## Troubleshooting
+## 故障排查
 
-- **You are signed out after a restart.** `AUTH_SECRET` changed. Sessions are signed with it.
-- **Everyone was signed out once after an upgrade.** The first release with stored sessions refuses the session cookies issued before it, because those carry no session id. Sign in again. Personal API tokens and the MCP server are not affected.
-- **You cannot register a second account.** Registration closed after the owner account. Set `AUTH_ALLOW_REGISTRATION=true`.
-- **Sessions do not persist behind a proxy.** The session cookie is `Secure`, so a browser discards it over plain HTTP from another machine. Terminate TLS in front of port 3001, compose the Cloudflare Tunnel overlay, or forward the port over SSH and browse `http://localhost:3001` in Chrome or Firefox. Keep `AUTH_COOKIE_SECURE=true`, because the Docker image refuses to boot without it. See [Sessions do not persist behind a proxy](/zh-Hans/operations/troubleshooting#sessions-do-not-persist-behind-a-proxy) and [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
-- **Signing in returns to the sign in form.** The browser did not keep the session cookie. Safari drops a `Secure` cookie on plain HTTP even on localhost, so it needs TLS. See [Signing in returns to the sign in form](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form).
+- **重启后你退出了登录。** `AUTH_SECRET` 已更改，会话使用它签名。
+- **某次升级后所有人都退出了一次。** 首个存储会话版本会拒绝此前签发的会话 Cookie，因为这些 Cookie 不含会话 ID。请重新登录。个人 API 令牌和 MCP 服务器不受影响。
+- **无法注册第二个账号。** 所有者账号创建后注册已关闭。请设置 `AUTH_ALLOW_REGISTRATION=true`。
+- **代理后会话无法保持。** 会话 Cookie 带有 `Secure` 属性，因此其他机器通过普通 HTTP 访问时，浏览器会丢弃它。请在 3001 端口前终止 TLS，使用 Cloudflare Tunnel 覆盖配置，或通过 SSH 转发端口，并在 Chrome 或 Firefox 中访问 `http://localhost:3001`。请保持 `AUTH_COOKIE_SECURE=true`，因为 Docker 镜像在该值不为 true 时会拒绝启动。请参阅[代理后会话无法保持](/zh-Hans/operations/troubleshooting#sessions-do-not-persist-behind-a-proxy)和[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。
+- **登录后又返回登录表单。** 浏览器未保留会话 Cookie。Safari 即使在 localhost 上也会丢弃普通 HTTP 的 `Secure` Cookie，因此需要 TLS。请参阅[登录后又返回登录表单](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form)。
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Personal API tokens" icon="key-round" href="/zh-Hans/security/api-tokens">
-    Authenticate a script or an agent.
+  <Card title="个人 API 令牌" icon="key-round" href="/zh-Hans/security/api-tokens">
+    为脚本或智能体进行认证。
   </Card>
 
-  <Card title="Hosting behind TLS and a reverse proxy" icon="shield" href="/zh-Hans/security/hosting">
-    The checklist before exposing an instance.
+  <Card title="在 TLS 和反向代理后托管" icon="shield" href="/zh-Hans/security/hosting">
+    公开实例前的检查清单。
   </Card>
 
-  <Card title="Account recovery" icon="key-round" href="/zh-Hans/security/account-recovery">
-    What a customer does when they forget their password.
+  <Card title="账号恢复" icon="key-round" href="/zh-Hans/security/account-recovery">
+    客户忘记密码时该怎么做。
   </Card>
 </CardGroup>

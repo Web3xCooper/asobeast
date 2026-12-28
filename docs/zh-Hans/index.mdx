@@ -1,90 +1,90 @@
 ---
-title: AsoBeast documentation
-sidebarTitle: Introduction
-description: "AsoBeast is an App Store Optimization (ASO) tool and keyword rank tracker for the Apple App Store and Google Play. Use the hosted service at asobeast.com or self-host the open-source edition."
+title: AsoBeast 文档
+sidebarTitle: 简介
+description: "AsoBeast 是面向 Apple App Store 和 Google Play 的应用商店优化（ASO）工具及关键词排名跟踪器。可使用 asobeast.com 的托管服务，也可自托管开源版本。"
 icon: book-open
 keywords: ["ASO","App Store Optimization","self-hosted","open source","keyword tracking","App Store","Google Play"]
 boost: 3
 mode: wide
 ---
 
-AsoBeast is an App Store Optimization (ASO) tool and keyword rank tracker for the Apple App Store and Google Play. Use the hosted service at [asobeast.com](https://asobeast.com), or self-host the open-source edition, which runs the same code. Point it at an App Store or Google Play URL and it imports the listing, snapshots the metadata, extracts and tracks keywords, checks positions daily, scores each keyword for popularity and difficulty, and turns the accumulated history into a prioritized queue of work.
+AsoBeast 是面向 Apple App Store 和 Google Play 的应用商店优化（ASO）工具及关键词排名跟踪器。可使用 [asobeast.com](https://asobeast.com) 的托管服务，也可自托管运行相同代码的开源版本。提供 App Store 或 Google Play URL 后，它会导入商店页面、生成元数据快照、提取并跟踪关键词、每天检查位置、为每个关键词评估热度和难度，并将积累的历史记录转化为按优先级排列的工作队列。
 
-Every store request runs on the machine that hosts AsoBeast as an ordinary public search or page request. Beyond those store requests, your data stays in your deployment unless you explicitly enable an outbound integration such as webhook alerts, email, OpenAI assistance, Apple Ads search popularity or store status updates. See [What leaves your deployment](/zh-Hans/legal/data-collection).
+每个商店请求都以普通公开搜索或页面请求的形式在运行 AsoBeast 的机器上执行。除这些商店请求外，除非你明确启用出站集成，例如 Webhook 提醒、电子邮件、OpenAI 辅助、Apple Ads 搜索热度或商店状态更新，否则数据始终保留在你的部署中。请参阅[哪些数据会离开你的部署](/zh-Hans/legal/data-collection)。
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/zh-Hans/quickstart">
-    Run AsoBeast with Docker Compose and import your first app in about five minutes.
+  <Card title="快速入门" icon="rocket" href="/zh-Hans/quickstart">
+    使用 Docker Compose 运行 AsoBeast，约五分钟即可导入第一个应用。
   </Card>
 
-  <Card title="How AsoBeast works" icon="workflow" href="/zh-Hans/concepts/architecture">
-    The daily pipeline, the queue, the provider layer and where every number comes from.
+  <Card title="AsoBeast 的工作原理" icon="workflow" href="/zh-Hans/concepts/architecture">
+    了解每日处理流程、队列、数据提供方层以及每个数字的来源。
   </Card>
 
-  <Card title="API reference" icon="terminal" href="/zh-Hans/api-reference/introduction">
-    Every endpoint, generated from the API's own OpenAPI document.
+  <Card title="API 参考" icon="terminal" href="/zh-Hans/api-reference/introduction">
+    每个端点均根据 API 自身的 OpenAPI 文档生成。
   </Card>
 
-  <Card title="MCP server" icon="plug" href="/zh-Hans/mcp/introduction">
-    Point Claude Code or Claude Desktop at your instance and ask it about your positions.
+  <Card title="MCP 服务器" icon="plug" href="/zh-Hans/mcp/introduction">
+    将 Claude Code 或 Claude Desktop 连接到你的实例，并询问关键词位置。
   </Card>
 </CardGroup>
 
-## What does AsoBeast do?
+## AsoBeast 能做什么？
 
 <AccordionGroup>
-  <Accordion title="Tracks two live stores" icon="store">
-    Import Apple App Store and Google Play URLs, capture the first metadata snapshot, refresh on demand and review field level changes. See [App Store and Google Play](/zh-Hans/concepts/stores) for the differences that matter.
+  <Accordion title="跟踪两个线上商店" icon="store">
+    导入 Apple App Store 和 Google Play URL，采集首个元数据快照，按需刷新并查看字段级变化。重要差异请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
   </Accordion>
 
-  <Accordion title="Monitors keywords per market" icon="globe">
-    One app is a single tracking entity. Keyword tracking carries its own country, so one app tracks keywords across many storefronts. See [Countries and markets](/zh-Hans/concepts/countries).
+  <Accordion title="按市场监控关键词" icon="globe">
+    一个应用是单一跟踪实体。关键词跟踪自带国家或地区，因此一个应用可跨多个商店地区跟踪关键词。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
   </Accordion>
 
-  <Accordion title="Scores keywords transparently" icon="gauge">
-    Popularity and difficulty carry their evidence source, calculation version, capture date and confidence. See [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring).
+  <Accordion title="透明地为关键词评分" icon="gauge">
+    热度和难度带有证据来源、计算版本、采集日期和置信度。请参阅[热度、难度与机会](/zh-Hans/concepts/scoring)。
   </Accordion>
 
-  <Accordion title="Finds keywords before you track them" icon="text-search">
-    The Discovered tab lists searches your app already ranks for, with suggestions and combinations beside them, and the keyword inspector reads the search results of any phrase on demand. See [Discover keywords](/zh-Hans/guides/keyword-discovery) and [Inspect any keyword](/zh-Hans/guides/keyword-inspections).
+  <Accordion title="在跟踪前发现关键词" icon="text-search">
+    Discovered 标签会列出你的应用已有排名的搜索，并在旁边提供建议和关键词组合；关键词分析可按需读取任意词组的搜索结果。请参阅[发现关键词](/zh-Hans/guides/keyword-discovery)和[分析任意关键词](/zh-Hans/guides/keyword-inspections)。
   </Accordion>
 
-  <Accordion title="Watches competitors, reviews and charts" icon="eye">
-    Track competitors and see where they beat you, reply to reviews, follow top charts and category ranks, and read every listing change with what it did to your positions. See [Track competitors](/zh-Hans/guides/competitors) and [Watch listing changes](/zh-Hans/guides/listing-changes).
+  <Accordion title="关注竞品、评论和排行榜" icon="eye">
+    跟踪竞品并查看它们在哪些方面超过你，回复评价，关注排行榜和类别排名，阅读每项商店页面变化及其对你位置的影响。请参阅[跟踪竞品](/zh-Hans/guides/competitors)和[关注商店页面变化](/zh-Hans/guides/listing-changes)。
   </Accordion>
 
-  <Accordion title="Reads your console when you connect it" icon="funnel">
-    Optional. Connect an App Store Connect key and the overview shows impressions, product page views, Get taps and conversion by market from Apple's own report. Without a key AsoBeast reads public store data only. See [Read impressions and conversion from your console](/zh-Hans/guides/store-funnel).
+  <Accordion title="连接控制台后读取其数据" icon="funnel">
+    可选。连接 App Store Connect 密钥后，概览会按市场显示 Apple 自身报告中的展示量、产品页浏览量、获取点击次数和转化率。没有密钥时，AsoBeast 只读取公开商店数据。请参阅[从控制台读取展示量和转化率](/zh-Hans/guides/store-funnel)。
   </Accordion>
 
-  <Accordion title="Produces an explainable work queue" icon="list-checks">
-    Seventeen deterministic rules run over stored history and return recommendations with a priority, an estimated impact, the exact numbers behind them and, once done, their measured outcome. See [Work the Action Center](/zh-Hans/guides/action-center).
+  <Accordion title="生成可解释的工作队列" icon="list-checks">
+    十七条确定性规则基于已存储历史运行，返回带优先级、估算影响、背后确切数字的建议，并在完成后给出评估结果。请参阅[使用行动中心](/zh-Hans/guides/action-center)。
   </Accordion>
 </AccordionGroup>
 
-## Who is AsoBeast for?
+## AsoBeast 适合谁？
 
-AsoBeast is built for people who ship apps and want to keep their ASO data on their own terms. It fits if any of the following is true.
+AsoBeast 面向发布应用并希望按自己的方式掌控 ASO 数据的人。符合以下任一情况时，它可能适合你。
 
-- You want ASO tracking without a per keyword subscription.
-- You need the data on your own infrastructure for policy or privacy reasons.
-- You want to query your own ASO history from an agent or a script instead of a dashboard.
-- You track a handful of apps across several storefronts and want one place to see them.
+- 你希望进行 ASO 跟踪，而不想按关键词支付订阅费。
+- 出于政策或隐私原因，你需要将数据保存在自己的基础设施上。
+- 你希望通过智能体或脚本查询自己的 ASO 历史，而不是只使用仪表盘。
+- 你在多个商店地区跟踪少量应用，并希望在一个位置查看它们。
 
-AsoBeast is an open-source alternative to AppTweak and AppFollow for keyword research and rank tracking, not a replacement for a large commercial ASO suite. It collects from the public store endpoints at a deliberately modest rate, so it suits a portfolio measured in apps rather than hundreds.
+对于关键词研究和排名跟踪，AsoBeast 是 AppTweak 和 AppFollow 的开源替代方案，但不能替代大型商业 ASO 套件。它以有意保持温和的速率从公开商店端点采集数据，因此适合以应用数量衡量的小型组合，而不是数百个应用。
 
-## Where should you go next?
+## 接下来应该去哪里？
 
 <Columns cols={3}>
-  <Card title="Install" icon="download" href="/zh-Hans/install/docker-compose">
-    Docker Compose, Railway, published images or a development environment.
+  <Card title="安装" icon="download" href="/zh-Hans/install/docker-compose">
+    Docker Compose、Railway、已发布镜像或开发环境。
   </Card>
 
-  <Card title="Guides" icon="compass" href="/zh-Hans/guides/import-an-app">
-    One guide per surface, from importing an app to sending alerts.
+  <Card title="指南" icon="compass" href="/zh-Hans/guides/import-an-app">
+    每个界面都有一篇指南，从导入应用到发送提醒。
   </Card>
 
-  <Card title="Configuration" icon="sliders" href="/zh-Hans/configuration/reference">
-    Every environment variable with its default and its effect.
+  <Card title="配置" icon="sliders" href="/zh-Hans/configuration/reference">
+    每个环境变量及其默认值和作用。
   </Card>
 </Columns>

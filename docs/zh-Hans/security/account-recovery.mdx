@@ -1,74 +1,74 @@
 ---
-title: Account recovery
-sidebarTitle: Account recovery
-description: "A customer who forgot their password recovers by email, without the operator touching the database."
+title: 账号恢复
+sidebarTitle: 账号恢复
+description: "忘记密码的客户可通过电子邮件恢复，无需运营者修改数据库。"
 icon: key-round
 keywords: ["password reset","account recovery","forgot password","locked out","recovery link"]
 ---
 
-Somebody who cannot remember their password recovers on their own. The operator is never asked to edit a password hash, which matters on a hosted instance where the customer has no access to PostgreSQL and no relationship with you beyond a support address.
+忘记密码的人可以自行恢复。系统绝不会要求运营者编辑密码哈希；在托管实例上，这一点尤其重要，因为客户无法访问 PostgreSQL，除支持邮箱外也与你没有其他联系渠道。
 
-Recovery needs a mail transport and a public web address, because the message carries a link and the link needs a host. With either one missing the request is refused with `503` and says so, rather than accepting the request and discarding the message. See [Configuration reference](/zh-Hans/configuration/reference) for the SMTP block and for `WEB_PUBLIC_URL`.
+恢复需要邮件传输服务和公开网址，因为邮件中包含链接，而链接需要主机地址。缺少其中任一项时，请求会返回 `503` 并明确说明，而不是接受请求后丢弃邮件。SMTP 配置区块和 `WEB_PUBLIC_URL` 请参阅[配置参考](/zh-Hans/configuration/reference)。
 
-## The flow
+## 流程
 
-1. The sign in card links to **Forgot password?**, which asks for an email address.
-2. AsoBeast emails a single use link to that address when it belongs to an account.
-3. Opening the link asks for a new password and sets it.
-4. Every session that account had open is signed out, including the attacker's if the password was the reason for the recovery. Every personal API token the account held is revoked in the same write, so a token minted during that session stops working too. Mint the ones you still need again from **Integrations**.
+1. 登录卡片提供 **Forgot password?** 链接，点击后要求输入电子邮件地址。
+2. 如果该地址属于某个账号，AsoBeast 会向其发送一次性链接。
+3. 打开链接后可设置新密码。
+4. 该账号此前打开的所有会话都会退出，包括攻击者的会话，如果正是因为密码泄露而恢复。账号持有的每个个人 API 令牌也会在同一次写入中撤销，因此在该会话中创建的令牌同样失效。请从 **Integrations** 重新创建仍需使用的令牌。
 
-The link expires one hour after it is minted. Asking for another link retires the previous one.
+链接在创建一小时后过期。再次请求新链接会使前一个链接失效。
 
-## What the request does not reveal
+## 请求不会透露什么
 
-The response to a recovery request is identical for an address that has an account and one that does not: the same status code, the same body and the same confirmation on screen. A reset form that answers differently is an account enumeration oracle, so this one does not.
+无论地址是否对应账号，恢复请求的响应都完全相同：状态码、正文和页面确认信息均相同。如果重置表单会给出不同响应，就会成为账号枚举工具，因此本系统不会这样做。
 
-Timing is part of that answer. The message is handed to the relay after the response is written, so a slow or unreachable relay delays no request and an address with an account is answered as quickly as one without.
+响应时间也是答案的一部分。邮件在响应写出后才交给邮件中继，因此中继缓慢或不可达不会延迟请求，有账号的地址与没有账号的地址会得到同样快速的响应。
 
-That is also why nothing on the page reports whether the message was sent. A customer who typed the wrong address sees the same reassurance as one who typed the right one, and finds out when no message arrives.
+这也是页面不报告邮件是否已发送的原因。输入错误地址的客户与输入正确地址的客户会看到相同的安心提示，只有在未收到邮件时才会发现问题。
 
-## Limits
+## 限制
 
-| Limit | Value | Why |
+| 限制 | 数值 | 原因 |
 | --- | --- | --- |
-| Requests per client address | 10 per hour | Stops one client flooding many mailboxes |
-| Requests per account | 3 per hour | Stops one mailbox being flooded from many clients |
-| Link lifetime | 1 hour | A recovery link is a password equivalent |
+| 每个客户端地址的请求数 | 每小时 10 次 | 阻止单个客户端向大量邮箱发送邮件 |
+| 每个账号的请求数 | 每小时 3 次 | 阻止大量客户端向同一个邮箱发送邮件 |
+| 链接有效期 | 1 小时 | 恢复链接等同于密码 |
 
-Requests past the per account allowance are dropped silently, because refusing them out loud would answer the question the identical response exists to hide.
+超过每账号配额的请求会被静默丢弃，因为明确拒绝这些请求会暴露相同响应旨在隐藏的信息。
 
-## What is stored
+## 存储什么
 
-Only a SHA-256 hash of the token, alongside its expiry, on the user row. The plaintext exists in the email and nowhere else, so a stolen database backup carries no usable recovery links. Redeeming a link clears both columns, which is what makes it single use.
+用户行中只存储令牌的 SHA-256 哈希及其到期时间。明文仅存在于电子邮件中，其他任何地方都不存在，因此被盗的数据库备份不会包含可用的恢复链接。使用链接时会清除这两列，这正是其一次性有效的实现方式。
 
-The clearing and the new password are one conditional write, matched on the stored hash and an expiry still in the future. Two requests arriving on the same link at the same moment therefore settle rather than race: one is accepted, the other is answered `404`, and the password is the one the accepted request chose.
+清除操作和新密码写入是一次条件写入，匹配已存储哈希以及仍在未来的到期时间。因此，同一链接同时收到两个请求时会正确结算而不是产生竞态：一个请求被接受，另一个返回 `404`，密码以被接受请求选择的为准。
 
-Recovery never grants entitlement and never spends store capacity. It is an account action, so it works while a workspace is unentitled, which is exactly when a customer needs to sign in to export their data or to pay.
+恢复不会授予使用权限，也不会消耗商店容量。它是账号操作，因此在工作区无有效套餐时仍可使用，而这恰恰是客户需要登录以导出数据或付款的时候。
 
-## Endpoints
+## 端点
 
-| Route | Purpose |
+| 路由 | 用途 |
 | --- | --- |
-| `POST /auth/password/forgot` | Ask for a recovery link. `204` once recovery is configured, `503` while it is not |
-| `POST /auth/password/reset` | Redeem a link and set the new password. `204`, or `404` for a spent link and `410` for an expired one |
+| `POST /auth/password/forgot` | 请求恢复链接。已配置恢复功能时返回 `204`，未配置时返回 `503` |
+| `POST /auth/password/reset` | 使用链接并设置新密码。成功返回 `204`；已使用的链接返回 `404`，过期链接返回 `410` |
 
-Both are public. Neither accepts a session, and neither returns one: after recovery the customer signs in with the password they just chose.
+两者都是公开端点，都不接受会话，也不返回会话：恢复后，客户使用刚设置的新密码登录。
 
-## Troubleshooting
+## 故障排查
 
-- **No message arrives.** Confirm SMTP is configured and read the delivery outcome. See [Troubleshooting](/zh-Hans/operations/troubleshooting).
-- **The link says it is no longer valid.** It was already redeemed, or a newer link retired it. Ask for another one.
-- **The link says it has expired.** More than an hour passed. Ask for another one.
-- **Recovery is refused with `503`.** The instance has no mail transport, or no `WEB_PUBLIC_URL` for the link to point at. See [Configuration reference](/zh-Hans/configuration/reference).
+- **未收到邮件。** 请确认 SMTP 已配置并查看发送结果。请参阅[故障排查](/zh-Hans/operations/troubleshooting)。
+- **链接显示不再有效。** 它已被使用，或者较新的链接已将其取代。请重新请求。
+- **链接显示已过期。** 已超过一小时。请重新请求。
+- **恢复请求返回 `503`。** 实例没有邮件传输服务，或未设置供链接指向的 `WEB_PUBLIC_URL`。请参阅[配置参考](/zh-Hans/configuration/reference)。
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Authentication and accounts" icon="lock" href="/zh-Hans/security/authentication">
-    Sessions, registration and entitlement.
+  <Card title="认证与账号" icon="lock" href="/zh-Hans/security/authentication">
+    会话、注册和使用权限。
   </Card>
 
-  <Card title="Rotate secrets" icon="refresh-cw" href="/zh-Hans/operations/rotate-secrets">
-    What changing `AUTH_SECRET` signs out.
+  <Card title="轮换密钥" icon="refresh-cw" href="/zh-Hans/operations/rotate-secrets">
+    更改 `AUTH_SECRET` 会使哪些会话退出。
   </Card>
 </CardGroup>

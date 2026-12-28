@@ -1,45 +1,45 @@
 ---
-title: Hosting behind TLS and a reverse proxy
-sidebarTitle: Hosting
-description: "Reach the stack through a Cloudflare Tunnel or your own reverse proxy, set AUTH_COOKIE_SECURE to true, and verify TRUST_PROXY against the real chain."
+title: 在 TLS 和反向代理后托管
+sidebarTitle: 托管
+description: "通过 Cloudflare Tunnel 或你自己的反向代理访问整套服务，将 AUTH_COOKIE_SECURE 设为 true，并根据真实链路验证 TRUST_PROXY。"
 icon: shield
 keywords: ["TLS","cloudflare tunnel","reverse proxy","AUTH_COOKIE_SECURE","TRUST_PROXY","WEB_PUBLIC_URL"]
 ---
 
-One setting decides whether a public deployment is safe: `AUTH_COOKIE_SECURE` must be `true` on any instance reachable over TLS, so the session cookie is never sent over plain HTTP.
+一项设置决定公开部署是否安全：任何可通过 TLS 访问的实例都必须将 `AUTH_COOKIE_SECURE` 设为 `true`，确保会话 Cookie 绝不会通过普通 HTTP 发送。
 
-## Put AsoBeast behind TLS
+## 将 AsoBeast 置于 TLS 后
 
-AsoBeast does not terminate TLS itself. The shipped path is a Cloudflare Tunnel, which terminates TLS at Cloudflare's edge and reaches the stack over an outbound connection.
+AsoBeast 本身不终止 TLS。官方提供的路径是 Cloudflare Tunnel，它在 Cloudflare 边缘终止 TLS，并通过出站连接访问整套服务。
 
-That choice is about the host, not about certificates. A tunnel needs **no inbound port at all**, so a machine behind CGNAT or an ISP that blocks port 80 works unchanged, there is no certificate to obtain or renew on the host, and nothing on the machine is reachable from the internet except through the tunnel.
+这一选择关乎主机，而不是证书。隧道**完全不需要开放入站端口**，因此位于 CGNAT 后或 ISP 封锁 80 端口的机器也能照常工作；主机上无需获取或续期证书，除通过隧道外，机器上也没有任何服务可从互联网访问。
 
-Create the tunnel in the Cloudflare dashboard, point its public hostname at `http://web:3000`, and put its token in the root `.env` beside the domain.
+在 Cloudflare 控制台创建隧道，将其公开主机名指向 `http://web:3000`，并把隧道令牌与域名一起放入根目录 `.env`。
 
 ```bash
 TUNNEL_TOKEN=eyJhIjoi...
 ASOBEAST_DOMAIN=aso.example.com
 ```
 
-Then compose the overlay on top of the stack.
+然后在基础服务栈上叠加该覆盖配置。
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --wait
 ```
 
-That one command adds `cloudflared` to the stack, stops publishing host port 3001 so nothing is left listening beside the tunnel, and sets the three settings that depend on the hop: `TRUST_PROXY=1` for the web app, `AUTH_COOKIE_SECURE=true`, and `WEB_PUBLIC_URL=https://$ASOBEAST_DOMAIN`. The overlay pins all three literally, so a value you set in the root `.env` cannot leave the web app counting no hop while the tunnel is in front of it.
+这一条命令会将 `cloudflared` 加入服务栈，停止发布主机 3001 端口，使隧道之外不再有监听入口，并设置三个与跳数相关的配置：Web 应用使用 `TRUST_PROXY=1`、`AUTH_COOKIE_SECURE=true`，以及 `WEB_PUBLIC_URL=https://$ASOBEAST_DOMAIN`。覆盖配置会固定这三个字面量，因此即使你在根目录 `.env` 中设置了其他值，也不会出现隧道位于前方而 Web 应用却按零跳计数的情况。
 
-`cloudflared` is pinned to a tested version, so two hosts built on different days run the same ingress binary and a rollback goes back to something known. Cloudflare does deprecate old builds, and the container runs with `--no-autoupdate`, so the pin is bumped by hand in `docker-compose.tunnel.yml` the same way `MINT_VERSION` and `VALE_VERSION` are. Treat a new cloudflared release as maintenance rather than something the deployment picks up on its own.
+`cloudflared` 固定在经过测试的版本，因此在不同日期构建的两台主机运行相同的入口二进制文件，回滚也会回到已知版本。Cloudflare 确实会弃用旧构建，而容器以 `--no-autoupdate` 运行，因此固定版本需要在 `docker-compose.tunnel.yml` 中手动提升，方式与 `MINT_VERSION` 和 `VALE_VERSION` 相同。请将新的 cloudflared 版本视为维护工作，而不是部署会自动接收的更新。
 
-CI composes the same overlay with the root `.env` value for `TRUST_PROXY` set to `0`, and asserts that the resolved configuration publishes no port at all, that the web app still counts the hop, that the other two settings arrive with it, that `cloudflared` carries the same memory and log ceilings as every other service, that no service image floats on a tag like `latest`, and that the origin still answers where `cloudflared` reaches it. What CI cannot do is stand up a real tunnel, so verify the hop count on your own deployment once. See [Verify the hop count](#verify-the-hop-count).
+CI 会使用根目录 `.env` 中设为 `0` 的 `TRUST_PROXY` 组合相同覆盖配置，并断言解析后的配置不发布任何端口、Web 应用仍计入一跳、其他两项设置随之传入、`cloudflared` 与其他每个服务具有相同的内存和日志上限、没有服务镜像使用 `latest` 等浮动标签，以及源站在 `cloudflared` 访问的位置仍能响应。CI 无法建立真实隧道，因此请在自己的部署上验证一次跳数。请参阅[验证跳数](#verify-the-hop-count)。
 
-### Run cloudflared on the host
+### 在主机上运行 cloudflared
 
-The overlay is a convenience, not a requirement. When `cloudflared` already runs as a service on the machine, as a Windows service or a systemd unit, keep the base stack and let the host binary reach it over the published port.
+覆盖配置只是便利选项，并非必需。如果 `cloudflared` 已作为服务运行在机器上，例如 Windows 服务或 systemd 单元，请保留基础服务栈，让主机二进制文件通过已发布端口访问它。
 
-Point the tunnel's public hostname at `http://localhost:3001` rather than at `http://web:3000`, because the host binary is outside the Compose network and reaches the web app the same way any other local client does.
+将隧道的公开主机名指向 `http://localhost:3001`，而不是 `http://web:3000`，因为主机二进制文件位于 Compose 网络之外，会像任何其他本地客户端一样访问 Web 应用。
 
-The overlay is what normally pins the three settings that depend on the hop, so set them yourself. All three live in the root `.env`, from which Compose passes `AUTH_COOKIE_SECURE` and `WEB_PUBLIC_URL` to the API service and `TRUST_PROXY` to the web service:
+通常正是覆盖配置固定三个与跳数相关的设置，因此此时需要自行设置。三者都位于根目录 `.env`，Compose 会将 `AUTH_COOKIE_SECURE` 和 `WEB_PUBLIC_URL` 传给 API 服务，将 `TRUST_PROXY` 传给 Web 服务：
 
 ```bash
 AUTH_COOKIE_SECURE=true
@@ -47,13 +47,13 @@ TRUST_PROXY=1
 WEB_PUBLIC_URL=https://aso.example.com
 ```
 
-`TRUST_PROXY` is still `1` here. The chain is the same as with the overlay: Cloudflare appends the address it observed and `cloudflared` adds no entry, so exactly one hop you control sits in front of the web app. The web app warns at startup when it runs in production counting no hop, which is the check the overlay used to make unnecessary.
+这里 `TRUST_PROXY` 仍为 `1`。链路与使用覆盖配置时相同：Cloudflare 追加它观察到的地址，`cloudflared` 不添加条目，因此 Web 应用前恰好有一个你控制的代理跳。生产环境中按零跳计数时，Web 应用会在启动时发出警告；过去覆盖配置正是为了避免该问题。
 
-Host port 3001 is published on this path, so bind it to the loopback or firewall it. Nothing else about the stack changes.
+此路径会发布主机 3001 端口，因此请将其绑定到回环地址或用防火墙限制。服务栈的其他方面不变。
 
-### Bring your own proxy {#bring-your-own-proxy}
+### 使用自己的代理 {#bring-your-own-proxy}
 
-A tunnel is not the only way. Put any reverse proxy in front of host port 3001 instead, and set the same three variables in the same files as the tunnel path above. The proxy must forward the `Host` header and the request path unchanged, because the web app serves the admin surfaces at identical paths.
+隧道不是唯一方式。你也可以在主机 3001 端口前放置任意反向代理，并在上述隧道路径相同的文件中设置相同的三个变量。代理必须原样转发 `Host` 请求头和请求路径，因为 Web 应用在完全相同的路径提供管理界面。
 
 ```caddyfile
 aso.example.com {
@@ -61,13 +61,13 @@ aso.example.com {
 }
 ```
 
-nginx and Traefik work the same way. If your proxy limits how long it waits for a response, let it wait at least 120 seconds, because [an AI answer can take that long](/zh-Hans/configuration/web#ai-answers-wait-longer). Whatever you choose, host port 3001 is then reachable on the machine, so bind it to the loopback or firewall it. The tunnel overlay exists partly to remove that step.
+nginx 和 Traefik 的工作方式相同。如果代理限制等待响应的时间，请让它至少等待 120 秒，因为[AI 回答可能需要这么久](/zh-Hans/configuration/web#ai-answers-wait-longer)。无论选择哪种方式，主机 3001 端口随后都可在机器上访问，因此请绑定到回环地址或设置防火墙。提供隧道覆盖配置的部分原因正是省去这一步。
 
-### Refuse TRACE at the proxy
+### 在代理处拒绝 TRACE
 
-The web app does not process an HTTP `TRACE` request. The framework builds a standard `Request` object for each request it renders or forwards, and Node.js refuses to build one for `TRACE`, so a dynamic page, the API proxy under `/api/backend` and the other route handlers answer `500 Internal Server Error` with the body `Internal Server Error` before any AsoBeast code runs. A page prerendered at build time, such as the sign in page, is served from the build as for `GET` and answers `200` with the page, and a few other static pages answer `405` or a redirect. In every case nothing from the request is echoed back, which is what makes `TRACE` dangerous elsewhere, and the server answers the next request normally. The only effect of the `500` is one error entry in the web log per request.
+Web 应用不处理 HTTP `TRACE` 请求。框架会为它渲染或转发的每个请求构建标准 `Request` 对象，而 Node.js 拒绝为 `TRACE` 构建该对象，因此动态页面、`/api/backend` 下的 API 代理和其他路由处理器会在任何 AsoBeast 代码运行前返回 `500 Internal Server Error`，正文为 `Internal Server Error`。构建时预渲染的页面，例如登录页，会像 `GET` 一样从构建产物提供并返回 `200`；其他一些静态页面返回 `405` 或重定向。无论哪种情况，都不会回显请求中的任何内容，而回显正是 `TRACE` 在其他环境中的危险之处；服务器对下一个请求仍会正常响应。`500` 的唯一影响是 Web 日志中每个请求产生一条错误记录。
 
-A deployment without a proxy keeps these answers, which are harmless. If your scanner or policy expects a `405 Method Not Allowed` on every path, refuse the method at the proxy, where you already terminate TLS.
+没有代理的部署会保留这些无害响应。如果你的扫描器或策略要求每个路径都返回 `405 Method Not Allowed`，请在已终止 TLS 的代理处拒绝该方法。
 
 ```caddyfile
 aso.example.com {
@@ -84,49 +84,49 @@ if ($request_method ~ ^(TRACE|TRACK)$) {
 }
 ```
 
-Put the nginx rule inside the `server` block that proxies to host port 3001.
+请将 nginx 规则放在代理到主机 3001 端口的 `server` 块内。
 
-## Set TRUST_PROXY correctly {#set-trust_proxy-correctly}
+## 正确设置 TRUST_PROXY {#set-trust_proxy-correctly}
 
-`TRUST_PROXY` is a hop count, and both apps read their own. The value is the number of proxies **you control** between the internet and that app. `true` still means 1 and `false` still means 0, so an existing setting keeps working.
+`TRUST_PROXY` 是跳数，两个应用各自读取自己的值。该值表示互联网与该应用之间由**你控制**的代理数量。`true` 仍表示 1，`false` 仍表示 0，因此现有设置继续有效。
 
-The API reads that many entries back from the right of `X-Forwarded-For`. Every proxy you control appends after the entries a client wrote, so the entry that many hops from the right is the first one the client could not have written.
+API 会从 `X-Forwarded-For` 右侧读取相应数量的条目。你控制的每个代理都会在客户端写入的条目之后追加，因此从右侧数相应跳数的条目，就是客户端无法自行写入的第一个条目。
 
-| App | Value in the documented deployment | Why |
+| 应用 | 文档部署中的值 | 原因 |
 | --- | --- | --- |
-| Web | `1`, which the tunnel overlay pins and you set yourself on any other path | Cloudflare appends the address it observed, so the rightmost entry is the real client, and `cloudflared` adds no entry of its own |
-| API | `1`, which Compose pins | The web app is always exactly one hop in front of the API on this stack |
+| Web | `1`，由隧道覆盖配置固定；使用其他任何路径时由你自行设置 | Cloudflare 追加它观察到的地址，因此最右侧条目是真实客户端，`cloudflared` 不添加自己的条目 |
+| API | `1`，由 Compose 固定 | 在此服务栈上，Web 应用始终恰好位于 API 前一跳 |
 
-Set the web value in the root `.env`, which Compose passes to the web service. You do not set the API value on this stack, because the topology decides it.
+请在根目录 `.env` 中设置 Web 值，Compose 会将其传给 Web 服务。你无需在此服务栈上设置 API 值，因为拓扑已经决定该值。
 
 ```bash
 TRUST_PROXY=1
 ```
 
 <Warning>
-  Count only hops you control. A count higher than the real chain reaches past your own proxies into the part of `X-Forwarded-For` the client wrote, which lets any caller spread login attempts across fabricated addresses and defeats the auth rate limiter.
+  只计算你控制的跳数。数值高于真实链路会越过你自己的代理，进入 `X-Forwarded-For` 中由客户端写入的部分，使任何调用者都能用伪造地址分散登录尝试，导致认证限流失效。
 </Warning>
 
-Leaving it `0` is safe but blunt: the API sees the web container as the client, so every browser client shares one bucket. That is fine for a single operator instance and wrong for anything with real users. Both apps say so at startup, warning once when they run in production counting no hop.
+保持 `0` 安全但生硬：API 会将 Web 容器视为客户端，因此所有浏览器客户端共享一个计数桶。这对单人运营实例没有问题，但对有真实用户的环境并不合适。两个应用都会在启动时说明这一点，在生产环境按零跳计数时各记录一次警告。
 
-### Verify the hop count {#verify-the-hop-count}
+### 验证跳数 {#verify-the-hop-count}
 
-The hop count is the one setting that is wrong silently. Too high and any caller spoofs `X-Forwarded-For` to spread login attempts across fabricated addresses; too low and every browser shares one bucket. Nothing in the stack can tell the difference on its own, because both look like a working site.
+跳数是唯一会静默出错的设置。设置过高，任何调用者都能伪造 `X-Forwarded-For`，用虚构地址分散登录尝试；设置过低，所有浏览器共享一个计数桶。服务栈本身无法区分这两种情况，因为网站看起来都能正常工作。
 
-Verify it once, on the real deployment, with two devices on different networks. A phone on mobile data and a laptop on the office connection are enough.
+请在真实部署上使用不同网络的两台设备验证一次。使用移动数据的手机和办公网络的笔记本电脑就足够。
 
 <Steps>
-  <Step title="Spend the login allowance from one device">
-    Present a wrong password to the sign in form until it is refused with a rate limit message.
+  <Step title="从一台设备消耗登录配额">
+    在登录表单中输入错误密码，直到收到速率限制消息。
   </Step>
-  <Step title="Try the second device immediately">
-    From the other network, present a wrong password once.
+  <Step title="立即尝试第二台设备">
+    从另一网络输入一次错误密码。
   </Step>
 </Steps>
 
-If the second device is refused straight away, the count is **too low**: both devices share one bucket, so the app is not seeing the real client address. If it gets its own allowance, the count is right.
+如果第二台设备立即被拒绝，说明跳数**过低**：两台设备共享一个计数桶，应用没有看到真实客户端地址。如果它获得自己的配额，则跳数正确。
 
-Then check the other direction, which is the dangerous one. From a single device, spend the allowance while sending a made up `X-Forwarded-For` on every request.
+随后检查另一个方向，也就是危险的方向。从单台设备出发，在每个请求中发送虚构的 `X-Forwarded-For`，同时消耗配额。
 
 ```bash
 for attempt in $(seq 1 12); do
@@ -138,90 +138,90 @@ for attempt in $(seq 1 12); do
 done
 ```
 
-The last responses must be `429`. If every one is `401`, the count is **too high** and the forged header is buying an unlimited supply of addresses. Lower it until they are not.
+最后几个响应必须是 `429`。如果每个响应都是 `401`，说明跳数**过高**，伪造请求头正在带来无限数量的地址。请降低数值，直到不再出现这种情况。
 
-### What the web app forwards
+### Web 应用转发什么
 
-The web proxy never passes a caller supplied `X-Forwarded-For` or `X-Real-IP` through to the API. A caller can write either header, and Next.js keeps an incoming `X-Forwarded-For` rather than replacing it, so the proxy cannot tell a forged value from an observed one.
+Web 代理绝不会将调用者提供的 `X-Forwarded-For` 或 `X-Real-IP` 传给 API。调用者可以写入任一请求头，而 Next.js 会保留传入的 `X-Forwarded-For` 而不是替换它，因此代理无法区分伪造值和观测值。
 
-Instead it sends exactly one address, the one its own `TRUST_PROXY` says it can trust, on the requests it relays for the browser and on the requests it makes while rendering a page. At `0` it sends none, and the API falls back to the connection. See [Web app configuration](/zh-Hans/configuration/web).
+相反，它在为浏览器中继的请求以及渲染页面时发出的请求中，只发送一个地址，即其自身 `TRUST_PROXY` 认为可以信任的地址。值为 `0` 时不发送，API 会回退到连接地址。请参阅[Web 应用配置](/zh-Hans/configuration/web)。
 
-## Set WEB_PUBLIC_URL {#set-web_public_url}
+## 设置 WEB_PUBLIC_URL {#set-web_public_url}
 
-`WEB_PUBLIC_URL` builds absolute deep links inside alert payloads, and it is also the single origin the API allows through CORS. Set it to the origin a person would type. Only `http` and `https` are accepted, and the API refuses to boot on anything else, because a scheme the browser gives no origin to would otherwise become the allowed origin.
+`WEB_PUBLIC_URL` 用于在提醒载荷中构建绝对深链接，也是 API 通过 CORS 允许的唯一源站。请将其设为用户会在浏览器中输入的源站。仅接受 `http` 和 `https`，其他值会导致 API 拒绝启动，因为浏览器不会为其他协议提供源站，若接受它就会成为允许的源站。
 
-The Compose stacks set it from the root `.env` and default it to `http://localhost` on `ASOBEAST_PORT` (3001 unless you set it), the port they publish, so a confirmation email opens the stack that sent it. A value in `apps/api/.env` does not reach them, because that file also configures `pnpm dev`, which serves on port 3000.
+Compose 服务栈从根目录 `.env` 设置该变量，并默认使用 `ASOBEAST_PORT`（未设置时为 3001）上的 `http://localhost`，即它们发布的端口，因此确认电子邮件会打开发送它的同一套服务。`apps/api/.env` 中的值不会传给它们，因为该文件还用于配置 `pnpm dev`，而开发服务器在 3000 端口提供服务。
 
-Unset, the `link` field is `null` rather than a `localhost` guess that would not open for anyone, and the API sends no CORS headers at all. See [Send alerts](/zh-Hans/guides/alerts).
+未设置时，`link` 字段为 `null`，而不是猜测一个任何人都无法打开的 `localhost`，API 也不会发送任何 CORS 响应头。请参阅[发送提醒](/zh-Hans/guides/alerts)。
 
-Sending nothing is the right default here. The browser only ever talks to the web origin, and a same origin request needs no CORS headers, so the shipped topology is unaffected either way. What it does break is a custom frontend on another origin calling the API directly. That breaks loudly, in the browser console, with a message naming the cause, which is a better outcome than the wildcard the API used to send to every origin on earth.
+此处不发送任何内容是正确的默认值。浏览器只与 Web 源站通信，同源请求不需要 CORS 响应头，因此官方部署拓扑不受影响。它确实会破坏其他源站上的自定义前端直接调用 API 的情况。这种破坏会在浏览器控制台中明确显示并注明原因，比 API 过去向地球上每个源站发送通配符的做法更好。
 
-## What does Compose expose?
+## Compose 会公开什么？
 
-The base stack publishes only host port 3001, or `ASOBEAST_PORT`, mapped to port 3000 in the web container. The API, PostgreSQL and Redis stay on Docker networks, and the backend network is marked `internal`.
+基础服务栈只发布主机 3001 端口或 `ASOBEAST_PORT`，并映射到 Web 容器的 3000 端口。API、PostgreSQL 和 Redis 保留在 Docker 网络内，后端网络标记为 `internal`。
 
-Composing `docker-compose.tunnel.yml` removes even that, so the machine publishes nothing at all and `cloudflared` reaches the web container over the `frontend` network. A reverse proxy on the host needs port 3001; a tunnel does not. See [Self-host with Docker Compose](/zh-Hans/install/docker-compose).
+叠加 `docker-compose.tunnel.yml` 后连该端口也会移除，因此机器完全不发布任何端口，`cloudflared` 通过 `frontend` 网络访问 Web 容器。主机上的反向代理需要 3001 端口，隧道则不需要。请参阅[使用 Docker Compose 自托管](/zh-Hans/install/docker-compose)。
 
-## Checklist before going public
+## 公开前检查清单
 
 <Steps>
-  <Step title="Compose the tunnel overlay, or terminate TLS yourself">
-    Confirm the site loads over HTTPS with a valid certificate, and that nothing answers on host port 3001.
+  <Step title="叠加隧道覆盖配置，或自行终止 TLS">
+    确认网站可通过具有有效证书的 HTTPS 加载，并确认主机 3001 端口没有任何响应。
   </Step>
-  <Step title="Set AUTH_COOKIE_SECURE=true">
-    The tunnel overlay sets it. Set it yourself if you brought your own proxy, then restart the API and sign in again.
+  <Step title="设置 AUTH_COOKIE_SECURE=true">
+    隧道覆盖配置会自动设置。如果使用自己的代理，请自行设置，然后重启 API 并重新登录。
   </Step>
-  <Step title="Verify TRUST_PROXY against the real chain">
-    Reading it is not verifying it. Run the two device check in [Verify the hop count](#verify-the-hop-count).
+  <Step title="根据真实链路验证 TRUST_PROXY">
+    读过设置不等于完成验证。请执行[验证跳数](#verify-the-hop-count)中的双设备检查。
   </Step>
-  <Step title="Generate AUTH_SECRET properly">
-    `openssl rand -hex 32`. Never a memorable string, never reused from development.
+  <Step title="正确生成 AUTH_SECRET">
+    使用 `openssl rand -hex 32`。绝不要使用容易记忆的字符串，也不要复用开发环境的值。
   </Step>
-  <Step title="Leave registration closed">
-    `AUTH_ALLOW_REGISTRATION=false` once the owner account exists. If you do open it, leave `AUTH_REGISTRATION_WORKSPACE=own` so a stranger who signs up lands in an empty workspace of their own. See [Registration](/zh-Hans/security/authentication#registration).
+  <Step title="保持注册关闭">
+    所有者账号创建后设置 `AUTH_ALLOW_REGISTRATION=false`。如果确实开放注册，请保持 `AUTH_REGISTRATION_WORKSPACE=own`，这样陌生注册者会进入自己的空工作区。请参阅[注册](/zh-Hans/security/authentication#registration)。
   </Step>
-  <Step title="Schedule and test backups">
-    A backup that has never been restored is not a backup. See [Back up PostgreSQL](/zh-Hans/operations/backups).
+  <Step title="安排并测试备份">
+    从未成功恢复过的备份不算备份。请参阅[备份 PostgreSQL](/zh-Hans/operations/backups)。
   </Step>
 </Steps>
 
-## What the API refuses to start with {#what-the-api-refuses-to-start-with}
+## API 会因哪些设置拒绝启动 {#what-the-api-refuses-to-start-with}
 
-Some settings are individually valid and jointly unsafe. The API checks those combinations at startup and stops rather than logging a warning that nobody reads, because both failures below are silent and expensive.
+有些设置单独有效，但组合在一起不安全。API 会在启动时检查这些组合并停止，而不是记录一条无人阅读的警告，因为以下两种故障都悄无声息且代价高昂。
 
-| Combination | What would happen |
+| 组合 | 后果 |
 | --- | --- |
-| `NODE_ENV=production` with `AUTH_COOKIE_SECURE=false` | Session cookies ship without the `Secure` attribute, so anything on the network path can read them |
-| `BILLING_ENABLED=true` with `TRIAL_DAYS=0` | Stripe refuses a trial shorter than a day, so no new account could start the trial it is offered at checkout |
-| `BILLING_ENABLED=true` with `AUTH_REGISTRATION_WORKSPACE=shared` | Hosted registration is open to strangers, so every one of them would land in the bootstrap workspace with read and write access to the data already there |
+| `NODE_ENV=production` 且 `AUTH_COOKIE_SECURE=false` | 会话 Cookie 发送时不带 `Secure` 属性，网络路径上的任何一方都可能读取 |
+| `BILLING_ENABLED=true` 且 `TRIAL_DAYS=0` | Stripe 拒绝短于一天的试用，因此新账号无法开始结账时提供的试用 |
+| `BILLING_ENABLED=true` 且 `AUTH_REGISTRATION_WORKSPACE=shared` | 托管注册按设计向陌生人开放，因此每个人都会进入引导工作区，并拥有其中现有数据的读写权限 |
 
-The Docker image sets `NODE_ENV=production`, so the first check is live on every self-hosted deployment. The Compose stack therefore defaults `AUTH_COOKIE_SECURE` to `true`. Chrome and Firefox keep the `Secure` cookie on `http://localhost`, so evaluating locally over plain HTTP works there. Safari does not, so a Safari user needs TLS. See [Signing in returns to the sign in form](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form).
+Docker 镜像设置 `NODE_ENV=production`，因此每项自托管部署都会启用第一项检查。Compose 服务栈因此将 `AUTH_COOKIE_SECURE` 默认为 `true`。Chrome 和 Firefox 会在 `http://localhost` 上保留 `Secure` Cookie，因此可在这些浏览器中通过普通 HTTP 进行本地评估。Safari 不会保留，因此 Safari 用户需要 TLS。请参阅[登录后又返回登录表单](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form)。
 
-The error names the variable, the required value and the reason. Fix the variable and start again.
+错误会指出变量、所需值和原因。请修正变量后重新启动。
 
-## What the API warns about
+## API 会对哪些情况发出警告
 
-These cannot be decided from configuration alone, so they log a warning at startup and let you proceed.
+这些情况无法仅根据配置判定，因此会在启动时记录警告并允许继续。
 
-The mail warning is the one to read twice. Every individual mail guard is satisfied when SMTP is absent, because each of them is conditioned on SMTP being present, so a metered instance with no relay starts perfectly clean and cannot email a paying customer. It warns rather than refuses because bringing a hosted instance up before the relay credentials exist, with registration closed, is a legitimate step. Half a configuration warns as loudly as none, because `SMTP_HOST` without `SMTP_FROM` is the likelier mistake.
+邮件警告尤其值得仔细阅读。缺少 SMTP 时，每一项邮件防护检查都会满足，因为它们都以 SMTP 存在为前提，因此没有中继的计量实例可以完全正常启动，却无法向付费客户发送电子邮件。它选择警告而不是拒绝，是因为在中继凭据尚未就绪且注册关闭时先启动托管实例是合理步骤。配置不完整与完全没有配置会发出同样响亮的警告，因为只有 `SMTP_HOST` 而缺少 `SMTP_FROM` 是更可能出现的错误。
 
-| Setting | Why it is worth reading |
+| 设置 | 值得阅读的原因 |
 | --- | --- |
-| `TRUST_PROXY=0` in production | Authentication throttling keys on the connecting address, so every client behind the web app shares one bucket. Counting a hop you do not control is worse: any client can then spoof `X-Forwarded-For` |
-| `AUTH_ALLOW_REGISTRATION=true` with `AUTH_REGISTRATION_WORKSPACE=shared` in production | Anyone who registers joins the bootstrap workspace as a member, so they see and can edit every tracked app, keyword and ranking in it |
-| `API_DOCS=public` in production | The whole OpenAPI surface is served to anonymous callers |
-| `ALERT_DELIVERY=instant` with no SMTP | Email alerts are generated and discarded. Webhook subscriptions live in the database, so this cannot see them |
-| `BILLING_ENABLED=true` with no SMTP | The instance can send no account email at all. Nobody confirms an address; nobody is told when a trial ends or what it charges; and nobody who forgets a password can recover without you editing the database |
-| `SMTP_SECURE=true` on a port other than 465 | Implicit TLS is port 465. Ports 587 and 25 expect STARTTLS, so the connection usually hangs |
+| 生产环境中 `TRUST_PROXY=0` | 认证限流按连接地址计数，因此 Web 应用后的每个客户端共享一个桶。计入你不控制的跳数更糟：任何客户端都能伪造 `X-Forwarded-For` |
+| 生产环境中 `AUTH_ALLOW_REGISTRATION=true` 且 `AUTH_REGISTRATION_WORKSPACE=shared` | 任何注册者都会以成员身份加入引导工作区，因此可以查看并编辑其中每个已跟踪应用、关键词和排名 |
+| 生产环境中 `API_DOCS=public` | 整个 OpenAPI 界面会向匿名调用者提供 |
+| `ALERT_DELIVERY=instant` 但没有 SMTP | 电子邮件提醒会生成后被丢弃。Webhook 订阅存储在数据库中，因此该检查无法看到它们 |
+| `BILLING_ENABLED=true` 但没有 SMTP | 实例无法发送任何账号邮件。无人确认地址，无人获知试用结束或收费时间，忘记密码的人也无法在无需你修改数据库的情况下恢复 |
+| 非 465 端口上设置 `SMTP_SECURE=true` | 隐式 TLS 使用 465 端口。587 和 25 端口需要 STARTTLS，因此连接通常会挂起 |
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Authentication and accounts" icon="lock" href="/zh-Hans/security/authentication">
-    Sessions, registration and the guards.
+  <Card title="认证与账号" icon="lock" href="/zh-Hans/security/authentication">
+    会话、注册和守卫。
   </Card>
 
-  <Card title="The queue dashboard and the OpenAPI surface" icon="shield" href="/zh-Hans/security/admin-surfaces">
-    Why those routes answer 404.
+  <Card title="队列控制台和 OpenAPI 界面" icon="shield" href="/zh-Hans/security/admin-surfaces">
+    了解这些路由为何返回 404。
   </Card>
 </CardGroup>

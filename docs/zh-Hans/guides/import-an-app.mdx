@@ -1,129 +1,129 @@
 ---
-title: Import an app
-description: "Search a store by name or paste an App Store or Google Play URL, and AsoBeast captures the first snapshot, extracts keywords and tracks them in the home storefront."
+title: 导入应用
+description: "按名称搜索商店，或粘贴 App Store 或 Google Play URL，AsoBeast 会采集首个快照、提取关键词，并在默认商店地区跟踪这些关键词。"
 icon: download
 keywords: ["import","app store url","google play url","snapshot","refresh","home storefront"]
 ---
 
-When you finish this guide you have one tracked app, its first metadata snapshot and a set of keywords already tracking in its home storefront.
+完成本指南后，你将拥有一个已跟踪应用、它的首个元数据快照，以及一组已在其默认商店地区跟踪的关键词。
 
-## Import by name or store URL
+## 按名称或商店 URL 导入
 
-The import dialog takes either the name of the app or its store URL in one field.
+导入对话框的同一个输入框可填写应用名称或商店 URL。
 
-A name searches the store you pick, App Store or Google Play, in the storefront you pick, and lists up to ten listings with their icon, developer and rating. On the App Store the listings are taken from Apple's cached copy of the same 200 results a daily position check reads, so their order is close to the order your positions are checked in. Picking one imports it by its store id, exactly as if you had pasted its URL. Each name search reaches the store while you wait and spends one store lookup of the hourly allowance, so a search is only sent once you stop typing. A name can be up to 80 characters. A longer name is not sent: the field marks itself invalid and says how many characters it has, and the same rule applies to the name search of the competitor form. See [Rate limits and quotas](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action).
+输入名称会在你选择的商店（App Store 或 Google Play）及商店地区中搜索，并列出最多十个商店页面，同时显示图标、开发者和评分。在 App Store 中，列表来自 Apple 缓存的同一批 200 条结果，每日排名检查也会读取这些结果，因此其顺序与检查排名的顺序接近。选择其中一项会按商店 ID 导入，效果与粘贴其 URL 完全相同。每次名称搜索都会在你等待时请求商店，并消耗每小时配额中的一次商店查询，因此只有停止输入后才会发送搜索。名称最多为 80 个字符。更长的名称不会发送：输入框会标记为无效并显示当前字符数，竞品表单的名称搜索也采用同一规则。请参阅[速率限制与配额](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action)。
 
-A URL, a bare App Store id or a Google Play package name never searches. It imports as described below.
+URL、纯 App Store ID 或 Google Play 包名绝不会触发搜索，而是按下方说明导入。
 
 <Steps>
-  <Step title="Type the app's name or copy its store URL">
-    Any public listing URL works, for either store.
+  <Step title="输入应用名称或复制其商店 URL">
+    两个商店的任何公开商店页面 URL 都可以使用。
 
     ```text
     https://apps.apple.com/de/app/example/id123456789
     https://play.google.com/store/apps/details?id=com.example.app
     ```
 
-    The import dialog accepts four forms of the same thing:
+    导入对话框接受同一内容的四种形式：
 
-    | Form | Example |
+    | 形式 | 示例 |
     | --- | --- |
-    | A listing URL | `https://apps.apple.com/de/app/example/id123456789` |
-    | A listing URL without `https://` | `apps.apple.com/de/app/example/id123456789` |
-    | A bare App Store id | `123456789` |
-    | A bare Google Play package name | `com.example.app` |
+    | 商店页面 URL | `https://apps.apple.com/de/app/example/id123456789` |
+    | 不带 `https://` 的商店页面 URL | `apps.apple.com/de/app/example/id123456789` |
+    | 纯 App Store ID | `123456789` |
+    | 纯 Google Play 包名 | `com.example.app` |
 
-    An App Store id with leading zeros names the same listing, so `0123456789` imports `123456789`.
+    带前导零的 App Store ID 指向同一商店页面，因此 `0123456789` 会导入 `123456789`。
   </Step>
-  <Step title="Paste it into the import dialog">
-    AsoBeast parses the store and the storefront from the URL.
+  <Step title="将其粘贴到导入对话框">
+    AsoBeast 会从 URL 解析商店和商店地区。
   </Step>
-  <Step title="Confirm the home storefront">
-    The country segment in the URL becomes the home storefront. `apps.apple.com/de/...` imports a `de` home market. A bare id, or a URL with no country segment, falls back to `DEFAULT_COUNTRY`, which defaults to `us`. The dialog lets you override it before importing. A Google Play URL gives its storefront through its `gl` parameter only. Its `hl` language parameter is ignored, because AsoBeast reads each Google Play storefront in one language, so `…&hl=fr_CA&gl=ca` imports the English listing of Canada. See [How are auto tracked keywords chosen?](/zh-Hans/concepts/stores#how-are-auto-tracked-keywords-chosen) for the language each storefront reads.
+  <Step title="确认默认商店地区">
+    URL 中的国家或地区段会成为默认商店地区。`apps.apple.com/de/...` 会导入默认市场 `de`。纯 ID 或没有国家或地区段的 URL 会回退到 `DEFAULT_COUNTRY`，其默认值为 `us`。导入前可在对话框中覆盖该值。Google Play URL 仅通过 `gl` 参数给出商店地区，其 `hl` 语言参数会被忽略，因为 AsoBeast 以一种语言读取每个 Google Play 商店地区，所以 `…&hl=fr_CA&gl=ca` 会导入加拿大的英语商店页面。若要了解每个商店地区读取的语言，请参阅[自动跟踪关键词如何选择？](/zh-Hans/concepts/stores#how-are-auto-tracked-keywords-chosen)。
   </Step>
 </Steps>
 
-The home storefront decides where the first snapshot, category ranks and reviews are collected; market listings are added for the markets you track keywords in. See [Countries and markets](/zh-Hans/concepts/countries).
+默认商店地区决定首个快照、类别排名和评论的采集位置；系统会为你跟踪关键词的市场添加市场商店页面。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
 
-An app is identified by its store id and its home storefront. Importing the same app from a second storefront, such as `apps.apple.com/de/...` after `apps.apple.com/us/...`, adds a second app with its own listing history, keywords and competitors, and it counts toward your app limit. To follow one app in more countries, import it once and track keywords in the other countries.
+应用由商店 ID 和默认商店地区共同标识。从第二个商店地区导入同一应用，例如先导入 `apps.apple.com/us/...`，再导入 `apps.apple.com/de/...`，会添加第二个应用，拥有独立的商店页面历史、关键词和竞品，并计入应用限额。若要在更多国家或地区关注同一个应用，请只导入一次，然后在其他国家或地区跟踪关键词。
 
-## What happens on import?
+## 导入时会发生什么？
 
-Five things, in order.
+依次完成五件事。
 
-1. **The listing is fetched and snapshotted.** AsoBeast stores the parsed fields and the raw payload, so a later parser fix can reprocess history rather than recollect it. The App Store subtitle is read from the public product page, and when Apple does not answer that page in time, the snapshot is stored without it and a backfill fills it in within a few minutes. When it arrives later, it is not recorded as a change of the listing.
-2. **Keywords are extracted from the indexed fields and auto tracked.** Each one carries the source it came from, and each one is queued for its first popularity and difficulty score. Spaceless languages are split into words first. See [How are auto tracked keywords chosen?](/zh-Hans/concepts/stores#how-are-auto-tracked-keywords-chosen)
-3. **A review backfill is queued.** The first three pages of reviews are collected so ratings history starts with something in it.
-4. **The first pass is scheduled.** Every auto tracked keyword is queued for a rank check. The action queue for your workspace is generated when those first rank checks finish, so the first recommendations read real positions instead of an empty database.
-5. **The first keyword discovery runs.** The phrases of the listing you just imported become the first discoveries, and their searches are queued behind the first pass without spending an on demand allowance. Competitor and review phrases join at the next weekly run or refresh. See [Discover keywords your app already ranks for](/zh-Hans/guides/keyword-discovery#first-results-after-an-import).
+1. **获取并生成商店页面快照。** AsoBeast 会存储解析后的字段和原始载荷，以便日后修复解析器时重新处理历史数据，而不必重新采集。App Store 副标题从公开产品页读取；如果 Apple 未及时响应页面，快照会先在没有副标题的情况下存储，随后由回填任务在几分钟内补齐。副标题稍后到达时，不会记录为商店页面变更。
+2. **从可收录字段提取关键词并自动跟踪。** 每个关键词都会记录其来源，并排队等待首次热度和难度评分。不使用空格分词的语言会先拆分为单词。请参阅[自动跟踪关键词如何选择？](/zh-Hans/concepts/stores#how-are-auto-tracked-keywords-chosen)
+3. **排队回填评论。** 系统会采集前三页评论，让评分历史一开始就有数据。
+4. **安排首轮检查。** 每个自动跟踪关键词都会排队进行排名检查。工作区的行动队列会在首批排名检查完成后生成，因此首批建议基于真实位置，而不是空数据库。
+5. **执行首次关键词发现。** 刚导入商店页面中的词组会成为首批发现，其搜索排在首轮检查之后，且不消耗按需配额。竞品和评论中的词组会在下次每周运行或刷新时加入。请参阅[发现你的应用已有排名的关键词](/zh-Hans/guides/keyword-discovery#first-results-after-an-import)。
 
-The import then opens the guided setup, which walks through competitors, keywords and countries. See [Complete the guided setup](/zh-Hans/quickstart#complete-the-guided-setup).
+随后导入流程会打开设置向导，引导你完成竞品、关键词和国家或地区设置。请参阅[完成设置向导](/zh-Hans/quickstart#complete-the-guided-setup)。
 
-The first pass is what fills the listing. Positions and scores arrive as the queue drains rather than waiting for the next scheduled run. Positions go ahead of the scheduled work still queued, while scores wait behind the jobs of a daily run that is under way ([Which job runs first?](/zh-Hans/concepts/pipeline#which-job-runs-first)), so a fresh instance with an empty queue shows real numbers within minutes on the App Store and within tens of minutes on Google Play. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline) for the throughput those waits come from.
+首轮检查负责填充商店页面数据。位置和分数会随队列处理陆续到达，无需等待下一次计划运行。位置检查会优先于仍在排队的计划任务，而评分需要排在正在进行的每日采集任务之后（[哪个任务先运行？](/zh-Hans/concepts/pipeline#which-job-runs-first)）。因此，队列为空的新实例在 App Store 上几分钟内就能显示真实数字，在 Google Play 上则需要几十分钟。这些等待对应的吞吐量请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
 
-### Importing twice costs nothing extra {#importing-twice-costs-nothing-extra}
+### 重复导入不会产生额外消耗 {#importing-twice-costs-nothing-extra}
 
-Each piece of first pass work carries an identifier, so importing the same app twice collects nothing twice.
+每项首轮工作都带有标识符，因此重复导入同一应用不会重复采集任何内容。
 
-| Work | Identifier | What deduplicates against it |
+| 工作 | 标识符 | 去重对象 |
 | --- | --- | --- |
-| Rank check | `first-run~<appId>~<keywordId>~<date>` | Another first pass for the same app the same UTC day |
-| Subtitle backfill | `subtitle~<appId>` | Another import of the same app while its backfill is still waiting or running |
-| Native localization read | `localizations~<appId>~<country>` | Another import or **Refresh** of the same app and storefront while its read is still waiting or running |
-| Action run | `actions~<workspaceId>` | **Generate now** while an earlier run is still waiting or running |
+| 排名检查 | `first-run~<appId>~<keywordId>~<date>` | 同一 UTC 日期内同一应用的另一次首轮检查 |
+| 副标题回填 | `subtitle~<appId>` | 回填仍在等待或运行时再次导入同一应用 |
+| 原生本地化版本读取 | `localizations~<appId>~<country>` | 读取仍在等待或运行时，再次导入或**刷新**同一应用和商店地区 |
+| 行动运行 | `actions~<workspaceId>` | 此前运行仍在等待或运行时点击**立即生成** |
 
-Each import waits for its own first rank checks before it generates actions, so importing a second app never leaves that app out of its first recommendations. **Generate now** joins a run that is still waiting or running, and starts a new run once the last one has finished.
+每次导入都会等待自己的首批排名检查完成，然后生成行动，因此导入第二个应用绝不会让该应用错过首批建议。**立即生成**会加入仍在等待或运行的任务；上一次运行结束后，才会开始新的运行。
 
-An import can stop after its listing was stored, for example when the database is too busy to answer. AsoBeast then remembers that the import is unfinished, and importing the same app again finishes steps 2 to 5 and opens the guided setup from the stored listing. That retry fetches nothing from the store and spends no import allowance, because the first attempt already spent it. Localized listings the stopped import did not read arrive with the next refresh. Once an import has finished, importing the app again only answers the stored app, so keywords you removed after it stay removed.
+导入可能在商店页面存储后停止，例如数据库繁忙无法响应。此时 AsoBeast 会记住导入未完成，再次导入同一应用会从已存储的商店页面继续完成第 2 至第 5 步，并打开设置向导。该重试不会从商店获取任何内容，也不消耗导入配额，因为第一次尝试已经消耗过。已停止的导入未读取的本地化商店页面会在下次刷新时到达。导入完成后，再次导入该应用只会返回已存储的应用，因此你在导入后移除的关键词会保持移除状态。
 
-The rank check identifier names the app on purpose. Keywords are shared: two apps tracking the same phrase in the same storefront are one keyword row, and one search records positions for every app tracking it. That sharing is what makes a scheduled run cheap, but it only helps while the search is still queued. A search that already ran cannot record a position for an app that started tracking afterwards, so a first pass that deduplicated against it would be dropped in silence and the new app would show nothing until the next daily run. Naming the app keeps each import's promise, and costs at most one extra search per shared keyword on the day it is imported.
+排名检查标识符有意包含应用。关键词是全局共享的：两个应用在同一商店地区跟踪同一词组时，只对应一行关键词，一次搜索会为所有跟踪它的应用记录位置。这种共享让计划运行成本更低，但只在搜索仍排队时有效。已经执行的搜索无法为之后才开始跟踪的应用记录位置，因此，如果首轮检查按已有搜索去重，它会被静默丢弃，新应用直到下次每日采集前都不会显示数据。加入应用标识可保证每次导入的承诺，代价是在导入当天，每个共享关键词最多多一次搜索。
 
-The nightly pipeline builds its own `daily~` prefixed identifiers so its flow can keep track of its own children, and it regenerates actions in place rather than queueing a job, so it is not on that list either.
+夜间处理流程会构建自己的 `daily~` 前缀标识符，以便跟踪自己的子任务；它会就地重新生成行动，而不是排队任务，因此也不在上述列表中。
 
-Auto tracked sources differ by store, because the stores index different fields.
+不同商店的自动跟踪来源不同，因为两个商店收录的字段不同。
 
-| Source | App Store | Google Play |
+| 来源 | App Store | Google Play |
 | --- | --- | --- |
-| `TITLE` | Yes | Yes |
-| `SUBTITLE` | Yes | Not present |
-| `DESCRIPTION` | Not indexed | Yes, from the 80 character short description |
-| `KEYWORD_FIELD` | Only when you paste it | Not present |
+| `TITLE` | 是 | 是 |
+| `SUBTITLE` | 是 | 不存在 |
+| `DESCRIPTION` | 不收录 | 是，来自 80 个字符的简短描述 |
+| `KEYWORD_FIELD` | 仅在你粘贴时 | 不存在 |
 
-See [App Store and Google Play](/zh-Hans/concepts/stores) for the full field comparison.
+完整字段对比请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
 
-## Refresh a listing
+## 刷新商店页面
 
-Refreshing fetches the listing again, writes a new snapshot and returns the difference against the previous one, so the response is meant to be read rather than discarded. It lists every field the refresh recorded in the changes feed, replaced or reordered screenshots, the icon, the price and What's New included. Edited screenshot captions are not in it, because captions are read after the refresh answers; they appear in the changes feed once the new screenshots are read. See [Screenshot captions](/zh-Hans/guides/screenshot-captions).
+刷新会重新获取商店页面、写入新快照，并返回与上一个快照的差异，因此响应应当查看，而不是直接丢弃。它会列出刷新在变更记录中记录的每个字段、被替换或重新排序的截图、图标、价格以及“What's New”。已编辑的截图文案不包含在内，因为文案是在刷新响应后读取的；新截图读取完成后，它们才会出现在变更记录中。请参阅[截图文案](/zh-Hans/guides/screenshot-captions)。
 
-In a storefront that defaults to English, an import and a refresh also read the native localizations of the listing and a refresh lists their changes with the language. See [Countries and markets](/zh-Hans/concepts/countries#what-about-storefronts-that-default-to-english).
+在默认使用英语的商店地区，导入和刷新还会读取商店页面的原生本地化版本，刷新会在变更中注明语言。请参阅[国家或地区与市场](/zh-Hans/concepts/countries#what-about-storefronts-that-default-to-english)。
 
-A refresh that cannot read the App Store product page keeps the subtitle from the previous snapshot instead of storing an empty one, so a throttled page never shows up as a removed subtitle in the changes feed or fires a change alert.
+如果刷新时无法读取 App Store 产品页，系统会保留上一个快照中的副标题，而不是存储空值，因此受到限流的页面绝不会在变更记录中表现为副标题被移除，也不会触发变更提醒。
 
-Refresh is the only way to ask for a listing on demand, and it is rate limited per plan. Refresh while a market is selected on the metadata, overview or changes page refreshes that market's listing instead, and the API takes `?country=` for the same. Importing a url you already track returns the app you have without reaching the store: a second import would otherwise write a snapshot that quietly became the new baseline, and the change it captured would never appear in the changes feed.
+刷新是按需请求商店页面的唯一方式，并按套餐进行速率限制。在元数据、概览或变更页面选中某个市场时，刷新会改为刷新该市场的商店页面，API 也可使用 `?country=` 实现同样行为。导入已跟踪的 URL 会直接返回现有应用，而不会请求商店；否则，第二次导入会写入一个快照并悄悄成为新基线，它捕获的变更永远不会出现在变更记录中。
 
-Field level changes also land in the changes feed, where they are kept alongside changes AsoBeast detected on its own schedule. See [Watch listing changes](/zh-Hans/guides/listing-changes).
+字段级变化也会进入变更记录，与 AsoBeast 按自身计划检测到的变化一同保留。请参阅[关注商店页面变化](/zh-Hans/guides/listing-changes)。
 
-## Troubleshooting
+## 故障排查
 
-- **The URL is rejected.** The parser accepts App Store listing URLs, Google Play `details` URLs, bare App Store ids and bare Google Play package names. A search result URL, a developer page, an album, a bundle, an editorial story or a shortened link is refused at once with the input echoed back, before any store request. A link that opens a store app, such as `market://` or `itms-apps://`, is refused the same way and is never searched as an app name. Open the listing in a browser and copy the address bar.
-- **The import answers 422.** The App Store listing is not available on iPhone, so it can never rank in the search AsoBeast reads. That covers apps sold only on iPad, the Mac App Store, Apple Watch or Apple Vision Pro. The same applies when you add it as a competitor. See [App Store and Google Play](/zh-Hans/concepts/stores).
-- **The import says the store took too long, turned the request away or could not be reached.** Nothing was imported, and the attempt counts toward the day's imports. Try again in a few minutes. Importing an app from a storefront it is already tracked in returns the tracked app instead of importing it twice, so a retry is always safe.
-- **The import says the server is busy reaching the store.** The server's own capacity was taken, nothing was asked of the store and the attempt does not count. The dialog says "The server is busy. Trying again in a few seconds." and tries once more by itself after the wait the server named. Only when that try meets a busy server too does it show how long to wait before you press **Import** again.
-- **The app exists in one storefront but not another.** Storefronts carry different catalogs. Import using a URL for a storefront where the app is actually published, then track keywords in the other market.
-- **The import fails with a parse error.** A store response shape changed. The job fails and BullMQ retries it with backoff, so check the queue dashboard at `/admin/queues` for the retry state. Request handling is unaffected. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
-- **Positions are empty right after importing.** Expected for a moment. The rank checks are queued at import and drain at the store rate limit, so watch the first run panel on the app overview page, or the run pill beside **Run daily**, rather than the clock. If they stay empty, check the queue dashboard at `/admin/queues` for failed jobs.
-- **The subtitle is empty right after importing.** Apple sometimes answers the App Store product page with HTTP 429, and the subtitle only exists on that page. The import still succeeds, the API logs `subtitle scrape failed`, and a `resolve-subtitle` job retries for up to about eight minutes. The first run panel shows **Listing captured** as waiting until it lands, and the overview reloads the listing when it does. If the job exhausts its retries, it shows as failed on `/admin/queues` and the next refresh fills the subtitle.
-- **The first pass did not run at all.** The import itself succeeds even when the queue refuses the work, because the listing, its snapshot and its keywords are already stored and only the head start is missing. The API logs why, and the next daily run collects what the first pass would have. Check `/admin/queues` if it keeps happening.
-- **Trend based actions stay thin for the first week.** Expected. The rules that compare a before and an after need several days of captures before they can fire at all, so the action queue grows over the first week rather than arriving full.
+- **URL 被拒绝。** 解析器接受 App Store 商店页面 URL、Google Play `details` URL、纯 App Store ID 和纯 Google Play 包名。搜索结果 URL、开发者页面、专辑、套装、编辑故事或短链接都会在发起任何商店请求前立即拒绝，并原样回显输入。打开商店应用的链接，例如 `market://` 或 `itms-apps://`，也会以同样方式拒绝，绝不会作为应用名称搜索。请在浏览器中打开商店页面并复制地址栏。
+- **导入返回 422。** 该 App Store 商店页面在 iPhone 上不可用，因此永远无法出现在 AsoBeast 读取的搜索结果中。仅在 iPad、Mac App Store、Apple Watch 或 Apple Vision Pro 上销售的应用属于这种情况。将其添加为竞品时也一样。请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
+- **导入提示商店耗时过长、拒绝请求或无法连接。** 没有导入任何内容，但此次尝试计入当天导入次数。请几分钟后重试。从已跟踪该应用的商店地区导入时，系统会返回已跟踪的应用，而不是重复导入，因此重试始终安全。
+- **导入提示服务器正忙于连接商店。** 这是服务器自身容量已满，没有向商店发出请求，此次尝试也不计入配额。对话框会显示“The server is busy. Trying again in a few seconds.”，并在服务器指定的等待时间后自动重试一次。只有该次尝试仍遇到服务器繁忙时，才会提示需要等待多久后再次按**导入**。
+- **应用在一个商店地区存在，但在另一个地区不存在。** 不同商店地区的目录不同。请使用应用实际发布地区的 URL 导入，然后在其他市场跟踪关键词。
+- **导入因解析错误失败。** 商店响应结构发生变化。任务会失败，BullMQ 会按退避策略重试，请在 `/admin/queues` 队列控制台查看重试状态。请求处理不受影响。请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
+- **导入后位置立即为空。** 这是短暂的正常现象。排名检查在导入时排队，并按商店速率限制逐步处理，请查看应用概览页的首轮运行面板，或**运行每日采集**旁的运行状态标签，而不是只看时间。如果一直为空，请在 `/admin/queues` 队列控制台检查失败任务。
+- **导入后副标题立即为空。** Apple 有时会对 App Store 产品页返回 HTTP 429，而副标题只存在于该页面。导入仍会成功，API 会记录 `subtitle scrape failed`，`resolve-subtitle` 任务会重试约八分钟。首轮运行面板会将 **Listing captured** 显示为等待状态，直到副标题到达；到达后概览会重新加载商店页面。如果任务重试耗尽，它会在 `/admin/queues` 上显示为失败，下次刷新会补齐副标题。
+- **首轮检查完全没有运行。** 即使队列拒绝执行部分工作，导入本身仍会成功，因为商店页面、快照和关键词已经存储，只是缺少抢先检查。API 会记录原因，下次每日采集会完成首轮检查本应完成的工作。如果持续发生，请检查 `/admin/queues`。
+- **第一周基于趋势的行动仍然很少。** 这是正常现象。比较前后变化的规则需要数天采集才能触发，因此行动队列会在第一周逐渐丰富，而不是一开始就完整。
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Track keywords" icon="key" href="/zh-Hans/guides/track-keywords">
-    Add keywords, import a list and add markets.
+  <Card title="跟踪关键词" icon="key" href="/zh-Hans/guides/track-keywords">
+    添加关键词、导入列表并添加市场。
   </Card>
 
-  <Card title="Track competitors" icon="users" href="/zh-Hans/guides/competitors">
-    Competitors cost no extra store requests on keywords you already track.
+  <Card title="跟踪竞品" icon="users" href="/zh-Hans/guides/competitors">
+    对于你已跟踪的关键词，竞品不会产生额外商店请求。
   </Card>
 </CardGroup>
