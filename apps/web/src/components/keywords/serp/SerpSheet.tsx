@@ -70,6 +70,8 @@ function SerpResults({
   keyword: TrackedKeywordItem | undefined;
   actionsFor: ActionsFor | undefined;
 }) {
+  const translateStoreAnalysis = useTranslations("storeAnalysis");
+  const translateKeywords = useTranslations("keywords");
   const { entries, date } = snapshot;
   const comparedTo = snapshot.comparedTo ?? null;
   if (entries.length === 0) {
@@ -94,7 +96,7 @@ function SerpResults({
       <SerpSummary facts={facts} comparedTo={comparedTo} store={viewer.store} />
       {topTen.length > 0 ? (
         <SerpList
-          heading="Top 10"
+          heading={translateStoreAnalysis("rankings.figureTop10")}
           entries={topTen}
           viewer={viewer}
           comparedTo={comparedTo}
@@ -103,7 +105,10 @@ function SerpResults({
       ) : null}
       {deeper.length > 0 ? (
         <SerpList
-          heading={`Positions ${SERP_DEPTH + 1} to ${deeper.at(-1)?.position}`}
+          heading={translateKeywords("positionsTo", {
+            first: String(SERP_DEPTH + 1),
+            last: String(deeper.at(-1)?.position),
+          })}
           entries={deeper}
           viewer={viewer}
           comparedTo={comparedTo}
@@ -191,12 +196,13 @@ function SerpContent({
   keyword: TrackedKeywordItem | undefined;
   actionsFor: ActionsFor | undefined;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   if (failedRead(read)) {
     return (
       <div className="px-4 pt-4">
         <InlineQueryError
-          message="The search results could not be loaded."
+          message={translateKeywords("theSearchResultsCouldNotBe")}
           read={read}
         />
       </div>

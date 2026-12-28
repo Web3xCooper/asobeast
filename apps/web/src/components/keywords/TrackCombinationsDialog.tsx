@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/use-auth";
 import { Button } from "@/components/ui/button";
@@ -12,9 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatCountry, formatNumber } from "@/lib/format";
-
-export const keywordCount = (count: number) =>
-  `${formatNumber(count)} keyword${count === 1 ? "" : "s"}`;
 
 export function TrackCombinationsDialog({
   count,
@@ -33,6 +31,8 @@ export function TrackCombinationsDialog({
   onConfirm: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
+  const translateAppManagement = useTranslations("appManagement");
   const storefront = formatCountry(market);
   const { isOperator } = useAuth();
   return (
@@ -40,10 +40,14 @@ export function TrackCombinationsDialog({
       <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>
-            Track {keywordCount(count)} in {storefront}?
+            {translateKeywords("trackCombinationsTitle", {
+              count,
+              formatted: formatNumber(count),
+              storefront,
+            })}
           </DialogTitle>
           <DialogDescription>
-            Each tracked keyword adds one store search a day in {storefront}.
+            {translateKeywords("trackCombinationsDescription", { storefront })}
             {isOperator ? (
               <>
                 {" "}
@@ -51,7 +55,7 @@ export function TrackCombinationsDialog({
                   href="/settings#daily-capacity"
                   className="font-medium text-foreground underline underline-offset-4"
                 >
-                  Review the daily request budget
+                  {translateKeywords("reviewTheDailyRequestBudget")}
                 </Link>
               </>
             ) : null}
@@ -63,10 +67,10 @@ export function TrackCombinationsDialog({
             disabled={pending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {translateAppManagement("cancel")}
           </Button>
           <Button disabled={pending} onClick={onConfirm}>
-            Track
+            {translateKeywords("spiderTrack")}
           </Button>
         </DialogFooter>
       </DialogContent>

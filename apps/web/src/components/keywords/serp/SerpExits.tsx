@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { SerpExitItem } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { formatDayMonth } from "@/lib/format";
@@ -14,15 +15,24 @@ export function SerpExits({
   comparedTo: string;
   viewer: SerpViewer;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return (
-    <SerpSection heading={`Left since ${formatDayMonth(comparedTo)}`}>
+    <SerpSection
+      heading={translateKeywords("leftSince", {
+        date: formatDayMonth(comparedTo),
+      })}
+    >
       <ul className="flex flex-col text-muted-foreground">
         {exits.map((exit) => (
           <li key={exit.storeAppId} className={SERP_ROW_GRID}>
             <span className="col-start-1 row-span-2 row-start-1 text-right text-caption">
-              <span aria-hidden>{`was ${exit.previous}`}</span>
+              <span aria-hidden>
+                {translateKeywords("was2", { position: String(exit.previous) })}
+              </span>
               <span className="sr-only">
-                {`was number ${exit.previous}, not in this list`}
+                {translateKeywords("wasNumberNotInThisList", {
+                  position: String(exit.previous),
+                })}
               </span>
             </span>
             <span className="col-start-2 row-span-2 row-start-1">

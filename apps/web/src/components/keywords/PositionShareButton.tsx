@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Share2 } from "lucide-react";
 import type { RankingSeriesItem, TrackedKeywordItem } from "@asobeast/shared";
@@ -22,6 +23,7 @@ export function PositionShareButton({
   loading: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const app = useCachedQueryData(appDetailOptions(appId).queryKey);
   const headline = useMemo(
     () => (series ? keywordHeadline(series) : null),
@@ -45,7 +47,7 @@ export function PositionShareButton({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label={`Share ${subject}`}
+          aria-label={translateKeywords("share", { subject })}
           className="text-muted-foreground hover:text-foreground print:hidden"
         >
           <Share2 aria-hidden />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import {
   Area,
@@ -136,6 +137,7 @@ export function PositionHistoryChart({
   busy: boolean;
   chartRef?: Ref<HTMLDivElement>;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const fadeId = useFadeId();
   const keywordId = data.keywordIds[0] ?? "";
   const color = `var(--color-${keywordId})`;
@@ -171,7 +173,7 @@ export function PositionHistoryChart({
             stroke="var(--muted-foreground)"
             strokeDasharray="4 3"
             label={{
-              value: `Best ${best}`,
+              value: translateKeywords("best", { position: String(best) }),
               position: "insideBottomLeft",
               fill: "var(--muted-foreground)",
               fontSize: 10,

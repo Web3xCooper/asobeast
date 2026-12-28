@@ -107,6 +107,7 @@ export function SerpRow({
   comparedTo: string | null;
   actions?: ReactNode;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const line = listingLineOf(entry);
   return (
     <li
@@ -125,7 +126,7 @@ export function SerpRow({
           <MovementCell
             entry={movedOf(entry)}
             period={comparedTo ? `since ${formatDayMonth(comparedTo)}` : ""}
-            noneText="No earlier position"
+            noneText={translateKeywords("noEarlierPosition")}
             compact
           />
         </span>

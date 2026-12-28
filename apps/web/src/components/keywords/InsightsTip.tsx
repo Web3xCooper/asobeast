@@ -38,7 +38,9 @@ export function InsightsTip() {
     <InfoTip
       label={translate("aboutInsights")}
       title={translate("insights")}
-      summary={`Up to ${MAX_SHOWN_INSIGHTS} verdicts per keyword, worked out from the numbers on its row.`}
+      summary={translate("upToVerdictsPerKeywordWorked", {
+        count: String(MAX_SHOWN_INSIGHTS),
+      })}
     >
       <ul className="flex flex-col gap-1 text-muted-foreground">
         {RULES.map(({ label, rule }) => (
@@ -54,7 +56,7 @@ export function InsightsTip() {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read about insights
+        {translate("readAboutInsights")}
       </a>
     </InfoTip>
   );

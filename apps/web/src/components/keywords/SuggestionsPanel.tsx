@@ -44,6 +44,7 @@ export function SuggestionsPanel({
   country: string;
   store: Store;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords");
   const [strategy, setStrategy] = useQueryState(
     "strategy",
@@ -51,6 +52,9 @@ export function SuggestionsPanel({
   );
   const { seed, seeded, close: closeIdeas } = useIdeasSeed();
   const liveLookup = isStoreSuggestionStrategy(strategy);
+  const description = STRATEGIES.find(
+    (item) => item.value === strategy,
+  )?.description;
 
   const tracked = useQuery(keywordsOptions(id, country));
   const [open, setOpen] = useState(
@@ -119,8 +123,7 @@ export function SuggestionsPanel({
       {open && !seeded ? (
         <CardContent className="flex flex-col gap-4">
           <p className="text-body text-muted-foreground">
-            Phrases from your listing, your competitors, your reviews and store
-            search that you do not track yet.
+            {translate("phrasesFromYourListingYourCompetitors")}
           </p>
           <Tabs
             value={strategy}
@@ -140,20 +143,19 @@ export function SuggestionsPanel({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="text-caption text-muted-foreground">
               <span>
-                {
-                  STRATEGIES.find((item) => item.value === strategy)
-                    ?.description
-                }
+                {liveLookup && description
+                  ? translateKeywords("suggestionsLiveLookup", {
+                      description,
+                      store: storeLabel(store),
+                    })
+                  : description}
               </span>
-              {liveLookup ? (
-                <span>{`. Runs a live ${storeLabel(store)} lookup, so it can take a few seconds.`}</span>
-              ) : null}
             </p>
             <div className="flex flex-wrap gap-2">
               <SpiderDialog appId={id} country={country}>
                 <Button variant="outline" size="sm">
                   <Search />
-                  Deep search
+                  {translate("spiderTitle")}
                 </Button>
               </SpiderDialog>
               <TrackSelectedButton

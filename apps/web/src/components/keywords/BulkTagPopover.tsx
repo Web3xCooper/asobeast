@@ -20,9 +20,6 @@ import {
 } from "@/components/ui/popover";
 import { bulkTagTargets, tagSuggestions } from "@/lib/keyword-tags";
 
-const keywordsCount = (count: number) =>
-  `${count} keyword${count === 1 ? "" : "s"}`;
-
 export function BulkTagPopover({
   keywords,
   marketTags,
@@ -66,7 +63,7 @@ export function BulkTagPopover({
           aria-disabled={disabled || undefined}
         >
           <Tag />
-          Tag
+          {translate("tag")}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -75,7 +72,7 @@ export function BulkTagPopover({
         className="flex w-72 flex-col gap-3"
       >
         <div className="flex flex-col gap-2">
-          <Label htmlFor={inputId}>Tag to add or remove</Label>
+          <Label htmlFor={inputId}>{translate("tagToAddOrRemove")}</Label>
           <Input
             id={inputId}
             value={input}
@@ -97,7 +94,12 @@ export function BulkTagPopover({
         </div>
         {valid && atLimit.length > 0 ? (
           <p className="text-caption text-muted-foreground">
-            {`Skips ${keywordsCount(atLimit.length)} at the ${KEYWORD_TAGS_MAX} tag limit: ${atLimit.join(", ")}`}
+            {translate("skipsAtTheTagLimit", {
+              quantity: atLimit.length,
+              count: String(atLimit.length),
+              limit: String(KEYWORD_TAGS_MAX),
+              keywords: atLimit.join(", "),
+            })}
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
@@ -106,7 +108,10 @@ export function BulkTagPopover({
             disabled={!valid || taggable.length === 0}
             onClick={() => apply("tag", taggable)}
           >
-            Add to {keywordsCount(taggable.length)}
+            {translate("addToCount", {
+              quantity: taggable.length,
+              count: String(taggable.length),
+            })}
           </Button>
           <Button
             size="sm"
@@ -114,7 +119,10 @@ export function BulkTagPopover({
             disabled={!valid || tagged.length === 0}
             onClick={() => apply("untag", tagged)}
           >
-            Remove from {keywordsCount(tagged.length)}
+            {translate("removeFromCount", {
+              quantity: tagged.length,
+              count: String(tagged.length),
+            })}
           </Button>
         </div>
       </PopoverContent>

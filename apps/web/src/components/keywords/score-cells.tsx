@@ -98,18 +98,19 @@ function ScoreButton({
   outdated?: boolean;
   children: ReactNode;
 }) {
+  const translateKeywords = useTranslations("keywords");
   if (value === null) {
     return (
       <Tooltip>
         <TooltipTrigger asChild>
           <span
-            aria-label={`${label}: not scored yet`}
+            aria-label={translateKeywords("notScoredYet", { label })}
             className="text-muted-foreground"
           >
             —
           </span>
         </TooltipTrigger>
-        <TooltipContent>Not scored yet</TooltipContent>
+        <TooltipContent>{translateKeywords("notScoredYet2")}</TooltipContent>
       </Tooltip>
     );
   }
@@ -123,7 +124,12 @@ function ScoreButton({
           type="button"
           data-grade={graded ?? undefined}
           data-outdated={outdated || undefined}
-          aria-label={`${label} ${valueLabel}${gradeWords}. ${summary}. Show scoring details`}
+          aria-label={translateKeywords("showScoringDetails", {
+            label,
+            value: String(valueLabel),
+            grade: gradeWords,
+            summary,
+          })}
           className={cn(
             SCORE_STACK,
             "rounded-sm outline-none transition-shadow duration-150 ease-out hover:bg-card hover:shadow-[0_0_0_3px_var(--card),0_0_0_4px_var(--border)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -152,7 +158,7 @@ function ScoreButton({
       <PopoverContent
         align="end"
         collisionPadding={16}
-        aria-label={`${label} scoring details`}
+        aria-label={translateKeywords("scoringDetails", { label })}
         className="w-80 max-w-(--radix-popover-content-available-width) items-start gap-1.5 p-3 text-left text-body font-normal whitespace-normal text-muted-foreground"
       >
         <p className="text-heading text-foreground">{`${label} ${valueLabel}${gradeWords}`}</p>
@@ -268,6 +274,7 @@ export function DerivedScoreCell({
   details?: string[];
   lowerConfidence?: boolean;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <ScoreButton
       value={value}
@@ -275,7 +282,9 @@ export function DerivedScoreCell({
       metric={metric}
       emphasize={emphasize}
       summary={
-        lowerConfidence ? "Derived score, lower confidence" : "Derived score"
+        lowerConfidence
+          ? translateKeywords("derivedScoreLowerConfidence")
+          : translateKeywords("derivedScore")
       }
     >
       <DerivedScoreDetails details={details} />
@@ -299,8 +308,9 @@ export const SCORING_CONFIDENCE_LABELS: Record<ScoringConfidence, string> = {
 };
 
 function CapturedAt({ value }: { value: string }) {
+  const translateKeywords = useTranslations("keywords");
   return Number.isNaN(new Date(value).getTime()) ? (
-    <span>Capture time unavailable</span>
+    <span>{translateKeywords("captureTimeUnavailable")}</span>
   ) : (
     <LocalTime value={value} />
   );
@@ -311,18 +321,27 @@ function ScoreProvenanceDetails({
 }: {
   provenance: ScoreProvenance | null;
 }) {
+  const translateKeywords = useTranslations("keywords");
   if (!provenance) {
-    return <span>Legacy score — provenance unavailable</span>;
+    return <span>{translateKeywords("legacyScoreProvenanceUnavailable")}</span>;
   }
-  const confidence = SCORING_CONFIDENCE_LABELS[provenance.confidence];
+  const confidence = {
+    LOW: "scoreConfidenceLow",
+    MEDIUM: "scoreConfidenceMedium",
+    HIGH: "scoreConfidenceHigh",
+  } as const;
   return (
     <>
       <span>{SCORING_SOURCE_LABELS[provenance.source]}</span>
-      <span>Formula {provenance.formulaVersion}</span>
+      <span>
+        {translateKeywords("formula")} {provenance.formulaVersion}
+      </span>
       <CapturedAt value={provenance.capturedAt} />
-      <Badge variant="secondary">{confidence} confidence</Badge>
+      <Badge variant="secondary">
+        {translateKeywords(confidence[provenance.confidence])}
+      </Badge>
       <span className="text-caption">
-        Confidence measures input completeness, not ranking accuracy.
+        {translateKeywords("confidenceMeasuresInputCompletenessNotRanking")}
       </span>
     </>
   );

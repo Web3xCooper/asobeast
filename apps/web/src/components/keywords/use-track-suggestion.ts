@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import {
   useMutation,
@@ -12,6 +13,7 @@ import { invalidateKeywordMutation } from "@/lib/queries";
 import { useKeyedSingleFlight } from "@/lib/single-flight";
 
 export function useTrackSuggestion(id: string, country: string) {
+  const translateKeywords = useTranslations("keywords");
   const queryClient = useQueryClient();
   const trackKey = ["track-suggestion", id, country] as const;
   const track = useMutation({
@@ -19,13 +21,13 @@ export function useTrackSuggestion(id: string, country: string) {
     mutationFn: (text: string) => addKeywords(id, [text], country),
     onSuccess: (_data, text) => {
       invalidateKeywordMutation(queryClient, id);
-      toast.success(`Tracking ${text}`);
+      toast.success(translateKeywords("tracking2", { keyword: text }));
     },
     onError: (error, text) =>
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : `Could not track ${text}`,
+          : translateKeywords("couldNotTrack", { keyword: text }),
       ),
   });
   const trackKeyOf = useCallback(

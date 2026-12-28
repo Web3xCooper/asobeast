@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, type ReactNode, type RefObject } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -36,6 +37,7 @@ export function TrackedKeywordsTab({
   onFindKeywords?: (leaving: HTMLElement) => void;
   children?: ReactNode;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const [country] = useQueryState("country", countryParser);
   const [view] = useQueryState("view", keywordViewParser);
   const [selection] = useQueryState("keywords", keywordChartSelectionParser);
@@ -43,7 +45,7 @@ export function TrackedKeywordsTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="sr-only">Tracked keywords</h2>
+      <h2 className="sr-only">{translateKeywords("trackedKeywords")}</h2>
       <Suspense
         fallback={
           <div className="flex flex-col gap-3">

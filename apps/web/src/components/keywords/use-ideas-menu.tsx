@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, type ReactNode, type RefObject } from "react";
 import { Lightbulb } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -13,6 +14,7 @@ export function useIdeasMenu(
   item: ReactNode;
   onCloseAutoFocus: (event: Event) => void;
 } {
+  const translateKeywords = useTranslations("keywords");
   const opened = useRef(false);
   return {
     item: onOpenIdeas ? (
@@ -24,7 +26,7 @@ export function useIdeasMenu(
         }}
       >
         <Lightbulb />
-        Ideas
+        {translateKeywords("ideas")}
       </DropdownMenuItem>
     ) : null,
     onCloseAutoFocus: (event) => {

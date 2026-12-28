@@ -81,7 +81,7 @@ export function ImportPreview({
         {busy ? (
           <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
             <Loader2 aria-hidden className="size-3.5 animate-spin" />
-            Updating
+            {translate("updating")}
           </span>
         ) : null}
       </div>
@@ -100,7 +100,7 @@ export function ImportPreview({
         containerClassName="max-h-72 overflow-y-auto rounded-lg border bg-card"
       >
         <TableCaption className="sr-only">
-          Every row of the file, with what an import would do with it.
+          {translate("everyRowOfTheFileWith")}
         </TableCaption>
         <TableHeader className="sticky top-0 bg-card">
           {table.getHeaderGroups().map((headerGroup) => (

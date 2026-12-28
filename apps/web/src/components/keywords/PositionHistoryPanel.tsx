@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -54,13 +55,14 @@ function plottedChanges(
 }
 
 function ChangesLine({ changes }: { changes: Map<string, ChangeField[]> }) {
+  const translateKeywords = useTranslations("keywords");
   if (changes.size === 0) return null;
   const days = [...changes].map(
     ([day, fields]) => `${formatDayMonth(day)} ${changedFieldsLabel(fields)}`,
   );
   return (
     <p className="text-caption text-muted-foreground">
-      {`Listing changes: ${days.join(" · ")}`}
+      {translateKeywords("listingChanges", { days: days.join(" · ") })}
     </p>
   );
 }
@@ -81,19 +83,21 @@ function PositionHistoryControls({
   onRange: (next: RangePreset) => void;
   image: ReactNode;
 }) {
+  const translateStoreAnalysis = useTranslations("storeAnalysis");
+  const translateKeywords = useTranslations("keywords");
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <RangePicker
         presets={RANGE_PRESETS}
         value={range}
         onChange={onRange}
-        label="Date range"
+        label={translateStoreAnalysis("rankings.dateRange")}
       />
       <div className="flex items-center gap-1">
         {image}
         <Button asChild variant="link" size="sm" className="px-0">
           <Link href={rankingsHistoryHref(appId, keywordId, range)}>
-            Open in Rankings
+            {translateKeywords("openInRankings")}
           </Link>
         </Button>
       </div>
@@ -153,12 +157,15 @@ function PositionHistoryBody({
   partialDays: ReadonlySet<string>;
   chartRef: RefObject<HTMLDivElement | null>;
 }) {
+  const translateKeywords = useTranslations("keywords");
   if (chart && view) {
     if (view.kind === "empty") {
       return (
         <ChartNotice
           height={CHART_HEIGHT.compact}
-          title={`No checks in the last ${presetDays(range)} days`}
+          title={translateKeywords("noChecksInTheLastDays", {
+            days: String(presetDays(range)),
+          })}
           action={
             range === WIDEST_RANGE ? null : (
               <Button
@@ -166,7 +173,9 @@ function PositionHistoryBody({
                 variant="outline"
                 onClick={() => onRange(WIDEST_RANGE)}
               >
-                Show {presetDays(WIDEST_RANGE)} days
+                {translateKeywords("historyShowDays", {
+                  days: String(presetDays(WIDEST_RANGE)),
+                })}
               </Button>
             )
           }
@@ -189,7 +198,9 @@ function PositionHistoryBody({
           changes={changes}
           missedDays={missedDays}
           partialDays={partialDays}
-          label={`Position history of ${keyword.text}`}
+          label={translateKeywords("positionHistoryOf", {
+            keyword: keyword.text,
+          })}
           busy={read.isPlaceholderData}
           chartRef={chartRef}
         />
@@ -201,7 +212,7 @@ function PositionHistoryBody({
         <ChangesLine changes={changes} />
         {failedRead(changesRead) ? (
           <InlineQueryError
-            message="Could not load the listing changes."
+            message={translateKeywords("couldNotLoadTheListingChanges")}
             read={changesRead}
           />
         ) : null}
@@ -211,7 +222,7 @@ function PositionHistoryBody({
   if (failedRead(read)) {
     return (
       <InlineQueryError
-        message="Could not load the position history."
+        message={translateKeywords("couldNotLoadThePositionHistory")}
         read={read}
       />
     );

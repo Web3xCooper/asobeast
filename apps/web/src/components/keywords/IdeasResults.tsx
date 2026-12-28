@@ -45,7 +45,11 @@ export function IdeasResults({
   return (
     <>
       <div className="numeric flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
-        <span>{complete ? "Complete" : "Searching…"}</span>
+        <span>
+          {complete
+            ? translate("spiderComplete")
+            : translate("spiderSearching")}
+        </span>
         <span>{`${status.probesDone}/${status.probesTotal}`}</span>
       </div>
       <div className="flex flex-wrap gap-2">

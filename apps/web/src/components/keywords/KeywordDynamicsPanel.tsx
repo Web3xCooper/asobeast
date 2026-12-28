@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Suspense,
   useCallback,
@@ -47,6 +48,8 @@ export function KeywordDynamicsPanel({
   chart: ChartedSelection;
   clearFocus: RefObject<HTMLButtonElement | null>;
 }) {
+  const translateKeywords = useTranslations("keywords");
+  const translateStoreAnalysis = useTranslations("storeAnalysis");
   const [range, setRange] = useQueryState("range", rangeParser);
   const [, setKeywords] = useQueryState(
     "keywords",
@@ -79,16 +82,16 @@ export function KeywordDynamicsPanel({
           tabIndex={-1}
           className="text-heading outline-none"
         >
-          Keyword dynamics
+          {translateKeywords("keywordDynamics")}
         </h3>
         <RangePicker
           presets={RANGE_PRESETS}
           value={range}
           onChange={setRange}
-          label="Chart date range"
+          label={translateKeywords("chartDateRange")}
         />
         <Button variant="ghost" size="sm" className="ml-auto" onClick={clear}>
-          Clear
+          {translateStoreAnalysis("rankings.clear")}
         </Button>
       </div>
       <Suspense fallback={<KeywordDynamicsSkeleton />}>

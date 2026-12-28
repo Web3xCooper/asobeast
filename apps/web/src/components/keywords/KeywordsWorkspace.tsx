@@ -76,7 +76,7 @@ export function KeywordsWorkspace({
           <ImportKeywordsDialog appId={id} store={store} country={market}>
             <Button variant="outline">
               <Upload />
-              <span className="max-sm:sr-only">Import CSV</span>
+              <span className="max-sm:sr-only">{translate("importCsv")}</span>
             </Button>
           </ImportKeywordsDialog>
           <AddKeywordsDialog appId={id} store={store} country={market}>

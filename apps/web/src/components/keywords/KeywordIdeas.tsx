@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import {
   isSpiderTerm,
@@ -32,6 +33,7 @@ export function KeywordIdeas({
   seed: string;
   onClose: () => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const heading = useRef<HTMLHeadingElement>(null);
   const start = useIdeasStart(id, seed, country);
   const status = useIdeasStatus(id, seed, country, start.succeeded);
@@ -59,12 +61,15 @@ export function KeywordIdeas({
       />
       {view === "refused" ? (
         <p className="text-body text-muted-foreground">
-          {`Ideas need a keyword of ${SPIDER_TERM_MIN_LENGTH} to ${SPIDER_TERM_MAX_LENGTH} characters.`}
+          {translateKeywords("ideasKeywordLength", {
+            min: String(SPIDER_TERM_MIN_LENGTH),
+            max: String(SPIDER_TERM_MAX_LENGTH),
+          })}
         </p>
       ) : null}
       {view === "reading" ? (
         <p className="text-body text-muted-foreground">
-          Checking for an earlier search on this keyword…
+          {translateKeywords("checkingForAnEarlierSearchOn")}
         </p>
       ) : null}
       {view === "results" ? (

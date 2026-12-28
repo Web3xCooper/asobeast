@@ -140,6 +140,7 @@ function KeywordSheetBody({
   onStep: (keywordId: string) => void;
   onOpenSerp: () => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const translate = useTranslations("keywords.research");
   return (
     <>
@@ -155,7 +156,7 @@ function KeywordSheetBody({
             />
           </SheetTitle>
           <SheetDescription>
-            {`${storeLabel(store)} · ${formatCountry(keyword.country)}${keyword.active ? "" : " · Paused"}`}
+            {`${storeLabel(store)} · ${formatCountry(keyword.country)}${keyword.active ? "" : translateKeywords("paused")}`}
           </SheetDescription>
         </div>
         <div className="flex shrink-0 items-center">

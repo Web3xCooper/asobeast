@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { History } from "lucide-react";
 import {
@@ -97,6 +98,7 @@ function PositionHistoryContent({
   ids: { eyebrow: string; title: string; market: string };
   onShareOpenChange: (open: boolean) => void;
 }) {
+  const translateKeywords = useTranslations("keywords");
   const [range, setRange] = useState<RangePreset>("30d");
   return (
     <>
@@ -106,7 +108,10 @@ function PositionHistoryContent({
             {keyword.text}
           </PopoverTitle>
           <PopoverDescription>
-            <span id={ids.eyebrow}>Position history</span> ·{" "}
+            <span id={ids.eyebrow}>
+              {translateKeywords("research.positionHistory")}
+            </span>{" "}
+            ·{" "}
             <span id={ids.market}>
               {storeLabel(store)} · {formatCountry(keyword.country)}
             </span>

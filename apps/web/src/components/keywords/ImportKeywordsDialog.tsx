@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import type { Store } from "@asobeast/shared";
@@ -56,6 +57,8 @@ export function ImportKeywordsDialog({
   country: string;
   children: ReactNode;
 }) {
+  const translateKeywords = useTranslations("keywords");
+  const translateAppManagement = useTranslations("appManagement");
   const [open, setOpen] = useState(false);
   const flow = useKeywordImport(appId, store, country, () => setOpen(false));
 
@@ -84,10 +87,11 @@ export function ImportKeywordsDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle>Import keywords from CSV</DialogTitle>
+          <DialogTitle>
+            {translateKeywords("importKeywordsFromCsv")}
+          </DialogTitle>
           <DialogDescription>
-            Choose a file with one keyword per row. Country, tags and note are
-            optional columns. Nothing is saved until you confirm.
+            {translateKeywords("chooseAFileWithOneKeyword")}
           </DialogDescription>
         </DialogHeader>
 
@@ -143,7 +147,7 @@ export function ImportKeywordsDialog({
             disabled={flow.importing}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {translateAppManagement("cancel")}
           </Button>
           <Button
             aria-disabled={flow.action === null}

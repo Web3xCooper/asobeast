@@ -55,6 +55,9 @@ function AnnotationsForm({
   marketTags,
   onSaved,
 }: AnnotationsProps & { onSaved: () => void }) {
+  const translateActions = useTranslations("actions");
+  const translateAppManagement = useTranslations("appManagement");
+  const translateStoreAnalysis = useTranslations("storeAnalysis");
   const translate = useTranslations("keywords");
   const update = useKeywordUpdate(appId, keyword);
   const tagsId = useId();
@@ -118,7 +121,7 @@ function AnnotationsForm({
     <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
       <DialogBody className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <Label htmlFor={tagsId}>Tags</Label>
+          <Label htmlFor={tagsId}>{translate("importColumnTags")}</Label>
           {tags.length > 0 ? (
             <ul
               className="flex flex-wrap gap-1"
@@ -130,7 +133,7 @@ function AnnotationsForm({
                     {tag}
                     <button
                       type="button"
-                      aria-label={`Remove tag ${tag}`}
+                      aria-label={translate("removeTag", { tag })}
                       onClick={() => setTags(tags.filter((t) => t !== tag))}
                       className="rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                     >
@@ -145,7 +148,7 @@ function AnnotationsForm({
             id={tagsId}
             autoFocus
             value={input}
-            placeholder="Type a tag, then Enter or a comma"
+            placeholder={translate("typeATagThenEnterOr")}
             aria-describedby={refused ? messageId : undefined}
             onChange={(event) => changeInput(event.target.value)}
             onKeyDown={keyDown}
@@ -163,7 +166,7 @@ function AnnotationsForm({
                   type="button"
                   variant="outline"
                   size="xs"
-                  aria-label={`Add tag ${tag}`}
+                  aria-label={translate("addTag", { tag })}
                   onClick={() => commit([tag])}
                 >
                   {tag}
@@ -173,7 +176,7 @@ function AnnotationsForm({
           ) : null}
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={noteId}>Note</Label>
+          <Label htmlFor={noteId}>{translateActions("note")}</Label>
           <Textarea
             id={noteId}
             value={note}
@@ -198,11 +201,11 @@ function AnnotationsForm({
       <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="outline">
-            Cancel
+            {translateAppManagement("cancel")}
           </Button>
         </DialogClose>
         <Button type="submit" disabled={update.isPending || noteLimit.over > 0}>
-          Save
+          {translateStoreAnalysis("reviews.save")}
         </Button>
       </DialogFooter>
     </form>
@@ -219,14 +222,18 @@ export function KeywordAnnotationsDialog({
   onOpenChange: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onCloseAutoFocus={returnFocusTo(returnFocus)}>
         <DialogHeader>
-          <DialogTitle>Edit tags and note</DialogTitle>
+          <DialogTitle>
+            {translateKeywords("research.editTagsAndNote")}
+          </DialogTitle>
           <DialogDescription>
-            Tags and a note for {props.keyword.text}, visible to your workspace
-            only.
+            {translateKeywords("annotationsDescription", {
+              keyword: props.keyword.text,
+            })}
           </DialogDescription>
         </DialogHeader>
         {open ? (

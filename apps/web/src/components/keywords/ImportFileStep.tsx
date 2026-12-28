@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Download, FileUp } from "lucide-react";
 import { KEYWORD_IMPORT_LIMIT } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
@@ -15,8 +16,6 @@ const TEMPLATE = toCsv(
   ],
 );
 
-const PARTS_HINT = `A long file is imported in parts of up to ${formatNumber(KEYWORD_IMPORT_LIMIT)} rows.`;
-
 export function ImportFileStep({
   fileName,
   onChoose,
@@ -26,9 +25,12 @@ export function ImportFileStep({
   onChoose: (file: File | undefined) => void;
   disabled: boolean;
 }) {
+  const translateKeywords = useTranslations("keywords");
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="keyword-import-file">Keyword file</Label>
+      <Label htmlFor="keyword-import-file">
+        {translateKeywords("keywordFile")}
+      </Label>
       <div className="flex flex-wrap items-center gap-2">
         <input
           id="keyword-import-file"
@@ -46,7 +48,9 @@ export function ImportFileStep({
         >
           <label htmlFor="keyword-import-file">
             <FileUp aria-hidden />
-            {fileName ? "Choose another file" : "Choose a file"}
+            {fileName
+              ? translateKeywords("chooseAnotherFile")
+              : translateKeywords("chooseAFile")}
           </label>
         </Button>
         <Button
@@ -55,13 +59,18 @@ export function ImportFileStep({
           onClick={() => downloadCsv("keyword-import-template.csv", TEMPLATE)}
         >
           <Download aria-hidden />
-          Download template
+          {translateKeywords("downloadTemplate")}
         </Button>
       </div>
       <p className="text-caption text-muted-foreground">
         {fileName
-          ? `Reading ${fileName}. ${PARTS_HINT}`
-          : `${PARTS_HINT} UTF-8 or UTF-16, separated by commas, semicolons, tabs or pipes.`}
+          ? translateKeywords("reading", {
+              fileName,
+              limit: formatNumber(KEYWORD_IMPORT_LIMIT),
+            })
+          : translateKeywords("utf8OrUtf16Separated", {
+              limit: formatNumber(KEYWORD_IMPORT_LIMIT),
+            })}
       </p>
     </div>
   );

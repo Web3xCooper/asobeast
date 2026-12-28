@@ -26,10 +26,12 @@ export function IdeasHeader({
           tabIndex={-1}
           className="text-heading wrap-anywhere outline-none"
         >
-          {`Ideas for “${seed}”`}
+          {translate("ideasFor", { seed })}
         </h3>
         <p className="text-caption text-muted-foreground">
-          {`Store search suggestions around this keyword in ${formatCountry(country)}`}
+          {translate("storeSearchSuggestionsAroundThisKeyword", {
+            market: formatCountry(country),
+          })}
         </p>
       </div>
       <Button variant="outline" size="sm" onClick={onClose}>
@@ -51,7 +53,7 @@ export function IdeasStartPrompt({
   return (
     <div className="flex flex-wrap items-center gap-4">
       <p className="max-w-prose text-body text-muted-foreground">
-        {`Asks the store for what people type after this keyword on its own and followed by each letter from a to z. That is ${DEEP_SEARCH_LENGTH}.`}
+        {translate("asksTheStoreForWhatPeople", { count: DEEP_SEARCH_LENGTH })}
       </p>
       <Button
         size="sm"
