@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { AuthUser } from "@asobeast/shared";
 import { planInForceLabel } from "@/lib/plan-in-force";
 import { ADMIN_ENTRY, ADMIN_TOOLS } from "@/components/admin/admin-links";
+import { InterfaceLanguageMenuItem } from "@/components/layout/InterfaceLanguageSelect";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -66,6 +67,7 @@ export function UserMenu() {
             </DropdownMenuItem>
           }
         />
+        <InterfaceLanguageMenuItem />
         {user.platformOperator && (
           <>
             <DropdownMenuSeparator />
