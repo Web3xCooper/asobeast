@@ -1,4 +1,5 @@
 import type { Store } from '../index';
+import type { AppTweakRankPoint } from './apptweak';
 
 export interface RankingPoint {
   date: string;
@@ -13,6 +14,7 @@ export interface RankingSeriesItem {
   store: Store;
   country: string;
   points: RankingPoint[];
+  appTweakPoints?: AppTweakRankPoint[];
 }
 
 export interface RankingSeries {

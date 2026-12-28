@@ -13,6 +13,10 @@ import type { RankMilestoneTier } from '../rank';
 import type { KeywordWordMatch } from './keyword-breakdown';
 import type { AppStoreLocalization } from '../storefronts/app-store-localizations';
 import type { PaidPlanName, QuotaUsage } from './plans';
+import type {
+  AppTweakKeywordComparisonFusion,
+  AppTweakKeywordFusion,
+} from './apptweak';
 
 export interface OfficialPopularityListing {
   value: number;
@@ -118,6 +122,7 @@ export interface TrackedKeywordItem {
   lastRankedOn?: string | null;
   recentPositions?: KeywordRecentPosition[];
   topApps?: KeywordTopApp[] | null;
+  appTweak?: AppTweakKeywordFusion;
 }
 
 export interface PlayAcquisitions {
@@ -179,6 +184,7 @@ export interface KeywordComparisonRow {
   positions: Record<string, number | null>;
   gap: boolean;
   unchecked?: string[];
+  appTweak?: AppTweakKeywordComparisonFusion;
 }
 
 export interface KeywordComparison {

@@ -1,3 +1,11 @@
+export const EXTERNAL_DATA_TABLES = [
+  'ExternalDataBudget',
+  'ExternalDataConnection',
+  'ExternalDataOverride',
+  'ExternalDataSnapshot',
+  'ExternalDataUsage',
+] as const;
+
 export const TENANT_TABLES = [
   'ActionEvent',
   'ActionItem',
@@ -19,6 +27,7 @@ export const TENANT_TABLES = [
   'ChangeEvent',
   'ChartFollow',
   'EmailAlert',
+  ...EXTERNAL_DATA_TABLES,
   'FeaturingSync',
   'KeywordDiscovery',
   'KeywordField',

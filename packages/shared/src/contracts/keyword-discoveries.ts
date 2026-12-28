@@ -1,4 +1,5 @@
 import type { Store } from '../index';
+import type { AppTweakSuggestionSnapshot } from './apptweak';
 
 export const DISCOVERY_SOURCES = [
   'title',
@@ -67,6 +68,7 @@ export interface KeywordDiscoveryList {
   autoTrackRanked: boolean;
   unfit: number;
   checks: KeywordDiscoveryChecks;
+  appTweakCandidates?: AppTweakSuggestionSnapshot[];
 }
 
 export interface KeywordDiscoveryTrackRequest {

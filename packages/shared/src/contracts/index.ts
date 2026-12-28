@@ -26,6 +26,8 @@ export * from './changes';
 export * from './alert-events';
 export * from './change-impact';
 export * from './store-connect';
+export * from './apptweak';
+export * from './apptweak-routes';
 export * from './store-funnel';
 export * from './funnel-spikes';
 export * from './peer-comparison';

@@ -5,6 +5,7 @@ import type {
   QuotaDetail,
 } from './plans';
 import type { RateLimitDetail } from './rate-limits';
+import type { AppTweakErrorDetail } from './apptweak-routes';
 import type {
   KeptReplyChangedDetail,
   StoreReplyChangedDetail,
@@ -63,4 +64,5 @@ export interface ApiErrorEnvelope {
   retryAfterSeconds?: number;
   storeReply?: StoreReplyChangedDetail;
   keptReply?: KeptReplyChangedDetail;
+  appTweak?: AppTweakErrorDetail;
 }

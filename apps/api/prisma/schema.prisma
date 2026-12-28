@@ -40,8 +40,8 @@ enum KeywordSource {
 }
 
 model Workspace {
-  id                            String                  @id @default(cuid())
-  name                          String                  @default("Default")
+  id                            String                   @id @default(cuid())
+  name                          String                   @default("Default")
   apps                          App[]
   appGroups                     AppGroup[]
   appFolders                    AppFolder[]
@@ -65,13 +65,18 @@ model Workspace {
   reviewReplyTemplates          ReviewReplyTemplate[]
   chartFollows                  ChartFollow[]
   storeConnections              StoreConnection[]
+  externalDataConnections       ExternalDataConnection[]
+  externalDataSnapshots         ExternalDataSnapshot[]
+  externalDataOverrides         ExternalDataOverride[]
+  externalDataUsage             ExternalDataUsage[]
+  externalDataBudget            ExternalDataBudget?
   storeReportRequests           StoreReportRequest[]
   storeReportInstances          StoreReportInstance[]
   storeFunnelDays               StoreFunnelDay[]
   storeFunnelPageDays           StoreFunnelPageDay[]
   storeFunnelSearchTerms        StoreFunnelSearchTerm[]
   rankings                      KeywordRanking[]
-  plan                          String                  @default("free")
+  plan                          String                   @default("free")
   trialStartedAt                DateTime?
   trialDeclinedAt               DateTime?
   signupRemindedAt              DateTime?
@@ -81,15 +86,15 @@ model Workspace {
   declineReminderDay            Int?
   downgradeWarnedAt             DateTime?
   planExpiresAt                 DateTime?
-  billingCustomerId             String?                 @unique
+  billingCustomerId             String?                  @unique
   checkoutSessionId             String?
   checkoutClaimedAt             DateTime?
   defaultAlertsAt               DateTime?
   checkoutClaimToken            String?
-  subscriptionId                String?                 @unique
+  subscriptionId                String?                  @unique
   subscriptionStatus            String?
   subscriptionEventAt           DateTime?
-  cancelAtPeriodEnd             Boolean                 @default(false)
+  cancelAtPeriodEnd             Boolean                  @default(false)
   trialClaimedAt                DateTime?
   trialRefusedSubscriptionId    String?
   firstPaidAt                   DateTime?
@@ -110,7 +115,7 @@ model Workspace {
   erasureClaimedAt              DateTime?
   checklistGoal                 String?
   checklistDismissedAt          DateTime?
-  createdAt                     DateTime                @default(now())
+  createdAt                     DateTime                 @default(now())
 
   @@index([deletionDueAt])
 }
@@ -296,6 +301,7 @@ model App {
   keywordFieldSync       KeywordFieldSync?
   featuringSync          FeaturingSync?
   keywordDiscoveries     KeywordDiscovery[]
+  externalDataSnapshots  ExternalDataSnapshot[]
   createdAt              DateTime                @default(now())
 
   @@unique([id, workspaceId])
@@ -1145,6 +1151,201 @@ model StoreConnection {
   requests             StoreReportRequest[]
 
   @@unique([workspaceId, store])
+}
+
+enum ExternalDataConnectionStatus {
+  active
+  rejected
+  disconnected
+}
+
+enum ExternalDataSource {
+  apptweak
+}
+
+enum ExternalDataDevice {
+  iphone
+  ipad
+  android
+}
+
+enum ExternalDataMetric {
+  volume
+  difficulty
+  rank
+  suggested_keywords
+}
+
+enum ExternalDataEndpoint {
+  balance
+  workspaces
+  followed_apps_and_competitors
+  keyword_lists
+  keyword_metrics
+  keyword_rankings
+  keyword_suggestions
+}
+
+enum ExternalDataUsageKind {
+  refresh
+  request
+}
+
+enum ExternalDataUsageStatus {
+  estimated
+  queued
+  running
+  reserved
+  completed
+  partial
+  failed
+  cancelled
+  reconciliation_required
+}
+
+enum ExternalDataChargeType {
+  free
+  credits
+  thread
+}
+
+model ExternalDataConnection {
+  id                    String                       @id @default(cuid())
+  workspaceId           String
+  workspace             Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  status                ExternalDataConnectionStatus @default(active)
+  credentialCiphertext  String?
+  credentialFingerprint String
+  credentialVersion     Int                          @default(1)
+  accountRef            String?
+  balanceMonthlyCredits Decimal?                     @db.Decimal(18, 6)
+  balanceExtraCredits   Decimal?                     @db.Decimal(18, 6)
+  balanceCheckedAt      DateTime?
+  nextRenewalAt         DateTime?
+  lastSyncedAt          DateTime?
+  lastErrorCode         String?
+  verifiedAt            DateTime
+  disconnectedAt        DateTime?
+  createdAt             DateTime                     @default(now())
+  activeBudget          ExternalDataBudget?          @relation("ActiveExternalDataConnection")
+  snapshots             ExternalDataSnapshot[]
+  usage                 ExternalDataUsage[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId])
+}
+
+model ExternalDataSnapshot {
+  id           String                 @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectionId String
+  connection   ExternalDataConnection @relation(fields: [connectionId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  appId        String?
+  app          App?                   @relation(fields: [appId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  store        Store
+  country      String
+  language     String
+  device       ExternalDataDevice
+  keyword      String?
+  metric       ExternalDataMetric
+  source       ExternalDataSource     @default(apptweak)
+  endpoint     ExternalDataEndpoint
+  cacheKey     String
+  scopeKey     String
+  dataDate     DateTime?              @db.Date
+  fetchedAt    DateTime               @default(now())
+  expiresAt    DateTime
+  value        Json
+  raw          Json?
+  overrides    ExternalDataOverride[]
+
+  @@unique([id, workspaceId, connectionId, scopeKey], map: "ExternalDataSnapshot_override_target_key")
+  @@index([workspaceId, connectionId, cacheKey, fetchedAt(sort: Desc)], map: "ExternalDataSnapshot_cache_idx")
+  @@index([workspaceId, connectionId, store, country, language, device, metric, keyword, dataDate(sort: Desc)], map: "ExternalDataSnapshot_market_keyword_idx")
+  @@index([workspaceId, connectionId, appId, country, metric, dataDate(sort: Desc)], map: "ExternalDataSnapshot_app_market_idx")
+  @@index([appId, workspaceId])
+}
+
+model ExternalDataOverride {
+  id              String               @id @default(cuid())
+  workspaceId     String
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectionId    String
+  scopeKey        String
+  snapshotId      String
+  snapshot        ExternalDataSnapshot @relation(fields: [snapshotId, workspaceId, connectionId, scopeKey], references: [id, workspaceId, connectionId, scopeKey], onDelete: Cascade)
+  adoptedByUserId String
+  adoptedAt       DateTime             @default(now())
+
+  @@unique([workspaceId, connectionId, scopeKey])
+  @@index([snapshotId, workspaceId, connectionId, scopeKey], map: "ExternalDataOverride_snapshot_idx")
+}
+
+model ExternalDataUsage {
+  id                String                  @id @default(cuid())
+  workspaceId       String
+  workspace         Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectionId      String
+  connection        ExternalDataConnection  @relation(fields: [connectionId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  credentialVersion Int
+  refreshId         String?
+  refresh           ExternalDataUsage?      @relation("ExternalDataRefresh", fields: [refreshId, workspaceId, connectionId], references: [id, workspaceId, connectionId], onDelete: Cascade)
+  requests          ExternalDataUsage[]     @relation("ExternalDataRefresh")
+  actorUserId       String
+  appIds            String[]                @default([])
+  snapshotIds       String[]                @default([])
+  kind              ExternalDataUsageKind
+  status            ExternalDataUsageStatus
+  endpoint          ExternalDataEndpoint?
+  chargeType        ExternalDataChargeType?
+  cacheHit          Boolean?
+  parameters        Json?
+  priceVersion      String?
+  estimatedCredits  Decimal                 @default(0) @db.Decimal(18, 6)
+  reservedCredits   Decimal                 @default(0) @db.Decimal(18, 6)
+  actualCredits     Decimal?                @db.Decimal(18, 6)
+  estimateExpiresAt DateTime?
+  confirmedAt       DateTime?
+  reservedAt        DateTime?
+  startedAt         DateTime?
+  settledAt         DateTime?
+  durationMs        Int?
+  errorCode         String?
+  createdAt         DateTime                @default(now())
+
+  @@unique([id, workspaceId, connectionId])
+  @@index([workspaceId, createdAt(sort: Desc), id])
+  @@index([workspaceId, kind, reservedAt])
+  @@index([connectionId, workspaceId])
+  @@index([refreshId, workspaceId, connectionId])
+  @@index([appIds], type: Gin)
+}
+
+model ExternalDataBudget {
+  workspaceId                  String                  @id
+  workspace                    Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  activeConnectionId           String?
+  activeConnection             ExternalDataConnection? @relation("ActiveExternalDataConnection", fields: [activeConnectionId, workspaceId], references: [id, workspaceId], onDelete: NoAction)
+  paidCallsPaused              Boolean                 @default(false)
+  volumeEnabled                Boolean                 @default(false)
+  difficultyEnabled            Boolean                 @default(false)
+  keywordRankingsEnabled       Boolean                 @default(false)
+  keywordSuggestionsEnabled    Boolean                 @default(false)
+  downloadEstimatesEnabled     Boolean                 @default(false)
+  revenueEstimatesEnabled      Boolean                 @default(false)
+  perRequestCredits            Decimal                 @default(20) @db.Decimal(18, 6)
+  dailyCredits                 Decimal                 @default(50) @db.Decimal(18, 6)
+  monthlyCredits               Decimal                 @default(500) @db.Decimal(18, 6)
+  minimumBalanceCredits        Decimal?                @db.Decimal(18, 6)
+  dailyWarningPercent          Int                     @default(80)
+  keywordMetricsTtlSeconds     Int                     @default(604800)
+  keywordRankingsTtlSeconds    Int                     @default(86400)
+  keywordSuggestionsTtlSeconds Int                     @default(604800)
+  emptyResultTtlSeconds        Int                     @default(86400)
+  updatedAt                    DateTime                @updatedAt
+
+  @@unique([activeConnectionId, workspaceId])
 }
 
 model StoreReportRequest {

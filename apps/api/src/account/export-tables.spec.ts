@@ -8,7 +8,10 @@ import {
   keysAfter,
   withoutSecrets,
 } from './export-tables';
-import { TENANT_TABLES } from '../common/tenancy/tenant-tables';
+import {
+  EXTERNAL_DATA_TABLES,
+  TENANT_TABLES,
+} from '../common/tenancy/tenant-tables';
 
 describe('withoutSecrets', () => {
   it('drops every credential shaped field', () => {
@@ -98,13 +101,13 @@ describe('exportTables', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('covers every tenant owned table a workspace can read back', () => {
+  it('covers tenant owned tables without exposing AppTweak data in the account export', () => {
     const covered = names.map(
       (name) => name.charAt(0).toUpperCase() + name.slice(1),
     );
-    expect(TENANT_TABLES.filter((table) => !covered.includes(table))).toEqual(
-      [],
-    );
+    expect(TENANT_TABLES.filter((table) => !covered.includes(table))).toEqual([
+      ...EXTERNAL_DATA_TABLES,
+    ]);
   });
 
   it('exports the store connect tables', () => {

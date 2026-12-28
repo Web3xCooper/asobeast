@@ -2,19 +2,24 @@ import { execSync } from 'child_process';
 import { join } from 'path';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { APPTWEAK_BUDGET_DEFAULTS } from '@asobeast/shared';
+import { Prisma } from '@prisma/client';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import {
+  EXTERNAL_DATA_TABLES,
   OPERATOR_TABLES,
   SHARED_STORE_TABLES,
   TENANT_TABLES,
 } from '../src/common/tenancy/tenant-tables';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { testDb } from './helpers/test-db';
 import { obliterateQueues } from './obliterate-queues';
 
 interface TableSecurity {
   relname: string;
   relrowsecurity: boolean;
+  relforcerowsecurity: boolean;
   policies: bigint;
 }
 
@@ -94,12 +99,13 @@ describe('Row level security policies (e2e)', () => {
     const rows = await prisma.$queryRaw<TableSecurity[]>`
       SELECT c.relname,
              c.relrowsecurity,
+             c.relforcerowsecurity,
              count(p.polname) AS policies
       FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
       LEFT JOIN pg_policy p ON p.polrelid = c.oid
       WHERE n.nspname = 'public' AND c.relkind = 'r'
-      GROUP BY c.relname, c.relrowsecurity
+      GROUP BY c.relname, c.relrowsecurity, c.relforcerowsecurity
     `;
     security = new Map(rows.map((row) => [row.relname, row]));
   });
@@ -114,6 +120,60 @@ describe('Row level security policies (e2e)', () => {
     expect(row).toBeDefined();
     expect(row?.relrowsecurity).toBe(true);
     expect(Number(row?.policies)).toBeGreaterThan(0);
+  });
+
+  it.each(EXTERNAL_DATA_TABLES)('forces row level security on %s', (table) => {
+    expect(security.get(table)?.relforcerowsecurity).toBe(true);
+  });
+
+  it('uses the shared AppTweak budget defaults and hides them from other workspaces', async () => {
+    const db = testDb();
+    try {
+      const [owner, other] = await db.$transaction([
+        db.workspace.create({ data: { name: 'AppTweak owner workspace' } }),
+        db.workspace.create({ data: { name: 'AppTweak other workspace' } }),
+      ]);
+      try {
+        const budget = await db.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT app_enter_workspace(${owner.id})`;
+          return tx.externalDataBudget.create({
+            data: { workspaceId: owner.id },
+          });
+        });
+        expect(budget).toMatchObject({
+          ...APPTWEAK_BUDGET_DEFAULTS,
+          perRequestCredits: new Prisma.Decimal(
+            APPTWEAK_BUDGET_DEFAULTS.perRequestCredits,
+          ),
+          dailyCredits: new Prisma.Decimal(
+            APPTWEAK_BUDGET_DEFAULTS.dailyCredits,
+          ),
+          monthlyCredits: new Prisma.Decimal(
+            APPTWEAK_BUDGET_DEFAULTS.monthlyCredits,
+          ),
+        });
+        const visibleCount = await db.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT app_enter_workspace(${other.id})`;
+          return tx.externalDataBudget.count();
+        });
+        expect(visibleCount).toBe(0);
+        await expect(
+          db.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT app_enter_workspace(${other.id})`;
+            await tx.externalDataBudget.update({
+              where: { workspaceId: owner.id },
+              data: { paidCallsPaused: true },
+            });
+          }),
+        ).rejects.toMatchObject({ code: 'P2025' });
+      } finally {
+        await db.workspace.deleteMany({
+          where: { id: { in: [owner.id, other.id] } },
+        });
+      }
+    } finally {
+      await db.$disconnect();
+    }
   });
 
   it.each(SHARED_STORE_TABLES)('leaves %s shared across tenants', (table) => {
