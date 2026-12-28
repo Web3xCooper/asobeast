@@ -1,59 +1,59 @@
 ---
-title: How AsoBeast works
-sidebarTitle: Architecture
-description: "A Next.js frontend talks to a NestJS API over HTTP. Store collection runs in BullMQ workers behind a provider interface, and PostgreSQL holds the state."
+title: AsoBeast 的工作原理
+sidebarTitle: 架构
+description: "Next.js 前端通过 HTTP 与 NestJS API 通信。商店采集在数据提供方接口之后的 BullMQ 工作进程中运行，PostgreSQL 保存状态。"
 icon: workflow
 keywords: ["architecture","NestJS","Next.js","BullMQ","Redis","PostgreSQL","store provider"]
 ---
 
-AsoBeast is a Next.js frontend, a NestJS API, PostgreSQL for durable state and Redis for queues. Every store request is made from the machine that hosts the deployment, never from your browser and never from a service AsoBeast operates.
+AsoBeast 由 Next.js 前端、NestJS API、用于持久化状态的 PostgreSQL 和用于队列的 Redis 组成。每个商店请求都由承载部署的机器发出，绝不会由你的浏览器发出，也不会由 AsoBeast 运营的服务发出。
 
-## What is the request path?
+## 请求路径是什么？
 
-A browser request never reaches the API directly in the production Compose stack.
+在生产环境的 Compose 堆栈中，浏览器请求不会直接到达 API。
 
-1. The browser calls `/api/backend/*` on the web origin, the same origin it signed in to.
-2. The Next.js route handler proxies that request to `API_INTERNAL_URL`, which Compose sets to `http://api:4000`.
-3. The API authenticates the session cookie or the `asob_` bearer token, authorizes the request and answers.
+1. 浏览器调用 Web 源下的 `/api/backend/*`，也就是它登录时使用的同一源。
+2. Next.js 路由处理器将请求代理到 `API_INTERNAL_URL`，Compose 将其设置为 `http://api:4000`。
+3. API 验证会话 Cookie 或 `asob_` 持有者令牌，为请求授权并返回响应。
 
-Because the browser and the API share an origin, there is no CORS configuration and no cross site cookie handling. `API_PROXY_TIMEOUT_MS` bounds how long each proxied request waits for the API to start answering, and a request that exceeds it returns a `504` error envelope instead of hanging.
+由于浏览器和 API 共享同一源，因此无需配置 CORS，也不需要处理跨站 Cookie。`API_PROXY_TIMEOUT_MS` 限制每个代理请求等待 API 开始响应的最长时间；超过该时间的请求会返回 `504` 错误封装，而不是一直挂起。
 
-Server rendered pages skip the proxy and call `API_INTERNAL_URL` directly, which is why the same variable serves both paths.
+服务端渲染页面跳过代理，直接调用 `API_INTERNAL_URL`，因此同一个变量同时服务于这两条路径。
 
-## What are the five surfaces?
+## 五个访问入口分别是什么？
 
-| Surface | What it is | Who reaches it |
+| 入口 | 用途 | 可访问者 |
 | --- | --- | --- |
-| Web app | The Next.js dashboard on port 3000 | Anyone with an account |
-| HTTP API | The NestJS API behind the proxy | Sessions and personal API tokens |
-| Remote MCP endpoint | `POST /mcp` inside the API, read only unless the token has the write scope | An agent holding a personal API token |
-| Local MCP server | A stdio process over the HTTP API, read only unless the token has the write scope | An agent on your machine |
-| Admin surfaces | The admin area, the queue dashboard and the OpenAPI surface | The platform operator only |
+| Web 应用 | 端口 3000 上的 Next.js 仪表盘 | 任何拥有账号的人 |
+| HTTP API | 代理之后的 NestJS API | 会话和个人 API 令牌 |
+| 远程 MCP 端点 | API 内的 `POST /mcp`，除非令牌具有写入权限范围，否则为只读 | 持有个人 API 令牌的智能体 |
+| 本地 MCP 服务器 | 通过 HTTP API 运行的 stdio 进程，除非令牌具有写入权限范围，否则为只读 | 你机器上的智能体 |
+| 管理后台入口 | 管理后台、队列仪表盘和 OpenAPI 入口 | 仅平台运营者 |
 
-Both MCP surfaces register one catalog of tool definitions and serve MCP `2026-07-28` alongside the 2025 revisions. The remote endpoint builds one server instance per request and holds nothing between requests, which is no longer a transport setting but a property of the protocol: `2026-07-28` has no sessions to hold. See [The AsoBeast MCP server](/zh-Hans/mcp/introduction).
+两个 MCP 入口注册同一套工具定义目录，并在支持 2025 各修订版本的同时支持 MCP `2026-07-28`。远程端点为每个请求构建一个服务器实例，请求之间不保留任何内容；这不再是传输层设置，而是协议的特性：`2026-07-28` 没有需要保持的会话。请参阅 [AsoBeast MCP 服务器](/zh-Hans/mcp/introduction)。
 
-## Why is store collection isolated?
+## 为什么要隔离商店采集？
 
-Every store request goes through the `StoreProvider` interface in `apps/api/src/store-providers/`. No other module may import a scraper library.
+每个商店请求都经过 `apps/api/src/store-providers/` 中的 `StoreProvider` 接口。其他模块不得导入 scraper 库。
 
-That single rule contains a parser breakage to one file. When Apple or Google change a response shape, one provider module fails and the rest of the application keeps serving requests. It also keeps rate limiting in one place, and it leaves room for a future deployment to swap in proxies or a data API without touching product code.
+这一条规则将解析器故障限制在单个文件内。当 Apple 或 Google 更改响应结构时，一个数据提供方模块会失败，而应用的其余部分仍能继续处理请求。它还将速率限制集中在一处，并为未来部署留出空间，可在不改动产品代码的情况下换用代理或数据 API。
 
-Raw scraper payloads are stored in `raw` JSON columns. Parsers change, so keeping the original response means a corrected parser can reprocess history without collecting it again.
+原始 scraper 负载存储在 `raw` JSON 列中。解析器会变化，因此保留原始响应后，修正后的解析器可以重新处理历史数据，而无需再次采集。
 
-## How does work run in queues?
+## 工作如何在队列中运行？
 
-Collection runs in two BullMQ workers, one per store, both at concurrency 1 behind a rate limiter.
+采集由两个 BullMQ 工作进程执行，每个商店一个，两者在速率限制器之后均以并发数 1 运行。
 
-| Worker | Queue | Limiter |
+| 工作进程 | 队列 | 限制器 |
 | --- | --- | --- |
-| `appstore` | Apple jobs | `SCRAPE_ITUNES_RPM`, default 15 per minute |
-| `gplay` | Google Play jobs | `SCRAPE_GPLAY_RPM`, default 10 job starts per minute |
+| `appstore` | Apple 作业 | `SCRAPE_ITUNES_RPM`，默认每分钟 15 次 |
+| `gplay` | Google Play 作业 | `SCRAPE_GPLAY_RPM`，默认每分钟启动 10 个作业 |
 
-A parse failure fails the job. BullMQ retries it with backoff, and request handling is never affected. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+解析失败会使作业失败。BullMQ 会通过退避策略重试该作业，请求处理绝不会受到影响。请参阅 [每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
 
-The optional store console connection lives in its own module and queue, `store-connect`. It reaches App Store Connect only with a key a workspace owner connected, keeps that key sealed at rest, and never shares the store workers' limiters. See [Store console credentials](/zh-Hans/security/store-credentials).
+可选的商店控制台连接位于独立模块和队列 `store-connect` 中。它仅使用工作区所有者连接的密钥访问 App Store Connect，对静态存储的密钥进行密封，并且绝不共享商店工作进程的限制器。请参阅 [商店控制台凭据](/zh-Hans/security/store-credentials)。
 
-## The component graph
+## 组件图
 
 ```mermaid
 graph LR
@@ -67,19 +67,19 @@ graph LR
   C --> X[App Store Connect]
 ```
 
-The browser talks only to the Next.js web app, which proxies to the NestJS API. The API reads and writes PostgreSQL for durable state and enqueues work in Redis. The store workers drain those queues and are the only components that reach the App Store and Google Play endpoints.
+浏览器只与 Next.js Web 应用通信，后者将请求代理到 NestJS API。API 在 PostgreSQL 中读写持久化状态，并将工作加入 Redis 队列。商店工作进程消费这些队列，并且只有这些组件会访问 App Store 和 Google Play 端点。
 
-## Where do types live?
+## 类型定义放在哪里？
 
-Every request and response shape the frontend consumes is defined in `@asobeast/shared`, for example `AppListItem`, `TrackedKeywordItem`, `AppSummary`, `RankingSeries` and `ApiErrorEnvelope`.
+前端使用的每个请求和响应结构都在 `@asobeast/shared` 中定义，例如 `AppListItem`、`TrackedKeywordItem`、`AppSummary`、`RankingSeries` 和 `ApiErrorEnvelope`。
 
-| Package | Role |
+| 包 | 职责 |
 | --- | --- |
-| `@asobeast/shared` | Contract types, the `Store` union, the store URL parser, normalization helpers |
-| `apps/api` | DTO classes that implement the shared interfaces |
-| `apps/web` | Types every fetch call with the shared contracts |
-| `apps/mcp` | A consumer like the web app, over HTTP only |
-| `@asobeast/mcp-tools` | The one tool catalog both MCP surfaces register |
-| `@asobeast/messages` | The sentences the API writes for people, one catalog per language |
+| `@asobeast/shared` | 契约类型、`Store` 联合类型、商店 URL 解析器、规范化辅助函数 |
+| `apps/api` | 实现共享接口的 DTO 类 |
+| `apps/web` | 每次 fetch 调用都使用共享契约标注类型 |
+| `apps/mcp` | 与 Web 应用一样是消费方，仅通过 HTTP 访问 |
+| `@asobeast/mcp-tools` | 两个 MCP 入口共同注册的唯一工具目录 |
+| `@asobeast/messages` | API 面向用户写出的句子，每种语言一个目录 |
 
-Prisma generated types never cross the `apps/api` boundary, so the web app and the MCP server stay independent of the database. `@asobeast/shared` is compiled with tsup to CommonJS, ESM and type declarations, because the NestJS CommonJS build cannot consume a just in time TypeScript package cleanly.
+Prisma 生成的类型绝不会越过 `apps/api` 边界，因此 Web 应用和 MCP 服务器不依赖数据库。`@asobeast/shared` 使用 tsup 编译为 CommonJS、ESM 和类型声明，因为 NestJS 的 CommonJS 构建无法顺畅地直接使用即时编译的 TypeScript 包。

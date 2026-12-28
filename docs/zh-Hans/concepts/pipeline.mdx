@@ -1,181 +1,181 @@
 ---
-title: The daily pipeline and rate limits
-sidebarTitle: Pipeline and limits
-description: "A daily cron enqueues rank checks, snapshots, reviews and category ranks. Two workers run at concurrency 1 behind per store rate limiters. A third reads screenshot text."
+title: 每日处理流程和速率限制
+sidebarTitle: 处理流程和限制
+description: "每日定时任务会将排名检查、快照、评价和类别排名加入队列。两个工作进程在各商店速率限制器之后以并发数 1 运行，第三个工作进程读取截图文本。"
 icon: clock
 keywords: ["cron","daily pipeline","BullMQ","rate limit","SCRAPE_ITUNES_RPM","SCRAPE_GPLAY_RPM","retention","store index"]
 ---
 
-Collection is scheduled, not on demand. A daily cron enqueues every position check, snapshot, review sync and category rank, and two rate limited workers drain those queues over the following hours.
+采集按计划运行，而不是按需运行。每日定时任务会将每次排名检查、快照、评价同步和类别排名加入队列，两个受速率限制的工作进程会在随后数小时内消费这些队列。
 
-## What runs and when?
+## 什么任务在何时运行？
 
-Every schedule is a cron expression evaluated in UTC. The defaults below come from `apps/api/.env.example`.
+每个计划都是按 UTC 求值的 cron 表达式。以下默认值来自 `apps/api/.env.example`。
 
-| Variable | Default | Meaning | What it does |
+| 变量 | 默认值 | 时间 | 作用 |
 | --- | --- | --- | --- |
-| `CRON_STORE_INDEX` | `30 0 * * *` | Daily 00:30 | Scores how far the search results of each store and country moved on every UTC day that closed, from the results already captured, and fills up to seven missed days. Calls no store and shows nothing yet. An empty value removes it |
-| `CRON_DAILY` | `0 3 * * *` | Daily 03:00 | Enqueues position checks, snapshots, reviews and category ranks, then generates actions and flushes batched alerts. Runs at most once per UTC day |
-| `CRON_SCORING` | `0 4 * * 0` | Sunday 04:00 | Recomputes popularity and difficulty for tracked keywords |
-| `CRON_RETENTION` | `0 5 * * *` | Daily 05:00 | Prunes rows past their retention window |
-| `CRON_STORE_REPORTS` | `30 5 * * *` | Daily 05:30 | Downloads the reports each connected store console published since the last sync. Never scheduled without `STORE_CONNECT_ENCRYPTION_KEY` |
-| `CRON_AUDIT` | `0 6 * * *` | Daily 06:00 | Writes the daily audit score snapshot |
-| `CRON_LOCALIZATION_SWEEP` | `0 7 * * 1` | Monday 07:00 | Queues the lookups that detect the App Store localizations every app ships. An empty value removes it |
-| `CRON_DISCOVERY` | `30 7 * * 1` | Monday 07:30 | Queues the capped rank searches of keyword discovery. An empty value removes it |
-| `CRON_DIGEST` | `0 8 * * 1` | Monday 08:00 | Sends the weekly digest webhook |
+| `CRON_STORE_INDEX` | `30 0 * * *` | 每天 00:30 | 根据已采集结果，对每个商店和国家或地区在刚结束的每个 UTC 日期中搜索结果的变化幅度评分，最多补填错过的七天。不调用商店，且尚不显示任何内容。设为空值可移除该计划 |
+| `CRON_DAILY` | `0 3 * * *` | 每天 03:00 | 将排名检查、快照、评价和类别排名加入队列，然后生成行动并批量发送提醒。每个 UTC 日期最多运行一次 |
+| `CRON_SCORING` | `0 4 * * 0` | 周日 04:00 | 重新计算已跟踪关键词的热度和难度 |
+| `CRON_RETENTION` | `0 5 * * *` | 每天 05:00 | 清理超过保留窗口的行 |
+| `CRON_STORE_REPORTS` | `30 5 * * *` | 每天 05:30 | 下载每个已连接商店控制台自上次同步以来发布的报告。未设置 `STORE_CONNECT_ENCRYPTION_KEY` 时绝不安排 |
+| `CRON_AUDIT` | `0 6 * * *` | 每天 06:00 | 写入每日诊断评分快照 |
+| `CRON_LOCALIZATION_SWEEP` | `0 7 * * 1` | 周一 07:00 | 将检测每个应用提供的 App Store 本地化版本的查询加入队列。设为空值可移除该计划 |
+| `CRON_DISCOVERY` | `30 7 * * 1` | 周一 07:30 | 将关键词发现中受上限约束的排名搜索加入队列。设为空值可移除该计划 |
+| `CRON_DIGEST` | `0 8 * * 1` | 周一 08:00 | 发送每周摘要 Webhook |
 
-Batched alerts do not have their own schedule. They send once the daily pipeline reports every child job settled and the actions are generated, so the delivery time depends on workload and retries rather than on a fixed clock. A run that is still going at its [deadline](/zh-Hans/guides/alerts#when-the-run-is-late) sends the report of every workspace whose keywords are all checked, even while another scheduled job is running. Twelve hours after the start, the [cutoff](/zh-Hans/guides/alerts#when-the-run-is-late) sends every alert recorded so far to every workspace, without generating actions.
+批量提醒没有自己的计划。当每日处理流程报告所有子作业均已结束且行动已生成后，它们就会发送，因此发送时间取决于工作量和重试，而不是固定时钟。如果一次运行在[截止时间](/zh-Hans/guides/alerts#when-the-run-is-late)仍在进行，它会向所有关键词均已检查完毕的每个工作区发送报告，即使另一个计划作业仍在运行。开始 12 小时后，[最终截止点](/zh-Hans/guides/alerts#when-the-run-is-late)会将目前记录的每条提醒发送到每个工作区，而不生成行动。
 
-## What happens when the instance was down? {#what-happens-when-the-instance-was-down}
+## 实例停机时会发生什么？ {#what-happens-when-the-instance-was-down}
 
-A position is recorded on the UTC day its check runs, because a search result cannot be read again later. So the daily run follows one rule: it happens at most once per UTC day, as soon as it can, and never for a day that has passed.
+排名记录在检查运行的 UTC 日期，因为搜索结果无法在之后重新读取。因此每日采集遵循一条规则：每个 UTC 日期最多运行一次，在可以运行时尽快运行，并且绝不补跑已经过去的日期。
 
-| The instance was down | What happens |
+| 实例停机情况 | 会发生什么 |
 | --- | --- |
-| At the `CRON_DAILY` time, back later the same UTC day | The run starts within a few minutes of the API coming back. A restart no longer skips it |
-| For the whole UTC day | That day has no checks. Nothing fills it in later. The tooltips of the rankings chart, the keyword charts, a keyword's position history, an app's visibility chart and the portfolio's visibility, top 10 and moved charts add the line **No daily run that day** |
-| Asleep at the trigger and awake after midnight UTC | Nothing runs until the next `CRON_DAILY` time, so the new day is not checked twice |
-| Redis lost its data | The API puts every schedule back within 10 minutes and starts the day's run if it is due |
-| Upgraded from a version before 2.2.0 on a day it already ran, with Redis started empty | The day counts as run once a check was recorded after its `CRON_DAILY` time, so it is not run again |
+| 在 `CRON_DAILY` 时停机，同一 UTC 日期稍后恢复 | API 恢复后几分钟内启动运行。重启不再导致跳过 |
+| 整个 UTC 日期都停机 | 当天没有检查，之后也不会补填。排行榜图表、关键词图表、关键词排名历史记录、应用可见度图表以及组合仪表盘的可见度、前 10 名和变化图表的提示框会增加一行 **当天未运行每日采集** |
+| 触发器到期时处于休眠，UTC 午夜后唤醒 | 在下一次 `CRON_DAILY` 之前不会运行任何内容，因此新的一天不会被检查两次 |
+| Redis 丢失数据 | API 会在 10 分钟内恢复每个计划，并在当天运行到期时启动它 |
+| 从 2.2.0 之前的版本升级，且当天已经运行过，同时 Redis 以空状态启动 | 只要在 `CRON_DAILY` 时间之后记录了一次检查，该天即视为已运行，因此不会再次运行 |
 
-Days before the first daily run after the update are not marked, because AsoBeast did not record whether a run happened then.
+更新后首次每日采集之前的日期不会标记，因为 AsoBeast 没有记录当时是否发生过运行。
 
-Charts draw a day without checks in one of three ways. The rankings chart, the keyword charts and a keyword's position history break the line there. An app's visibility chart draws the area through it, and still draws a note or a listing change on that day. The portfolio charts carry each app's latest check forward, so their lines stay whole. The rank bands chart of an app's overview leaves the day off its axis and adds no line.
+图表以三种方式之一绘制没有检查的日期。排行榜图表、关键词图表和关键词排名历史记录会在这些日期中断折线。应用可见度图表会连续绘制经过这些日期的区域，并且仍会在当天绘制备注或商店页面变更。组合图表会沿用每个应用的最新检查，因此其折线保持完整。应用概览的排名区间图表会从轴上省略该日期，且不增加线条。
 
-A run that starts late can still be going at midnight UTC. Checks after midnight count for the new day, and the tooltips of the rankings chart, the keyword charts, a keyword's position history and an app's visibility chart end the run's own day with **The daily run finished after midnight UTC**. That day's own run does not search a keyword again once every app tracking it, and their competitors, has a check that day. A run a person starts still searches everything.
+较晚启动的运行可能在 UTC 午夜仍在进行。午夜后的检查计入新的一天，排行榜图表、关键词图表、关键词排名历史记录和应用可见度图表的提示框会在该运行自己的日期末尾显示 **每日采集在 UTC 午夜后完成**。一旦跟踪某关键词的每个应用及其竞品在当天都已有检查，当天自己的运行就不会再次搜索该关键词。由用户启动的运行仍会搜索所有内容。
 
-If the machine is often off at 03:00 UTC, set `CRON_DAILY` to an hour it is usually on. A schedule with several times a day still runs once per UTC day, at the first of them. A schedule paused with a date that rarely comes is never caught up.
+如果机器经常在 UTC 03:00 关机，请将 `CRON_DAILY` 设置为通常开机的小时。每天包含多个时间的计划仍会在每个 UTC 日期的第一个时间运行一次。暂停在极少出现日期的计划绝不会被补跑。
 
-## What are the two workers?
+## 两个工作进程分别是什么？
 
-| Worker | Concurrency | Limiter | Default |
+| 工作进程 | 并发数 | 限制器 | 默认值 |
 | --- | --- | --- | --- |
-| `appstore` | 1 | `SCRAPE_ITUNES_RPM` requests per minute | 15 |
-| `gplay` | 1 | `SCRAPE_GPLAY_RPM` job starts per minute | 10 |
+| `appstore` | 1 | `SCRAPE_ITUNES_RPM` 每分钟请求数 | 15 |
+| `gplay` | 1 | `SCRAPE_GPLAY_RPM` 每分钟作业启动数 | 10 |
 
-The difference matters. The Apple limiter spaces requests, while the Google Play limiter spaces job starts, because one Google Play job fans out into many sequential requests of its own.
+这一区别很重要。Apple 限制器间隔控制请求，而 Google Play 限制器间隔控制作业启动，因为一个 Google Play 作业会在内部展开为许多连续请求。
 
-### Which job runs first? {#which-job-runs-first}
+### 哪个作业先运行？ {#which-job-runs-first}
 
-Each worker takes its jobs in four tiers, an earlier tier always first.
+每个工作进程按四个层级接收作业，较早层级始终优先。
 
-| Tier | What is in it |
+| 层级 | 内容 |
 | --- | --- |
-| Work a person started | The first pass of an import, the first checks of newly tracked keywords, **Run daily**, scoring a keyword and a refresh |
-| The daily run | Every job of the daily run |
-| First scores | The first popularity and difficulty of newly tracked keywords |
-| Deferred work | The weekly scoring, the rescore after a formula change, the lookups of a deep search, the searches of [keyword discovery](/zh-Hans/guides/keyword-discovery) and localization detection |
+| 用户启动的工作 | 导入的首次处理、新跟踪关键词的首次检查、**运行每日采集**、关键词评分和刷新 |
+| 每日采集 | 每日采集的每个作业 |
+| 首次评分 | 新跟踪关键词的首次热度和难度 |
+| 延迟工作 | 每周评分、公式变更后的重新评分、深度搜索查询、[关键词发现](/zh-Hans/guides/keyword-discovery)搜索和本地化版本检测 |
 
-Inside a tier, jobs run in the order they were queued, and the daily run still takes the jobs of each workspace in turn. So an app imported while the daily run drains gets its first positions without waiting behind it. Its first scores follow once no daily job is left waiting, ahead of the weekly scoring, a deep search or a discovery search, because a score costs several store requests and a few dozen of them could hold up the run of every workspace. **Score now** on a keyword whose first score still waits moves it to the front. A daily job that a retry or a busy pool sends back keeps its tier, so it still runs before every score job of the weekly scoring.
+同一层级内，作业按入队顺序运行，每日采集仍依次处理每个工作区的作业。因此，在每日采集消费队列时导入的应用，其首次排名无需排在每日采集之后。一旦没有每日作业等待，它的首次评分就会在每周评分、深度搜索或发现搜索之前进行，因为一次评分会消耗多个商店请求，几十个此类请求可能拖慢每个工作区的运行。对于首次评分仍在等待的关键词，**立即评分** 会将其移到前面。因重试或连接池繁忙而被退回的每日作业保留其层级，因此仍会先于每周评分的每个评分作业运行。
 
-Work a person started can still be a lot of work, such as an import with hundreds of keywords. While daily jobs wait, it takes at most half of the jobs a worker runs at once, and at least one, so the daily run always moves on. A job over that share goes back to the queue for a few seconds, or longer when thousands wait, without spending an attempt. With no daily job waiting there is no limit. A worker at concurrency 1 runs one job at a time, so there the order alone decides.
+用户启动的工作仍可能包含大量任务，例如包含数百个关键词的导入。当每日作业等待时，它最多占用工作进程一次运行作业数的一半，且至少占用一个，因此每日采集始终会继续推进。超过该份额的作业会退回队列数秒，在有数千个作业等待时可能更久，且不消耗尝试次数。没有每日作业等待时则没有限制。并发数为 1 的工作进程一次运行一个作业，因此在那里仅由顺序决定。
 
-What the order cannot change is in [Capacity planning](/zh-Hans/operations/capacity#what-runs-first).
+顺序无法改变的内容请参阅[容量规划](/zh-Hans/operations/capacity#what-runs-first)。
 
-A deferred lookup also checks, before it reaches the store, that its workspace still has a plan in force and is not suspended, and does nothing otherwise.
+延迟查询在访问商店之前还会检查其工作区是否仍有有效套餐且未被暂停，否则不执行任何操作。
 
-Reading screenshot captions runs in a third queue, `screenshots`, with its own worker at concurrency 1. While reading is on, every snapshot that records App Store screenshots queues one read, a market listing refresh included. With `SCREENSHOT_OCR=false` the screenshots are recorded as skipped and nothing is queued. It spends no store request budget and no OpenAI call. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+读取截图文案在第三个队列 `screenshots` 中运行，由其自己的工作进程以并发数 1 处理。读取开启时，每个记录 App Store 截图的快照都会排入一次读取，市场商店页面刷新也包括在内。设置 `SCREENSHOT_OCR=false` 时，截图会记录为已跳过，且不会排入任何内容。它不消耗商店请求预算，也不调用 OpenAI。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
 
-Downloading store console reports runs in a fourth queue, `store-connect`, with its own worker at concurrency 1. The same job reads the published [developer replies](/zh-Hans/concepts/stores#developer-replies) of the workspace's own App Store apps. It talks to App Store Connect with the key an owner connected, not to the public store, so it spends no store request budget and no proxy. A sync job per workspace is queued by `CRON_STORE_REPORTS` and by the connect, verify and sync buttons, and one already waiting is not queued twice. See [Read impressions and conversion from your console](/zh-Hans/guides/store-funnel).
+下载商店控制台报告在第四个队列 `store-connect` 中运行，由其自己的工作进程以并发数 1 处理。同一作业还会读取工作区自有 App Store 应用已发布的[开发者回复](/zh-Hans/concepts/stores#developer-replies)。它使用所有者连接的密钥与 App Store Connect 通信，而不是访问公共商店，因此不消耗商店请求预算，也不使用代理。`CRON_STORE_REPORTS` 以及连接、验证和同步按钮会为每个工作区排入一个同步作业，已经在等待的作业不会重复入队。请参阅[从控制台读取曝光和转化](/zh-Hans/guides/store-funnel)。
 
-## What is the store index? {#what-is-the-store-index}
+## 什么是商店指数？ {#what-is-the-store-index}
 
-Each night AsoBeast scores how much the top 10 of every keyword it checks moved since the day before, weighting the top places most, and compares that with how much the same keyword usually moves. One figure per store, country and day is kept: the share of keywords that moved more than nine days in ten of their own recent days. A calm day sits at about 10 at most, usually lower. The figure is collected quietly while it builds the weeks of history that honest thresholds need; nothing in the app shows it yet.
+每天晚上，AsoBeast 会对其检查的每个关键词的前 10 名自前一天以来的变化幅度评分，越靠前的位置权重越高，并将其与同一关键词通常的变化幅度比较。每个商店、国家或地区和日期保留一个数字：在自身最近九天中有十天变化超过常态的关键词占比。平静的一天该数字最多约为 10，通常更低。该数字会在建立可靠阈值所需的数周历史记录时静默收集；应用中尚无任何位置显示它。
 
-A day is not scored when fewer than nine in ten of the keywords checked the day before were checked again, or when fewer than 20 keywords have two weeks of history in that country. When the store was searched in two different ways across a day (an upgrade that changes how a store is searched, or switching the proxy pool on or off), that day records how far the change itself moved the results instead, and for the next two weeks keywords are judged against their history from before the change, which the row counts. A day that is not scored keeps its counts and the reason. The job reads only the search results the daily run stored, so it spends no store request. It needs `RETENTION_SERP_DAYS` of at least 30, or 0, to build its baselines.
+如果前一天检查的关键词中当天重新检查的比例低于十分之九，或者该国家或地区只有少于 20 个关键词拥有两周历史记录，则该天不予评分。当商店在一天内以两种不同方式搜索时（更改商店搜索方式的升级，或开启、关闭代理池），该天会改为记录变化本身使结果移动了多少，并在接下来两周根据变化前的历史记录评判关键词，该行会记录这些历史记录。未评分的一天会保留其计数和原因。该作业只读取每日采集存储的搜索结果，因此不消耗商店请求。它要求 `RETENTION_SERP_DAYS` 至少为 30，或为 0，才能建立基线。
 
-## Why are the limits conservative?
+## 为什么限制较保守？
 
-The iTunes endpoints informally tolerate roughly 20 requests per minute per IP address. Google Play is more sensitive still. Neither store publishes a limit or an error you can negotiate with, so AsoBeast stays well underneath by default.
+iTunes 端点非正式地容忍每个 IP 地址每分钟约 20 个请求。Google Play 更为敏感。两家商店都没有发布你可以据此协商的限制或错误，因此 AsoBeast 默认远低于这些水平。
 
-Raising `SCRAPE_ITUNES_RPM` or `SCRAPE_GPLAY_RPM` puts the host IP address at risk of being throttled or blocked by the store, which stops collection for every app on that host. Do not point several instances at the stores from one IP address.
+提高 `SCRAPE_ITUNES_RPM` 或 `SCRAPE_GPLAY_RPM` 会使主机 IP 地址面临被商店限流或封禁的风险，从而停止该主机上每个应用的采集。不要从同一个 IP 地址将多个实例指向商店。
 
-## How do you estimate your daily budget?
+## 如何估算每日预算？
 
-Daily request volume is roughly tracked keywords multiplied by tracked markets, plus per app work for snapshots, reviews and category ranks, and one listing refresh per app, competitor and extra market.
+每日请求量大致为已跟踪关键词乘以已跟踪市场，再加快照、评价和类别排名的每应用工作量，以及每个应用、竞品和额外市场各一次商店页面刷新。
 
-| Job | Approximate cost |
+| 作业 | 近似成本 |
 | --- | --- |
-| Apple position check | 1 request |
-| Google Play position check | Usually 1 request (Google usually lists about 30 apps) |
-| Apple score job | 3 to 11 requests |
-| Google Play score job | 12 to 20 requests |
-| Category ranks per app | The free, paid and grossing charts of its category and of the overall chart, each one request a day captured once for the whole instance |
-| Followed category | Three charts a day, shared with any app or workspace already in them |
-| Market listing refresh | One job per app and market, the same weight as an app refresh |
-| Localization read | One more listing read per native localization of a storefront and per localization your app ships that the storefront reads besides its default |
-| App Store You Might Also Like list | Nothing extra. The list is on the product page the daily capture already reads |
+| Apple 排名检查 | 1 个请求 |
+| Google Play 排名检查 | 通常 1 个请求（Google 通常列出约 30 个应用） |
+| Apple 评分作业 | 3 至 11 个请求 |
+| Google Play 评分作业 | 12 至 20 个请求 |
+| 每应用类别排名 | 其类别和总榜的免费、付费和畅销排行榜，每个每天一次，整个实例只采集一次 |
+| 关注的类别 | 每天三个排行榜，与已位于其中的任何应用或工作区共享 |
+| 市场商店页面刷新 | 每个应用和市场一个作业，权重与一次应用刷新相同 |
+| 本地化版本读取 | 每个商店地区的每种本地语言本地化版本，以及你的应用提供且该商店地区除默认版本外读取的每种本地化版本，各增加一次商店页面读取 |
+| App Store“你可能还喜欢”列表 | 无额外成本。该列表位于每日采集已读取的产品页上 |
 
-`GET /jobs/budget` returns an estimate broken down by kind, and the settings page renders it as a budget card with a utilization meter. The dashboard warns when the daily pipeline would exceed 85 percent of capacity. Both are [shown only to the platform operator](/zh-Hans/security/admin-surfaces#views-only-the-operator-sees).
+`GET /jobs/budget` 返回按类型拆分的估算，设置页面将其渲染为带利用率仪表的预算卡片。当每日处理流程将超过容量的 85% 时，仪表盘会发出警告。两者都[仅向平台运营者显示](/zh-Hans/security/admin-surfaces#views-only-the-operator-sees)。
 
-Category charts are the smallest slice of the daily budget, but they count, because the daily run captures every chart kind of each category an app sits in and of the overall chart, and every followed category adds its three charts. A chart is fetched once a day however many apps and workspaces sit in it. See [Read top charts](/zh-Hans/guides/top-charts).
+类别图表在每日预算中占比最小，但仍会计入，因为每日采集会采集应用所在每个类别的每种排行榜以及总榜，并且每个关注类别都会增加三个图表。无论其中有多少应用和工作区，图表每天只获取一次。请参阅[读取排行榜](/zh-Hans/guides/top-charts)。
 
-## Can you call the store outside the queue?
+## 可以在队列外调用商店吗？
 
-No, with two exceptions. All collection goes through the queue so the limiters apply. The exceptions are a small, user initiated suggestion lookup and a store lookup when you search a store by name or ask for similar apps, both bounded by a person clicking rather than by a schedule, and by their hourly allowances.
+不可以，但有两个例外。所有采集都经过队列，以便应用限制器。例外是由用户发起的少量建议查询，以及按名称搜索商店或请求相似应用时的商店查询，二者都由人工点击而非计划触发，并受其每小时额度约束。
 
-## What is retained? {#what-is-retained}
+## 保留哪些数据？ {#what-is-retained}
 
-The retention job prunes each table on its own window. `0` means keep forever. Every variable is described in the [configuration reference](/zh-Hans/configuration/reference).
+清理作业按各表自己的窗口清理。`0` 表示永久保留。每个变量都在[配置参考](/zh-Hans/configuration/reference)中说明。
 
-| Variable | Default | Prunes |
+| 变量 | 默认值 | 清理对象 |
 | --- | --- | --- |
-| `RETENTION_RANKINGS_DAYS` | 365 | Keyword positions |
-| `RETENTION_SERP_DAYS` | 90 | SERP entries, and 16 days later the Google Play short descriptions kept from keyword scores and inspections |
-| `RETENTION_SERP_DEEP_DAYS` | 30 | SERP entries below the top 10 |
-| `RETENTION_SHELF_DAYS` | 365 | You Might Also Like reads and rows of App Store product pages |
-| `RETENTION_SNAPSHOTS_DAYS` | 180 | App snapshots, keeping the newest per app and market |
-| `RETENTION_CATEGORY_RANKS_DAYS` | 365 | Category ranks |
-| `RETENTION_CHARTS_DAYS` | 365 | Top chart captures |
-| `RETENTION_CHANGE_EVENTS_DAYS` | 0 | Metadata change events |
-| `RETENTION_DELIVERIES_DAYS` | 30 | Alert delivery log rows |
-| `RETENTION_ALERT_EVENTS_DAYS` | 30 | Completed alert claims, keeping unfinished ones |
-| `RETENTION_AUDIT_SCORES_DAYS` | 0 | Audit score history |
-| `RETENTION_ACTIONS_DAYS` | 180 | Closed action items whose rule has not fired for that long |
-| `RETENTION_AI_CALLS_DAYS` | 400 | AI call ledger rows, never from the current month |
-| `RETENTION_KEYWORD_INSPECTIONS_DAYS` | 180 | Keyword inspections |
-| `RETENTION_STORE_REPORTS_DAYS` | 35 | Downloaded store console report files. The funnel rows built from them are kept |
+| `RETENTION_RANKINGS_DAYS` | 365 | 关键词排名 |
+| `RETENTION_SERP_DAYS` | 90 | SERP 条目，以及 16 天后从关键词评分和分析中保留的 Google Play 简短描述 |
+| `RETENTION_SERP_DEEP_DAYS` | 30 | 前 10 名之后的 SERP 条目 |
+| `RETENTION_SHELF_DAYS` | 365 | App Store 产品页的“你可能还喜欢”读取和行 |
+| `RETENTION_SNAPSHOTS_DAYS` | 180 | 应用快照，但保留每个应用和市场的最新快照 |
+| `RETENTION_CATEGORY_RANKS_DAYS` | 365 | 类别排名 |
+| `RETENTION_CHARTS_DAYS` | 365 | 排行榜采集 |
+| `RETENTION_CHANGE_EVENTS_DAYS` | 0 | 元数据变更事件 |
+| `RETENTION_DELIVERIES_DAYS` | 30 | 提醒发送日志行 |
+| `RETENTION_ALERT_EVENTS_DAYS` | 30 | 已完成的提醒认领，保留未完成的认领 |
+| `RETENTION_AUDIT_SCORES_DAYS` | 0 | 诊断评分历史记录 |
+| `RETENTION_ACTIONS_DAYS` | 180 | 规则在该时长内未再次触发的已关闭行动项 |
+| `RETENTION_AI_CALLS_DAYS` | 400 | AI 调用账本记录，绝不清理当月记录 |
+| `RETENTION_KEYWORD_INSPECTIONS_DAYS` | 180 | 关键词分析 |
+| `RETENTION_STORE_REPORTS_DAYS` | 35 | 已下载的商店控制台报告文件。由其构建的转化漏斗行会保留 |
 
-Three exceptions are worth remembering. The newest snapshot per app is always kept regardless of age, open or snoozed action items are never pruned by age, and AI calls from the current month are never pruned because the monthly AI allowance still counts them. The same job also gives back AI calls that were reserved more than an hour ago and never settled.
+有三个例外值得记住：每个应用的最新快照无论多旧都始终保留；已打开或已暂缓的行动项绝不会按存在时间清理；当月的 AI 调用绝不会清理，因为每月 AI 额度仍会计算它们。同一作业还会退回一小时前预留但从未结算的 AI 调用。
 
-SERP entries are deleted one stored day at a time, oldest first, in short batches that each commit on their own. A night that is interrupted keeps what it already deleted, and the next night continues from there.
+SERP 条目按已存储日期一次删除一天的数据，从最早日期开始，以短批次执行，每批单独提交。夜间中断时，已删除内容会保留，次晚从那里继续。
 
-## What happens when a job fails? {#what-happens-when-a-job-fails}
+## 作业失败时会发生什么？ {#what-happens-when-a-job-fails}
 
-A parse failure fails the job. BullMQ retries it with backoff, and request handling is never affected, so a broken parser degrades collection rather than taking the instance down.
+解析失败会使作业失败。BullMQ 会通过退避策略重试，请求处理绝不会受到影响，因此解析器损坏只会降低采集能力，而不会导致实例停机。
 
-An App Store request that stops answering is abandoned after 15 seconds and retried like any other failure, so one slow connection cannot hold the `appstore` worker. Google Play requests have their own 30 second bound per attempt.
+停止响应的 App Store 请求会在 15 秒后放弃，并像任何其他失败一样重试，因此一个缓慢连接不会占住 `appstore` 工作进程。Google Play 请求每次尝试有自己的 30 秒上限。
 
-An empty answer is not trusted when the same question had an answer within the last seven days: a search for a keyword that ranked apps, or a review feed for an app that was receiving reviews. On the App Store the job asks again three times, four seconds apart, and then fails its attempt so the queue retries it, because Apple's origin sometimes answers empty for a moment. App Store searches, lookups, charts and review feeds always reach Apple's origin rather than a copy cached at Apple's edge, so each retry sees a fresh answer. A review feed that is still empty on the last attempt ends the sync without a failed job: nothing is written, the reviews already stored stay as they are, and the next daily sync reads the feed again. A keyword search that is still empty on the last attempt ends its check the same way: no position is recorded for that day, the keyword keeps its last check, and the next check asks the store again. On Google Play the same empty answer is a soft block, and the job fails at once without retrying.
+如果同一问题在过去七天内曾有答案，则空答案不会被采信：例如某个关键词搜索曾找到上榜应用，或某应用的评价源曾持续收到评价。在 App Store 上，作业会再询问三次，每次间隔四秒，然后让本次尝试失败，由队列重试，因为 Apple 源站有时会暂时返回空答案。App Store 搜索、查询、排行榜和评价源始终到达 Apple 源站，而不是 Apple 边缘缓存的副本，因此每次重试都会看到新答案。如果评价源在最后一次尝试时仍为空，则结束同步且不产生失败作业：不写入任何内容，已存储评价保持原样，下次每日同步会再次读取评价源。如果关键词搜索在最后一次尝试时仍为空，则以相同方式结束检查：当天不记录排名，关键词保留上次检查，下次检查再次询问商店。在 Google Play 上，同样的空答案属于软性封禁，作业会立即失败且不重试。
 
-Top charts follow the same rule, with the job's attempts as the second look. A chart that listed at least ten apps within the last seven days and answers empty fails every attempt, because that is how a blocked request looks. A chart that listed fewer, such as the paid chart of a small category, can honestly empty overnight, so it is treated like any other chart. Any other chart that answers empty is asked again on each attempt and stored as a capture with no rows only after the last one fails to find an app, so one blocked request on the first day of a new chart is never stored as an empty chart. The next day the chart is already known to be empty, is stored on the first attempt, and costs one request a day and no failed job. See [What does an empty chart mean?](/zh-Hans/guides/top-charts#what-does-an-empty-chart-mean)
+排行榜遵循相同规则，作业的多次尝试相当于再次查看。如果某个排行榜在过去七天内至少列出十个应用，却返回空答案，则每次尝试都会失败，因为这正是请求被封禁的表现。如果排行榜过去列出的应用较少，例如小类别的付费榜，它可能确实会在一夜之间变空，因此按任何其他排行榜处理。任何其他返回空答案的排行榜都会在每次尝试时再次询问，只有在最后一次尝试仍未找到应用后，才会将其作为没有行的采集保存，因此新排行榜第一天的一次被封禁请求绝不会被存为空排行榜。第二天，该排行榜已被确认是空的，会在第一次尝试时保存，每天花费一个请求且不产生失败作业。请参阅[空排行榜意味着什么？](/zh-Hans/guides/top-charts#what-does-an-empty-chart-mean)
 
-Failed jobs are visible on the queue dashboard at `/admin/queues`, which answers only to the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is). A failed chart job left by an earlier version stays in the failed count, and the header badge keeps reading degraded, until the operator cleans it on the dashboard. See [Troubleshooting](/zh-Hans/operations/troubleshooting).
+失败作业可在 `/admin/queues` 的队列仪表盘上查看，该页面仅回应[平台运营者](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)。早期版本留下的失败图表作业仍计入失败数，页眉徽标也会持续显示降级，直到运营者在仪表盘上清理它。请参阅[故障排查](/zh-Hans/operations/troubleshooting)。
 
-## How do you follow today's run for one app? {#how-do-you-follow-todays-run-for-one-app}
+## 如何跟踪单个应用今天的运行？ {#how-do-you-follow-todays-run-for-one-app}
 
-Every app page shows a pill beside **Run daily** with where today's run of that app stands: how many of its listings, position checks and chart reads are in, out of how many the day needs. A chart read is a rank row of the app: the chart of its price class and the grossing chart, each in its category and overall, so an app counts four, not the six charts the daily run captures for everyone. A market listing counts only where the store sells the app: when a refresh finds that a storefront does not list the app or one of its competitors, the pill expects no listing of it there until a later refresh of that storefront finds it, so an app tracked in a market it is not sold in still reaches **Run complete**. Open it for one row per stage and the time the run started. It counts what landed since the daily trigger, or since midnight UTC once the trigger has passed. A run that caught up late in the day shows the time it started rather than the `CRON_DAILY` time, and its twenty hours count from that start. It says **Run complete** when every count is in and **Run delayed** when the run started over twenty hours ago with counts still missing. A workspace the daily run skips, because an operator suspended it or its plan is no longer in force, shows no pill and is not polled, and `GET /apps/{id}/run-status` answers `paused: true` next to the unchanged counts. A run that finished before the pause still reads **Run complete**. See [Rate limits](/zh-Hans/api-reference/rate-limits) for suspension and [Billing](/zh-Hans/operations/billing) for plans. While the run is collecting it asks again every ten seconds and refreshes the tables as positions land, so **Run daily** is followed by visible progress. The same answer is available as `GET /apps/{id}/run-status` and as the `app_run_status` MCP tool, computed from stored rows and never from the queue. Reviews are not counted, because a sync that finds nothing new leaves no trace.
+每个应用页面都会在 **运行每日采集** 旁显示一个胶囊状态，说明该应用今天的运行进度：在当天所需数量中，已完成多少商店页面、排名检查和图表读取。图表读取指该应用的一行排名：其价格类别的排行榜和畅销榜，分别包括所属类别和总榜，因此一个应用计为四个，而不是每日采集为所有人采集的六个图表。市场商店页面只在商店销售该应用时计入：当刷新发现某商店地区未列出该应用或其竞品之一时，胶囊状态在该商店地区下次刷新重新找到它之前，不再预期那里有它的商店页面，因此在一个未销售该应用的市场中跟踪它，仍可达到 **运行完成**。展开后可查看每个阶段一行以及运行开始时间。它计算自每日触发器以来，或触发器时间已过时自 UTC 午夜以来到达的结果。当天较晚补跑的运行显示实际开始时间，而不是 `CRON_DAILY` 时间，其二十小时也从该开始时间计算。当所有计数都完成时显示 **运行完成**；当运行在二十多小时前开始且仍缺少计数时显示 **运行延迟**。如果工作区被运营者暂停或其套餐不再有效，每日采集会跳过该工作区，此时不显示胶囊状态且不轮询，`GET /apps/{id}/run-status` 会在保持不变的计数旁返回 `paused: true`。暂停前已完成的运行仍显示 **运行完成**。暂停相关信息请参阅[速率限制](/zh-Hans/api-reference/rate-limits)，套餐相关信息请参阅[计费](/zh-Hans/operations/billing)。采集进行期间，它每十秒重新询问一次，并在排名到达时刷新表格，因此 **运行每日采集** 后可以看到可见进度。相同答案也可通过 `GET /apps/{id}/run-status` 和 `app_run_status` MCP 工具获得，它们根据已存储行计算，绝不读取队列。评价不计入，因为未发现新内容的同步不会留下痕迹。
 
-## What happens when the store stops listing an app? {#what-happens-when-the-store-stops-listing-an-app}
+## 当商店不再列出应用时会发生什么？ {#what-happens-when-the-store-stops-listing-an-app}
 
-A store can stop listing an app you or a competitor tracks: the developer removed it, the store took it down or it moved to a new store id. A listing refresh in the app's home storefront then gets an answer that the app does not exist, the iTunes lookup with no result or a Google Play not found, and records the time of that first answer as `delistedAt` on the app. Both stores are asked again twice, two and five seconds apart, before that answer is trusted, so one stray not found never delists an app. The refresh job finishes instead of failing and being retried, and an on demand **Refresh** still answers the store's `404`.
+商店可能不再列出你或竞品跟踪的应用：开发者移除了它、商店将其下架，或它迁移到了新的商店 ID。此时，在应用默认商店地区刷新商店页面会收到应用不存在的答案，例如 iTunes 查询无结果或 Google Play 找不到，并将首次收到该答案的时间记录为应用的 `delistedAt`。在采信该答案之前，会再次询问两个商店各两次，分别间隔两秒和五秒，因此一次偶然的“找不到”绝不会使应用被标记为下架。刷新作业会正常结束，而不是失败并重试；按需 **刷新** 仍会返回商店的 `404`。
 
-While `delistedAt` is set:
+设置 `delistedAt` 后：
 
-- Every page of the app opens with a **No longer listed** notice naming the store, the store id, the home storefront and the day it was found missing, in your time zone, with the next step: open the store page, import the app again from its new link if it moved, or delete it, or remove a competitor, if it is gone for good.
-- The app's dashboard card and table row, and the competitor card on the competitors page, carry a **Delisted** badge.
-- The guided setup stops waiting for a listing the store can no longer answer.
-- `GET /apps/{id}`, `GET /apps`, `GET /apps/{id}/competitors` and `GET /portfolio` answer `delistedAt` as a timestamp, and `null` for an app the store lists.
-- The run pill expects no listing of that app, in its home storefront or in any market, so today's run can reach **Run complete** on its position checks and chart reads.
+- 应用每个页面打开时都会显示 **已不再上架** 通知，按你的时区指明商店、商店 ID、默认商店地区和发现缺失的日期，并提供下一步：打开商店页面；如果应用已迁移，从其新链接重新导入；如果已永久消失，则删除应用；如果是竞品，则移除竞品。
+- 应用的仪表盘卡片和表格行，以及竞品页面上的竞品卡片，会带有 **已下架** 徽标。
+- 引导设置不再等待商店已无法提供的商店页面。
+- `GET /apps/{id}`、`GET /apps`、`GET /apps/{id}/competitors` 和 `GET /portfolio` 将 `delistedAt` 返回为时间戳；对于商店仍列出的应用则返回 `null`。
+- 运行胶囊状态不再预期该应用在默认商店地区或任何市场有商店页面，因此今天的运行可以在排名检查和图表读取方面达到 **运行完成**。
 
-Stored history stays, position checks and chart reads go on, and the daily run keeps asking the store. The first home capture that finds the app again clears `delistedAt`, so the notice and the badges go away and the run pill counts the listing again. A market that does not list the app leaves `delistedAt` alone, because many apps are sold in some storefronts only; the run pill stops expecting that one listing instead, as [How do you follow today's run for one app?](#how-do-you-follow-todays-run-for-one-app) describes.
+已存储历史记录会保留，排名检查和图表读取会继续，每日采集也会持续询问商店。首次重新找到应用的默认市场采集会清除 `delistedAt`，通知和徽标随之消失，运行胶囊状态也会重新计入商店页面。未列出该应用的市场不会改变 `delistedAt`，因为许多应用仅在部分商店地区销售；运行胶囊状态只会停止预期该市场的商店页面，如[如何跟踪单个应用今天的运行？](#how-do-you-follow-todays-run-for-one-app)所述。
 
-Two captures of the same storefront can overlap, for example a **Refresh** pressed while the daily run reads the same listing. An answer that the app does not exist is recorded only when no capture of that app and storefront stored its listing after the read that got the answer started. A not found answer that arrives after an overlapping capture stored the listing therefore changes nothing and raises no alert. One that is recorded first is cleared by that capture as soon as it stores the listing.
+同一商店地区的两次采集可能重叠，例如每日采集正在读取同一商店页面时按下 **刷新**。只有在收到不存在答案的读取开始之后，该应用和商店地区没有任何采集存储其商店页面时，才会记录应用不存在的答案。因此，如果重叠采集已存储商店页面，之后到达的“找不到”答案不会改变任何内容，也不会引发提醒。最先记录的此类答案会在该采集存储商店页面时立即清除。
 
-The first answer that sets `delistedAt`, and the first that adds a market after a stored listing of it, also raises the `app.delisted` and `app.unlisted_market` alerts. See [Delisted apps and unlisted markets](/zh-Hans/guides/alerts#delisted-apps-and-unlisted-markets).
+首次设置 `delistedAt` 的答案，以及在已存储某市场商店页面后首次新增该市场的答案，还会分别引发 `app.delisted` 和 `app.unlisted_market` 提醒。请参阅[已下架应用和未列出市场](/zh-Hans/guides/alerts#delisted-apps-and-unlisted-markets)。
 
-## What does Run daily do after a failure?
+## 失败后运行每日采集会做什么？
 
-Run daily collects today's work again for one app. A job that failed earlier today, because a store was down or blocked, is queued again with a fresh set of attempts, and its failed record leaves the dashboard. A job that is still waiting, running or finished today is left alone, so a second click does not queue it again. Chart reads are queued per app, so Run daily on a second app still records its chart positions when another app of the workspace read the same charts earlier that day, from the capture already stored and without asking the store again.
+运行每日采集会为一个应用重新收集今天的工作。今天早些时候因商店停机或封禁而失败的作业，会以全新的尝试次数重新入队，其失败记录会从仪表盘中消失。仍在等待、运行或今天已完成的作业保持不动，因此再次点击不会使其重复入队。图表读取按应用入队，因此即使工作区中的另一个应用当天早些时候已读取相同图表，对第二个应用运行每日采集仍会从已存储的采集记录中记录其图表排名，而不会再次询问商店。
 
-The response counts only what the click queued. When every count is zero, today's checks were already queued, running or done, and the click still uses one of the plan's on demand Run daily credits. Requests that reach the API at the same moment queue each job once, and at most one of them counts it, even when they replace a job that failed or carry the same request id.
+响应只统计本次点击排入的作业。当所有计数都为零时，今天的检查已经入队、正在运行或已完成，但此次点击仍会消耗套餐的一次按需每日采集额度。同时到达 API 的请求只会将每个作业排入一次，并且至多一个请求会计数，即使它们替换了失败作业或携带相同请求 ID。
