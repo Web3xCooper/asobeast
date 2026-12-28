@@ -216,7 +216,7 @@ export function RefreshDialog({
       ) : null}
       {quote ? <EstimateDetails estimate={quote} /> : null}
       {force && quote?.status === "ready" ? (
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-dense">
           <input
             type="checkbox"
             checked={forceConfirmed}

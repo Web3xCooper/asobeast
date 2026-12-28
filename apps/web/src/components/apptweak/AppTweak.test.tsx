@@ -90,7 +90,7 @@ function render(
     <NextIntlClientProvider
       locale={SIMPLIFIED_CHINESE_LOCALE}
       timeZone="UTC"
-      messages={{ apptweak: chinese }}
+      messages={{ apptweak: chinese as typeof english }}
     >
       <QueryClientProvider client={client}>
         <TooltipProvider>{child}</TooltipProvider>

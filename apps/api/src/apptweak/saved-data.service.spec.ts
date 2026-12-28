@@ -28,33 +28,39 @@ const snapshot = {
 } satisfies ExternalDataSnapshot;
 
 function fixture() {
-  const app = jest.fn(async () => ({
-    id: 'app-a',
-    store: 'APP_STORE',
-    country: 'us',
-    primaryAppId: null,
-  }));
-  const result = jest.fn(async () => [
-    snapshot,
-    { ...snapshot, id: 'snapshot-b' },
-  ]);
+  const app = jest.fn(() =>
+    Promise.resolve({
+      id: 'app-a',
+      store: 'APP_STORE',
+      country: 'us',
+      primaryAppId: null,
+    }),
+  );
+  const result = jest.fn(() =>
+    Promise.resolve([snapshot, { ...snapshot, id: 'snapshot-b' }]),
+  );
   const budget = jest.fn(
     async (): Promise<{
       activeConnection: { id: string; status: string } | null;
-    }> => ({ activeConnection: { id: 'connection-a', status: 'active' } }),
+    }> =>
+      Promise.resolve({
+        activeConnection: { id: 'connection-a', status: 'active' },
+      }),
   );
-  const findSnapshot = jest.fn(
-    async (): Promise<ExternalDataSnapshot | null> => snapshot,
+  const findSnapshot = jest.fn((): Promise<ExternalDataSnapshot | null> =>
+    Promise.resolve(snapshot),
   );
-  const findOverride = jest.fn(
-    async (): Promise<{ id: string } | null> => null,
+  const findOverride = jest.fn((): Promise<{ id: string } | null> =>
+    Promise.resolve(null),
   );
-  const writeOverride = jest.fn(async () => ({
-    id: 'override-a',
-    snapshotId: 'snapshot-a',
-    adoptedAt: now,
-  }));
-  const remove = jest.fn(async () => ({ count: 1 }));
+  const writeOverride = jest.fn(() =>
+    Promise.resolve({
+      id: 'override-a',
+      snapshotId: 'snapshot-a',
+      adoptedAt: now,
+    }),
+  );
+  const remove = jest.fn(() => Promise.resolve({ count: 1 }));
   const tx = {
     app: { findFirst: app },
     $queryRaw: result,
@@ -163,7 +169,7 @@ it('pins the exact adopted snapshot and restores only overrides on the active co
     data: {
       snapshotId: 'snapshot-a',
       adoptedByUserId: 'owner',
-      adoptedAt: expect.any(Date),
+      adoptedAt: expect.any(Date) as unknown,
       workspaceId: 'workspace-a',
       connectionId: 'connection-a',
       scopeKey: 'scope-key',
@@ -176,7 +182,7 @@ it('pins the exact adopted snapshot and restores only overrides on the active co
     data: {
       snapshotId: 'snapshot-a',
       adoptedByUserId: 'owner',
-      adoptedAt: expect.any(Date),
+      adoptedAt: expect.any(Date) as unknown,
     },
   });
   await expect(f.service.restore('override-a')).resolves.toBeUndefined();

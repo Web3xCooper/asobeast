@@ -1,4 +1,4 @@
-import { Transform, Type, type TransformFnParams } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayNotEmpty,
@@ -49,11 +49,11 @@ const MAX_TTL_SECONDS = 365 * 86_400;
 const WhenProvided = () =>
   ValidateIf((_object: unknown, value: unknown) => value !== undefined);
 const BooleanQuery = () =>
-  Transform(({ value }: TransformFnParams) =>
+  Transform(({ value }: { value: unknown }) =>
     value === 'true' ? true : value === 'false' ? false : value,
   );
 const IntegerQuery = () =>
-  Transform(({ value }: TransformFnParams) =>
+  Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value,
   );
 

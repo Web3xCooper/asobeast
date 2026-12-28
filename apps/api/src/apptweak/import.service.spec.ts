@@ -61,7 +61,7 @@ function fixture() {
     keyword_lists: { workspaces: [{ id: 42, followed_applications: lists }] },
     balance: null,
   };
-  const current = jest.fn(async () => ref);
+  const current = jest.fn(() => Promise.resolve(ref));
   const free = jest.fn(
     (
       _ref: CredentialRef,
@@ -72,7 +72,7 @@ function fixture() {
     ) => Promise.resolve(parse(data[endpoint])),
   );
   const apps = jest.fn(
-    async (): Promise<
+    (): Promise<
       {
         id: string;
         store: string;
@@ -80,22 +80,24 @@ function fixture() {
         country: string;
         primaryAppId: string | null;
       }[]
-    > => [],
+    > => Promise.resolve([]),
   );
   const tracked = jest.fn(
-    async (): Promise<
+    (): Promise<
       { appId: string; keyword: { text: string; country: string } }[]
-    > => [],
+    > => Promise.resolve([]),
   );
   const prisma = {
     app: { findMany: apps },
     trackedKeyword: { findMany: tracked },
   } as unknown as PrismaService;
   const quota = {
-    usage: jest.fn(async () => ({
-      limits: { keywordMarkets: 5 },
-      keywordMarkets: 4,
-    })),
+    usage: jest.fn(() =>
+      Promise.resolve({
+        limits: { keywordMarkets: 5 },
+        keywordMarkets: 4,
+      }),
+    ),
   } as unknown as QuotaService;
   const spend = jest.fn(async () => {});
   const spendUnlessUnreached = jest.fn(
@@ -116,12 +118,14 @@ function fixture() {
       return { id: 'peer-app' };
     },
   );
-  const importKeywords = jest.fn(async () => ({
-    results: [
-      { index: 0, status: 'new' },
-      { index: 1, status: 'over_limit' },
-    ],
-  }));
+  const importKeywords = jest.fn(() =>
+    Promise.resolve({
+      results: [
+        { index: 0, status: 'new' },
+        { index: 1, status: 'over_limit' },
+      ],
+    }),
+  );
   const native = new Map<unknown, unknown>([
     [AppsService, { importFromUrl }],
     [CompetitorsService, { add }],
@@ -217,7 +221,7 @@ it('rejects stale connection IDs, unlisted items and children whose parent is no
   await expect(
     f.service.import({ ...f.request([]), connectionId: 'retired' }, 'owner'),
   ).rejects.toMatchObject({ code: 'CONNECTION_CHANGED' });
-  for (const id of ['unknown', items[1]!.itemId, items[3]!.itemId]) {
+  for (const id of ['unknown', items[1].itemId, items[3].itemId]) {
     await expect(
       f.service.import(f.request([id]), 'owner'),
     ).rejects.toMatchObject({ code: 'IMPORT_SELECTION_INVALID' });

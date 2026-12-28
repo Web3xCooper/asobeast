@@ -5,7 +5,7 @@ import { IsBoolean, IsOptional } from 'class-validator';
 export class CompetitorAnalysisQueryDto {
   @ApiPropertyOptional({ default: false })
   @IsOptional()
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     value === 'true' ? true : value === 'false' ? false : value,
   )
   @IsBoolean()

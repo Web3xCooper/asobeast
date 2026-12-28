@@ -166,7 +166,7 @@ export function KeywordNativeEmpty({
     return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-dense text-muted-foreground">
         <span>{t("emptyNative")}</span>
       </p>
       <KeywordRefresh

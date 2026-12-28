@@ -129,7 +129,7 @@ function matches(row: Record<string, unknown>, where: Where = {}): boolean {
     if ('has' in rule)
       return Array.isArray(actual) && actual.includes(rule.has);
     if ('path' in rule) {
-      const value = (actual as Where | null)?.[(rule.path as string[])[0]!];
+      const value = (actual as Where | null)?.[(rule.path as string[])[0]];
       return 'equals' in rule
         ? value === rule.equals
         : Array.isArray(value) &&
@@ -200,9 +200,11 @@ function fixtureStore(workspace: WorkspaceContext) {
     usage.push(row);
     return { ...row };
   }
-  const owner = jest.fn<Promise<{ id: string } | null>, []>(async () => ({
-    id: 'owner',
-  }));
+  const owner = jest.fn<Promise<{ id: string } | null>, []>(() =>
+    Promise.resolve({
+      id: 'owner',
+    }),
+  );
   const prisma = {
     $executeRaw: jest.fn(),
     async withTransaction<T>(
@@ -225,6 +227,7 @@ function fixtureStore(workspace: WorkspaceContext) {
     },
     externalDataBudget: {
       findFirst: async () => {
+        await Promise.resolve();
         const budget = visible(budgets)[0];
         return budget
           ? {
@@ -236,15 +239,21 @@ function fixtureStore(workspace: WorkspaceContext) {
           : null;
       },
       create: async ({ data }: { data: Partial<ExternalDataBudget> }) => {
+        await Promise.resolve();
         const row = { ...budgetOf(scope()), ...data };
         budgets.push(row);
         return row;
       },
       updateMany: async (options: { data: Record<string, unknown> }) =>
-        updates(budgets, { data: { ...options.data, updatedAt: new Date() } }),
+        Promise.resolve(
+          updates(budgets, {
+            data: { ...options.data, updatedAt: new Date() },
+          }),
+        ),
     },
     externalDataConnection: {
       create: async ({ data }: { data: Partial<ExternalDataConnection> }) => {
+        await Promise.resolve();
         const row = {
           ...connectionOf(scope()),
           ...data,
@@ -259,24 +268,26 @@ function fixtureStore(workspace: WorkspaceContext) {
       }: {
         where: Where;
         data: Record<string, unknown>;
-      }) => update(visible(connections, where)[0]!, data),
+      }) => Promise.resolve(update(visible(connections, where)[0], data)),
       updateMany: async (options: {
         where: Where;
         data: Record<string, unknown>;
-      }) => updates(connections, options),
+      }) => Promise.resolve(updates(connections, options)),
     },
     externalDataUsage: {
       create: async ({ data }: { data: Partial<ExternalDataUsage> }) =>
-        insert(data),
+        Promise.resolve(insert(data)),
       createMany: async ({ data }: { data: Partial<ExternalDataUsage>[] }) =>
-        data.map(insert),
+        Promise.resolve(data.map(insert)),
       findFirst: async ({ where }: { where: Where }) => {
+        await Promise.resolve();
         const row = visible(usage, where)[0];
         return row ? { ...row } : null;
       },
-      findFirstOrThrow: async ({ where }: { where: Where }) => ({
-        ...visible(usage, where)[0]!,
-      }),
+      findFirstOrThrow: async ({ where }: { where: Where }) =>
+        Promise.resolve({
+          ...visible(usage, where)[0],
+        }),
       findMany: async ({
         where,
         take,
@@ -291,7 +302,7 @@ function fixtureStore(workspace: WorkspaceContext) {
           rows.sort(
             (a, b) => +b.createdAt - +a.createdAt || b.id.localeCompare(a.id),
           );
-        return rows.slice(0, take).map((row) => ({ ...row }));
+        return Promise.resolve(rows.slice(0, take).map((row) => ({ ...row })));
       },
       updateMany: async (options: {
         where: Where;
@@ -305,7 +316,7 @@ function fixtureStore(workspace: WorkspaceContext) {
         ] as const)
           if (typeof data[name] === 'number')
             data[name] = new Prisma.Decimal(data[name]);
-        return updates(usage, { ...options, data });
+        return Promise.resolve(updates(usage, { ...options, data }));
       },
       aggregate: async ({
         where,
@@ -313,20 +324,21 @@ function fixtureStore(workspace: WorkspaceContext) {
       }: {
         where: Where;
         _sum: Record<'actualCredits' | 'reservedCredits', boolean>;
-      }) => ({
-        _sum: Object.fromEntries(
-          Object.keys(_sum).map((key) => {
-            const field = key as keyof typeof _sum;
-            return [
-              field,
-              visible(usage, where).reduce(
-                (sum, row) => sum.plus(row[field] ?? ZERO),
-                ZERO,
-              ),
-            ];
-          }),
-        ),
-      }),
+      }) =>
+        Promise.resolve({
+          _sum: Object.fromEntries(
+            Object.keys(_sum).map((key) => {
+              const field = key as keyof typeof _sum;
+              return [
+                field,
+                visible(usage, where).reduce(
+                  (sum, row) => sum.plus(row[field] ?? ZERO),
+                  ZERO,
+                ),
+              ];
+            }),
+          ),
+        }),
     },
     externalDataSnapshot: {
       createManyAndReturn: async ({
@@ -334,16 +346,19 @@ function fixtureStore(workspace: WorkspaceContext) {
       }: {
         data: { workspaceId: string; connectionId: string; cacheKey: string }[];
       }) =>
-        data.map(({ cacheKey, ...row }) => {
-          const id = `snapshot-${++seq}`;
-          snapshots.push({ ...row, id });
-          const index =
-            cached.get(row.connectionId) ?? new Map<string, string>();
-          index.set(cacheKey, id);
-          cached.set(row.connectionId, index);
-          return { id };
-        }),
+        Promise.resolve(
+          data.map(({ cacheKey, ...row }) => {
+            const id = `snapshot-${++seq}`;
+            snapshots.push({ ...row, id });
+            const index =
+              cached.get(row.connectionId) ?? new Map<string, string>();
+            index.set(cacheKey, id);
+            cached.set(row.connectionId, index);
+            return { id };
+          }),
+        ),
       deleteMany: async () => {
+        await Promise.resolve();
         for (const row of visible(snapshots))
           snapshots.splice(snapshots.indexOf(row), 1);
       },
@@ -351,7 +366,7 @@ function fixtureStore(workspace: WorkspaceContext) {
     user: { findFirst: owner },
     app: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
-        where.id.in.map((id) => ({ id })),
+        Promise.resolve(where.id.in.map((id) => ({ id }))),
     },
   };
   return {
@@ -369,8 +384,12 @@ export function engine() {
   const ws = new WorkspaceContext();
   const store = fixtureStore(ws);
   const queue = {
-    enqueue: jest.fn(async (_job: RefreshJob) => {}),
-    remove: jest.fn(async (_ids: string[]) => {}),
+    enqueue: jest.fn(() => Promise.resolve()) as unknown as jest.Mock<
+      (job: RefreshJob) => Promise<void>
+    >,
+    remove: jest.fn(() => Promise.resolve()) as unknown as jest.Mock<
+      (ids: string[]) => Promise<void>
+    >,
   };
   const client = new AppTweakClient();
   const free = jest.spyOn(client, 'free').mockResolvedValue({
@@ -408,7 +427,7 @@ export function engine() {
     );
   const planner = {
     build: jest.fn(
-      async (_tx: unknown, id: string, request: AppTweakFetchEstimateRequest) =>
+      (_tx: unknown, id: string, request: AppTweakFetchEstimateRequest) =>
         planOf(
           candidates(request),
           store.cached.get(id) ?? new Map(),
@@ -455,9 +474,9 @@ export function engine() {
     );
   };
   const work = (index = 0) =>
-    worker.process({ data: queue.enqueue.mock.calls[index]![0] } as Parameters<
-      AppTweakWorker['process']
-    >[0]);
+    worker.process({
+      data: (queue.enqueue.mock.calls[index] as [RefreshJob] | undefined)?.[0],
+    } as Parameters<AppTweakWorker['process']>[0]);
   return {
     ...store,
     budgets,

@@ -22,7 +22,7 @@ export function EstimateDetails({
   ] as const;
   return (
     <div className="space-y-3" aria-live="polite">
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-md border p-3 text-sm">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-md border p-3 text-dense">
         {figures.map(([key, value]) => (
           <div key={key} className="contents">
             <dt>
@@ -35,7 +35,7 @@ export function EstimateDetails({
         ))}
       </dl>
       {estimate.lines.length > 0 ? (
-        <ul className="divide-y text-sm">
+        <ul className="divide-y text-dense">
           {estimate.lines.map((line, index) => (
             <li key={index} className="space-y-1 py-2">
               <p>
@@ -55,10 +55,10 @@ export function EstimateDetails({
               <p className="text-muted-foreground">
                 <span>
                   {t("lineCounts", {
-                    selected: line.selectedObjectCount,
-                    skipped: line.skippedNativeObjectCount,
-                    cached: line.cacheHitObjectCount,
-                    upstream: line.upstreamObjectCount,
+                    selected: String(line.selectedObjectCount),
+                    skipped: String(line.skippedNativeObjectCount),
+                    cached: String(line.cacheHitObjectCount),
+                    upstream: String(line.upstreamObjectCount),
                   })}
                 </span>
               </p>
@@ -67,7 +67,7 @@ export function EstimateDetails({
         </ul>
       ) : null}
       {estimate.lines.length > 1 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-dense text-muted-foreground">
           <span>{t("countNote")}</span>
         </p>
       ) : null}

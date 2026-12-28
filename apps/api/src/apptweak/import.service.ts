@@ -161,7 +161,7 @@ export class AppTweakImportService {
               rows: group.map(({ keyword, country }) => ({ keyword, country })),
             });
           for (const row of imported.results) {
-            const item = group[row.index]!;
+            const item = group[row.index];
             add(
               item.itemId,
               row.status === 'new' || row.status === 'resume'

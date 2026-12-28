@@ -31,8 +31,7 @@ export interface SavedPlan {
   identity: string;
 }
 
-export const asJson = (value: object): Prisma.InputJsonValue =>
-  value as Prisma.InputJsonValue;
+export const asJson = (value: object): Prisma.InputJsonValue => value;
 
 export function savedPlan(row: ExternalDataUsage): SavedPlan {
   if (

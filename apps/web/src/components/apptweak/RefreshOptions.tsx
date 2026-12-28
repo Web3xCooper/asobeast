@@ -45,7 +45,10 @@ function TargetChoices({
     <div className="max-h-44 space-y-2 overflow-y-auto rounded-md border p-3">
       {scopes.map((scope) =>
         appsOnly ? (
-          <label key={scope.appId} className="flex items-center gap-2 text-sm">
+          <label
+            key={scope.appId}
+            className="flex items-center gap-2 text-dense"
+          >
             <input
               type="checkbox"
               checked={Object.hasOwn(choices, scope.appId)}
@@ -59,7 +62,10 @@ function TargetChoices({
               <span>{scope.name ?? scope.appId}</span>
             </legend>
             {scope.keywords.map((keyword) => (
-              <label key={keyword} className="flex items-center gap-2 text-sm">
+              <label
+                key={keyword}
+                className="flex items-center gap-2 text-dense"
+              >
                 <input
                   type="checkbox"
                   checked={choices[scope.appId]?.includes(keyword) ?? false}
@@ -100,7 +106,7 @@ export function RefreshOptions({
   const picked = metrics.filter((metric) => available.includes(metric));
   return (
     <fieldset disabled={pending} className="space-y-3">
-      <label className="grid gap-1 text-sm">
+      <label className="grid gap-1 text-dense">
         <span>{t("marketDevice")}</span>
         <select
           className="rounded-md border bg-background p-2"
@@ -125,7 +131,7 @@ export function RefreshOptions({
           <span>{t("verify")}</span>
         </p>
       ) : (
-        <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-dense">
           <span>{t("mode")}</span>
           <select
             className="rounded-md border bg-background p-2"
@@ -155,11 +161,11 @@ export function RefreshOptions({
         />
       ) : null}
       <fieldset className="flex flex-wrap gap-3">
-        <legend className="mb-1 text-sm">
+        <legend className="mb-1 text-dense">
           <span>{t("metrics")}</span>
         </legend>
         {available.map((metric) => (
-          <label key={metric} className="flex items-center gap-2 text-sm">
+          <label key={metric} className="flex items-center gap-2 text-dense">
             <input
               type="checkbox"
               checked={picked.includes(metric)}
@@ -175,7 +181,7 @@ export function RefreshOptions({
           </label>
         ))}
       </fieldset>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-dense">
         <input
           type="checkbox"
           checked={force}

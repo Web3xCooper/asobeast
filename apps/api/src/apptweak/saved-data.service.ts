@@ -66,7 +66,7 @@ export class AppTweakSavedDataService {
       `);
       return {
         items: rows.slice(0, limit).map((row) => snapshotView(row)),
-        nextCursor: rows.length > limit ? rows[limit - 1]!.id : null,
+        nextCursor: rows.length > limit ? rows[limit - 1].id : null,
       };
     });
   }

@@ -99,7 +99,7 @@ export function UsageLedger() {
         }}
       >
         {fields.map((key) => (
-          <label key={key} className="grid gap-1 text-sm">
+          <label key={key} className="grid gap-1 text-dense">
             <span>{t(key)}</span>
             <Input
               type={key === "from" || key === "to" ? "date" : "text"}
@@ -108,7 +108,7 @@ export function UsageLedger() {
             />
           </label>
         ))}
-        <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-dense">
           <span>{t("endpoint")}</span>
           <select
             name="endpoint"
@@ -123,7 +123,7 @@ export function UsageLedger() {
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-dense">
           <span>{t("cacheHit")}</span>
           <select
             name="cacheHit"
@@ -196,7 +196,7 @@ export function UsageLedger() {
           </TableBody>
         </Table>
       ) : usage.data ? (
-        <p className="text-sm">
+        <p className="text-dense">
           <span>{t("noUsage")}</span>
         </p>
       ) : null}

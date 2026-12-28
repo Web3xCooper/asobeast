@@ -42,10 +42,11 @@ export class AppTweakFusionReader {
   async read(
     cells: (MetricCell | RankCell)[],
   ): Promise<Map<string, FusionCandidate>> {
-    if (!this.connections.available || !cells.length) return new Map();
+    if (!this.connections.available || !cells.length)
+      return new Map<string, FusionCandidate>();
     return this.prisma.withTransaction(async (tx) => {
       const { connection } = await stateOf(tx);
-      if (!connection) return new Map();
+      if (!connection) return new Map<string, FusionCandidate>();
       const keys = [...new Set(cells.map(fusionKey))];
       const [snapshots, overrides] = await Promise.all([
         tx.$queryRaw<ExternalDataSnapshot[]>`

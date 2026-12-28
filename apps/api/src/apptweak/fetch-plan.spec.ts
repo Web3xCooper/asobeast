@@ -30,7 +30,7 @@ it('prices 10 keywords × two metrics as two credits in one request', () => {
   const plan = planOf(cells, new Map());
   expect(plan.credits).toBe(2);
   expect(plan.calls).toHaveLength(1);
-  expect(plan.calls[0]!.query.keywords).toHaveLength(10);
+  expect(plan.calls[0].query.keywords).toHaveLength(10);
   expect(
     planOf(
       [...cells, kw('extra word', 'volume'), kw('extra word', 'difficulty')],
@@ -60,7 +60,7 @@ it('partitions native skips, complete cache hits and partially cached upstream o
     upstreamObjectCount: 1,
     upstreamRequestCount: 1,
   });
-  expect(plan.calls[0]!.query).toMatchObject({
+  expect(plan.calls[0].query).toMatchObject({
     keywords: ['partial'],
     metrics: ['difficulty'],
   });
@@ -96,10 +96,10 @@ it('deduplicates market keywords and groups ranking calls without broadening the
     ['first', 'second'],
     ['third'],
   ]);
-  expect(plan.calls[1]!.query.keywords).toEqual(['alpha']);
+  expect(plan.calls[1].query.keywords).toEqual(['alpha']);
   const metric = kw('alpha', 'volume');
   expect(
-    planOf([metric, { ...metric, appIds: ['other'] }], new Map()).calls[0]!
+    planOf([metric, { ...metric, appIds: ['other'] }], new Map()).calls[0]
       .appIds,
   ).toEqual(['app', 'other']);
 });

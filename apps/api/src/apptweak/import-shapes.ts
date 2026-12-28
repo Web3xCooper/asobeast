@@ -59,7 +59,8 @@ export function importedItems(
     const market = marketOf(source);
     const key = parentKey(market);
     const itemId = idOf(sourceWorkspace, 'app', key);
-    const { device: _device, ...fields } = market;
+    const { device, ...fields } = market;
+    void device;
     const item: AppItem = {
       ...fields,
       itemId,

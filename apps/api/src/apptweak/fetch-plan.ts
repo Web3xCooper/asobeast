@@ -96,7 +96,7 @@ export function planOf(
     forceExtra: 0,
   };
   for (const cells of groups.values()) {
-    const first = cells[0]!;
+    const first = cells[0];
     const endpoint = endpointOf(first.metric);
     const line: AppTweakEstimateLine = {
       ...emptyCounts(),
@@ -208,7 +208,7 @@ function batch(endpoint: PaidEndpoint, pending: Candidate[]): PaidCall[] {
 }
 
 function callOf(endpoint: PaidEndpoint, candidates: Candidate[]): PaidCall {
-  const market = candidates[0]!.market;
+  const market = candidates[0].market;
   const apps = sorted(
     candidates.flatMap(({ storeAppId }) => (storeAppId ? [storeAppId] : [])),
   );

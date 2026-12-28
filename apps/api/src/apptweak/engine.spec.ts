@@ -1,8 +1,10 @@
 import { AppTweakUsageService } from './usage.service';
 import { Prisma } from '@prisma/client';
+import type { AppTweakClient } from './apptweak.client';
 import type { AppTweakFetchRequest } from '@asobeast/shared';
 import { budgetBlocks, ZERO } from './credits';
 import { defaultInput, engine, success, token } from './engine.fixture';
+import type { RefreshJob } from './queue';
 
 const confirmation = (
   estimateId: string,
@@ -14,7 +16,7 @@ const confirmation = (
 });
 const beta = {
   ...defaultInput,
-  targets: [{ ...defaultInput.targets[0]!, keywords: ['beta'] }],
+  targets: [{ ...defaultInput.targets[0], keywords: ['beta'] }],
 };
 
 afterEach(() => jest.restoreAllMocks());
@@ -103,11 +105,13 @@ it('atomically admits only one of two competing reservations', async () => {
       expect.arrayContaining([
         {
           status: 'fulfilled',
-          value: expect.objectContaining({ status: 'queued' }),
+          value: expect.objectContaining({ status: 'queued' }) as unknown,
         },
         {
           status: 'rejected',
-          reason: expect.objectContaining({ code: 'DAILY_BUDGET_EXCEEDED' }),
+          reason: expect.objectContaining({
+            code: 'DAILY_BUDGET_EXCEEDED',
+          }) as unknown,
         },
       ]),
     );
@@ -259,7 +263,9 @@ it('does not send a paid request after pause is switched during the free balance
   const e = engine();
   await e.connect();
   const refresh = await e.inWorkspace(() => e.enqueue());
-  const normal = await e.free.mock.results[0]!.value;
+  const normal = (await e.free.mock.results[0].value) as Awaited<
+    ReturnType<AppTweakClient['free']>
+  >;
   let checked = () => {};
   const waiting = new Promise<void>((resolve) => {
     checked = resolve;
@@ -462,8 +468,12 @@ it('uses workspace context for isolated estimates, budget reservations and worke
       connection: { id: b.id },
     });
   }, 'workspace-b');
+  const queued = (
+    e.queue.enqueue.mock.calls[0] as [RefreshJob] | undefined
+  )?.[0];
+  if (!queued) throw new Error('missing queued job');
   const data = {
-    ...e.queue.enqueue.mock.calls[0]![0],
+    ...queued,
     workspaceId: 'workspace-b',
   };
   await e.worker.process({ data } as Parameters<typeof e.worker.process>[0]);
@@ -551,7 +561,7 @@ it('reconciles a late known reply without losing its snapshot or counting its co
       status: 'partial',
       reservedCredits: '0',
       actualCredits: '1',
-      snapshotIds: [e.snapshots[0]!.id],
+      snapshotIds: [e.snapshots[0].id],
     });
     await expect(e.budgets.read()).resolves.toMatchObject({
       today: { usedCredits: '1', reservedCredits: '0' },
@@ -577,7 +587,7 @@ it('lists only workspace request entries, including zero-cost cache hits, with i
     expect(first.items).toMatchObject([
       { connectionId: connection.id, cacheHit: true, actualCredits: '0' },
     ]);
-    expect(first.nextCursor).toBe(first.items[0]!.id);
+    expect(first.nextCursor).toBe(first.items[0].id);
     const second = await usage.list({ ...filter, cursor: first.nextCursor! });
     expect(second.items).toMatchObject([
       {

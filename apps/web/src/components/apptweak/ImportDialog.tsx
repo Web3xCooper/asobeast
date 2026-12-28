@@ -80,7 +80,7 @@ function ImportForm({ onBusy }: { onBusy: (busy: boolean) => void }) {
           read={workspaces}
         />
       ) : null}
-      <label className="grid gap-1 text-sm">
+      <label className="grid gap-1 text-dense">
         <span>{t("workspace")}</span>
         <select
           className="rounded-md border bg-background p-2"
@@ -116,15 +116,19 @@ function ImportForm({ onBusy }: { onBusy: (busy: boolean) => void }) {
       </Button>
       {preview.data ? (
         <>
-          <p className="text-sm">
-            <span>{t("keywordSlots", { slots: slots ?? t("unlimited") })}</span>
+          <p className="text-dense">
+            <span>
+              {t("keywordSlots", {
+                slots: slots == null ? t("unlimited") : String(slots),
+              })}
+            </span>
           </p>
           <ul className="max-h-72 divide-y overflow-y-auto rounded-md border">
             {items.map((item) => {
               const parentReady = parentAvailable(item, items, selected);
               const status = result.get(item.itemId) ?? item.status;
               return (
-                <li key={item.itemId} className="p-2 text-sm">
+                <li key={item.itemId} className="p-2 text-dense">
                   <label className="flex gap-2">
                     <input
                       type="checkbox"

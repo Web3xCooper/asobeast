@@ -38,8 +38,8 @@ it('sends only GET to the fixed host, with documented CSV parameters and header'
   http.mockResolvedValueOnce(reply({}, 2));
   const result = await client.paid(secret, query);
   expect(result.charge?.cost.toString()).toBe('2');
-  const [url, options] = http.mock.calls[0]!;
-  expect(url.toString()).toBe(
+  const [url, options] = http.mock.calls[0];
+  expect(url instanceof URL ? url.href : '').toBe(
     'https://public-api.apptweak.com/api/public/store/keywords/metrics/current.json?country=us&language=us&device=iphone&keywords=one+phrase%2Canother+phrase&metrics=volume%2Cdifficulty',
   );
   expect(options).toEqual(
@@ -81,7 +81,8 @@ it('uses free balance and imports, and asks for full keyword lists', async () =>
   const balance = parseBalance((await client.free(secret, 'balance')).result);
   expect(balance.balanceMonthlyCredits.toString()).toBe('12');
   expect(balance.balanceExtraCredits.toString()).toBe('7');
-  expect(http.mock.calls[0]![0].toString()).toContain(
+  const firstCall = http.mock.calls[0][0];
+  expect(firstCall instanceof URL ? firstCall.href : '').toContain(
     '/apptweak/usage/credits',
   );
   http.mockResolvedValueOnce(
@@ -92,7 +93,8 @@ it('uses free balance and imports, and asks for full keyword lists', async () =>
   ).toEqual([{ id: '42', name: 'Default' }]);
   http.mockResolvedValueOnce(reply({ workspaces: [] }));
   await client.free(secret, 'keyword_lists', '42');
-  expect(http.mock.calls[2]![0].toString()).toContain(
+  const thirdCall = http.mock.calls[2][0];
+  expect(thirdCall instanceof URL ? thirdCall.href : '').toContain(
     '/apptweak/user/keyword_lists?workspace_ids=42&include_keywords=true',
   );
 });
@@ -208,7 +210,7 @@ it('parses followed apps, competitors and keyword lists without mixing workspace
   );
   expect(result[2]).toMatchObject({
     keyword: 'learn english',
-    parentItemId: result[0]!.itemId,
+    parentItemId: result[0].itemId,
   });
   expect(importedItems('9', followed, lists)).toBeNull();
 });

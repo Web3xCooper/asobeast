@@ -26,7 +26,7 @@ export function SourceMarks({
       : null;
   if (!external && !value.nativeMissing) return null;
   return (
-    <span className="flex flex-wrap gap-1 text-xs text-muted-foreground">
+    <span className="flex flex-wrap gap-1 text-tick text-muted-foreground">
       {value.nativeMissing ? (
         <span className="rounded-full border px-2">{t("nativeMissing")}</span>
       ) : null}
@@ -60,28 +60,28 @@ export function FusedValue({ value }: { value: AppTweakFusedValue<Value> }) {
   ] as const;
   return (
     <div className="space-y-1">
-      <p className="text-sm">
+      <p className="text-dense">
         <span className="text-muted-foreground">{t("effectiveValue")}</span>
         {": "}
         <span className="font-semibold tabular-nums">
           {display(value.value)}
         </span>
       </p>
-      <dl className="grid grid-cols-2 gap-x-2 text-sm">
+      <dl className="grid grid-cols-2 gap-x-2 text-dense">
         {sides.map(([source, entry, day]) => (
           <div key={source}>
-            <dt className="text-xs text-muted-foreground">
+            <dt className="text-tick text-muted-foreground">
               <span>{t(source)}</span>
             </dt>
             <dd className="space-y-0.5">
               <span className="font-medium tabular-nums">{display(entry)}</span>
               {day ? (
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-tick text-muted-foreground">
                   {t("utcDay", { day: formatDay(day, locale) })}
                 </span>
               ) : null}
               {source === "name" && value.appTweakStale ? (
-                <span className="block text-xs">{t("stale")}</span>
+                <span className="block text-tick">{t("stale")}</span>
               ) : null}
             </dd>
           </div>

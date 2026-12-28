@@ -52,7 +52,7 @@ it('implements exactly the shared REST routes with their methods and success sta
   expect(handlers.sort()).toEqual(Object.keys(APPTWEAK_ROUTES).sort());
   const root = Reflect.getMetadata(PATH_METADATA, AppTweakController) as string;
   for (const [name, route] of Object.entries(APPTWEAK_ROUTES)) {
-    const handler = prototype[name as keyof typeof APPTWEAK_ROUTES];
+    const handler = Reflect.get(prototype, name) as object;
     expect(
       `/${root}/${Reflect.getMetadata(PATH_METADATA, handler) as string}`,
     ).toBe(route.path);
@@ -68,8 +68,7 @@ it('implements exactly the shared REST routes with their methods and success sta
 it.each(Object.entries(APPTWEAK_ROUTES))(
   '%s respects the shared session and workspace ownership policy',
   (name, route) => {
-    const handler =
-      AppTweakController.prototype[name as keyof typeof APPTWEAK_ROUTES];
+    const handler = Reflect.get(AppTweakController.prototype, name) as object;
     const guards = (Reflect.getMetadata(GUARDS_METADATA, handler) ??
       []) as unknown[];
     const context = (
@@ -118,7 +117,7 @@ it('validates nested targets, rejects null budget limits and strips undeclared c
   });
   expect(budget).not.toHaveProperty('downloadEstimatesEnabled');
   const invalidToken = 'not a valid fixture token';
-  const error = await pipe
+  const error: unknown = await pipe
     .transform(
       { apiToken: invalidToken },
       { type: 'body', metatype: ConnectDto },

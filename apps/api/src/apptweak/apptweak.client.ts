@@ -219,7 +219,8 @@ async function boundedJson(
   token: string,
 ): Promise<unknown> {
   if (!response.body) invalidResponse();
-  const reader = response.body.getReader();
+  const reader: ReadableStreamDefaultReader<Uint8Array> =
+    response.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let size = 0;
   let body = '';

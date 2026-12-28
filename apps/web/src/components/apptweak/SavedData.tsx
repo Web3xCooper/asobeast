@@ -81,7 +81,7 @@ function Snapshot({
         : (item.value ?? t("unknown"));
   return (
     <li className="space-y-2 py-2">
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-dense">
         <span className="font-medium">{t(item.metric)}</span>
         {item.keyword ? <span>{item.keyword}</span> : null}
         {value !== null ? <span className="tabular-nums">{value}</span> : null}
@@ -93,12 +93,14 @@ function Snapshot({
             : t("unknown")}
         </span>
         {item.stale ? (
-          <span className="rounded-full border px-2 text-xs">{t("stale")}</span>
+          <span className="rounded-full border px-2 text-tick">
+            {t("stale")}
+          </span>
         ) : null}
       </p>
       {item.metric === "suggested_keywords" ? (
         <>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-dense text-muted-foreground">
             <span>{t("suggestionsNote")}</span>
           </p>
           <ul className="space-y-2">

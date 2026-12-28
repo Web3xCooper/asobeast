@@ -103,7 +103,7 @@ function BudgetForm({
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {APPTWEAK_METRICS.map((metric) => (
-          <label key={metric} className="flex gap-2 text-sm">
+          <label key={metric} className="flex gap-2 text-dense">
             <input
               type="checkbox"
               name={capability[metric]}
@@ -113,13 +113,16 @@ function BudgetForm({
           </label>
         ))}
         {(["download", "revenue"] as const).map((key) => (
-          <label key={key} className="flex gap-2 text-sm text-muted-foreground">
+          <label
+            key={key}
+            className="flex gap-2 text-dense text-muted-foreground"
+          >
             <input type="checkbox" disabled checked={false} />
             <span>{t(key)}</span>
           </label>
         ))}
         {creditFields.map((key) => (
-          <label key={key} className="grid gap-1 text-sm">
+          <label key={key} className="grid gap-1 text-dense">
             <span>{t(key)}</span>
             <Input
               name={key}
@@ -129,7 +132,7 @@ function BudgetForm({
           </label>
         ))}
         {integerFields.map((key) => (
-          <label key={key} className="grid gap-1 text-sm">
+          <label key={key} className="grid gap-1 text-dense">
             <span>{t(key)}</span>
             <Input
               name={key}
@@ -176,7 +179,7 @@ function BudgetSummary({ budget }: { budget: AppTweakBudgetResponse }) {
       <dl className="grid gap-3 sm:grid-cols-2">
         {figures.map(([key, value]) => (
           <div key={key}>
-            <dt className="text-sm text-muted-foreground">
+            <dt className="text-dense text-muted-foreground">
               <span>{t(key)}</span>
             </dt>
             <dd className="text-lg font-semibold tabular-nums">
@@ -185,7 +188,7 @@ function BudgetSummary({ budget }: { budget: AppTweakBudgetResponse }) {
           </div>
         ))}
         <div>
-          <dt className="text-sm text-muted-foreground">
+          <dt className="text-dense text-muted-foreground">
             <span>{t("renewal")}</span>
           </dt>
           <dd>
@@ -194,7 +197,7 @@ function BudgetSummary({ budget }: { budget: AppTweakBudgetResponse }) {
         </div>
       </dl>
       <div className="space-y-1">
-        <p className="text-sm">
+        <p className="text-dense">
           <span>{progress}</span>
         </p>
         <progress
@@ -205,7 +208,7 @@ function BudgetSummary({ budget }: { budget: AppTweakBudgetResponse }) {
         />
       </div>
       {daily >= threshold ? (
-        <p role="status" className="rounded-md border p-2 text-sm">
+        <p role="status" className="rounded-md border p-2 text-dense">
           <span>{t("warning")}</span>
         </p>
       ) : null}
@@ -254,7 +257,7 @@ function ConnectionControls({
           if (!action.isPending) action.mutate("connect");
         }}
       >
-        <label className="grid flex-1 gap-1 text-sm">
+        <label className="grid flex-1 gap-1 text-dense">
           <span>{t("token")}</span>
           <Input
             ref={token}
@@ -299,7 +302,7 @@ function ConnectionControls({
               <DialogDescription>
                 <span>{t("disconnectIntro")}</span>
               </DialogDescription>
-              <label className="flex items-start gap-2 text-sm">
+              <label className="flex items-start gap-2 text-dense">
                 <input
                   type="checkbox"
                   checked={purge}
@@ -368,7 +371,7 @@ function OwnerSettings({
           >
             <span>{t(settings.paidCallsPaused ? "resume" : "pause")}</span>
           </Button>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-dense text-muted-foreground">
             <span>{t("pauseNote")}</span>
           </p>
         </div>
@@ -419,7 +422,7 @@ export function AppTweakSettingsCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-dense text-muted-foreground">
           <span>{t("intro")}</span>
         </p>
         {failedRead(connection) ? (
@@ -445,7 +448,7 @@ export function AppTweakSettingsCard() {
               </span>
             </p>
             {current ? (
-              <div className="space-y-1 text-sm text-muted-foreground">
+              <div className="space-y-1 text-dense text-muted-foreground">
                 <p>
                   <span>
                     {t("fingerprint", { value: current.credentialFingerprint })}
