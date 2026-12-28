@@ -1,8 +1,7 @@
+import { useLocale, useTranslations } from "next-intl";
+import { localizeLint, type TranslateLint } from "@/lib/localize-lint";
 import type { LintIssue } from "@asobeast/shared";
-import {
-  LINT_SEVERITY_LABEL,
-  LINT_SEVERITY_TONE,
-} from "@/lib/metadata-display";
+import { LINT_SEVERITY_TONE } from "@/lib/metadata-display";
 import { cn } from "@/lib/utils";
 
 export function LintIssueRow({
@@ -12,6 +11,8 @@ export function LintIssueRow({
   issue: LintIssue;
   showRule?: boolean;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("setup") as unknown as TranslateLint;
   return (
     <li
       data-rule={issue.rule}
@@ -25,7 +26,7 @@ export function LintIssueRow({
         className="inline-flex h-5 max-w-full items-center gap-1 text-label"
       >
         <span className={cn("shrink-0", LINT_SEVERITY_TONE[issue.severity])}>
-          {LINT_SEVERITY_LABEL[issue.severity]}
+          {t(`lintIssues.severity.${issue.severity}`)}
         </span>
         {showRule ? (
           <span className="truncate font-normal text-faint-foreground">
@@ -33,7 +34,9 @@ export function LintIssueRow({
           </span>
         ) : null}
       </span>
-      <span className="min-w-0 wrap-anywhere">{issue.message}</span>
+      <span className="min-w-0 wrap-anywhere">
+        {localizeLint(issue, locale, t)}
+      </span>
     </li>
   );
 }

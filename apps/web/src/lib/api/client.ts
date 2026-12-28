@@ -1,3 +1,4 @@
+import { localizeError } from "./localize-error";
 import {
   BACKEND_PROXY_PATH,
   UPGRADE_PATH,
@@ -38,10 +39,15 @@ async function serverForwardHeaders(): Promise<Record<string, string>> {
 export class ApiError extends Error {
   readonly digest: string;
 
-  constructor(public readonly envelope: ApiErrorEnvelope) {
+  readonly envelope: ApiErrorEnvelope;
+
+  constructor(envelope: ApiErrorEnvelope) {
     super(envelope.message);
     this.name = "ApiError";
     this.digest = writeApiErrorDigest(envelope);
+    const message = localizeError(envelope.message);
+    this.envelope =
+      message === envelope.message ? envelope : { ...envelope, message };
   }
 }
 

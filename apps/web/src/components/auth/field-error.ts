@@ -40,7 +40,10 @@ export function authFieldError(
 ): AuthFieldError {
   return error instanceof ApiError
     ? {
-        field: fieldOfAuthError(error.envelope),
+        field: fieldOfAuthError({
+          statusCode: error.envelope.statusCode,
+          message: error.message,
+        }),
         message: error.envelope.message,
       }
     : { field: "form", message: fallback };

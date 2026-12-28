@@ -50,5 +50,35 @@
   "keywordsUnavailable": "关键词暂不可用。",
   "loadingKeywords": "正在加载关键词…",
   "addAnotherCountry": "添加其他国家或地区",
-  "addCountry": "添加国家或地区"
+  "addCountry": "添加国家或地区",
+  "lintIssues": {
+    "overLimit": "超出 {limit} 个字符的上限（当前 {count} 个）。",
+    "underUtilized": "仅使用了 {limit} 个字符中的 {count} 个。",
+    "shortKeyword": "“{word}”不足 {minimum} 个字符，App Store Connect 可能会忽略它。",
+    "policyClaim": "Google Play 不允许在此处使用“{word}”。",
+    "possibleClaim": "在 Google Play 上，“{word}”可能被视为宣传用语。请避免在推广文案中使用它。",
+    "emoji": "Google Play 不允许在标题中使用表情符号。",
+    "stuffing": "“{word}”重复出现了 {count} 次。",
+    "repeatsTitle": "标题中已包含“{word}”。",
+    "repeatsSubtitle": "副标题中已包含“{word}”。",
+    "specialCharacters": "特殊字符（™、®）会浪费可被索引的字符配额。",
+    "noTrackedKeyword": "简短描述中没有任何已跟踪的关键词。",
+    "pluralForm": "Apple 会索引这两种形式，“{word}”与“{stem}”重复。",
+    "spaceAfterComma": "删除逗号后的空格以节省字符。",
+    "genericWord": "“{word}”属于通用词，会浪费字符配额。",
+    "competitorBrand": "“{word}”出现在竞品应用名称中。Apple 不允许使用其他应用的名称，请仅将其作为普通词使用。",
+    "welcomeOpening": "以“welcome to”开头会浪费首屏吸引用户的机会。",
+    "noCallToAction": "未检测到明确的行动号召。",
+    "noSocialProof": "未检测到社会认可信息，例如获奖记录、媒体报道或用户数量。",
+    "noFormatting": "文案没有换行或项目符号，请调整排版以便阅读。",
+    "severity": {
+      "error": "错误",
+      "warn": "警告",
+      "info": "提示"
+    },
+    "groupedTitle": "标题中已包含{words}。",
+    "groupedSubtitle": "副标题中已包含{words}。",
+    "groupedTitleMore": "标题中已包含{words}及另外 {count} 个词。",
+    "groupedSubtitleMore": "副标题中已包含{words}及另外 {count} 个词。"
+  }
 }
