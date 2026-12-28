@@ -13,6 +13,7 @@ import {
   runStatusOptions,
 } from "@/lib/queries";
 import { AppsDashboard } from "@/components/dashboard/AppsDashboard";
+import { DashboardAppTweak } from "@/components/apptweak/WorkspaceEntry";
 import {
   breakdownSize,
   historyScope,
@@ -121,6 +122,8 @@ export default async function Page({
               )}
             </Suspense>
           </DashboardHeader>
+
+          <DashboardAppTweak />
 
           <Suspense
             fallback={

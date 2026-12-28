@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { AppTweakMetric, Store } from "@asobeast/shared";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,16 +16,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
   appTweakBudgetOptions,
   appTweakConnectionOptions,
 } from "@/lib/queries";
 import { disabledReason, enabledMetrics, marketsFor } from "./model";
 import { RefreshDialog } from "./RefreshDialog";
+import { ImportDialog } from "./ImportDialog";
 
 export type RefreshScope = {
   appId: string;
@@ -41,6 +38,60 @@ export function useAppTweakAccess() {
     enabled: isOwner && connection.data?.connection?.status === "active",
   });
   return { isOwner, connection, budget };
+}
+
+function RefreshGuide({
+  reason,
+  label,
+  scopes,
+}: {
+  reason: NonNullable<ReturnType<typeof disabledReason>>;
+  label: string;
+  scopes: readonly RefreshScope[];
+}) {
+  const t = useTranslations("apptweak");
+  const { isOwner } = useAuth();
+  const connection = useQuery(appTweakConnectionOptions);
+  const connected =
+    isOwner &&
+    connection.data?.available &&
+    connection.data.connection?.status === "active";
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button type="button" variant="outline">
+          <RefreshCw aria-hidden />
+          <span>{label}</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogTitle>
+          <span>{t("guideTitle")}</span>
+        </DialogTitle>
+        <DialogDescription>
+          <span>{t(reason)}</span>
+        </DialogDescription>
+        <p className="text-dense text-muted-foreground">
+          <span>{t("entryHint")}</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild>
+            <Link href="/integrations#apptweak">
+              <span>{t("openSettings")}</span>
+            </Link>
+          </Button>
+          {connected ? <ImportDialog /> : null}
+          {reason === "noTargets" && scopes[0] ? (
+            <Button asChild variant="outline">
+              <Link href={"/apps/" + scopes[0].appId + "/keywords?tab=tracked"}>
+                <span>{t("manageKeywords")}</span>
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export function RefreshButton({
@@ -76,6 +127,8 @@ export function RefreshButton({
               scopes.some((scope) => scope.keywords.length > 0)),
         );
   const label = t(calibration ? "calibrate" : "refresh");
+  if (reason && !open)
+    return <RefreshGuide reason={reason} label={label} scopes={scopes} />;
   return (
     <Dialog
       open={open}
@@ -83,24 +136,16 @@ export function RefreshButton({
         if ((!next && !running) || (next && !reason)) setOpen(next);
       }}
     >
-      {reason ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button type="button" variant="outline" aria-disabled="true">
-              <span>{label}</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <span>{t(reason)}</span>
-          </TooltipContent>
-        </Tooltip>
-      ) : (
-        <DialogTrigger asChild>
-          <Button type="button" variant="outline">
-            <span>{label}</span>
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          aria-disabled={reason ? true : undefined}
+        >
+          <RefreshCw aria-hidden />
+          <span>{label}</span>
+        </Button>
+      </DialogTrigger>
       {open ? (
         <DialogContent
           className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"

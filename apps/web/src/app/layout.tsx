@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { clientMessagesOf } from "@/i18n/client-messages";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
 import "@fontsource-variable/geist/wght.css";
@@ -51,19 +52,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const t = await getTranslations("navigation");
-  const {
-    actions,
-    appManagement,
-    audit,
-    common,
-    dashboard,
-    keywords,
-    metadata,
-    navigation,
-    setup,
-    storeAnalysis,
-    workspace,
-  } = await getMessages();
+  const messages = await getMessages();
   const cookieStore = await cookies();
   const zone = cookieZone(cookieStore.get(VIEWER_ZONE_COOKIE)?.value);
   const clock = trustedClock(cookieStore.get(VIEWER_CLOCK_COOKIE)?.value);
@@ -80,21 +69,7 @@ export default async function RootLayout({
         >
           {t("skipContent")}
         </a>
-        <NextIntlClientProvider
-          messages={{
-            actions,
-            appManagement,
-            audit,
-            common,
-            dashboard,
-            keywords,
-            metadata,
-            navigation,
-            setup,
-            storeAnalysis,
-            workspace,
-          }}
-        >
+        <NextIntlClientProvider messages={clientMessagesOf(messages)}>
           <MessageErrorReporter>
             <ViewerZoneProvider
               zone={zone ?? "UTC"}

@@ -1,3 +1,4 @@
+import { GlobalAppTweak } from "@/components/apptweak/WorkspaceEntry";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -14,6 +15,7 @@ export function InsetHeader() {
       <Separator orientation="vertical" className="!h-4 !self-center" />
       <Breadcrumbs />
       <div className="flex shrink-0 items-center gap-1">
+        <GlobalAppTweak />
         <PageActions />
         <CommandPalette />
         <HealthBadge />

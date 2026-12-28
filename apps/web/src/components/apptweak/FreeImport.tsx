@@ -1,0 +1,34 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { Download } from "lucide-react";
+import { useAuth } from "@/components/auth/use-auth";
+import { Button } from "@/components/ui/button";
+import { appTweakConnectionOptions } from "@/lib/queries";
+import { ImportDialog } from "./ImportDialog";
+
+export function FreeImportButton() {
+  const t = useTranslations("apptweak");
+  const { isOwner } = useAuth();
+  const connection = useQuery({
+    ...appTweakConnectionOptions,
+    enabled: isOwner,
+  });
+  if (!isOwner) return null;
+  if (
+    connection.data?.available &&
+    connection.data.connection?.status === "active"
+  ) {
+    return <ImportDialog />;
+  }
+  return (
+    <Button asChild variant="outline">
+      <Link href="/integrations#apptweak">
+        <Download aria-hidden />
+        <span>{t("importTitle")}</span>
+      </Link>
+    </Button>
+  );
+}

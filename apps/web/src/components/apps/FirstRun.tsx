@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2 } from "lucide-react";
 import { LEDE } from "@/components/layout/panel-classes";
 import { Button } from "@/components/ui/button";
+import { FreeImportButton } from "@/components/apptweak/FreeImport";
 import { ImportAppDialog } from "./ImportAppDialog";
 
 const DELIVERIES = [
@@ -39,9 +40,12 @@ export function FirstRun() {
           </li>
         ))}
       </ul>
-      <ImportAppDialog>
-        <Button size="lg">{translate("importApp")}</Button>
-      </ImportAppDialog>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ImportAppDialog>
+          <Button size="lg">{translate("importApp")}</Button>
+        </ImportAppDialog>
+        <FreeImportButton />
+      </div>
     </div>
   );
 }

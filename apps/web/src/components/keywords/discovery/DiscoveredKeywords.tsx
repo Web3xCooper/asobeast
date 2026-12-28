@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { BusinessRefresh } from "@/components/apptweak/BusinessRefresh";
+import { DiscoveredSavedData } from "@/components/apptweak/DiscoveredSavedData";
 import { Suspense, useMemo, useRef, useState, type RefObject } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { OnChangeFn, RowSelectionState } from "@tanstack/react-table";
@@ -113,8 +115,13 @@ function DiscoveredList({
           actions={actions}
           onTrackSelected={(button) => handOffFocus(heading.current, button)}
         />
+        <DiscoveredSavedData id={id} market={market} />
         {empty.kind === "never_run" ? (
-          <EmptyState title={t("noDiscoveries")} body={empty.body} />
+          <EmptyState
+            title={t("noDiscoveries")}
+            body={empty.body}
+            action={<BusinessRefresh id={id} surface="keywords" empty />}
+          />
         ) : null}
         {empty.kind === "nothing_here" ? (
           <EmptyState

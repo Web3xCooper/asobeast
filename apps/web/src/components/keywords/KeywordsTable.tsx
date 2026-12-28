@@ -1,6 +1,7 @@
 "use client";
 
 import { KeywordRefresh } from "@/components/apptweak/BusinessRefresh";
+import { FreeImportButton } from "@/components/apptweak/FreeImport";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -81,6 +82,7 @@ export function KeywordsTable({
   onFindKeywords?: (leaving: HTMLElement) => void;
 }) {
   const translateKeywords = useTranslations("keywords");
+  const translateAppTweak = useTranslations("apptweak");
   const serp = useSerpSheet();
   const showDynamics = useShowDynamics();
   const [filters, setFilters] = useQueryStates(keywordFilterParsers);
@@ -217,11 +219,15 @@ export function KeywordsTable({
   if (isEmpty) {
     return (
       <div className="flex flex-col gap-3">
-        <div className="self-end">{refresh}</div>
         <KeywordsEmptyState
           country={country}
           onFindKeywords={onFindKeywords}
-          extraAction={refresh}
+          extraAction={
+            <>
+              {refresh}
+              <FreeImportButton />
+            </>
+          }
         />
       </div>
     );
@@ -251,7 +257,14 @@ export function KeywordsTable({
             },
           ]}
         />
-        <div className="self-end">{refresh}</div>
+        {filtered.length !== keywords.length ? (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span className="text-dense text-muted-foreground">
+              {translateAppTweak("filteredKeywords")}
+            </span>
+            {refresh}
+          </div>
+        ) : null}
         {state === "failed" ? (
           <InlineQueryError
             message={translateKeywords("couldNotLoadThe30Day")}

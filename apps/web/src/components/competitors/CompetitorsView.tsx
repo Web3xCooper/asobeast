@@ -30,7 +30,16 @@ import { StandingPanel } from "./StandingPanel";
 
 function CompetitorListSection({ id }: { id: string }) {
   const { data: competitors } = useSuspenseQuery(competitorsOptions(id));
-  if (competitors.length === 0) return null;
+  const t = useTranslations("apptweak");
+  if (competitors.length === 0)
+    return (
+      <div className="flex flex-col items-center gap-3 p-4 text-center">
+        <p className="text-dense text-muted-foreground">
+          <span>{t("noCompetitors")}</span>
+        </p>
+        <BusinessRefresh id={id} surface="competitors" empty />
+      </div>
+    );
   return <CompetitorList id={id} competitors={competitors} />;
 }
 

@@ -108,9 +108,9 @@ const button = (
 );
 
 describe("AppTweak manual refresh", () => {
-  it("keeps the non-connected control keyboard reachable and does not open a quote", () => {
+  it("keeps the non-connected control clickable and does not open a quote", () => {
     const html = render(button, { available: true, connection: null });
-    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('aria-haspopup="dialog"');
     expect(html).not.toMatch(/\sdisabled(?:=|\s|>)/);
     expect(html).toContain("用 AppTweak 手动刷新");
     expect(html).not.toContain("核对 AppTweak 费用");
@@ -286,4 +286,15 @@ it("supplies all typed AppTweak error messages in both web catalogs", () => {
     expect(english).toHaveProperty(code, expect.any(String));
     expect(chinese).toHaveProperty(code, expect.any(String));
   }
+});
+
+it("keeps the refresh entry clickable when paid capabilities are off", () => {
+  const html = render(button, connection, {
+    ...settings,
+    volumeEnabled: false,
+  });
+  expect(html).toContain('aria-haspopup="dialog"');
+  expect(html).not.toMatch(/sdisabled(?:=|s|>)/);
+  expect(html).toContain("用 AppTweak 手动刷新");
+  expect(html).not.toContain("核对 AppTweak 费用");
 });

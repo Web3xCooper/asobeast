@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { BusinessRefresh } from "@/components/apptweak/BusinessRefresh";
 import { Suspense, useRef } from "react";
 import { Plus, Upload } from "lucide-react";
 import { useQueryState } from "nuqs";
@@ -72,6 +73,9 @@ export function KeywordsWorkspace({
           <KeywordMarketSelect id={id} store={store} market={market} />
         </Suspense>
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <Suspense fallback={null}>
+            <BusinessRefresh id={id} surface="keywords" empty />
+          </Suspense>
           {discovered ? null : <KeywordViewSwitch />}
           <ImportKeywordsDialog appId={id} store={store} country={market}>
             <Button variant="outline">

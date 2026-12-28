@@ -15,6 +15,9 @@ import {
 } from "@/lib/queries";
 import { useCachedMarket } from "@/components/app-detail/use-market";
 import { countryParser } from "@/lib/search-params";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { FreeImportButton } from "./FreeImport";
 import { RefreshButton } from "./RefreshButton";
 import { SavedData } from "./SavedData";
 
@@ -53,15 +56,42 @@ export function BusinessRefresh({
   id,
   surface,
   empty,
+  showSaved,
 }: {
   id: string;
-  surface: "overview" | "competitors";
+  surface: "overview" | "competitors" | "keywords";
   empty?: boolean;
+  showSaved?: boolean;
 }) {
   const app = useQuery(appDetailOptions(id));
   const { market } = useCachedMarket(id);
   const [country] = useQueryState("country", countryParser);
-  if (!app.data) return null;
+  const t = useTranslations("apptweak");
+  if (!app.data)
+    return (
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <Button type="button" variant="outline" disabled>
+          <span>{t("refresh")}</span>
+        </Button>
+        {app.isError ? (
+          <>
+            <span className="text-dense text-muted-foreground">
+              {t("appLoadFailed")}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void app.refetch()}
+            >
+              <span>{t("retryApp")}</span>
+            </Button>
+            <Link href="/integrations#apptweak" className="underline">
+              <span>{t("openSettings")}</span>
+            </Link>
+          </>
+        ) : null}
+      </div>
+    );
   const activeCountry =
     (surface === "overview" ? market : country) || app.data.country;
   return (
@@ -72,6 +102,7 @@ export function BusinessRefresh({
       country={activeCountry}
       competitors={surface === "competitors" ? app.data.competitors : []}
       empty={empty}
+      showSaved={showSaved}
     />
   );
 }
@@ -82,13 +113,16 @@ function BusinessScope({
   country,
   competitors,
   empty,
+  showSaved,
 }: {
   appId: string;
   store: Store;
   country: string;
   competitors: readonly CompetitorItem[];
   empty?: boolean;
+  showSaved?: boolean;
 }) {
+  const t = useTranslations("apptweak");
   const connection = useQuery(appTweakConnectionOptions);
   const keywords = useQuery({
     ...keywordsOptions(appId, country),
@@ -124,11 +158,43 @@ function BusinessScope({
       ],
     })),
   ];
+  if (empty && showSaved) {
+    return (
+      <>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <RefreshButton scopes={scopes} store={store} country={country} />
+          <FreeImportButton />
+        </div>
+        <div className="w-full space-y-3 empty:hidden">
+          <SavedData appId={appId} country={country} keywords={rows} />
+        </div>
+      </>
+    );
+  }
   return empty ? (
-    <RefreshButton scopes={scopes} store={store} country={country} />
+    <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
+      <RefreshButton scopes={scopes} store={store} country={country} />
+      <FreeImportButton />
+    </div>
   ) : (
     <div className="space-y-3">
-      <RefreshButton scopes={scopes} store={store} country={country} />
+      <section
+        aria-label={t("name")}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4 print:hidden"
+      >
+        <div className="min-w-0 space-y-1">
+          <h2 className="font-medium">
+            <span>{t("name")}</span>
+          </h2>
+          <p className="text-dense text-muted-foreground">
+            <span>{t("entryHint")}</span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <RefreshButton scopes={scopes} store={store} country={country} />
+          <FreeImportButton />
+        </div>
+      </section>
       <SavedData appId={appId} country={country} keywords={rows} />
       {comparable.map((app, index) => (
         <SavedData

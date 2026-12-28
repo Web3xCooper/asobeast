@@ -189,5 +189,19 @@
   "marketOption": "{country} · {language} · {device}",
   "lineCounts": "{selected} selected · {skipped} native · {cached} cached · {upstream} to fetch",
   "utcDay": "{day} (UTC)",
-  "savedDataFor": "Saved AppTweak data for {name}"
+  "savedDataFor": "Saved AppTweak data for {name}",
+  "guideTitle": "Use AppTweak",
+  "openSettings": "Open AppTweak settings",
+  "entryHint": "Review a free cost estimate before fetching data. Credits are only used after you confirm.",
+  "manageKeywords": "Manage tracked keywords",
+  "appLoadFailed": "Could not load apps.",
+  "retryApp": "Try again",
+  "loadingApps": "Loading apps…",
+  "noApps": "No apps yet. Import apps, competitors and keywords from AppTweak for free.",
+  "chooseApp": "Choose an app",
+  "unnamedApp": "Untitled app",
+  "globalTitle": "Use AppTweak",
+  "goDashboard": "Go to dashboard",
+  "filteredKeywords": "Refresh the filtered keywords",
+  "noCompetitors": "No competitors yet. Import competitors from AppTweak for free or refresh this app's data."
 }
