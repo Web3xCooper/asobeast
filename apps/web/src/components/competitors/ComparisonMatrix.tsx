@@ -1,5 +1,7 @@
 "use client";
 
+import { BusinessRefresh } from "@/components/apptweak/BusinessRefresh";
+
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -31,9 +33,12 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
         title={translate("addACompetitorToComparePositions")}
         body={translateCopy("oneSearchServesEveryAppSoThis")}
         action={
-          <a href="#competitor-search" className={EMPTY_LINK}>
-            {translate("addACompetitor")}
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a href="#competitor-search" className={EMPTY_LINK}>
+              <span>{translate("addACompetitor")}</span>
+            </a>
+            <BusinessRefresh id={id} surface="competitors" empty />
+          </div>
         }
       />
     );
@@ -44,6 +49,7 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
         className={SECTION_EMPTY}
         title={translate("noGaps")}
         body={translateCopy("youRankEverywhereYourCompetitorsDo")}
+        action={<BusinessRefresh id={id} surface="competitors" empty />}
       />
     ) : (
       <EmptyState
@@ -51,9 +57,12 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
         title={translate("noComparisonDataYet")}
         body={translateCopy("trackKeywordsAndRunADailyCheck")}
         action={
-          <Link href={`/apps/${id}/keywords`} className={EMPTY_LINK}>
-            {translateCopy("goToKeywords")}
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link href={`/apps/${id}/keywords`} className={EMPTY_LINK}>
+              <span>{translateCopy("goToKeywords")}</span>
+            </Link>
+            <BusinessRefresh id={id} surface="competitors" empty />
+          </div>
         }
       />
     );

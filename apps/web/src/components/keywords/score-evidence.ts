@@ -12,29 +12,33 @@ import {
 
 export function popularityEvidence(row: TrackedKeywordItem) {
   const value = scoreValue(row, "traffic");
+  const native = !row.appTweak || row.appTweak.volume.source === "native";
   return {
     value,
     label: "Popularity",
     metric: "popularity",
-    provenance: row.scoreProvenance,
-    details: popularitySignalLines(
-      row.scoreSignals ?? null,
-      row.scoreProvenance?.source,
-      value,
-    ),
-    outdated: isScoreOutdated(row),
-    floorAnswer: hasFloorAnswer(row),
+    provenance: native ? row.scoreProvenance : null,
+    details: native
+      ? popularitySignalLines(
+          row.scoreSignals ?? null,
+          row.scoreProvenance?.source,
+          value,
+        )
+      : [],
+    outdated: native && isScoreOutdated(row),
+    floorAnswer: native && hasFloorAnswer(row),
   } as const;
 }
 
 export function difficultyEvidence(row: TrackedKeywordItem) {
+  const native = !row.appTweak || row.appTweak.difficulty.source === "native";
   return {
     value: scoreValue(row, "difficulty"),
     label: "Difficulty",
     metric: "difficulty",
-    provenance: row.scoreProvenance,
-    details: difficultySignalLines(row.scoreSignals ?? null),
-    outdated: isScoreOutdated(row),
+    provenance: native ? row.scoreProvenance : null,
+    details: native ? difficultySignalLines(row.scoreSignals ?? null) : [],
+    outdated: native && isScoreOutdated(row),
   } as const;
 }
 

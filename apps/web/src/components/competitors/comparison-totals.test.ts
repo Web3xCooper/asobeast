@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { KeywordComparisonRow } from "@asobeast/shared";
+import type {
+  AppTweakFusedValue,
+  AppTweakRankFusion,
+  KeywordComparisonRow,
+} from "@asobeast/shared";
 import {
   headToHead,
   headToHeadText,
@@ -67,4 +71,52 @@ describe("totals wording", () => {
     expect(keywordCountText(1)).toBe("1 keyword");
     expect(keywordCountText(5)).toBe("5 keywords");
   });
+});
+
+it("counts an AppTweak gap fill without changing raw ranks, and ignores no-data points", () => {
+  const native = row(null, 8, ["app"]);
+  const metric: AppTweakFusedValue<number> = {
+    value: null,
+    nativeValue: null,
+    appTweakValue: null,
+    source: "none",
+    nativeMissing: true,
+    dataDate: null,
+    stale: false,
+    nativeDataDate: null,
+    appTweakDataDate: null,
+    appTweakStale: false,
+    appTweakSnapshotId: null,
+    override: null,
+  };
+  const position = { state: "ranked", position: 4 } as const;
+  const rank: AppTweakRankFusion = {
+    ...metric,
+    value: position,
+    appTweakValue: position,
+    nativeValue: null,
+    source: "apptweak_gap_fill",
+  };
+  const effective = {
+    ...native,
+    appTweak: {
+      metrics: { volume: metric, difficulty: metric },
+      ranks: { app: rank },
+    },
+  };
+  expect(effective.you).toBeNull();
+  expect(topTenCount([effective], "app")).toBe(1);
+  expect(headToHead([effective], "app", "rival")).toEqual({
+    lead: 1,
+    trail: 0,
+  });
+  const missing = {
+    ...effective,
+    appTweak: {
+      ...effective.appTweak,
+      ranks: { app: { ...rank, value: null } },
+    },
+  };
+  expect(topTenCount([missing], "app")).toBe(0);
+  expect(headToHead([missing], "app", "rival")).toEqual({ lead: 0, trail: 0 });
 });

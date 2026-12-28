@@ -2,6 +2,20 @@ import type { Release } from "./release-notes";
 
 export const LATER_RELEASES: readonly Release[] = [
   {
+    version: "2.4.0",
+    date: "2026-12-28",
+    title: "Fill gaps with AppTweak",
+    summary:
+      "Compare keyword data from two sources and decide when to spend credits.",
+    changes: [
+      {
+        kind: "new",
+        title: "AppTweak on demand",
+        text: "Connect AppTweak in Integrations to fill missing keyword data or compare ranks with your own tracking. Review the cost before each refresh, set spending limits, and keep the original values for comparison.",
+      },
+    ],
+  },
+  {
     version: "2.3.0",
     date: "2026-12-23",
     title: "Answer every review",

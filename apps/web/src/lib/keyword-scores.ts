@@ -6,6 +6,17 @@ export function scoreValue(
   keyword: TrackedKeywordItem,
   column: KeywordSort,
 ): number | null {
+  if (keyword.appTweak && column === "traffic")
+    return keyword.appTweak.volume.value;
+  if (keyword.appTweak && column === "difficulty")
+    return keyword.appTweak.difficulty.value;
+  return nativeScoreValue(keyword, column);
+}
+
+export function nativeScoreValue(
+  keyword: TrackedKeywordItem,
+  column: KeywordSort,
+): number | null {
   switch (column) {
     case "traffic":
       return keyword.volume;

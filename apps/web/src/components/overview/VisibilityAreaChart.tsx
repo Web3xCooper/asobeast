@@ -1,5 +1,7 @@
 "use client";
 
+import { BusinessRefresh } from "@/components/apptweak/BusinessRefresh";
+
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -239,6 +241,7 @@ export function VisibilityAreaChart({
         height={CHART_HEIGHT.tall}
         title={t("chartVisibilityEmpty")}
         body={t("chartVisibilityEmptyBody")}
+        action={<BusinessRefresh id={id} surface="overview" empty />}
       />
     );
   }

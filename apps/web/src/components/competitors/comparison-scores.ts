@@ -16,7 +16,23 @@ const COMPARISON_SCORE_METRIC: Record<ComparisonScore, GradeMetric> = {
   difficulty: "difficulty",
 };
 
+export function comparisonScoreFusion(
+  row: KeywordComparisonRow,
+  score: ComparisonScore,
+) {
+  return row.appTweak?.metrics[score === "traffic" ? "volume" : "difficulty"];
+}
+
 export function comparisonScoreValue(
+  row: KeywordComparisonRow,
+  score: ComparisonScore,
+): number | null {
+  const fused = comparisonScoreFusion(row, score);
+  if (fused) return fused.value === null ? null : Math.round(fused.value);
+  return nativeComparisonScoreValue(row, score);
+}
+
+export function nativeComparisonScoreValue(
   row: KeywordComparisonRow,
   score: ComparisonScore,
 ): number | null {
