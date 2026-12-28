@@ -1,4 +1,7 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderWithoutIntl } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import type { ScreenshotItem } from "@asobeast/shared";
 import type { FontMeasure } from "@/lib/store-preview/canvas-measure";
@@ -10,6 +13,13 @@ import {
 import { CutNotes } from "./CutNotes";
 import { CutText } from "./CutText";
 import { StorePreview } from "./StorePreview";
+
+const renderToStaticMarkup = (children: ReactNode) =>
+  renderWithoutIntl(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const shot = (position: number): ScreenshotItem => ({
   position,

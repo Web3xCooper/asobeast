@@ -123,7 +123,7 @@ export function InterfaceLanguageMenuItem() {
               lang={option}
               textValue={LANGUAGE_NAMES[option]}
               className={cn(
-                "cursor-pointer justify-center py-1 text-center",
+                "justify-center py-1 text-center",
                 active &&
                   "bg-background font-medium text-foreground shadow-sm ring-1 ring-border",
               )}

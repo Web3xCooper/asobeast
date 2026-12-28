@@ -1,6 +1,16 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderWithoutIntl } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import { DensityTable } from "./DensityTable";
+
+const renderToStaticMarkup = (children: ReactNode) =>
+  renderWithoutIntl(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 describe("DensityTable", () => {
   it("lets a long word wrap inside its cell", () => {

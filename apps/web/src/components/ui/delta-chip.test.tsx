@@ -1,5 +1,8 @@
 import type * as React from "react";
-import { renderToString } from "react-dom/server";
+import { renderToString as renderWithoutIntl } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import {
   DeltaChip,
@@ -7,6 +10,13 @@ import {
   PositionDeltaChip,
   TrendChip,
 } from "./delta-chip";
+
+const renderToString = (children: ReactNode) =>
+  renderWithoutIntl(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const textOf = (chip: React.ReactElement) =>
   renderToString(chip).replace(/^<span[^>]*><svg.*?<\/svg>|<\/span>$/g, "");

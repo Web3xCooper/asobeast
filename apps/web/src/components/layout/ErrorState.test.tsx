@@ -1,7 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderWithoutIntl } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import { ErrorState } from "./ErrorState";
+
+const renderToStaticMarkup = (children: ReactNode) =>
+  renderWithoutIntl(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 function markup(props: Partial<Parameters<typeof ErrorState>[0]>) {
   return renderToStaticMarkup(

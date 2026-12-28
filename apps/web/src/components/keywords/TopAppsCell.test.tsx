@@ -1,7 +1,17 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderWithoutIntl } from "react-dom/server";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { ENGLISH } from "@/i18n/english";
 import { describe, expect, it } from "vitest";
 import type { KeywordTopApp } from "@asobeast/shared";
 import { TopAppsCell } from "./TopAppsCell";
+
+const renderToStaticMarkup = (children: ReactNode) =>
+  renderWithoutIntl(
+    <NextIntlClientProvider locale="en" messages={ENGLISH}>
+      {children}
+    </NextIntlClientProvider>,
+  );
 
 const app = (
   position: number,

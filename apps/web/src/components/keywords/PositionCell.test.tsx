@@ -306,9 +306,9 @@ describe("PositionCell", () => {
     const seven = renderEnglish(<TrendHeading trendWindow="7d" />);
 
     expect(thirty).toBe(
-      '<span><span class="keywords-tight:hidden">Last </span><span>30 days</span></span>',
+      '<span><span class="keywords-tight:hidden">Last </span>30 days</span>',
     );
-    expect(seven).toBe("<span><span>Last </span><span>7 days</span></span>");
+    expect(seven).toBe("<span><span>Last </span>7 days</span>");
   });
 
   it("W-POS-08 names the market when the app tracks several", () => {
