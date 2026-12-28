@@ -23,6 +23,7 @@ import { WHATS_NEW_PATH } from "./WhatsNewMenuItem";
 
 const WORKSPACE_LABELS = {
   "/": "dashboard",
+  "/reporting": "reporting",
   "/actions": "actionCenter",
   "/alerts": "alerts",
   "/reviews": "reviews",

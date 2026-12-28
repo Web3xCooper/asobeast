@@ -1,3 +1,4 @@
+import reporting from "../../messages/en/reporting.json";
 import admin from "../../messages/en/admin.json";
 import apptweak from "../../messages/en/apptweak.json";
 import billing from "../../messages/en/billing.json";
@@ -27,6 +28,7 @@ export const ENGLISH = {
   keywords,
   metadata,
   navigation,
+  reporting,
   setup,
   storeAnalysis,
   workspace,

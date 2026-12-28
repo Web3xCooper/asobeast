@@ -52,6 +52,7 @@ describe.each(cases)("client messages for $locale", (expected) => {
     );
     expect(client.admin).toEqual(messages.admin);
     expect(client.billing).toEqual(messages.billing);
+    expect(client.reporting).toEqual(messages.reporting);
     expect(t("navigation.integrations")).toBe(expected.integrations);
     expect(t("apptweak.refresh")).toBe(expected.refresh);
     expect(t("apptweak.connect")).toBe(

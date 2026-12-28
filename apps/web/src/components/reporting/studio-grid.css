@@ -1,0 +1,25 @@
+.studio-grid-editing {
+  min-height: 8rem;
+  user-select: none;
+}
+.studio-grid-editing .studio-grid-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.studio-grid-editing .react-draggable-dragging .studio-grid-handle {
+  cursor: grabbing;
+}
+.studio-grid .react-grid-placeholder {
+  background: var(--brand-subtle);
+  border: 1px dashed var(--brand-mark);
+  border-radius: 0.5rem;
+  opacity: 1;
+}
+.studio-grid-editing .react-grid-item > .react-resizable-handle {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-grid .react-grid-item {
+    transition: none;
+  }
+}

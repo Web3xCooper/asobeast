@@ -45,6 +45,10 @@ export const EXCLUDED_ROUTES: Record<string, string> = {
   '/integrations/apptweak/usage': 'the benchmark seeds no AppTweak usage',
   '/integrations/apptweak/data': 'the benchmark seeds no AppTweak snapshots',
   '/metadata/assistant': 'calls the AI gateway',
+  '/reports': 'the benchmark seeds no report definitions',
+  '/reports/{id}': 'the benchmark seeds no report definitions',
+  '/dashboards': 'a first read provisions starter dashboards',
+  '/dashboards/{id}': 'the benchmark seeds no dashboards',
   '/health': 'no database read worth a budget',
   '/account/export':
     'streams every row the workspace owns as a download; its time scales with the workspace, not with a plan, and sampling it would buffer hundreds of megabytes per request at M',
@@ -78,6 +82,7 @@ const MEASURED_TEMPLATES = [
   '/apps/{id}/setup',
   '/apps/{id}/market-suggestions',
   '/store-connections',
+  '/reporting/catalog',
   '/apps/{id}/funnel',
   '/apps/{id}/funnel/spikes',
   '/apps/{id}/keywords',

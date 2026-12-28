@@ -1,3 +1,4 @@
+import { ReportingModule } from './reporting/reporting.module';
 import { Module, ValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { SentryModule } from '@sentry/nestjs/setup';
@@ -68,6 +69,7 @@ import { envConfigModule } from './config/env-config.module';
     KeywordInspectionsModule,
     StoreConnectModule,
     AppTweakModule,
+    ReportingModule,
     AuditModule,
     ActionsModule,
     McpModule,

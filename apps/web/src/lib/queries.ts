@@ -1,3 +1,5 @@
+import type { ReportingQueryInput } from "@asobeast/shared";
+import { reportingApi } from "./api/reporting";
 import type {
   AppTweakFetchEstimateRequest,
   AppTweakFetchResponse,
@@ -1985,4 +1987,39 @@ export function invalidateAppTweak(
   for (const id of new Set(appIds)) {
     void client.invalidateQueries({ queryKey: appKeys.detail(id) });
   }
+}
+
+export const reportingKeys = {
+  all: ["reporting"] as const,
+  catalog: ["reporting", "catalog"] as const,
+  reports: ["reporting", "reports"] as const,
+  dashboards: ["reporting", "dashboards"] as const,
+  query: (input: ReportingQueryInput) => ["reporting", "query", input] as const,
+};
+export const reportingCatalogOptions = queryOptions({
+  queryKey: reportingKeys.catalog,
+  queryFn: reportingApi.catalog,
+});
+export const reportingReportsOptions = queryOptions({
+  queryKey: reportingKeys.reports,
+  queryFn: reportingApi.reports,
+});
+export const reportingDashboardsOptions = queryOptions({
+  queryKey: reportingKeys.dashboards,
+  queryFn: reportingApi.dashboards,
+});
+export const reportingQueryOptions = (
+  input: ReportingQueryInput,
+  revision?: string,
+) =>
+  queryOptions({
+    queryKey: [...reportingKeys.query(input), revision] as const,
+    queryFn: () => reportingApi.query(input),
+    staleTime: 60_000,
+  });
+export async function invalidateReporting(queryClient: QueryClient) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: reportingKeys.reports }),
+    queryClient.invalidateQueries({ queryKey: reportingKeys.dashboards }),
+  ]);
 }

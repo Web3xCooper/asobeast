@@ -40,6 +40,8 @@ enum KeywordSource {
 }
 
 model Workspace {
+  reports                       Report[]
+  dashboards                    Dashboard[]
   id                            String                   @id @default(cuid())
   name                          String                   @default("Default")
   apps                          App[]
@@ -121,6 +123,8 @@ model Workspace {
 }
 
 model User {
+  createdReports        Report[]
+  createdDashboards     Dashboard[]
   id                    String            @id @default(cuid())
   workspaceId           String
   workspace             Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
@@ -1479,4 +1483,72 @@ model AiSettings {
   baseUrl          String?
   model            String?
   updatedAt        DateTime @updatedAt
+}
+
+enum ReportChartType {
+  kpi
+  line
+  bar
+  funnel
+  table
+  ops
+}
+
+model Report {
+  id          String            @id @default(cuid())
+  workspaceId String
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  chartType   ReportChartType
+  configJson  Json
+  templateKey String?
+  createdById String?
+  createdBy   User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  widgets     DashboardWidget[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([id, workspaceId])
+  @@unique([workspaceId, templateKey])
+  @@index([createdById])
+}
+
+model Dashboard {
+  id                String            @id @default(cuid())
+  workspaceId       String
+  workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  isDefault         Boolean           @default(false)
+  templateKey       String?
+  globalFiltersJson Json              @default("{}")
+  layoutVersion     Int               @default(0)
+  createdById       String?
+  createdBy         User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  widgets           DashboardWidget[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId, createdAt])
+  @@index([createdById])
+}
+
+model DashboardWidget {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  dashboardId   String
+  dashboard     Dashboard @relation(fields: [dashboardId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  reportId      String?
+  report        Report?   @relation(fields: [reportId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  titleOverride String?
+  noteContent   String?
+  layoutJson    Json
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([dashboardId, workspaceId])
+  @@index([reportId, workspaceId])
+  @@index([workspaceId])
 }

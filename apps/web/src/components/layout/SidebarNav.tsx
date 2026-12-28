@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  PanelsTopLeft,
   ClipboardCheck,
   FileText,
   Gauge,
@@ -64,6 +65,7 @@ const SECTION_ICONS: Record<AppSectionSegment, LucideIcon> = {
 
 const WORKSPACE = [
   { href: "/", label: "dashboard", icon: LayoutGrid },
+  { href: "/reporting", label: "reporting", icon: PanelsTopLeft },
   { href: "/actions", label: "actionCenter", icon: ListChecks },
   { href: "/alerts", label: "alerts", icon: Bell },
   { href: "/reviews", label: "reviews", icon: MessageSquareText },

@@ -869,3 +869,23 @@ export const appTweakLedgerParsers = {
   actualMaxCredits: parseAsString,
   usageCursor: parseAsString,
 };
+
+export const reportingSearchParsers = {
+  view: parseAsStringLiteral(["dashboards", "reports"] as const).withDefault(
+    "dashboards",
+  ),
+  dashboard: parseAsString,
+  report: parseAsString,
+  q: parseAsString,
+  app: parseAsString,
+  store: parseAsStringLiteral(["APP_STORE", "GOOGLE_PLAY", "all"] as const),
+  market: parseAsString,
+  range: parseAsStringLiteral(["7", "30", "90", "custom", "report"] as const),
+  from: parseAsString,
+  to: parseAsString,
+};
+
+export const reportingTableParsers = {
+  reportSort: parseAsString,
+  reportDir: parseAsStringLiteral(["asc", "desc"] as const),
+};

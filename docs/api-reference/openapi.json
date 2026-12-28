@@ -9477,6 +9477,462 @@
           "admin"
         ]
       }
+    },
+    "/reports": {
+      "get": {
+        "operationId": "ReportsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      },
+      "post": {
+        "operationId": "ReportsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/reports/{id}": {
+      "get": {
+        "operationId": "ReportsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      },
+      "put": {
+        "operationId": "ReportsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      },
+      "delete": {
+        "operationId": "ReportsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/reports/{id}/duplicate": {
+      "post": {
+        "operationId": "ReportsController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/dashboards": {
+      "get": {
+        "operationId": "DashboardsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      },
+      "post": {
+        "operationId": "DashboardsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDashboardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/dashboards/{id}": {
+      "get": {
+        "operationId": "DashboardsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      },
+      "patch": {
+        "operationId": "DashboardsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDashboardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      },
+      "delete": {
+        "operationId": "DashboardsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/dashboards/{id}/duplicate": {
+      "post": {
+        "operationId": "DashboardsController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/dashboards/{id}/layout": {
+      "put": {
+        "operationId": "DashboardsController_layout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/reporting/catalog": {
+      "get": {
+        "operationId": "ReportingController_catalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
+    },
+    "/reporting/query": {
+      "post": {
+        "operationId": "ReportingController_query",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reporting"
+        ]
+      }
     }
   },
   "info": {
@@ -11698,6 +12154,309 @@
           "failed",
           "deletedCount"
         ]
+      },
+      "RangeDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "enum": [
+              7,
+              30,
+              90
+            ],
+            "type": "number"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "FiltersDto": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string"
+          },
+          "store": {
+            "enum": [
+              "APP_STORE",
+              "GOOGLE_PLAY"
+            ],
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$"
+          },
+          "dateRange": {
+            "$ref": "#/components/schemas/RangeDto"
+          }
+        }
+      },
+      "ConfigDto": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "enum": [
+                "impressions",
+                "pageViews",
+                "downloads",
+                "conversion",
+                "organic",
+                "paid",
+                "top3",
+                "top10",
+                "visibility",
+                "competitorTop10",
+                "apptweakTop10",
+                "apptweakVisibility",
+                "rating",
+                "negativeUnreplied",
+                "metadata",
+                "localizations"
+              ]
+            }
+          },
+          "aggregation": {
+            "enum": [
+              "sum",
+              "avg"
+            ],
+            "type": "string"
+          },
+          "dimensions": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "date",
+                "app",
+                "store",
+                "country",
+                "source",
+                "keyword",
+                "theme"
+              ]
+            }
+          },
+          "filters": {
+            "$ref": "#/components/schemas/FiltersDto"
+          }
+        },
+        "required": [
+          "metrics",
+          "aggregation",
+          "dimensions",
+          "filters"
+        ]
+      },
+      "ReportDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "chartType": {
+            "enum": [
+              "kpi",
+              "line",
+              "bar",
+              "funnel",
+              "table",
+              "ops"
+            ],
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ConfigDto"
+          }
+        },
+        "required": [
+          "name",
+          "chartType",
+          "config"
+        ]
+      },
+      "DuplicateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "CreateDashboardDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "globalFilters": {
+            "$ref": "#/components/schemas/FiltersDto"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "template": {
+            "enum": [
+              "executive",
+              "quality"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateDashboardDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "globalFilters": {
+            "$ref": "#/components/schemas/FiltersDto"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LayoutDto": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1200
+          },
+          "w": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "h": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "minW": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "minH": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "minW",
+          "minH"
+        ]
+      },
+      "WidgetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "titleOverride": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "noteContent": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "layout": {
+            "$ref": "#/components/schemas/LayoutDto"
+          }
+        },
+        "required": [
+          "layout"
+        ]
+      },
+      "SaveLayoutDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "widgets": {
+            "maxItems": 48,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "widgets"
+        ]
+      },
+      "ReportingQueryDto": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string"
+          },
+          "dashboardId": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ConfigDto"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/FiltersDto"
+          }
+        }
       }
     }
   },

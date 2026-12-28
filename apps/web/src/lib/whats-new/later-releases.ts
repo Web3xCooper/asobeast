@@ -10,6 +10,11 @@ export const LATER_RELEASES: readonly Release[] = [
     changes: [
       {
         kind: "new",
+        title: "Build dashboards from reusable reports",
+        text: "Reporting Studio lets you compare store conversion, keyword rankings, ratings and more. Arrange reports on a dashboard and reuse them across dashboards. Viewing saved AppTweak data uses no credits.",
+      },
+      {
+        kind: "new",
         title: "Manage several apps at once",
         text: "Platform operators can select apps in Admin to change their display names or review reply guidelines, or permanently delete them. Each action records who made it and why.",
       },
