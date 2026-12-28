@@ -1,0 +1,281 @@
+---
+title: "How much can one instance collect?"
+sidebarTitle: Capacity
+description: "Measured orchestration cost and projected daily wall clock at three scales, the configuration where a run stops finishing inside a day, and what each extra market costs."
+icon: gauge
+keywords: ["capacity","rate limit","daily pipeline","benchmark","scale","budget"]
+---
+
+Collection is bounded by rate limits, not by hardware. AsoBeast asks the stores for one thing at a time on purpose, so the honest question is not how fast your server is, it is how many store requests a day you have room for.
+
+Every number here was measured on a deterministic fixture and can be reproduced with `pnpm --filter api run bench:target`.
+
+## What the pipeline costs to orchestrate
+
+This is the code's own overhead: building the target list, estimating the budget, and enqueueing the whole fan-out with a provider that returns instantly.
+
+| Scale | Apps | Tracked keywords | Ranking rows | Budget query | Fan-out | Jobs enqueued | Redis growth |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `small` | 3 | 75 | 525 | 12 ms | 11 ms | 81 | 0.4 MB |
+| `target` | 20 | 8,000 | 720,000 | 91 ms | 468 ms | 8,040 | 9.5 MB |
+| `stress` | 50 | 75,000 | 6,750,000 | 547 ms | 4,029 ms | 75,100 | 77 MB |
+
+Orchestration is not the constraint and never becomes one. Enqueueing 75,100 jobs takes four seconds, against a run that will take days. Budget Redis at roughly 1 KB per queued job.
+
+## What the pipeline costs in wall clock
+
+These are measurements, taken against the memory ceilings the stack ships rather than against an unconstrained runner. The full record, including how to reproduce them, is in `apps/api/test/load/MEASUREMENTS.md`.
+
+| Scale | Keyword markets | App Store requests | At 15 rpm | Google Play requests | At 10 rpm | Utilization |
+| --- | --- | --- | --- | --- | --- | --- |
+| `small` | 75 | 81 | 0.1 hours | 0 | 0 hours | 0.4% |
+| `target` | 8,000 | 4,020 | 4.5 hours | 32,020 | 53.4 hours | 222% |
+| `stress` | 75,000 | 37,550 | 41.7 hours | 300,050 | 500.1 hours | 2,084% |
+
+Both columns count **requests**, which is what the store sees and what risks throttling. The estimate counts a Google Play keyword check as eight requests where the Apple equivalent costs one, so a workload split evenly between the stores spends roughly eight times as long on Play as on Apple for the same number of keywords. A Play check usually reads one page today, because Google usually lists about 30 apps, so the estimate is cautious for Play keywords.
+
+The `target` row does not finish inside a day. Apple's share does, comfortably; Play's does not, by a factor of two. That is the measured answer to whether one host carries 20 apps at 200 keywords across two storefronts and two stores: **it does not**, and the reason is `SCRAPE_GPLAY_RPM`, not the machine.
+
+Orchestration is not what you wait for. Building the daily job set at target scale costs 110 ms to price the day and 443 ms to enqueue it, against a window measured in hours.
+
+### What the guard does when the day is too small
+
+The daily run does not simply overrun. At 222% pressure it sheds review syncing, and past 150% it sheds app refreshes as well, keeping the keyword captures that are the product. Both were observed in the measurement runs. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+
+## Where the day runs out
+
+A run stops finishing inside 24 hours at:
+
+| Store | Ceiling per day | What that is |
+| --- | --- | --- |
+| App Store | **21,600 requests** | `SCRAPE_ITUNES_RPM` of 15, times 60, times 24 |
+| Google Play | **14,400 job starts** | `SCRAPE_GPLAY_RPM` of 10, times 60, times 24 |
+
+Keywords dominate the count, and a keyword is counted once per market. What that ceiling buys depends entirely on which store the keywords are on.
+
+| Store mix | Keyword markets one host carries a day | Why |
+| --- | --- | --- |
+| Apple only | Roughly **20,000** | One request a search against 21,600 requests, minus the app, review and category work. A category costs up to three requests a day, one per chart kind, each chart fetched once for every workspace in it |
+| Even split | Roughly **3,600** | The Play half costs 8 requests a search, so 1,800 Play markets exhaust 14,400 requests while 1,800 Apple markets use a tenth of theirs |
+| Play only | Roughly **1,800** | 14,400 requests at 8 requests a search |
+
+Some Apple only shapes that reach the ceiling:
+
+- 20 apps, 200 keywords each, 5 markets is 20,000 searches, about 22 hours. A sixth market does not fit.
+- 50 apps, 200 keywords each, 2 markets is 20,000 searches, the same wall from a different direction.
+- 10 apps, 400 keywords each, 5 markets is 20,000 searches again.
+
+The shape does not matter. The product does, and so does the store.
+
+Raising this ceiling is not a matter of a bigger machine. Every number above is a rate limit on one egress address, so more capacity means more addresses, which is what the egress proxy pool is for. See [Configuration reference](/zh-Hans/configuration/reference).
+
+## The per market multiplier
+
+Adding a storefront for a keyword set you already track **doubles** the searches for that set. The same phrase in two markets is two keyword rows, checked by two searches, because rankings differ per storefront and one search cannot answer for both.
+
+At the `target` scale, dropping from two markets to one halves the App Store projection from 4.5 hours to about 2.3. Adding a third takes it to about 6.7.
+
+This is the single most expensive decision you make, and it is invisible until the run stops finishing. Check it before you add a market, not after.
+
+## Check your own numbers
+
+`GET /jobs/budget` estimates the fan-out from your real data, broken down per store, and the settings page renders the same figures as a budget card for the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is). It answers any personal API token, read below from `ASOBEAST_API_TOKEN`. The estimate is verified against the actual fan-out in CI on every pull request, so the number the card shows is the number of jobs the pipeline will enqueue.
+
+```bash
+curl --silent --header "Authorization: Bearer $ASOBEAST_API_TOKEN" http://127.0.0.1:3001/api/backend/jobs/budget | jq '{total, utilization, stores}'
+```
+
+`marketListings` is how many of the `apps` jobs refresh the listing of a market, one per app and competitor for each market with a tracked keyword. `localizations` is how many more listing reads those jobs make for the native localizations of storefronts that default to English, one per localization of each App Store listing.
+
+`discovery` reports the weekly searches of [keyword discovery](/zh-Hans/guides/keyword-discovery), per store and in total: `checksPerWeek` and the store requests they cost, `requestsPerWeek`. They are not part of `total` or `utilization`, which describe the daily run, because discovery runs once a week and queues behind the daily jobs. The operator capacity report and the metrics describe the daily run only.
+
+`utilization` is the fraction of a day the run will occupy at your configured limits. Above 1.0 the run cannot finish before the next one starts.
+
+`completion` answers the question a customer actually asks: `startsAt` is the next scheduled run, `hours` is how long the work takes at the current capacity, and `completesAt` is when the run should finish. When an egress proxy pool is configured the capacity behind those numbers is the healthy endpoint count less `PROXY_INTERACTIVE_RESERVE`, capped at `PROXY_WORKER_MAX_CONCURRENCY`, times `PROXY_ENDPOINT_RPM` rather than the single host budget, because a store job holds one endpoint for its whole run and the workers run at most that many jobs at once. The reserved endpoints stay free for requests someone waits for, so they add no queued capacity; a pool no larger than the reserve keeps every endpoint for queued work. Endpoints beyond the ceiling add no capacity until it is raised, and the projection degrades honestly as endpoints cool down.
+
+`quota` is present only when `BILLING_ENABLED` is true. It reports the plan, the apps and keyword markets used against their limits, and `overLimitSince` once a workspace has been over its keyword limit long enough for daily checks to cover only the first N keyword markets in a stable order.
+
+Operators get the cross-tenant view at `GET /api/backend/admin/capacity`, which sums demand across every workspace the daily run visits and names the ones consuming most. It is reserved for the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is) and answers `404` to anyone else, including an anonymous caller and a customer who owns their own workspace. The admin area shows the same report at **Admin, Capacity**, with a line per store and the top consumers by name. See [The admin area](/zh-Hans/security/admin-surfaces#the-admin-area).
+
+## What runs first {#what-runs-first}
+
+The store workers take a job a person started before the jobs of the daily run, then the first scores of new keywords, then deferred work such as the weekly scoring and keyword discovery. While daily jobs wait, work a person started takes at most half of the jobs a worker runs at once. The tiers and what is in each are listed in [Which job runs first?](/zh-Hans/concepts/pipeline#which-job-runs-first). The order only decides which job a worker takes next and adds no capacity. A request someone waits for, an import or a competitor add, does not go through the queue at all: on an instance with an egress proxy pool it takes one of the endpoints `PROXY_INTERACTIVE_RESERVE` keeps free, as described under `completion` above.
+
+## Under pressure
+
+When the jobs still waiting in the queue, deferred work aside, plus today's demand pass the daily capacity, the run sheds work in a stated order rather than overlapping itself. Category ranks and review sync go first, followed chart categories with them, app refreshes next, and rank checks are never dropped because they are the product. The decision is logged at error level with the pressure figure and what was shed.
+
+On demand actions are limited per workspace so one frustrated customer cannot spend the pool. Manual refresh, run daily, keyword scoring, deep search, app imports, competitor adds and top chart captures are capped per day; suggestion lookups and store lookups (name search, similar apps) are capped per hour. Over the limit the API answers `429` with `retryAfterSeconds` in the error envelope. Nothing is limited while `BILLING_ENABLED` is `false`, so a self-hosted instance behaves as before.
+
+## What each container is allowed on the host
+
+Everything above bounds how much work the day can do. This bounds what one container can take from the machine while it does it, because on a single host PostgreSQL, Redis, the API and the web app are neighbours rather than isolated tenants.
+
+Compose sets a memory ceiling per service and rotates every container log.
+
+| Service | Memory ceiling | Measured at rest | What happens at the ceiling |
+| --- | --- | --- | --- |
+| `api` | 1024 MB | ~230 MB | The kernel stops the container and `restart: unless-stopped` brings it back. In flight jobs are retried on the next run |
+| `web` | 384 MB | ~58 MB | The kernel stops the container and Compose restarts it. The API keeps running, so nothing is lost |
+| `postgres` | 512 MB, set by `POSTGRES_MEMORY_LIMIT` | ~48 MB | The kernel kills one backend, PostgreSQL drops every connection and replays the write ahead log, and requests fail with `the database system is in recovery mode` until it finishes. Compose lowers its memory settings to keep it under the ceiling, and [Sizing PostgreSQL](#sizing-postgresql) raises them together. Store jobs caught by a restart go back to the queue without spending an attempt |
+| `redis` | 320 MB | ~14 MB | Redis refuses writes before the kernel gets involved. See below |
+
+The ceilings sum to roughly 2.2 GB, which is why [System requirements](/zh-Hans/install/requirements) asks for about 2.5 GB. The at rest figures come from an idle stack with a small portfolio.
+
+The API ceiling includes about 190 MB for the screenshot reader while it works. It is returned after five idle minutes. The ~230 MB at rest was measured before the reader existed. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+
+Under load the picture is tighter, and it was measured rather than assumed. These runs used a 384 MB ceiling for PostgreSQL and one store job at a time. A proxy pool runs several at once, which is why the ceiling is now 512 MB.
+
+| Workload | Database size | Peak PostgreSQL | Peak Redis against its 192 MB ceiling | Killed |
+| --- | --- | --- | --- | --- |
+| 75 keyword markets | 10 MB | 25 MB, 6% of 384 MB | 12 MB, 6% | No |
+| 8,000 keyword markets, 90 days of history | 227 MB | 306 MB, 80% of 384 MB | 60 MB, 31% | No |
+| 75,000 keyword markets, 90 days of history | 2,060 MB | 362 MB, 94% of 384 MB | 190 MB, 99% | No |
+
+The measured sizes above leave out stored search results, which take about 0.9 MB per tracked keyword market with the default retention (the top 10 for 90 days, positions 11 to 50 for 30 days).
+
+Nothing was OOM killed at any scale, and the largest workload leaves almost no headroom in either service. `storage.headroom.low` and `queue.memory.high` alert at 80 percent and page at 90, so both would have fired on the way to that last row rather than after it.
+
+### Why Redis refuses instead of evicting
+
+Redis runs with `maxmemory 192mb` and `maxmemory-policy noeviction`, well under its container ceiling.
+
+BullMQ job state is not a cache. Under an eviction policy Redis would silently discard queued work to make room, and the run would simply not happen with nothing to show for it. Under `noeviction` a write past the ceiling fails with `OOM command not allowed when used memory > 'maxmemory'`, the API answers `500` on the affected request, and previously queued state stays readable. Loud and recoverable beats quiet and lost.
+
+Redis checks that ceiling before a transaction starts and not inside one, so one very large transaction could pass it and reach the container's limit. The daily run therefore queues its jobs in batches of 500, each a transaction of its own. That is why Redis refuses writes before the kernel gets involved, however many jobs the day has.
+
+Do not change this to `allkeys-lru` for convenience.
+
+Redis also runs with `appendonly yes` and `appendfsync everysec`, so a crash loses at most about a second of queue state. Its rewrites fork like the snapshots it already took, inside the same 320M ceiling: the 128M above `maxmemory` holds the copied pages and the append buffers. `pnpm check:compose-redis` keeps the four settings on every published Compose file.
+
+### Every container log is rotated
+
+Each service writes to the `json-file` driver capped at 10 MB across 3 files, so no container can grow past 30 MB of logs and the four together cannot pass 120 MB.
+
+The Compose stack also lowers `LOG_LEVEL` to `log`. At `debug` the API adds a line for each step of its jobs, which on a busy pipeline day fills the rotation window fast enough that yesterday's evidence is gone before you go looking for it.
+
+### The ceilings are watched
+
+Every ceiling above used to be detected only by the symptom it produced, which on a single host means the service is already stopping. The API now measures what it can reach and alerts before that.
+
+| Reading | Metric | Alert |
+| --- | --- | --- |
+| Database size on disk | `asobeast_database_bytes` | `storage.headroom.low` at 80 percent of `DISK_BUDGET_BYTES`, paging at 90 |
+| Storage budget | `asobeast_disk_budget_bytes` | Its own value is the denominator |
+| Redis memory in use | `asobeast_queue_memory_bytes` | `queue.memory.high` at 80 percent of the ceiling, paging at 90 |
+| Redis memory ceiling | `asobeast_queue_memory_max_bytes` | Its own value is the denominator |
+
+The API container cannot see the host filesystem, so it does not pretend to measure free space. It measures the database, which is the thing that grows, and compares it against `DISK_BUDGET_BYTES`, which you set to what the partition can spare. Set it and you get a true headroom alert; leave it at `0` and you get no alert rather than a false one.
+
+Redis reports its own ceiling, so `queue.memory.high` needs no configuration. An unlimited Redis reports `maxmemory` as `0` and is left alone rather than compared against nothing.
+
+A reading that cannot be taken is left out of the scrape instead of being reported as zero, and one failing collector never takes the rest of `/metrics` down with it. See [Hosted observability](/zh-Hans/operations/hosted-observability).
+
+### Which symptom points at which limit
+
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| PostgreSQL refuses to write and the disk is full | Container logs are not the cause once rotation is on. Look at the `pgdata` volume | Tighten the `RETENTION_*` windows and re run the retention job |
+| A container restarts on its own with no error in its log | The kernel stopped it at its memory ceiling | `docker inspect <container>` and read `State.OOMKilled` |
+| The API restarts and its log ends with `Reached heap limit` | JavaScript used all of `API_HEAP_MB` | See [Sizing the API](#sizing-the-api) |
+| Errors say `the database system is in recovery mode` | The kernel killed a PostgreSQL process at the ceiling. The container stays up, so read its log for `terminated by signal 9` | Raise `POSTGRES_MEMORY_LIMIT`, see [Sizing PostgreSQL](#sizing-postgresql) |
+| Jobs fail with `OOM command not allowed`, or the API logs `redis is full` every 30 seconds | Redis reached `maxmemory` | Check for a retention gap leaving completed jobs behind, then raise the ceiling if the working set is genuinely larger |
+| Redis restarts at the time of the daily run with no error in its log | Redis reached its container's memory limit and the kernel stopped it. Docker can show `OOMKilled: false` after the restart | Upgrade to 2.3.1 or later, or raise the memory limit of the `redis` service |
+| Pages that were fast turn slow after the host restarted without stopping Docker | PostgreSQL recovered from an unclean stop, which resets the activity counters autovacuum decides from, so growing tables can go unanalyzed for days | On PostgreSQL 17 or newer, wait ten minutes, because the API looks for such tables and analyzes them. On an older server, run `docker compose exec postgres psql -U asobeast -d asobeast -c "ANALYZE;"`. Stop the stack with `docker compose stop` before a host restart |
+| The API answers but the queue never drains | Not a memory limit. See [Troubleshooting](/zh-Hans/operations/troubleshooting) |  |
+
+### Sizing the API {#sizing-the-api}
+
+The `api` container may use 1024 MB, and Compose gives 640 MB of it to JavaScript through `API_HEAP_MB` in the root `.env`. The rest is for memory outside the JavaScript heap, most of it the screenshot reader. Background work on a workspace with many apps and thousands of keywords needs the most.
+
+When the heap runs out, the API's log ends with `Reached heap limit` and Compose starts it again. Before that, a scheduled job that ends with more than three quarters of the limit in use logs a warning that names the job, its duration, the heap in use and the limit. At `LOG_LEVEL=debug` every scheduled job logs that line. To raise the limit, raise the container's memory limit in a Compose override file first, then set `API_HEAP_MB` to about two thirds of it. Keep the container's limit above it, or the kernel stops the container before JavaScript reaches its own limit.
+
+### Sizing PostgreSQL {#sizing-postgresql}
+
+The defaults keep the whole stack inside the 2.5 GB host [System requirements](/zh-Hans/install/requirements) asks for. PostgreSQL's reads are cached inside its own container, so the 512 MB ceiling also caps how much of the database stays in memory, and a database of several gigabytes is read from disk on almost every page. An instance that has grown past a few thousand keyword markets gets faster pages and a shorter daily run from more memory, and raising `POSTGRES_MEMORY_LIMIT` alone is the safest first step, because the extra room becomes cache.
+
+Five variables in the root `.env` size it, all optional and all documented in [Compose only](/zh-Hans/configuration/reference#compose-only):
+
+| Variable | Default | Starting point for 4 GB | Starting point for 8 GB |
+| --- | --- | --- | --- |
+| `POSTGRES_MEMORY_LIMIT` | `512M` | `1536M` | `3G` |
+| `POSTGRES_SHARED_BUFFERS` | `96MB` | `384MB` | `1GB` |
+| `POSTGRES_EFFECTIVE_CACHE_SIZE` | `4GB` | `1GB` | `2GB` |
+| `POSTGRES_WORK_MEM` | `4MB` | `8MB` | `16MB` |
+| `POSTGRES_MAINTENANCE_WORK_MEM` | `32MB` | `128MB` | `256MB` |
+
+The memory column is what Docker can use, not what the machine has. Docker Desktop on Windows and macOS gives its virtual machine part of the host's memory, so read it with `docker info --format "{{.MemTotal}}"`. Leave room for the other three ceilings and for anything else the host runs: the 8 GB column puts the four ceilings at about 4.7 GB. Keep `POSTGRES_SHARED_BUFFERS` at a quarter to a third of the ceiling and `POSTGRES_EFFECTIVE_CACHE_SIZE` at about three quarters of it, never above, because the cache the planner counts on lives under the same ceiling.
+
+Apply a change with `docker compose up -d postgres`. Compose stops PostgreSQL cleanly and starts it with the new settings, which takes a few seconds of downtime. Confirm it with `docker compose exec postgres psql -U asobeast -d asobeast -c "SHOW shared_buffers;"`. Read every value back this way after a change, because two mistakes start without complaint. A number without its unit is read in PostgreSQL's own unit, so `384` shared buffers means 384 blocks of 8 kB, about 3 MB, and `128` maintenance memory means 128 kB; units are case sensitive, so write `MB` and `GB`, never `mb` or `1G`. Shared buffers above the ceiling start too, because PostgreSQL takes that memory only as pages are used, and the kernel kills a backend once the load reaches the ceiling. A value PostgreSQL refuses outright, such as `lots`, still lets Compose report success while the container restarts in a loop, with the reason in `docker compose logs postgres`.
+
+These values are passed on PostgreSQL's command line, which wins over `ALTER SYSTEM` and `postgresql.conf`, so a setting you tuned that way before is replaced by the Compose value. To change one of them for this database only, use `ALTER DATABASE asobeast SET work_mem = '32MB';`, which still applies to new connections.
+
+These starting points are not measurements. `docker stats` is not the signal to watch: a database larger than its ceiling keeps the container near it all the time, because cached pages count. The ceiling is too small when the kernel kills a backend, which the log shows as `terminated by signal 9` and the troubleshooting table below describes. Lower `POSTGRES_WORK_MEM` first when that happens, because every running sort or hash can take it more than once.
+
+### Find slow queries {#find-slow-queries}
+
+PostgreSQL writes every statement slower than `POSTGRES_SLOW_QUERY_MS`, 2 seconds by default and always whole milliseconds, to its own log, with the statement and its duration. The values the API binds to a statement are never written, so the API's queries leave no email address or keyword text in the log, but a value typed into the statement text itself, as in a hand written `psql` query, is logged with it. A statement is written when it finishes, so one that is still running shows up in `pg_stat_activity` instead. The log also names a statement that waited more than a second for a lock, and an autovacuum or analyze that took longer than 10 seconds.
+
+```bash
+docker compose logs postgres | grep "duration:"
+```
+
+It also loads `pg_stat_statements`, which totals the calls and time of every statement shape from the moment the extension exists. Create the extension once, as the database owner, then list the statements that took the most time in all:
+
+```bash
+docker compose exec postgres psql -U asobeast -d asobeast -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"
+```
+
+```bash
+docker compose exec postgres psql -U asobeast -d asobeast -c "SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time) AS mean_ms, left(query, 80) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;"
+```
+
+The migrations never create the extension, because an instance can run against a managed PostgreSQL that does not load it. A stack started before this setting existed loads it after the next `docker compose up -d`. Once created, the extension is part of every backup, so restore into PostgreSQL started from these Compose files, which load the library.
+
+### Keep statistics fresh on growing tables
+
+The daily run adds tens of thousands of ranking rows and hundreds of thousands of search results a day. With PostgreSQL's defaults a table is analyzed again only after a tenth of it has changed, so a table of millions of rows can be planned for days on statistics that miss the newest dates. Compose analyzes a table after 2 percent of it changes and vacuums one that only grows after 5 percent, which on a large instance means about once a day. A host restarted without `docker compose stop` resets the counters these thresholds read, and so does a restore into a new database. The API looks for that when it starts and every ten minutes, and analyzes each growing table PostgreSQL has no record of analyzing. This needs PostgreSQL 17 or newer, which the Compose files run. On an older server the API logs a warning instead, and you run `ANALYZE` yourself, as the troubleshooting table above says.
+
+A database you move from an older server to PostgreSQL 17 or newer needs the permission once. Run this as the owner of the database, then restart the API:
+
+```sql
+GRANT MAINTAIN ON "SerpEntry", "KeywordRanking", "KeywordMetric", "AppSnapshot" TO asobeast_cross_tenant;
+```
+
+## Should you raise the limits?
+
+Usually not.
+
+`SCRAPE_ITUNES_RPM` defaults to 15 against an informal ceiling of roughly 20 requests per minute per IP address. There is headroom, and there is not much of it. Going past what the store tolerates does not produce an error you can plan around: requests start failing, jobs land in the failed set, and in the worst case the store stops answering that IP address for a while. That cost falls on you, not on the project, and the recovery is waiting.
+
+Prefer, in this order:
+
+1. Remove keywords you do not act on. Most tracked sets have a long tail nobody reads.
+2. Remove markets you do not sell in. This is the multiplier.
+3. Only then consider raising `SCRAPE_ITUNES_RPM`, in small steps, watching the failed job count on the health endpoint after each change.
+
+Both workers run at concurrency 1 behind their limiter to keep your address in good standing with the stores. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+
+## The read path holds up
+
+Query plans were captured at the `target` scale, with 720,000 ranking rows loaded, after `ANALYZE`:
+
+| Query | Rows examined | Time |
+| --- | --- | --- |
+| 90 days of rankings for one app | 36,000 | 4.1 ms |
+| Latest position per keyword | 36,000 | 46.5 ms |
+| Visibility aggregate over 90 days | 36,000 | 7.5 ms |
+
+All three use the existing `("appId", date)` index rather than scanning the table, so no index was added. The dashboard stays responsive at the benchmark scale; the collection window is the thing that runs out first.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="The daily pipeline and rate limits" icon="timer" href="/zh-Hans/concepts/pipeline">
+    Why concurrency is 1 and what the limiter does.
+  </Card>
+
+  <Card title="Countries and markets" icon="globe" href="/zh-Hans/concepts/countries">
+    Why a market multiplies rather than adds.
+  </Card>
+</CardGroup>

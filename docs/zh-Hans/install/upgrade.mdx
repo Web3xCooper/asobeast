@@ -1,0 +1,110 @@
+---
+title: Upgrade and roll back
+description: "Pull the new image tag, restart the stack and let the API apply forward migrations on boot. Roll back by restoring a database backup taken before the upgrade."
+icon: circle-arrow-up
+keywords: ["upgrade","rollback","migrations","backup","version pin"]
+---
+
+Every schema change ships as a forward Prisma migration. There are no down migrations, so a rollback means restoring a database archive taken before the upgrade, not reversing one.
+
+That single rule shapes the whole page. Take the backup first, because after the migration runs it is the only way back.
+
+## Before you upgrade
+
+<Steps>
+  <Step title="Record what you are on">
+    ```bash
+    git rev-parse HEAD
+    ```
+
+    Note the Compose project name as well. It defaults to the repository directory name, and volumes are prefixed with it, such as `production_pgdata`. Keep it stable across upgrades.
+  </Step>
+  <Step title="Take a verified backup">
+    A backup is not proven until it restores. Create the archive and confirm PostgreSQL can read all of it before you continue. See [Back up PostgreSQL](/zh-Hans/operations/backups).
+  </Step>
+  <Step title="Check your Node options">
+    If `apps/api/.env` sets `NODE_OPTIONS`, or you raised the API's memory limit, read [Move the API heap setting](/zh-Hans/operations/upgrades#move-the-api-heap-setting) first.
+  </Step>
+  <Step title="Turn on the Redis append only file">
+    Releases before 2.2.0 start Redis without an append only file. On an upgrade from one of them, switch it on while Redis runs, so it keeps its queue when the new command starts it:
+
+    ```bash
+    docker compose exec redis redis-cli CONFIG SET appendonly yes
+    docker compose exec redis redis-cli INFO persistence
+    ```
+
+    Repeat the second command until it shows `aof_rewrite_in_progress:0` and `aof_last_bgrewrite_status:ok`. Without this step Redis starts empty after the upgrade. The schedules come back within minutes, and a day the earlier version already ran is not run again (see [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)). If that run was still working, the rest of the day's checks are not run. Upgrading outside the daily run window avoids that.
+  </Step>
+</Steps>
+
+## Upgrade
+
+```bash
+git pull
+docker compose config --quiet
+docker compose build --pull
+docker compose up -d --wait
+docker compose ps
+docker compose logs --no-color --tail=200 api web
+```
+
+The API applies every pending migration on boot, so `--wait` returning success means the schema is current and both services are healthy. When it fails instead, see [If a migration fails](/zh-Hans/operations/upgrades#if-a-migration-fails).
+
+When you run pinned images instead of building from source, upgrade with `docker-compose.pull.yml`. Set the new tag from the [releases page](https://github.com/AsoBeast/asobeast/releases) and bring the stack up; the API applies every pending migration on boot exactly as it does from source.
+
+```bash
+ASOBEAST_IMAGE_TAG=<version> docker compose -f docker-compose.pull.yml up -d --wait
+```
+
+Put the tag in the root `.env` instead of the command line when you want it to persist across restarts. The checked in `docker-compose.yml` builds both applications from source and declares no `image`, so `docker compose pull` cannot move that file onto a published tag. See [Run a published release](/zh-Hans/install/published-images) for the tag shapes and for the `docker run` sequence when you want no Compose file at all.
+
+## Verify the upgrade
+
+```bash
+curl --fail --silent --show-error http://127.0.0.1:3001/api/health
+curl --fail --silent --show-error http://127.0.0.1:3001/api/backend/health
+```
+
+Then check representative row counts against what you expect.
+
+```bash
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "App";'
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "Keyword";'
+```
+
+## Roll back {#roll-back}
+
+A migration can make older application code incompatible with the migrated schema. Restoring only the previous image is therefore not a rollback. Restore both.
+
+On published images, run every Compose command below and in the restore block with `-f docker-compose.pull.yml`. Plain `docker compose` in a clone reads `docker-compose.yml` instead and starts the checked out source rather than the tag you set.
+
+<Steps>
+  <Step title="Stop the applications">
+    ```bash
+    docker compose stop web api
+    ```
+  </Step>
+  <Step title="Switch to the previous version">
+    Check out the previous code revision and run `docker compose build`, or set the previous `ASOBEAST_IMAGE_TAG` in the root `.env`. Do this before the restore, because the restore starts the stack with whatever image is current, and the newer one would apply its migrations to the restored data again.
+  </Step>
+  <Step title="Restore the pre upgrade archive">
+    Drop and recreate the database, restore the archive you took before the upgrade and verify both health URLs. See [Restore PostgreSQL](/zh-Hans/operations/restore).
+  </Step>
+</Steps>
+
+## What does a release line promise?
+
+Every major version promises compatibility for three surfaces throughout its line. Breaking any of them requires the next major version.
+
+| Surface | Covered by the promise |
+| --- | --- |
+| The HTTP contract | Yes |
+| `@asobeast/shared` contract types | Yes |
+| The MCP tool surface | Yes |
+| Environment variables | No |
+| The database schema | No, changes ship as forward migrations |
+| Internal modules | No |
+
+The promise started at `1.0.0`. Additive change is allowed inside a line, so a new endpoint, a new optional response field or a new MCP tool can arrive in a minor release. A response field that holds one of a fixed set of values, such as an event, a kind or a status, can gain a value the same way, so a client skips a value it does not know. Removal, renaming and narrowing cannot.
+
+Release Please owns tags, versions and `CHANGELOG.md`. Read the [release notes](https://github.com/AsoBeast/asobeast/releases) before every upgrade, because an operator facing change appears in a commit subject or a breaking change footer.

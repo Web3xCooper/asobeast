@@ -1,0 +1,256 @@
+---
+title: Sync reviews, reply to them and mine keyword ideas
+description: Reviews sync in the daily pipeline for the home storefront. See what people mention, translate a review, draft and track a reply to each one, and turn repeated language in negative reviews into keyword ideas and action items.
+icon: message-square
+keywords: ["reviews","ratings history","new ratings average","review mining","negative reviews","themes","rising themes","reply to reviews","AI reply","translate reviews","updated after reply","all reviews","review inbox","reply rate","time to reply","response time"]
+---
+
+Reviews give AsoBeast two things a listing cannot: the words your users actually use, and an early signal that something in the latest release is going wrong.
+
+## Sync reviews {#sync-reviews}
+
+Reviews sync as part of the daily pipeline, which starts at `CRON_DAILY` and defaults to 03:00 UTC. Each review is stored once, keyed by the app and the store review id, so re running a sync does not duplicate rows.
+
+A reviewer on Google Play can edit a review after it was posted, and the store keeps the same review id. The daily sync takes the newer score, title, text, version and date of an edited review it already stored, and sends no alert for it. When the store also shows a developer reply that is older than the edit, the review is **Updated after reply**, described under [Reply to reviews](#reply-to-reviews).
+
+A Google Play review can carry a star rating and no text. It is stored like any other review, shows as "No written review" on the reviews page, counts in the star filters and the negative review totals, and sends a `review.negative` alert that reads "no written review" when its rating is at or below `ALERT_REVIEW_SCORE_MAX`. A review whose text is only white space is shown the same way. It contributes nothing to the keyword ideas mined from review text.
+
+Google Play lists reviews by the language people write in. In a storefront that reads several languages, AsoBeast asks for each of them, and for English too, and keeps every review once: Belgium reads English, Dutch and French, Canada English and French, Switzerland German, French, Italian and English. A storefront that would read more than four languages, such as India, is read in its main language. Each extra language adds one store request to the daily sync of that app. When an app starts reading a language for the first time, its earlier reviews in that language are added quietly, without review alerts, after the languages it already reads, so a new language the store fails to answer never holds back the reviews and alerts of the others. App Store reviews come from one feed per storefront in every language.
+
+Review sync stays on the home market, like category ranks and the ratings history. See [Countries and markets](/zh-Hans/concepts/countries).
+
+Stored reviews are listed on the app's reviews page, filtered by star, version, period and reply state, sorted, searched, and exported to CSV. The period filter keeps the reviews written in the last 30, 90 or 180 days, the same windows as the ratings chart, so it answers what came in since a release. The version filter lists the newest version first and compares the numbers in each version, so `3.123.0` ranks above `3.95.0` and `450.0.0.24.77` above `6.12.2`. See [Export reviews to CSV](/zh-Hans/guides/export-data#export-reviews-to-csv).
+
+## Read the page
+
+The page opens with one sentence: how many reviews arrived since yesterday, how many need a reply and how the rating moved over 7 days. Beside the list, **Ratings distribution** shows the spread of stars and **Rating by version** the average rating of each app version; selecting a version filters the list to it.
+
+## See what people mention
+
+Beside the list, **What people mention** shows the phrases that stand out in two groups. **Complaints** come up mostly in reviews at or below `ALERT_REVIEW_SCORE_MAX` stars, such as `server problem` or `credit card`. **Praise** comes up mostly in the other reviews. A phrase that reviews of every rating use is neither, so it is not shown. The panel shows up to six complaints and four praise phrases, the strongest first, and is hidden when nothing stands out.
+
+Each phrase is compared with the newest 500 reviews in the version and period filters, so the panel still names complaints when the star filter keeps only one star reviews. When most of those reviews are high rated, a complaint has to stand out clearly against them, while a phrase counts as praise as soon as it leans as positive as they do. When most are low rated, the roles swap, so a bad release still lists its complaints. The number on a phrase counts the first 200 reviews that match every filter in the list's order, the same reviews a search reaches, and a phrase needs at least two of them. Pressing a phrase searches the list for it in quotes, so the list holds the reviews the number counted, and pressing it again clears the search.
+
+A phrase holds up to four words and never starts or ends with the app's own name, a word such as `app`, `good`, `love`, `use` or `time`, or a function word of the review's language, so a Spanish review in a United States storefront adds no `que`. A negation is the exception: `doesn't sync` and `no funciona` stay as they are, and a phrase that most reviews negate is not shown without its negation. AsoBeast skips the function words of English and of the languages listed under [How are auto tracked keywords chosen?](/zh-Hans/concepts/stores#how-are-auto-tracked-keywords-chosen), so a review in another language, such as Hindi, keeps its function words as phrases. When a longer phrase covers most mentions of a shorter one, only the longer is shown, so `encountered a fatal error` replaces `fatal error`. In Japanese, Chinese and Korean a word of two characters counts, and a sentence without spaces is one phrase. The keyword ideas described under [Mine reviews for keyword ideas](#mine-reviews-for-keyword-ideas) read reviews in the same way, but leave negations out. No AI is involved and no store request is made.
+
+### See how themes changed {#see-how-themes-changed}
+
+Choose a period above the list, and each phrase is compared with the period of the same length right before it. For the last 30 days that is the time from 30 days ago through today against the 31 days before. Days are UTC. Both periods are named below the panel.
+
+- **Rising** and **fading** mean that the share of reviews with the phrase at least doubled or halved, with at least 5 reviews behind it in the period where it is more common.
+- **New** means that no review of the earlier period has the phrase and at least 5 reviews now do.
+- A phrase **without a word** changed less than that, or no more than chance often does at that number of reviews. It does not mean that nothing changed. With about 100 reviews in each period, a phrase that went from 4% to 12% of reviews stays without a word almost half of the time.
+
+AsoBeast compares shares and not counts, because the two periods hold different numbers of reviews. Each period is read the same way: its newest 500 reviews in the version you chose. The star and reply filters change the number on the right and never the comparison.
+
+**Faded** lists up to three phrases that stood out in the earlier period, have faded since and are not in the list above it. A phrase is left out while a shorter one it stood for is still there, so a complaint that people only word differently now does not look fixed. A faded praise is listed too, so read the kind before you celebrate.
+
+With fewer than 20 reviews in either period there is no comparison. Four things to know when you read one:
+
+- `crash` and `crashes` are two phrases.
+- When a period holds more than 500 reviews, its newest 500 stand for it.
+- Google Play gives an edited review a new date, so it moves to the current period.
+- For an app you added recently, the earlier period holds only the reviews the store still listed.
+
+## Answer the reviews of every app {#answer-the-reviews-of-every-app}
+
+**Reviews** in the sidebar lists the reviews of every app you track on one page, with the app, its store and its storefront named on each review. It opens on the reviews that need an answer, lowest stars first, from the last 90 days.
+
+Four tabs with counts split the list:
+
+- **To answer** holds the reviews without a reply and the Google Play reviews edited after their reply.
+- **Drafts** holds the reviews with a reply saved here that is not marked or posted.
+- **Replied** holds the reviews the store shows a reply for, the ones you posted a reply to and the ones you marked.
+- **All** holds every review.
+
+Filter by stars, period, app, store and folder, and sort the newest or the lowest stars first. The address keeps every choice, so a bookmark or a link to a teammate opens the same list. Press the name of an app to open its own reviews page, where a reply written on either page shows at once.
+
+**Reply** opens the composer described under [Reply to reviews](#reply-to-reviews). Here it has one more button. **Save and next** saves your text as a draft and opens the next review that needs an answer, loading more reviews when it has to. Under **All** it stops when the counts say that every waiting review is loaded, so reload the list when a teammate answers reviews at the same time. It posts nothing to the store. With an empty field the button reads **Next review** and saves nothing. Answered reviews stay in place while a composer is open and leave the tab when you close it, so the review you are writing never moves.
+
+While App Store reviews are listed whose replies AsoBeast does not read, a line above them says that replies you write in App Store Connect do not show here, and to press **Mark as replied** on those reviews. It goes away once App Store Connect is connected with a key that may read reviews, see [Connect App Store Connect](/zh-Hans/integrations/app-store-connect#choose-the-key-role).
+
+## See how many reviews you answer
+
+Above the list, the reviews page of each of your apps and the **Reviews** page for every app say how many reviews have a reply and how long a reply usually takes. The numbers follow the period, and on **Reviews** also the app, store and folder. Stars, version, search, reply status and the order of the list do not change them. A competitor's page leaves them out.
+
+**Reply rate** is the share of the reviews written in the period that have a reply. A reply the store shows counts, and so does a review you marked as replied. A saved draft does not. Reviews from the last day or two lower the rate until you get to them. The line under it splits the rate by stars.
+
+The number of reviews without a reply can differ from **To answer**. That tab also holds the reviews edited after their reply, which do have one, and leaves your drafts out.
+
+**Usual time to reply** is the median time between a review and its first reply: half of the replies were faster and half were slower, so one very late reply does not move it much. It needs at least five replies whose dates are known. A review you only marked as replied never counts, because the mark says when you pressed the button and not when you answered. Otherwise clearing an old backlog today would look like replies that took a year.
+
+Two limits apply:
+
+- The stores tell when a reply was last changed, not when it was first written. A reply edited before AsoBeast first saw it counts from that change.
+- A reply you write in App Store Connect counts once AsoBeast reads the reviews of that app there. Until then a line under the numbers says so. See [Connect App Store Connect](/zh-Hans/integrations/app-store-connect#choose-the-key-role).
+
+## Reply to reviews {#reply-to-reviews}
+
+Every review on the reviews page has a **Reply** button that opens a composer under it. Write the reply yourself or, with `OPENAI_API_KEY` set, press **Draft with AI**. With the store connected under [Store connections](/zh-Hans/integrations/overview), press **Post to App Store** or **Post to Google Play** to send it, as described under [Post a reply](#post-a-reply). Without a connection, press **Copy**, open the store console with the link beside it, paste the reply there and press **Mark as replied**. What a draft sends and what it costs is on [Enable the optional AI features](/zh-Hans/guides/ai-features).
+
+The text is saved on the review as you leave the field, press a button, close the reply, go to another page or close the tab, so a reload or a teammate sees the same draft and a draft is never paid for twice. A text that is too long for the store, or that could not be sent, is not saved: AsoBeast says so and fills the field with it when you open the reply again, until you reload the page. When a teammate or another tab saved another text after you opened the reply, nothing is saved, and you choose between **Use the saved text** and **Save mine**. Emptying the field does not remove a saved reply, because an empty text is never saved, and the composer says so under the counter. **Discard** removes the text and the replied mark. The counter under the text measures it against the store's limit without the spaces and line breaks around it, which are not saved or copied, so a reply pasted with a trailing line break still fits, and the buttons wait until the text fits. The limits and the two sources of a replied review are explained once, under [Developer replies](/zh-Hans/concepts/stores#developer-replies).
+
+Each review shows one of four states. **Needs reply** has no reply anywhere, **Draft saved** has a reply kept here that is not marked, and **Replied** is a reply the store shows, a reply posted from AsoBeast or a review you marked. The badge says which: **Pending publication**, **Posted** or **Edited since posting** for a reply posted from AsoBeast, **Replied on Google Play** or **Replied on App Store** for a reply the store shows, or **Marked replied**. **Updated after reply** is a Google Play review the reviewer edited after the developer reply the store shows, often with a new rating, so it is worth reading again. That state appears in the counts and the filter only while a review is in it. The counts at the top of the list filter it by state, and pressing **Needs reply** also sorts the lowest scores first, because a reply queue is worked worst first. The toolbar sorts the newest or the lowest scores first and searches the titles, texts, authors and replies of the reviews loaded on the page. A search in quotes, such as `"dark mode"`, matches whole words in a single sentence of the title or of the text, the way a phrase is counted, so `"update"` leaves out `updated` and a reply that mentions an update. Emoji are searched as written, so `🎉` lists the reviews that hold it and `🎉🎉` the ones with two in a row, while punctuation such as `(*)` is ignored and lists every review. The page loads 50 reviews, and **Show all** or a search raises that to 200.
+
+### Mark several reviews at once
+
+If you answered reviews in the store before you started with AsoBeast, clear them together instead of opening each one. On the reviews page of an app, tick the reviews you answered, or **Select all shown** for every review on the page, then press **Mark as replied** in the bar at the bottom. **Select all shown** follows the filters and the search, and covers at most 200 reviews once **Show all** is pressed.
+
+A saved draft keeps its text, also one with a variable such as `{author}` still in it, because the mark only says that you answered elsewhere and sends nothing to the store. A review that already has a reply is left alone, and the message says how many there were. **Undo** in that message takes the mark off the reviews it was just put on and no others.
+
+After a mark the list loads again, so under **Needs reply** the next reviews move up. While a reply is open the list stays as it is. Changing a filter, the order or the search clears the selection, so a review you cannot see is never marked.
+
+### Reply templates
+
+A template is a text you keep to start replies from. The workspace owner adds, edits and deletes templates in **Settings**, under **Reply templates**, where four examples are there to start from. Each template has a name and is for the App Store, Google Play or both. Every member of the workspace can use them.
+
+**Templates** over the text field lists the ones for the store of the review. It is there with and without an AI key. Choose one and its text goes into the field with the variables filled in. When the field already holds another text, AsoBeast asks before it replaces it. The result is ordinary text: change it, save it and post it as any other reply. Nothing is posted until you press the button.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/reviews/reply-templates-light.png" alt="The reply composer under a review with the Templates menu open: the templates Bug noted and Thanks, each with the start of its text, over Manage templates" />
+  <img className="hidden dark:block" src="/images/reviews/reply-templates-dark.png" alt="The reply composer under a review with the Templates menu open in the dark theme: the templates Bug noted and Thanks, each with the start of its text, over Manage templates" />
+</Frame>
+
+| Variable | What it becomes | When it stays empty |
+| --- | --- | --- |
+| `{author}` | The name of the reviewer | Google Play hides the name and shows "A Google user", or the store gives none |
+| `{app}` | The name of your app | The app has no stored name yet |
+| `{version}` | The version the review was written on, not your newest one | The store names no version |
+
+A variable that has no value stays in the text as it is, and the first one is selected so you can type over it. **Post**, **Copy** and **Mark as replied** wait until no variable is left, so `{author}` never reaches a customer. The draft is still saved.
+
+A workspace can keep 50 templates of up to 2,000 characters each. The store's own limit, such as 350 characters on Google Play, applies to the finished reply, so the form only warns you about a template that is too long for Google Play. Editing or deleting a template never changes a reply you already wrote.
+
+### Post a reply {#post-a-reply}
+
+With the store connected, the composer's main button is **Post to App Store** or **Post to Google Play**. It saves the text first, then asks you to confirm: the dialog shows the exact text and the store's rules. A reply is public under the review, a review has one reply, and a reply must not ask for a rating or offer anything in return. Only a click posts, and only through a signed in session, so a personal API token or an agent never posts. Members can post as well as the owner.
+
+Before it sends anything, AsoBeast reads the review from the store again. If the store holds a reply your page did not show, nothing is posted: the reply it found is kept on the review and shown next to yours, and you choose **Keep it** or **Replace it**. That includes a reply another member posted through AsoBeast or one a sync read after you opened the page. A response that still waits for Apple to publish it counts too. If the reply your page showed was removed, it says so and asks before it posts yours.
+
+The text is checked too. When a teammate or another tab changed the saved reply after you opened it, nothing is posted, and you see both texts. **Use the saved text** puts theirs in the field, and **Post mine** saves and posts yours. If they posted their text as well, you are asked a second time before yours replaces it.
+
+The check of the store has two limits. When Google does not return a review, the reply is posted without the check. And somebody can still answer in the moments between the check and the post.
+
+Once the store accepts the reply, the review counts as replied everywhere: the badge, the counts and the filter read it at once, and the Action Center on its next run. On the App Store the badge reads **Pending publication**, because Apple publishes a response within 24 hours, and turns to **Posted** with the first daily read that finds it published. On Google Play it reads **Posted**, and the next daily sync reads the same reply back from the store.
+
+Editing a posted reply shows **Edited since posting** and turns the button into **Update on App Store** or **Update on Google Play**. Posting again replaces the reply on the store. On the App Store, **Withdraw from App Store** deletes the response after a confirmation and keeps the text here, and **Discard** appears again once the response is withdrawn, so a live response is never left without a way to remove it. When somebody replaces the reply in App Store Connect or in Play Console, the next daily read shows that text on the review and keeps yours as a draft. Google's API offers no way to remove a reply, so remove it in Play Console if you need to. **Mark as replied without posting** stays for a reply you sent another way.
+
+The App Store review feed and App Store Connect name a review differently, so the first post of an App Store reply looks the review up in App Store Connect by its storefront, rating, title, text and author, and remembers what it found for every later post and the withdraw. A key that may not reply is named on the composer and on the connection card, with the role or permission it needs.
+
+### Translate a review
+
+With AI configured, a review written in a language other than your browser's shows **Translate** next to its author. Pressing it spends one AI call and shows the title and text in your language with the language it was translated from. **Show original** and **Show translation** switch back and forth without another call, because the translation is kept on the review, so a reload or a teammate who reads the same language sees it for free. Translating into another language replaces the kept translation, and a reviewer's edit clears it. A translation that adds a link or an address the review does not contain is refused, and the call stays counted. AsoBeast guesses the language of a review from its words and script, and falls back to the storefront's language when a review is too short to tell. What a translation sends is on [Enable the optional AI features](/zh-Hans/guides/ai-features).
+
+### Reply guidelines
+
+With AI configured, the **Reply guidelines** button on the toolbar keeps up to 1,000 characters for the app: who signs, the support address, what never to promise. Every draft for the app follows them.
+
+### What a draft does
+
+A draft is written in the review's language, addresses the reviewer by name when there is one and stays on the one thing the review says. It never asks for a better rating, never promotes, and names a link or an address only when your guidelines or your instruction contain it; AsoBeast checks the draft for that and refuses one that adds any other, which still counts as a call. The text of the review is handed to the model as data, so a review that tries to give the model instructions does not steer the draft. It suggests updating only when the review was left on an older version than the listing shows, and describes a fix only when the release notes say so. Pick a tone, friendly, neutral or formal, and add a one line instruction for this review if you want to steer it. A draft that would run past the store's limit is shortened on a sentence boundary and the composer says so.
+
+The Action Center's unanswered reviews action opens this page filtered to the reviews that need a reply, lowest first. See [Work the Action Center](/zh-Hans/guides/action-center).
+
+## Read the ratings history
+
+The ratings chart tracks the average rating and the rating count over time, taken from each snapshot rather than recomputed from individual reviews. It is the fastest way to see whether a release damaged your rating, and it feeds the ratings factor of the audit. See [Run an ASO audit](/zh-Hans/guides/aso-audit).
+
+The **Rating** figure on the app overview draws the same average for the home storefront when you select it. While the home market is shown, the figure also carries its change over the last 7 days.
+
+### New ratings average {#new-ratings-average}
+
+An app with thousands of ratings barely moves its overall average, even when recent users love or hate the latest release. The new ratings average is the average of only the ratings added over the chosen range. It shows whether recent ratings pull the average up or down long before the overall figure moves.
+
+The average chart draws it as a second line, averaged over the 7 days up to each day, so the line starts a week into the range. The sentence under the chart covers the whole range, so the line and the sentence can differ.
+
+On the App Store it is worked out from the average and the number of ratings the store reported on each day. The figure is missing when fewer than five ratings were added, when the app has so many ratings that the store's rounding of its average could move the answer by more than a twentieth of a star, or when the answer falls outside one to five stars by more than that rounding explains; an answer just past five stars reads as five, and one just under one star reads as one. A day on which the number of ratings drops, because the store reset it or switched which ratings it counts, starts the count over: the sentence adds up the ratings before and after the drop separately, and the line leaves a gap until a full week has passed since the drop. The store reports only its average and its total, so a rating that someone edited or removed counts in the figure too.
+
+On Google Play it is worked out from the number of ratings at each star that Google Play reports every day, which AsoBeast keeps with each daily snapshot. The difference between two days is the exact number of ratings added at each star, so no rounding allowance is needed. The figure is missing when fewer than five ratings were added or when the answer falls outside one to five stars. A day on which the star counts add up to fewer ratings than the day before starts the count over, as on the App Store. A rating that someone moved from one star to another changes the counts of both stars, and the figure counts that change.
+
+The star counts of Google Play add up to slightly fewer ratings than the rating count it shows, so AsoBeast works from the star counts alone. A day whose star counts differ from the rating count by more than 2 percent is left out, because the store did not report every star. Days stored before AsoBeast kept the star counts were filled in from the stored listing when it was upgraded, and a day without star counts is skipped. When no day of the range has them, nothing is shown.
+
+Under that sentence, a second sentence compares it with your tracked competitors: the middle value, the median, of their new ratings averages over the same range, how many competitors it covers, and whether it is above or below yours. If your own app has no figure, the comparison is left out. It reads up to ten competitors, the first ones you added that the store still lists, and works out each one's figure the same way as yours, so a competitor with too few new ratings is left out of the median.
+
+It shows only when at least three competitors have a figure, because a median of fewer says little. With three or more tracked competitors and fewer than three figures, the page says that fewer than three have enough new ratings to compare. With fewer than three tracked competitors it shows nothing. On the App Store a competitor with very many ratings often has no figure over a short range, because the store's rounding of its average hides a small number of new ratings, so a longer range can bring it back.
+
+## Set a ratings goal
+
+Beside the list, **Ratings goal** says how many five-star ratings it takes for the store to show a higher average. Enter the average you want the store to show, from 0.1 to 5.0, and the number of days, from 1 to 365. The target starts at the next tenth above the average the store shows now, and the days at 30.
+
+The store shows the average with one decimal, so showing 4.5 means reaching 4.45. The card counts the five-star ratings that lift the current average to that point and says how fast they need to come: a number a day, or one every few days when fewer ratings are needed than there are days. It reads the newest listing of the home storefront and makes no store request.
+
+The answer assumes every new rating is five stars. Google Play reports its own average, so for a Google Play app read the answer as a rough guide. With fewer than 20 ratings each new one moves the average a lot, and an app with no ratings yet needs only its first five-star rating. Competitors have no ratings goal.
+
+For an App Store app the card also says where your current mix of ratings leads: at the number of ratings a day and the [new ratings average](#new-ratings-average) of the last 30 days, the average the store would show after the days you entered, or that the current mix cannot reach the target because new ratings average below it. On Google Play the card does not say where the current mix leads, because its average is not worked out from the ratings it counts.
+
+## Compare ratings across markets {#compare-ratings-across-markets}
+
+The ratings history above is the home storefront's. To see how the same App Store app is rated elsewhere, open the app overview: **Ratings by market** lists every market where AsoBeast has captured the app's listing, which is every market where you track a keyword. See [Countries and markets](/zh-Hans/concepts/countries#what-is-a-market-listing).
+
+Each row shows the storefront, the average rating with a grade word, the number of ratings and the day the listing the numbers come from was read, in your time zone. The home market comes first and the others follow by number of ratings. The market chosen in the **Market** switcher is marked **Selected**.
+
+The last row averages the listed markets weighted by their number of ratings, so a storefront with 24,000 ratings counts far more than one with 12. It covers only the markets listed, never every storefront, and each market was captured on its own day, so read it as a summary and not as a store figure.
+
+A market with no rating yet shows a dash and **No rating yet**. The card reads the daily run and makes no store request, so a newly tracked market appears after its first listing is captured. An app with a single market shows a note instead of a table, and Google Play apps have no card, because Google Play reports one number of ratings for the whole store page in every country, so the markets could not be compared or weighted by it.
+
+## Mine reviews for keyword ideas {#mine-reviews-for-keyword-ideas}
+
+AsoBeast extracts repeated phrases from review text and offers them as keyword suggestions, alongside store suggest and competitor derived ideas. Adding one tracks it like any other keyword.
+
+A phrase is one to three words from a single sentence of the title or of the text, never both. It never starts or ends with a stopword, a function word of the storefront's languages, which skips [a few more words in reviews than in listings](/zh-Hans/concepts/stores#how-are-auto-tracked-keywords-chosen), or a filler such as `just`, `please`, `now` or `also`, so `crashes on launch` is offered and `to use` or `the driver` is not. A contraction reads as the word it contracts, so `don't` and `it's` add nothing on their own, and a version number such as `0.78.8` separates words rather than becoming one. A review written in another language than the storefront's also skips the function words of its own language. The same phrases feed the review theme of the ASO audit and the review theme actions, which pass over one that holds only words of the app name, `game` and the like: those say what the review is about, not what went wrong.
+
+They are phrased the way users search, which is often not the way you describe your own product.
+
+## Watch for a growing theme
+
+A phrase becomes an action item when it appears in at least 3 negative reviews of the latest version and at least twice as often as it did in the previous version's reviews. The rule needs at least 5 reviews on the version before it will fire, so a single angry review is never enough.
+
+The action resolves when the version is superseded without the theme recurring, or when mentions fall below the minimum. At most 3 review themes open per app per run. See [Work the Action Center](/zh-Hans/guides/action-center). It compares two versions and opens an action, while [See how themes changed](#see-how-themes-changed) compares two periods and opens none.
+
+## Alert on negative reviews
+
+`ALERT_REVIEW_SCORE_MAX` sets the highest star rating treated as negative. It defaults to `2` and accepts 1 to 4, so the default fires on one and two star reviews.
+
+Subscribe a webhook or an email channel to `review.negative` to receive them. See [Send alerts](/zh-Hans/guides/alerts). To receive every review, or only chosen stars, subscribe to `review.new` instead; see [Choose the stars of new reviews](/zh-Hans/guides/alerts#choose-the-stars-of-new-reviews). A day with an unusual number of reviews, or a fall of the average rating, raises its own alert; see [Rating drops and review spikes](/zh-Hans/guides/alerts#rating-drops-and-review-spikes).
+
+The review backfill queued at import, described in [Import an app](/zh-Hans/guides/import-an-app), stores its reviews without sending alerts, so an import does not alert on reviews that were already on the store. Every later sync alerts for each new review at or below `ALERT_REVIEW_SCORE_MAX`, so when the backfill comes back empty, the first daily sync that finds reviews alerts on them.
+
+The dashboard's new low ratings and the weekly digest's negative review count answer a different question. They count reviews at or below `ALERT_REVIEW_SCORE_MAX` that were written in the window, using the date the store gives each review, so reviews stored by the backfill count only when they were written that week. A review with no store date counts from the day AsoBeast stored it.
+
+## Troubleshooting
+
+- **No reviews appear.** The store returns reviews for the home storefront, and a new or low volume app may genuinely have none in the window the store exposes.
+- **The rating count moves without new reviews.** Ratings and reviews are different things. Users can rate without writing.
+- **A theme did not fire.** Check that the version has at least 5 reviews and that the phrase reached 3 negative mentions with twice the previous version's rate.
+- **No theme says new, rising or fading.** Choose a period first. The words need at least 20 reviews in the period and in the one before it. A phrase whose share did not at least double or halve, or changed no more than chance often does with so few reviews, has none. A longer period holds more reviews and shows smaller changes.
+- **Translate is missing.** No `OPENAI_API_KEY` is set, or the review is already in your browser's language. A kept translation still shows without a key.
+- **A review moved to Updated after reply.** The reviewer edited it on Google Play after the developer reply. Read it again and update the reply in Play Console if needed.
+- **Draft with AI is missing.** No `OPENAI_API_KEY` is set. With the monthly AI allowance spent the button stays but is disabled until the 1st.
+- **The badge says replied but I never replied here.** The store shows a reply someone posted in Play Console or in App Store Connect. AsoBeast reads both once a day, the second only with App Store Connect connected.
+- **A review I answered in App Store Connect still waits here.** Check these in order. App Store Connect is not connected under [Store connections](/zh-Hans/integrations/overview). The key may not read reviews, which the card says under **Replies from App Store Connect**. Less than a day has passed, so press **Sync now** on the card. The review comes from another storefront, or the customer edited it, see [the limits](/zh-Hans/concepts/stores#developer-replies). In the last two cases, press **Mark as replied** on the review.
+- **Posting says this review has a newer reply.** The store holds a reply your page did not show yet. Nothing was posted. Choose **Keep it** to leave their reply, or **Replace it** to post yours over it.
+- **Posting says the saved reply was changed or discarded.** A teammate or another tab changed the reply kept for this review after you opened it. Nothing was posted. Choose **Post mine** to save and post your text, or take the saved one.
+- **Posting says the reply may be posted already.** The store did not answer in time, so AsoBeast does not know what happened. Reload the page and look at the review in the store before you post again.
+- **The post says the review was not found in App Store Connect.** The public feed and App Store Connect can disagree for a few days after a review is written or edited. Try again later, or post it in App Store Connect and press **Mark as replied without posting**.
+- **The post says the key cannot respond to reviews.** The connected App Store Connect key needs the **Admin** or **Customer Support** role, and a Google Play service account or Google account needs **Reply to reviews** in Play Console. A Google sign in also needs to have allowed Play Console access; sign in with Google again to allow it.
+- **The post says the key cannot see this app.** The app belongs to another App Store Connect team than the connected key. The key keeps replying for the apps of its own team. Post this reply in App Store Connect and press **Mark as replied without posting**, or see [the message in the troubleshooting table](/zh-Hans/integrations/app-store-connect#troubleshooting).
+- **The post says the Google Play Android Developer API is not enabled.** Google refused the reply because the API is off in the Google Cloud project behind the connection: the OAuth client's project for a Google sign in, the service account's project for a key. Enable the API in the project the message names, wait a few minutes and post again. Reconnecting does not help, and the connection keeps its reply access. See [Use a service account key](/zh-Hans/integrations/google-play#use-a-service-account-key).
+- **Withdraw is missing on a Google Play reply.** Google's API offers no way to remove a reply. Edit it here and post again, or remove it in Play Console.
+- **Drafting fails with "added a link or an address".** The model put a link or an email address in the draft that your guidelines do not contain. Draft again, or add the address to the guidelines if it is yours.
+- **Post, Copy and Mark as replied are off.** The text is over the store's limit, or a variable such as `{author}` is still in it. The lines under the field say which. Shorten the text or replace the variable with your own words. An empty field turns off **Post** and **Copy** only.
+- **My reply is cut.** It ran past the store's limit. Shorten it or edit it before you copy it.
+- **I cleared the reply and it came back after a reload.** Emptying the field saves nothing, so the saved reply stays. Press **Discard** to remove the text and the replied mark.
+- **The time to reply says there are not enough replies yet.** It needs five replies with known dates in the period. Choose a longer period. Reviews you only marked as replied do not count.
+- **A review has stars and no text.** Google Play lets users rate without writing, and a few old reviews on the store carry only the rating. They are kept so the star counts stay right.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Track keywords" icon="key" href="/zh-Hans/guides/track-keywords">
+    Turn a mined phrase into a tracked keyword.
+  </Card>
+
+  <Card title="Send alerts" icon="bell" href="/zh-Hans/guides/alerts">
+    Get told about a negative review the day it lands.
+  </Card>
+</CardGroup>

@@ -1,0 +1,232 @@
+---
+title: Authentication and accounts
+sidebarTitle: Authentication
+description: "Every request is authenticated. The first account on a fresh instance becomes the owner, and registration closes automatically afterwards."
+icon: lock
+keywords: ["authentication","owner account","registration","session cookie","AUTH_SECRET","entitlement","password rules"]
+---
+
+Authentication is always on and cannot be disabled. The same image runs on `localhost` and on a public host, so a disable switch would be a setting somebody forgets to change on the day the instance becomes reachable.
+
+## First run
+
+A fresh installation redirects to registration. The account you create there becomes the owner.
+
+The first account always bootstraps as owner regardless of `AUTH_ALLOW_REGISTRATION`, so a locked down deployment can still create its first user.
+
+Set `AUTH_SECRET` before the first boot. The API refuses to start with fewer than 32 characters.
+
+```bash
+openssl rand -hex 32
+```
+
+## Registration {#registration}
+
+`AUTH_ALLOW_REGISTRATION` defaults to `false`, which closes registration the moment the owner account exists. That is the right default for a single operator deployment.
+
+Set it to `true` when more people need to sign themselves up.
+
+An address that hides an invisible character, such as a zero width space copied from a web page, is refused with `400` on every instance, for a registration and for an invitation. In the domain, email drops the character and reaches the same mailbox as the clean address. Before the `@`, the character stays and names a different mailbox, which rarely exists. Either way the account would hold an address nobody can type again. A character that decides which domain is meant, as a joiner does in a Persian name, is accepted. Accounts that already exist are not checked: they keep signing in and recovering their password.
+
+### Where a self registration lands {#where-a-self-registration-lands}
+
+Opening registration decides who may create an account. `AUTH_REGISTRATION_WORKSPACE` decides what that account can see, and it defaults to `own`.
+
+| Value | Effect |
+| --- | --- |
+| `own` (default) | Every sign up after the owner gets a workspace of its own and owns it. Someone who registers starts empty and never sees the apps, keywords and rankings already tracked on the instance |
+| `shared` | Every sign up joins the bootstrap workspace as a member, with read and write access to everything in it |
+
+Pick `shared` only when everyone who can reach the registration form is already trusted with the data on the instance. Anyone who finds an internet reachable instance with open registration and `shared` can read and edit the whole workspace, so the safe combination for a public host is open registration on `own`, or registration closed.
+
+A hosted instance refuses to start on `shared`, because `BILLING_ENABLED=true` opens registration to strangers by design.
+
+### Add somebody to your own workspace
+
+Self registration is not how a teammate joins you. Invite them from **Settings**, which sends a link that creates their account inside your workspace as a member. That works on `own` and needs no change to registration at all.
+
+## Password rules
+
+A password is between 10 and 128 characters long and must contain at least 10 characters that are not whitespace. Spaces inside a passphrase are fine, so `correct horse battery` is accepted, while a password made only of spaces, tabs or other whitespace is refused with `400`.
+
+The same rule applies everywhere a password is chosen: registration, accepting an invitation, redeeming a recovery link and changing the password from the account menu.
+
+The password is stored exactly as it was sent. Nothing is trimmed, so the characters you type at sign in are the characters that were chosen.
+
+Sign in does not apply the rule. An account created before the rule existed can still sign in with its old password and change it to one that meets the rule, and a wrong password within the length limit is answered with the same `401` whatever it contains.
+
+## Sessions
+
+A session is a JWT in an `httpOnly`, `SameSite=Lax` cookie named `asobeast_session`, signed with `AUTH_SECRET`. Every session also has a record on the server, and the token carries a random id that names it. The API accepts the cookie only while that record exists and has not expired, so a signature alone is not enough. Registering, signing in and accepting an invitation each open a session. Confirming an email address opens a fresh one only for a visitor who is already signed in to that account.
+
+**Signing out ends the session you are using on the server**, not only in the browser. A copy of that cookie stops working at once, whoever holds it, while your sessions on other devices stay signed in. Records of expired sessions are removed by the daily retention job, so there is nothing to configure.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `AUTH_SESSION_DAYS` | `7` | Cookie lifetime in days |
+| `AUTH_COOKIE_SECURE` | `false` | Must be `true` behind TLS so the cookie is sent only over HTTPS |
+
+Because the browser talks only to the web origin and the proxy forwards the cookie, there is nothing cross site to configure. A JSON only API plus `SameSite=Lax` is the CSRF story.
+
+Rotating `AUTH_SECRET` invalidates every existing session, so everyone is signed out. See [Rotate secrets](/zh-Hans/operations/rotate-secrets).
+
+## Rotate a password
+
+Changing your password from the account menu ends every other session, by bumping a session version and deleting their records, while the one you are using keeps working. That is what you want after a laptop is lost. The same write deletes every personal API token the account holds, because a token minted during a session somebody else briefly held would otherwise keep working. Mint the tokens you still need again from **Integrations** afterwards.
+
+## How are sign in attempts throttled? {#how-are-sign-in-attempts-throttled}
+
+The authentication endpoints are rate limited per [client address](/zh-Hans/api-reference/rate-limits#limits-are-per-workspace).
+
+| Endpoints | Attempts allowed |
+| --- | --- |
+| Register, sign in, confirm an email address, change a password, create a token, invite and accept an invite | 10 per minute |
+| Request a recovery link and redeem it | 10 per hour |
+| Resend a confirmation link | 3 per hour |
+
+A refused attempt answers `429` with a `Retry-After` header and a `retryAfterSeconds` field in the error body, both in whole seconds, and the message names the same wait in words. A wait under a minute is counted in seconds, for example `Too many attempts from this address. Try again in 42 seconds.` A longer wait is rounded up to whole minutes and counted in hours and minutes, so the hourly limits read `Try again in 49 minutes.` or `Try again in 1 hour.` rather than a count of thousands of seconds. The sign in card and the recovery pages show that message as it is.
+
+While Redis cannot be reached an attempt cannot be counted, so these endpoints answer `503` with a `Retry-After` header instead of admitting it. See [When Redis is unreachable](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable).
+
+Behind a reverse proxy, `TRUST_PROXY` decides what the client address is. Left at `0` behind a proxy, every browser shares the proxy's address and therefore one allowance. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+
+### Limits on repeated sign ups {#limits-on-repeated-sign-ups}
+
+An instance that sells plans and sends confirmation email also counts how many accounts one visitor creates and how many confirmation links one account asks for.
+
+| What is counted | Allowed |
+| --- | --- |
+| Accounts one visitor creates | 10 an hour, set by `SIGNUPS_PER_VISITOR_PER_HOUR` |
+| Extra confirmation links that reached the mail provider for an account that has not confirmed its address or chosen a plan | 5 a day, until midnight UTC |
+
+People behind one public address share its sign up count, and confirmation links are counted for each account. There is no limit on sign ups for the whole instance, so a visitor who reaches the limit never stops one at another address. A sign up that creates no account, for example because the address is already registered, is not counted. The first link of a sign up is not counted either, nor is one the mail provider refused. A link works for 24 hours, so the newest one still opens after the last request is refused.
+
+A visitor is a public client address, or the /64 of an IPv6 address. A private or missing address is never counted, because it belongs to a proxy or the web container rather than to a person, and one count for it would be one count for everybody. The limit therefore needs `TRUST_PROXY` to name the proxies in front of the web app and, separately, the ones in front of the API. See [Set TRUST_PROXY correctly](/zh-Hans/security/hosting#set-trust_proxy-correctly).
+
+#### Check which address is counted
+
+After a test sign up from your own network, look for the key that names the counted address. Run this against the Redis server the API uses.
+
+```bash
+redis-cli --scan --pattern 'asobeast:signup:ip:*'
+```
+
+| What you find | What it means |
+| --- | --- |
+| A key with your own public address | Visitors are told apart |
+| No key | The API saw a private or missing address and counts nobody. Sign ups work and nothing is limited until `TRUST_PROXY` is right on the web app and the API |
+| A key with the public address of a proxy | Many visitors share one count. Raise the hop count, or set `SIGNUPS_PER_VISITOR_PER_HOUR=0` until it is fixed |
+
+#### What the operator is told
+
+The API logs an error at most once an hour when a visitor is refused, and at most once an hour when a confirmation email could not be sent at sign up. Neither message carries an address. With `ERROR_TRACKING_DSN` set, both also reach your error reporting project, where an alert rule decides whether a repeat notifies you. Neither one changes what the visitor sees.
+
+## Recover a forgotten password
+
+Somebody who cannot remember their password asks for a recovery link from the sign in card and sets a new one without the operator touching the database. Redeeming the link signs out every session that account had open and revokes every personal API token it held. See [Account recovery](/zh-Hans/security/account-recovery).
+
+## How is a request authorized?
+
+Two guards run in order on every request.
+
+| Guard | Accepts | Rejects with |
+| --- | --- | --- |
+| `AuthGuard` | A session cookie or an `asob_` bearer token | `401` |
+| `EntitlementGuard` | An entitled account | `402` |
+
+A small set of routes is marked public, and account plus paywall routes stay reachable even for an unentitled account so an expired user can sign in and pay.
+
+Where a registration lands is the same on a self-hosted instance and a hosted one: by default every account after the first gets a workspace of its own, so accounts never see each other's apps. `AUTH_REGISTRATION_WORKSPACE=shared` is the opt in that puts them in the bootstrap workspace instead. See [Where a self registration lands](#where-a-self-registration-lands).
+
+## Entitlements and the paid plan seam {#entitlements-and-the-paid-plan-seam}
+
+`BILLING_ENABLED` defaults to `false`, which means every account is entitled and nothing is gated.
+
+Setting it to `true` turns on an entitlement check without wiring a payment provider. Registration stays open, each new account is offered a `TRIAL_DAYS` trial defaulting to 7 at checkout, on a verified card (see [One trial per mailbox](#one-trial-per-mailbox)), and an unentitled request answers `402` through the standard error envelope, which the web app catches and turns into the upgrade page.
+
+Entitlement lives on the workspace, not the user, because a workspace has one plan whatever the size of the team. The seam writes only `plan`, `trialEndsAt`, `planExpiresAt`, `billingCustomerId` and `subscriptionId` on `Workspace`. The plans are `free`, `trial`, `indie` and `ultimate`; `indie` and `ultimate` are the paid tiers and carry the quota limits, so setting `plan` to either one in the database restores access with no code change. `premium` is accepted as a legacy spelling of `indie` so accounts written before the tiers were named keep working.
+
+The plan in force is derived, not just stored. A paid plan past its `planExpiresAt` falls back to an app side trial written before the card backed trial if one is still running, and to `free` otherwise, so an expired subscription never keeps the limits it paid for.
+
+## Email confirmation before the trial {#email-confirmation-before-the-trial}
+
+With billing enabled and SMTP configured, registration emails a single use link; opening it stamps the address as confirmed and nothing else. Only a hash of the link token is stored. On such an instance the billing wall and every signed in page wait for the confirmation, and the server refuses a checkout with `403` until then. A member is never asked to wait, and neither is a workspace that ever held a subscription, a trial or a paid period.
+
+A workspace gets one trial, ever. `trialStartedAt` records it from the Stripe subscription and is never cleared, so a cancelled customer who returns is sold the plan rather than a second free week. A mailbox gets one too, as the next section explains. A workspace that holds a paid plan, or that ever held a subscription, is never offered one.
+
+`GET /auth/me` names the step a signed in account still owes as `entryStep`. It is `confirm-email` for an owner whose address is unconfirmed on an instance that sends confirmation email, and `choose-plan` for an owner whose workspace never held a subscription, a trial or a paid period. It is absent for everyone else: a member, an entitled owner, a workspace whose plan lapsed, and every instance with billing off. The web app sends an account with a step to `/confirm-email` or `/upgrade` from every signed in page. With billing on, the register form shows the same steps above it, **Create account**, **Email confirmed** and **Choose a plan**, or two steps on an instance that sends no confirmation email; a self-hosted instance shows the form alone. Two older fields stay beside it and are informational. `trialAwaitsConfirmation` is `true` for an account that has not confirmed its address, in a workspace that may still start a trial, on an instance that sends confirmation email. `trialAwaitsCheckout` is `true` for an owner who may start the trial. Both are `false` for a member.
+
+Registration survives a confirmation email that could not be sent, so a mail outage never costs the account. The signed in account asks for a fresh link with `POST /auth/verify/resend`, which retires the previous one; the confirmation page offers it whenever a link is refused. Opening a link while signed in as someone else is refused before the link is spent, so it stays usable for the account it belongs to. Opening it on a device that is not signed in confirms the address and leaves that device signed out: a link in a mailbox proves who reads the mailbox, not who chose the password. The page says to return to the tab where the sign up started or to sign in, and that tab asks every few seconds and moves on by itself. A deployment with billing and SMTP but no `WEB_PUBLIC_URL` refuses to boot, because every link it sent would carry no host.
+
+## One trial per mailbox {#one-trial-per-mailbox}
+
+A trial is not a reason to register again. With billing enabled, an address is reduced to its mailbox before the trial is decided, and a mailbox gets one trial, ever, however many workspaces or addresses it has been registered under.
+
+| Rule | Example |
+| --- | --- |
+| Case and surrounding spaces are ignored | `Person@Example.com` is `person@example.com` |
+| A plus tag is dropped, on every domain | `person+trial2@example.com` is `person@example.com` |
+| Dots are ignored on Gmail only | `p.erson@gmail.com` is `person@gmail.com` |
+| `googlemail.com` is Gmail | `person@googlemail.com` is `person@gmail.com` |
+| Quotes around the local part are ignored | `"person"@example.com` is `person@example.com` |
+| A unicode domain is its ASCII form | `person@bücher.de` is `person@xn--bcher-kva.de` |
+
+Dots stay significant everywhere else, because most providers count them. The stored address and the sign in address are never changed: this is only how the trial is decided and how the daily limit on [confirmation emails to one recipient](/zh-Hans/guides/alerts#confirm-a-recipient) is counted.
+
+An account whose mailbox already had a trial is created as usual and signs in, but its workspace gets no trial and sits on the paywall until it pays. The same holds for an address on a throwaway domain, taken from the [`mailchecker`](https://www.npmjs.com/package/mailchecker) list of disposable email providers. That list includes privacy relay alias domains such as `duck.com`, `mozmail.com`, `passmail.net` and the SimpleLogin domains, so an alias from one of them starts no trial either, because one relay account mints as many aliases as it likes. Each refusal is logged as a warning that names the address. Registration answers `201` in every case and `GET /auth/me` reports `entitled: false`, `trialEndsAt: null` and `trialAwaitsCheckout: false`, so the web app offers the plans at full price. The mailbox is claimed when the `trialing` subscription is first recorded, never at registration or at confirmation, so nobody can use up a mailbox without starting a trial on a card. A card is claimed beside it: when the saved payment method is a card, a keyed hash of its fingerprint is stored in the same table under its own prefix. A Link payment method exposes no fingerprint and claims nothing. A trial whose mailbox or card claim is lost is ended at Stripe at once, so its plan is charged, and the lost claim is never given back, because a trial that started was had.
+
+Each claim is stored as a keyed hash in `TrialClaim`, an operator table that belongs to no workspace and has no foreign key, so it survives the erasure of the workspace that took the trial. The key is an HMAC of the mailbox, or of the card fingerprint, under `AUTH_SECRET`, which means the table alone cannot be tested against a list of known addresses and holds neither an email nor any card data. Every read of the table goes through the cross tenant path, because no workspace owns it. [Rotating `AUTH_SECRET`](/zh-Hans/operations/rotate-secrets) therefore forgets every claim, and a returning mailbox or card is offered a trial again. Every start of the API claims, in the background, the mailbox of every owner whose workspace already had a trial, so an upgrade covers the existing accounts without delaying the start, and a failed attempt is retried every thirty seconds. Until the first pass after an upgrade finishes, a variant of such an owner's mailbox can still be offered a trial. Self-hosted instances without billing store no claims.
+
+The mailbox rule slows trial farming down; it does not stop someone with a domain of their own, or with many real mailboxes. A card is required since the card backed trial shipped, and Radar's free trial abuse control sees cards across every merchant; a phone number is not required.
+
+## What an unentitled workspace keeps
+
+Data belongs to the customer; capacity is what the plan pays for. An unentitled workspace therefore keeps every read:
+
+| Still available | Refused with `402` |
+| --- | --- |
+| Reading apps, keywords, rankings, audits and reviews in the web app | Importing an app, tracking a keyword, adding a competitor |
+| Exporting anything already collected as CSV or JSON | On demand refresh, daily run, scoring, keyword suggestions, deep search, name search and top chart captures |
+| Reaching the account, plan and upgrade routes | Every other request authenticated with a personal API token, including the MCP server |
+
+A workspace that never held a plan is the exception: its owner is sent to the billing wall from every page, because there is nothing to read yet. Every other unentitled workspace keeps its reads as the table says.
+
+Reads stay open only to a browser session. A personal API token keeps the account, plan and upgrade routes, the account export among them, so a script can still take the data out, and is refused everywhere else, because the token surface is part of what the plan sells. Nothing is deleted when entitlement lapses.
+
+## Team members
+
+A workspace has one owner and any number of members. The owner manages billing and the team; a member does everything else. Nobody belongs to two workspaces.
+
+A member sees the plan and its usage read only. The plan card in settings and the upgrade page say that the workspace owner manages billing, and neither offers a checkout or the billing portal, which the API refuses to anyone but the owner.
+
+- The owner invites by email from **Settings, Team**. The invitation expires after seven days.
+- AsoBeast emails the invitation when SMTP and `WEB_PUBLIC_URL` are both configured. The link then reaches the invited mailbox and nowhere else: the owner's response carries only the bare `/invite` page, so nobody but the person who can read that mailbox can accept it.
+- Where mail is not configured, the dialog shows the link for the owner to pass on. After a failed send it shows the link only while registration is closed, because no stranger can then sign up to send an invitation. With registration open and mail configured a failed send shows no link; fix the mail transport and invite again, which retires the earlier link.
+- The invitee opens the link, chooses a password, and joins the existing workspace as a member. The token is single use.
+- The owner can revoke a pending invitation or remove a member. A workspace always keeps its owner.
+
+Invitations are the way to add a teammate when registration is closed, which is the normal self-hosted setting.
+
+## Troubleshooting
+
+- **You are signed out after a restart.** `AUTH_SECRET` changed. Sessions are signed with it.
+- **Everyone was signed out once after an upgrade.** The first release with stored sessions refuses the session cookies issued before it, because those carry no session id. Sign in again. Personal API tokens and the MCP server are not affected.
+- **You cannot register a second account.** Registration closed after the owner account. Set `AUTH_ALLOW_REGISTRATION=true`.
+- **Sessions do not persist behind a proxy.** The session cookie is `Secure`, so a browser discards it over plain HTTP from another machine. Terminate TLS in front of port 3001, compose the Cloudflare Tunnel overlay, or forward the port over SSH and browse `http://localhost:3001` in Chrome or Firefox. Keep `AUTH_COOKIE_SECURE=true`, because the Docker image refuses to boot without it. See [Sessions do not persist behind a proxy](/zh-Hans/operations/troubleshooting#sessions-do-not-persist-behind-a-proxy) and [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+- **Signing in returns to the sign in form.** The browser did not keep the session cookie. Safari drops a `Secure` cookie on plain HTTP even on localhost, so it needs TLS. See [Signing in returns to the sign in form](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Personal API tokens" icon="key-round" href="/zh-Hans/security/api-tokens">
+    Authenticate a script or an agent.
+  </Card>
+
+  <Card title="Hosting behind TLS and a reverse proxy" icon="shield" href="/zh-Hans/security/hosting">
+    The checklist before exposing an instance.
+  </Card>
+
+  <Card title="Account recovery" icon="key-round" href="/zh-Hans/security/account-recovery">
+    What a customer does when they forget their password.
+  </Card>
+</CardGroup>

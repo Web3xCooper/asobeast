@@ -1,0 +1,102 @@
+---
+title: Data model
+description: "An app is a single tracking entity with a home storefront. Keywords are scoped by text, store and country, so one app tracks keywords across many markets."
+icon: database
+keywords: ["data model","workspace","app","keyword","ranking","snapshot","action item"]
+---
+
+An app is one row with a home storefront. Keywords are separate rows scoped by text, store and country, and a join table connects the two. That shape is what lets a single app track keywords in many markets without duplicating the app.
+
+## Entities
+
+| Entity | Purpose | Key rule |
+| --- | --- | --- |
+| `Workspace` | The tenant boundary | One seeded default workspace in v1 |
+| `User` | An account with a role and a plan | Email is unique. The first account bootstraps as owner. Holds the person's time zone and clock choices, empty for automatic |
+| `ApiToken` | A revocable personal API token | Stored as a SHA-256 hash, never as plaintext |
+| `AppGroup` | A linked group of listings across stores | Unique on group and store, so a group holds one app per store |
+| `App` | One tracked listing, with the reply guidelines its AI drafts follow in `replyGuidelines` | Unique on workspace, store, store app id and country |
+| `AppSnapshot` | A captured copy of the listing metadata | Keeps the raw payload for reprocessing. A Google Play listing also keeps its counts per star beside the raw payload, which the ratings history reads. One stream per market: a snapshot with no market is the home listing. The app detail answers its genre, developer, content rating, dates, description and release notes from the stored row, and competitors answer the short facts without the text, with no new store request |
+| `Keyword` | A phrase in one store and one storefront | Unique on `text`, `store`, `country` |
+| `TrackedKeyword` | The link between an app and a keyword | Keyed on app and keyword, carries `source` and `relevance` |
+| `KeywordField` | The iOS keyword field of one App Store localization | Keyed on app and localization. Holds the normalized phrases in the order they were saved, and is private to the owner |
+| `AppLocalization` | One App Store localization the app ships beyond the default one of its home storefront | Keyed on app and localization. Origin is `manual` or `detected`. Deleted with its app |
+| `ListingTarget` | The target keywords of one App Store localization | Tenant owned. Keyed on app and localization. Holds up to 10 normalized phrases in slot order, where an empty string is an empty slot. Deleted with its app. See [Target keywords of a localization](/zh-Hans/concepts/countries#target-keywords-of-a-localization) |
+| `AppSetup` | The guided setup of one tracked app: status, skipped steps, countries reviewed, selected markets | Keyed on app. Started by the import and kept on the account, so every member and every device sees the same progress. Deleted with its app |
+| `KeywordDiscovery` | One phrase discovery proposed for an app, with the position its last check found, the depth that check covered, its `resultCount` and when it was dismissed | Tenant owned. Keyed on app and keyword. Its keyword and the search results it reads are shared like every `Keyword` and `SerpEntry`. Removed after 60 days without being proposed |
+| `KeywordMetric` | Persisted popularity and difficulty for a day | Keyed on keyword and date |
+| `KeywordInspection` | One on demand inspection of a keyword in one storefront: its scores and provenance, the top 50 search results, the autocomplete and its status | Tenant owned. Points at the shared keyword. Pruned after `RETENTION_KEYWORD_INSPECTIONS_DAYS`. See [Inspect any keyword](/zh-Hans/guides/keyword-inspections) |
+| `KeywordRanking` | One position observation | Keyed on app, keyword and date. Carries `depth` and `resultCount` |
+| `SerpEntry` | One search result row for a keyword and day | Keyed on keyword, date and position |
+| `PlayShortDescription` | The short description of one Google Play app in one country, as a keyword score or a keyword inspection read it on a day | Shared store data. Keyed on store app id, country and day, and the first read of a day stays. Pruned 16 days after the search results of `RETENTION_SERP_DAYS`. See [Read rankings](/zh-Hans/guides/read-rankings#what-a-row-shows) |
+| `ShelfEntry` | One row of the You Might Also Like list of an App Store product page on a day: the listed app's store id and its place on the list | Shared store data. Keyed on store, host app, country, date and position. The next capture of the page on the same day replaces its rows. Pruned after `RETENTION_SHELF_DAYS`. See [See which pages recommend your app](/zh-Hans/guides/competitors#see-which-pages-recommend-your-app) |
+| `ShelfRead` | The fact that an App Store product page was read on a day, with `size`, the number of apps its You Might Also Like list held, 0 for an empty list | Shared store data. Keyed on store, host app, country and date. Written by the same capture that stores the rows, and the next capture of the page on the same day replaces it. Pruned with the rows after `RETENTION_SHELF_DAYS` |
+| `CategoryRank` | A free, paid or grossing chart position | Keyed on app, date, collection and genre |
+| `ChartCapture` | One day of one top chart, captured once for every workspace | Shared store data with no workspace. Unique on store, country, collection, genre, device and date. Carries `depth`, the number of positions the store answered |
+| `ChartEntry` | One row of a top chart capture: a position and the app's title, developer, icon, genre and price class as that storefront showed them that day | Shared store data. Keyed on capture and position, deleted with its capture |
+| `ChartFollow` | One chart kind of a category a workspace wants captured every day; the plan's follow limit counts the categories the rows belong to | Tenant owned. Unique on workspace and chart key |
+| `Review` | A synced store review, with the text of the developer reply the store shows or AsoBeast posted in `replyText` and the translation kept for one language. `storeReviewId` is the id App Store Connect gives the review, kept to find it again. `firstReviewedAt` keeps the date the review had when AsoBeast first stored it. `firstRepliedAt` and `scoreAtReply` keep the date of the first reply the store showed or AsoBeast posted and the stars the review had then. Later edits of the review or the reply leave them alone, and withdrawing the reply clears the last two. They are empty when they cannot be known, as for a review edited after its reply before the upgrade that added them. For a review that already had a reply when AsoBeast first stored it, or was answered before that upgrade, the first reply date is the date the store showed then, which may be an edit of the reply | Unique on app and store review id |
+| `ReviewReply` | The reply kept for one review: its text, how it was made, the owner's replied mark and, once posted, when, what and by whom it was posted to the store | Keyed on review. Tenant owned, deleted with its review and its app |
+| `ReviewReplyTemplate` | A text a workspace keeps to start replies from, for one store or both | Tenant owned. Unique on workspace and name. Part of the workspace's data export |
+| `ChangeEvent` | A detected metadata change | Covers owned and competitor apps, in the home market or any other market you track |
+| `AuditScore` | A daily audit score snapshot | Keyed on app and date |
+| `ActionItem` | One Action Center recommendation | Unique on workspace and fingerprint |
+| `ActionEvent` | One lifecycle transition of an action | Tenant owned, pruned with its action |
+| `AiCall` | One AI call a workspace made, with its model and tokens | Tenant owned, counted against the monthly AI allowance, kept when its app is deleted |
+| `StoreConnection` | A store console key a workspace owner connected: issuer ID or service account email, key ID and fingerprint in clear, the Play bucket id, the private key sealed, its status and the report access it was granted | Tenant owned. Unique on workspace and store. The sealed key is never exported |
+| `StoreReportRequest` | One report request of one app at the store console, ongoing or the one time history | Tenant owned. Unique on app and access type. Deleted with its connection |
+| `StoreReportInstance` | One downloaded report file, an App Store daily file or a Google Play monthly file of one generation, kept so a parser change can read it again | Tenant owned. Pruned after `RETENTION_STORE_REPORTS_DAYS`. Exported without the file |
+| `StoreFunnelDay` | The impressions, page views and Get taps of one app on one day, by territory, source and page type | Tenant owned. Unique on app, date, territory, source and page type. The newest report wins, and the rows outlive a disconnect |
+| `StoreFunnelPageDay` | The same counters per custom product page, from the detailed report | Tenant owned. Unique on app, date, territory and page title |
+| `StoreFunnelSearchTerm` | The store listing visitors and acquisitions one Google Play search term brought one app in one month, with the term in its normalized form | Tenant owned. Unique on app, month and term. The rows of a month are replaced whenever Google writes a new version of its file |
+| `SnapshotScreenshot` | One screenshot of one snapshot: its position, address and the caption read from it | Tenant owned, deleted with its snapshot |
+| `ScreenshotText` | The text read from one public image under one reading recipe | Shared across workspaces like `Keyword`, no policy, pruned when unused for 90 days |
+| `DailyRun` | One row per UTC day the daily pipeline started: which job claimed it, when it started, fanned out and finished | Shared, no policy. Pruned with `RETENTION_RANKINGS_DAYS`, except the run that finished last, which health reads. See [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down) |
+| `StoreIndexDay` | One night's store index of one store, country and day under one method: the share of keywords that moved more than they usually do, the raw distances, how much of it one app explains, the counts and why a day was not scored | Shared across workspaces like `SerpEntry`, no policy, never pruned. Written only by the store index job. See [the store index](/zh-Hans/concepts/pipeline#what-is-the-store-index) |
+| `SearchSourceEpoch` | When this instance started searching a store in a given way: the store, its search revision and egress, and the time a start of the API first ran with it | Shared, no policy, never pruned. A store index day that straddles two of them is not scored |
+| `Webhook`, `EmailAlert` | Alert subscriptions | Deliveries are logged per channel |
+
+## How do they relate?
+
+```mermaid
+erDiagram
+  Workspace ||--o{ App : owns
+  App ||--o{ AppSnapshot : captures
+  AppSnapshot ||--o{ SnapshotScreenshot : lists
+  App ||--o{ TrackedKeyword : tracks
+  App ||--o{ KeywordField : "stores one per localization"
+  App ||--o{ AppLocalization : ships
+  App ||--o{ ListingTarget : "targets per localization"
+  App ||--o| AppSetup : "is set up through"
+  App ||--o{ Review : collects
+  Review ||--o| ReviewReply : "is answered by"
+  Keyword ||--o{ TrackedKeyword : "is tracked by"
+  Keyword ||--o{ KeywordMetric : scores
+  App ||--o{ KeywordRanking : "is ranked in"
+  Keyword ||--o{ KeywordRanking : ranks
+  Workspace ||--o{ ReviewReplyTemplate : "starts replies from"
+  Workspace ||--o{ ActionItem : queues
+  ActionItem ||--o{ ActionEvent : records
+  Workspace ||--o{ AiCall : spends
+  Workspace ||--o| StoreConnection : connects
+  StoreConnection ||--o{ StoreReportRequest : requests
+  StoreReportRequest ||--o{ StoreReportInstance : downloads
+  App ||--o{ StoreFunnelDay : "is measured by"
+  App ||--o{ StoreFunnelSearchTerm : "is found by"
+```
+
+A workspace owns apps. Each app captures snapshots of its listing and tracks keywords through a join table, because the same keyword row is shared by every app that tracks it. Popularity and difficulty attach to the keyword, while a position attaches to the pair of an app and a keyword on a given date. Action items belong to the workspace, and each one records its lifecycle as events: one row per transition, such as opened, done or confirmed fixed, deleted together with the action.
+
+## Rules that are easy to get wrong
+
+- **An app is one row per store id and home storefront.** The same app imported from `us` and from `de` is two apps. The markets of one app live on keyword tracking, not on extra app rows. See [Countries and markets](/zh-Hans/concepts/countries).
+- **`Keyword` is unique on `text`, `store` and `country`.** The same phrase tracked in two markets is two keyword rows checked by two searches.
+- **A competitor is an app row too.** It carries `isCompetitor` and points at the primary app it was added to.
+- **Popularity and difficulty persist in `KeywordMetric`. Opportunity does not persist.** It is computed in the read layer from the stored popularity and difficulty. See [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring).
+- **`installs` is a `BigInt`** and serializes as a JSON number.
+- **All dates are UTC.** Daily granularity uses a PostgreSQL `date` column, and today means the UTC date. The web app shows a moment, such as when the next run starts, when a store last synced, when an inspection ran or when an alert happened, in your time zone with its offset from UTC beside it, such as `UTC+2` or `UTC-7`. Your time zone is your browser's unless you choose one under **Settings**, **Time zone and clock**: **Automatic**, **UTC** or any named zone your browser can read, listed under its current name. The same section picks a 12 or 24 hour clock, and **Automatic** follows your browser's convention. The choice is saved with your account, so it follows you to every browser, and it never moves a day. The date of a moment follows your time zone too: when your trial ends or your plan renews, when a token expires or was last used, when a review was written, when a keyword was added, and when an app was captured or delisted. Hover a time or one of these dates to see it in UTC. A day, such as a chart axis, a check day, a change day, a captured day, a report day or a file name, stays the UTC day, and the screens that show one next to a local time say **Days in UTC**. A time AsoBeast cannot read shows a dash. The admin area, emails, CSV files, share images, the API and the MCP tools keep UTC whatever you choose, and Slack and Discord messages keep showing each reader's own time beside the UTC date. The web app remembers your browser's time zone and clock in cookies, so the first page a new browser opens can show a moment in UTC or on a 12 hour clock until it loads.
+- **Every tenant owned row carries `workspaceId`, and PostgreSQL enforces it.** Each of those tables has a `tenant_isolation` row level security policy, so a query with no workspace in scope returns nothing rather than everything. The policy holds the workspace check alone and applies only to the application role, so PostgreSQL reads a workspace's rows through that workspace's own indexes. Work that spans workspaces, such as the daily run and retention, runs as a separate role whose own policy opens every row, and the role the API connects with never inherits it. Service code does not filter by workspace in a `where` clause. `Keyword`, `KeywordMetric` and `SerpEntry` are deliberately global and carry no policy, because one search for a phrase serves every workspace tracking it. `ScreenshotText` is global for the same reason: a screenshot is public store data, so one read serves every workspace that tracks the app. `PlayShortDescription` is global too: it holds what a public product page said, never a listing a workspace captured. `StoreIndexDay` and `SearchSourceEpoch` are global too: they describe the stores as this instance sees them, never one workspace. `DailyRun` is global for the same reason: it records the instance's own daily runs. `ShelfEntry` and `ShelfRead` are global for the same reason: one App Store product page serves every workspace that tracks the app, so its You Might Also Like list and the reads of it are stored once. What is tenant owned is the tracking relation and the recorded position.
+
+## How does the schema change?
+
+Only forward. Every schema change ships as a forward Prisma migration and the API applies pending migrations on boot. There are no hand written SQL migrations and no down migrations, which is why a rollback is a database restore. See [Upgrade and roll back](/zh-Hans/install/upgrade).

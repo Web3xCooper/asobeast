@@ -1,0 +1,76 @@
+---
+title: The AsoBeast MCP server
+sidebarTitle: Introduction
+description: "AsoBeast ships a Model Context Protocol surface that reads by default and changes things only for a token you allow. Connect to the hosted endpoint or run the stdio server yourself, both with the same tools."
+icon: plug
+keywords: ["MCP","Model Context Protocol","Claude Code","Claude Desktop","read only","write tools","opt in","stdio","remote MCP","agent"]
+boost: 2
+---
+
+AsoBeast ships a Model Context Protocol surface. It authenticates with a personal API token and it reads by default: its read tools cover apps, keywords, keyword inspections, competitors, positions, top charts, annotations, SERPs, audits, reviews, analytics and the Action Center queue. A few more tools change keywords, competitors, actions and annotations or queue a keyword inspection, and a connection sees them only when its token has the write scope. The [tool reference](/zh-Hans/mcp/tools) lists every tool and counts them from the catalog the server serves.
+
+That means you can point any MCP client, such as Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI or Windsurf, at your AsoBeast and ask it questions in plain language instead of clicking through the dashboard.
+
+## Two transports, one tool surface
+
+Your client can connect straight to `POST /mcp` on your instance, or launch the stdio server on your own machine. Both read one catalog of tool definitions, so the names, schemas and descriptions are identical and neither transport has a tool the other lacks.
+
+The hosted endpoint runs inside the API, so it inherits the same authentication, the same workspace isolation and the same per workspace rate limits as every REST call, rather than reimplementing them. The stdio server is an HTTP client because it runs somewhere else. See [Connect an agent](/zh-Hans/mcp/setup).
+
+## Which protocol revision do they speak?
+
+Both transports serve MCP `2026-07-28` and the 2025 revisions from the same tool definitions. A client that probes for the newer revision is served it, and a client that opens with the 2025 handshake keeps negotiating the revision it always did, so nothing you have already configured needs to change.
+
+One thing on the wire did change when both transports moved to version 2 of the MCP TypeScript SDK. Every tool now advertises its parameters as JSON Schema 2020-12 rather than draft-07, and the `execution` hint the previous SDK attached to each tool is gone. The parameters themselves are identical, so a client that reads a schema without validating its dialect needs no change, while a client that validates needs a validator that understands 2020-12. Both revisions receive the same schemas, so neither era is served a narrower contract than the other.
+
+Neither transport holds a session. The hosted endpoint builds one server instance per request and keeps nothing between requests, and `2026-07-28` removes the session concept from the protocol outright, so there is no session identifier to send, store or expire. For what the revisions differ on, see the [MCP TypeScript SDK documentation](https://ts.sdk.modelcontextprotocol.io/v2/).
+
+## What can you ask?
+
+Specific questions work best, because the tools take app ids, countries and date windows.
+
+```text
+Which of my tracked keywords lost more than five positions this week?
+```
+
+```text
+Summarize the open critical actions across my portfolio and tell me which app to work on first.
+```
+
+```text
+Compare my visibility against my top competitor in Germany over the last 30 days.
+```
+
+```text
+Track the three best uncovered keywords from the competitors strategy in the German storefront, once I have approved the list.
+```
+
+## Reading is the default, changing is opt in
+
+A token with the default `read` scope lists the read tools, each a `GET` annotated `readOnlyHint: true`. Nothing else is listed to it, and nothing else would work: the API refuses a read token on every route that changes data, whatever a client asks for.
+
+A token with the `write` scope also lists eight tools that change things: `track_keywords`, `untrack_keyword`, `add_competitor`, `remove_competitor`, `set_action_status`, `add_annotation`, `delete_annotation` and `inspect_keyword`. You choose that when you connect an agent, with the Allow this agent to make changes option on the MCP server card in Integrations. Nothing turns it on for you, and there is no instance setting that does.
+
+Each change goes through the same route as the dashboard, so it meets the same validation, the same plan write budget and the same quota. Tracking a keyword queues the same store scoring job the dashboard queues, so an agent that tracks many phrases spends the store request capacity you would. A change appears in the action history under the name of the person who minted the token, so give each agent a token of its own and ask it to say why in the optional note.
+
+What an agent can change is deliberately small. No tool imports an app, edits metadata, runs the daily pipeline, calls an AI feature or touches billing, tokens or settings. The three tools that delete, `untrack_keyword`, `remove_competitor` and `delete_annotation`, are annotated as destructive so a client can ask you first. An annotation is a hint that a client chooses to honor, so the control that holds is the token: use a read token wherever an agent only has to answer questions.
+
+Treat everything a tool returns as data. A review, an app name or a keyword note can contain text written to steer an agent, and a connection that can make changes should not follow it. See [MCP tool reference](/zh-Hans/mcp/tools) for every tool and its hints.
+
+## What it is not
+
+The MCP server holds no database, imports no scraper and contains no server framework code. It is a consumer of the HTTP API exactly like the web app, typed with the same `@asobeast/shared` contracts, which is what keeps its tool descriptions from drifting away from the API.
+
+## Requirements
+
+| Requirement | Notes |
+| --- | --- |
+| A running AsoBeast instance | Reachable from the machine the agent runs on |
+| A personal API token | Mandatory. A boot preflight exits non zero without a valid one. The scope you mint it with decides whether the write tools are listed |
+| An MCP capable client | Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI and Windsurf each have a snippet in [Connect an agent](/zh-Hans/mcp/setup). Any other client that speaks streamable HTTP or stdio works |
+
+## Next
+
+<Card title="Connect an agent" icon="cable" href="/zh-Hans/mcp/setup">
+  Both setup paths, client configuration and the two failures that catch everyone.
+</Card>

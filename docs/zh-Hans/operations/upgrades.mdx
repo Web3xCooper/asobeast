@@ -1,0 +1,241 @@
+---
+title: Upgrade an installation
+sidebarTitle: Upgrades
+description: "Which versions upgrade directly to the current release, what the API container does to your database on boot, how the upgrade path is proven in CI before it reaches you, and how to recover when a migration fails."
+icon: circle-fedora
+keywords: ["upgrade","migration","prisma migrate deploy","supported versions","upgrade drill","P3018","P3009","migrate resolve"]
+---
+
+The API container runs `prisma migrate deploy` on boot. A migration that cannot apply to your data stops the container rather than warning, and every later boot stops at the same point, so the API never serves a schema that is partly migrated. Getting the stack back is a deliberate step, described in [If a migration fails](#if-a-migration-fails).
+
+This page states which versions upgrade directly, and how that claim is tested.
+
+## Supported upgrade baselines
+
+| From | To | Supported |
+| --- | --- | --- |
+| `1.x` | current | Yes, proven on every pull request |
+
+`1.0.0` is the first release, so it is also the oldest baseline the project verifies. Migrations only go forward. Most of them only add, but one can remove a column that an older release reads, so go back to an older version only with the backup you took before.
+
+## What the upgrade does
+
+Migrations run in order against your existing rows. They never rewrite history:
+
+- Existing rows are preserved. The drill fails the build if any table's row count changes across an upgrade.
+- `_prisma_migrations` records what has already been applied, so a restart never replays a migration.
+- An applied migration is never edited. A correction ships as a new forward migration.
+
+Migrations run inside `prisma migrate deploy`, before the API starts, so no request or job waits on them. A migration that builds an index on a large table makes that first start slower:
+
+- `add_listing_market` rebuilds the snapshot and change event indexes with a plain `CREATE INDEX`. `AppSnapshot` is one of the largest tables of an instance with a long history, so expect that step to take longer there.
+- `index_serp_entries_by_day` indexes the stored search results by day, so the nightly retention job finds expired rows without reading the whole table. It uses `CREATE INDEX CONCURRENTLY`, so an API that still runs against the same database can keep writing. See [The first start waits for an index build](#the-first-start-waits-for-an-index-build).
+- `index_top_ten_search_results` indexes the top ten of every stored search, so the heaviest read of the Keywords page of an app with thousands of keywords no longer opens the table. It is built the same way, and takes about 80 MB of disk for each million stored top ten results.
+
+## Before you upgrade
+
+Take a backup. See [Back up your data](/zh-Hans/operations/backups). A backup taken shortly before the daily pipeline window is the cheapest point, because the least work is in flight.
+
+Then pull the new image and restart. Watch the API container's first log lines: `prisma migrate deploy` reports each migration it applies.
+
+## The first start waits for an index build {#the-first-start-waits-for-an-index-build}
+
+Stored search results are usually the largest table, so on an instance with a long history `index_serp_entries_by_day` and `index_top_ten_search_results` can each take a while. While one runs the API container answers no health check. Compose may report it as unhealthy, `docker compose up -d --wait` may give up, and the web container may not start.
+
+Do not restart the stack. Let the build finish, then run `docker compose up -d --wait` again. To follow the build:
+
+```bash
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select phase, blocks_done, blocks_total from pg_stat_progress_create_index;'
+```
+
+No row means that no build is running. The phase `waiting for writers before build` with 0 blocks means that the build waits for an open transaction on the table to end, not that it is stuck. The index needs free disk space. A `statement_timeout` or a `lock_timeout` set on the database or on its role can cancel the build, so remove it before the upgrade and set it again afterwards.
+
+If the build was cancelled or interrupted, see [Recover an interrupted index build](#recover-an-interrupted-index-build).
+
+## What a restart does to a job in flight {#what-a-restart-does-to-a-job-in-flight}
+
+`docker stop`, `docker compose restart` and a host reboot all send `SIGTERM`. The API answers it by taking no further jobs and letting the job that is already running finish, then disconnecting from PostgreSQL and Redis. A running job is drained, not abandoned. PostgreSQL is disconnected last, once every request and job that was still running has finished, so neither loses its database half way.
+
+One stage is cut short rather than waited out. A job that has not yet been given a proxy endpoint stops waiting for one the moment the signal arrives, instead of sitting out the `PROXY_ACQUIRE_TIMEOUT_MS` budget, which is longer on its own than the whole shutdown allowance below. See [Configuration reference](/zh-Hans/configuration/reference). That job fails its attempt and the queue retries it with backoff.
+
+What is left to wait for is the store work itself. Compose allows the API 90 seconds through `stop_grace_period`, and only sends `SIGKILL` afterwards. The number comes from the slowest single job: a Google Play score job makes 12 to 20 sequential store requests, a search, its suggestion probes and ten listing lookups, so about a minute in the worst case. Docker's ten second default is shorter than that, which is why the stack sets its own.
+
+While Redis cannot be reached the stop is shorter, because nothing that waits on Redis can finish. The API tries Redis three times, a third of a second apart, closes its queue and worker connections at once instead of draining them, and then gives requests that are still open two seconds before it cuts them. A short request that only needs PostgreSQL finishes in that time. Every request still open after those two seconds is cut, whatever it waits on: the queue dashboard, which waits on Redis, and also a long export or a refresh that is still reaching a store. A direct client sees a closed connection, and a browser using the web app sees its `502` answer. A database query that such a request left running is abandoned two seconds later and rolled back by PostgreSQL. The whole stop takes a few seconds, well inside Docker's ten second default. With Redis answering nothing is cut and a request in flight completes.
+
+A stop that arrives just after Redis returns gives the workers up to four seconds to finish reconnecting, then closes any worker that is still reconnecting at once instead of draining it, so the stop never hangs on a connection that is halfway back. A job that worker was running is returned to the queue by the stalled job check, as below.
+
+A job that still has not finished when the budget runs out is killed with the process. Nothing is lost, but the recovery is slower than a drain: the job keeps its lock until the lock expires, and the stalled job check on the next start returns it to the queue. A job that stalls a second time is failed rather than retried forever, so it appears in the failed list on the queue dashboard instead of cycling.
+
+You do not need to drain the queues by hand before an ordinary restart. You do need to for the release named below.
+
+## Drain the queues before upgrading to a tenancy-aware release
+
+Every queued job now names the workspace that owns it. A job queued by an older release carries no workspace, so the new workers reject it as unrecoverable: it fails once, without retries, and appears in the failed list on the queue dashboard. Nothing is silently retried and no work runs against the wrong workspace.
+
+Let the queues empty before you swap the image. The cheapest window is well after the daily pipeline has finished, when the waiting and delayed counts on the queue dashboard are zero. See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces) for how to reach it.
+
+If you upgrade with jobs still queued, the affected jobs fail immediately and the next daily run schedules their replacements, so the only cost is one lost day for the drained jobs. Alert jobs are the exception worth watching: their source events may already be marked flushed, so a batch that fails this way is not sent again. Check the failed list after the first boot and clear it once you have read it.
+
+## Move WEB\_PUBLIC\_URL to the root .env
+
+The Compose stacks pass `WEB_PUBLIC_URL` to the API from the root `.env` and default it to `http://localhost:3001`, so a value in `apps/api/.env` no longer reaches them. If you set it there, move the line to the root `.env` before you restart. Otherwise every email links to `localhost`, and the API logs a warning at startup that names the address. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+
+## Move the API heap setting {#move-the-api-heap-setting}
+
+If you never set `NODE_OPTIONS` in `apps/api/.env` and never raised the memory limit of the `api` container, there is nothing to do here.
+
+From 2.3.0 the Compose stacks set `NODE_OPTIONS` for the API themselves, with a JavaScript heap of 640 MB. A `NODE_OPTIONS` line in `apps/api/.env` no longer has any effect. Before you start 2.3.0:
+
+- If that line sets a heap size, set the same number as `API_HEAP_MB` in the root `.env`.
+- If you raised the memory limit of the `api` container, set `API_HEAP_MB` too. Node no longer picks its heap from that limit. See [Sizing the API](/zh-Hans/operations/capacity#sizing-the-api).
+- If that line holds other flags, move them to a `docker-compose.override.yml` next to the Compose file. The value there replaces the whole line, so keep the heap size in it:
+
+```yaml
+services:
+  api:
+    environment:
+      NODE_OPTIONS: --max-old-space-size=${API_HEAP_MB:-640} --dns-result-order=ipv4first
+```
+
+Compose reads that file by itself only when you pass no `-f` and set no `COMPOSE_FILE`. With the published images, name both files in every command:
+
+```bash
+docker compose -f docker-compose.pull.yml -f docker-compose.override.yml up -d --wait
+```
+
+On a Portainer stack, set `API_HEAP_MB` as a stack variable. A `NODE_OPTIONS` variable on the stack is ignored in the same way.
+
+To see what the API will get, run `docker compose config api` and look for `NODE_OPTIONS`.
+
+## A daily run longer than four hours logs an error
+
+From 2.3.0 the API logs an error when the daily run is still working four hours after it started, and a second one after twelve hours. If your run always takes longer than four hours, raise `ALERT_DEADLINE_HOURS` in `apps/api/.env`, or on the stack in Portainer. [When the run is late](/zh-Hans/guides/alerts#when-the-run-is-late) says which reports go out at those times.
+
+## The migration login needs to see every row
+
+On your own PostgreSQL the user in `DATABASE_URL` has to be a superuser or have `BYPASSRLS`. The user of the Compose stack is a superuser. To check yours, run:
+
+```sql
+select rolsuper or rolbypassrls from pg_roles where rolname = current_user;
+```
+
+Row level security hides the rows from any other user. A migration that fills data then changes nothing and reports no error, and the container stops right after the migrations with `new row violates row-level security policy`. In `2.3.0` this affects the first reply dates of stored reviews and the App Store review ids. Give the user the right before you upgrade, because an applied migration does not run again.
+
+## Stop the old API before 2.3.0 migrates
+
+A migration of `2.3.0` removes a column that `2.2.1` reads, so the review pages of a `2.2.1` container fail on the upgraded database. A normal Compose upgrade replaces the container and needs nothing. If you run several API containers on one database, stop the old ones first.
+
+## How the upgrade path is proven
+
+Every pull request runs an upgrade drill in CI. It builds a database at the schema of the oldest supported baseline, loads a fixture carrying multi store and multi market data, applies every migration added since, and then asserts:
+
+- `prisma migrate status` reports the database up to date.
+- `prisma migrate diff` reports no drift between the migrations and the schema.
+- Per table row counts are identical before and after. A migration that resolved a collision by deleting rows fails here.
+- The API boots against the upgraded database and serves authenticated reads across apps, keywords, rankings, reviews, changes, actions and alerts.
+- Data retention prunes only what its windows allow, and never prunes open or snoozed actions by age.
+
+The baseline is a variable, so the same drill covers a new baseline once one is declared. While the baseline tag is the current commit there is nothing to upgrade from, and the drill says so and skips:
+
+```bash
+UPGRADE_FROM_TAG=v1.0.0 \
+  DATABASE_URL=postgresql://asobeast:asobeast@localhost:5432/asobeast_upgrade \
+  apps/api/test/upgrade/run-drill.sh
+```
+
+The script refuses to run unless the database name ends in `_upgrade`, because it drops the public schema before it starts.
+
+## If a migration fails {#if-a-migration-fails}
+
+Prisma does not run a migration inside a transaction. When a statement fails, every statement before it in the same migration stays applied, and the migration is recorded as failed in `_prisma_migrations`. `prisma migrate deploy` then refuses to apply anything while a failed migration is recorded, whichever image runs it. The API container exits on every boot, and starting the previous image tag fails at the same check, so changing the tag alone does not bring the stack back. The web app waits for a healthy API, so the site stays down until the API starts.
+
+When you run the published images, add `-f docker-compose.pull.yml` to every command below and keep `ASOBEAST_IMAGE_TAG` in the root `.env`, so each command runs the image you mean.
+
+### Read the failure
+
+The first boot after the upgrade names the migration and the database error.
+
+```bash
+docker compose logs --no-color api | grep --after-context=12 P3018
+```
+
+```text
+Error: P3018
+
+A migration failed to apply. New migrations cannot be applied before the error is recovered from. Read more about how to resolve migration issues in a production database: https://pris.ly/d/migrate-resolve
+
+Migration name: 20261014120000_example
+
+Database error code: 23502
+
+Database error:
+ERROR: column "n" of relation "Example" contains null values
+```
+
+Every later boot reports `P3009`, `migrate found failed migrations in the target database`, and names the same migration. Stop the API so it stops restarting, then read the full error from the database, which keeps it after the container log is gone.
+
+```bash
+docker compose stop api
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --expanded --command 'select migration_name, logs from "_prisma_migrations" where finished_at is null and rolled_back_at is null;'
+```
+
+### Return to the previous release
+
+This is the recovery to choose when the error comes from the migration meeting your data, such as a constraint or a type that existing rows violate, and the safe choice whenever you are unsure. Follow [Upgrade and roll back](/zh-Hans/install/upgrade#roll-back): switch back to the previous version, then restore the backup you took before the upgrade. The archive predates both the partial changes and the failed record, so nothing needs resolving afterwards.
+
+[Report the failure](https://github.com/AsoBeast/asobeast/issues) with the migration name, the database error code and the error message.
+
+### Recover an interrupted index build {#recover-an-interrupted-index-build}
+
+Use this when the failed migration is one of these two, for example because the container was restarted during the build or the disk filled up:
+
+| Failed migration | Index to drop |
+| --- | --- |
+| `20261215154104_index_serp_entries_by_day` | `SerpEntry_date_position_idx` |
+| `20261225232544_index_top_ten_search_results` | `SerpEntry_top_ten_idx` |
+
+The next start then reports `P3009` and names the migration. Each of them holds one statement and changes no row, so there is nothing to restore. An interrupted concurrent build can leave an invalid index behind, and the next attempt then fails because the index already exists.
+
+Fix the cause first, then drop the index, mark the migration rolled back and start the stack, which builds the index again. These commands name the second migration. For the first one, put in its two names from the table:
+
+```bash
+docker compose stop api
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'drop index concurrently if exists "SerpEntry_top_ten_idx";'
+docker compose run --rm api npx prisma migrate resolve --rolled-back 20261225232544_index_top_ten_search_results
+docker compose up -d --wait
+```
+
+### Undo the migration by hand
+
+Use this when the cause lies outside the migration, such as a full disk or a lost connection, and you want to retry the same release once it is fixed, or when you have no backup from before the upgrade. A data error fails again on the same release, so after undoing it start the previous version.
+
+<Steps>
+  <Step title="Back up the current state">
+    Take a backup of the database as it is now, so a mistake in the next step can be undone. See [Back up your data](/zh-Hans/operations/backups).
+  </Step>
+  <Step title="Reverse what the migration applied">
+    Read the migration from the image of the release that failed.
+
+    ```bash
+    docker compose run --rm api cat prisma/migrations/<migration>/migration.sql
+    ```
+
+    The database error names a table, a column or a constraint. Find the statement that touches it: every statement before it is applied, and the failing one and everything after it never ran. Reverse the applied statements in the opposite order with `psql`. A statement that changed or removed rows, such as an `UPDATE`, a `DELETE` or a `DROP`, cannot be reversed this way, so restore the backup from before the upgrade instead. Without one, report the failure before you change anything else.
+  </Step>
+  <Step title="Mark the migration rolled back">
+    ```bash
+    docker compose run --rm api npx prisma migrate resolve --rolled-back <migration>
+    ```
+
+    This changes only the record in `_prisma_migrations`, never the schema. Without the previous step, the next attempt fails again on the first statement that already ran, for example with `column already exists`.
+  </Step>
+  <Step title="Start the API">
+    Start the same release once the cause is fixed, and it applies the migration again from its first statement.
+
+    ```bash
+    docker compose up -d --wait
+    ```
+
+    To start the previous version instead, set the previous `ASOBEAST_IMAGE_TAG`, or check out the previous revision and add `--build` to the command above. It boots against the schema it expects.
+  </Step>
+</Steps>

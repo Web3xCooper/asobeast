@@ -1,0 +1,181 @@
+---
+title: The daily pipeline and rate limits
+sidebarTitle: Pipeline and limits
+description: "A daily cron enqueues rank checks, snapshots, reviews and category ranks. Two workers run at concurrency 1 behind per store rate limiters. A third reads screenshot text."
+icon: clock
+keywords: ["cron","daily pipeline","BullMQ","rate limit","SCRAPE_ITUNES_RPM","SCRAPE_GPLAY_RPM","retention","store index"]
+---
+
+Collection is scheduled, not on demand. A daily cron enqueues every position check, snapshot, review sync and category rank, and two rate limited workers drain those queues over the following hours.
+
+## What runs and when?
+
+Every schedule is a cron expression evaluated in UTC. The defaults below come from `apps/api/.env.example`.
+
+| Variable | Default | Meaning | What it does |
+| --- | --- | --- | --- |
+| `CRON_STORE_INDEX` | `30 0 * * *` | Daily 00:30 | Scores how far the search results of each store and country moved on every UTC day that closed, from the results already captured, and fills up to seven missed days. Calls no store and shows nothing yet. An empty value removes it |
+| `CRON_DAILY` | `0 3 * * *` | Daily 03:00 | Enqueues position checks, snapshots, reviews and category ranks, then generates actions and flushes batched alerts. Runs at most once per UTC day |
+| `CRON_SCORING` | `0 4 * * 0` | Sunday 04:00 | Recomputes popularity and difficulty for tracked keywords |
+| `CRON_RETENTION` | `0 5 * * *` | Daily 05:00 | Prunes rows past their retention window |
+| `CRON_STORE_REPORTS` | `30 5 * * *` | Daily 05:30 | Downloads the reports each connected store console published since the last sync. Never scheduled without `STORE_CONNECT_ENCRYPTION_KEY` |
+| `CRON_AUDIT` | `0 6 * * *` | Daily 06:00 | Writes the daily audit score snapshot |
+| `CRON_LOCALIZATION_SWEEP` | `0 7 * * 1` | Monday 07:00 | Queues the lookups that detect the App Store localizations every app ships. An empty value removes it |
+| `CRON_DISCOVERY` | `30 7 * * 1` | Monday 07:30 | Queues the capped rank searches of keyword discovery. An empty value removes it |
+| `CRON_DIGEST` | `0 8 * * 1` | Monday 08:00 | Sends the weekly digest webhook |
+
+Batched alerts do not have their own schedule. They send once the daily pipeline reports every child job settled and the actions are generated, so the delivery time depends on workload and retries rather than on a fixed clock. A run that is still going at its [deadline](/zh-Hans/guides/alerts#when-the-run-is-late) sends the report of every workspace whose keywords are all checked, even while another scheduled job is running. Twelve hours after the start, the [cutoff](/zh-Hans/guides/alerts#when-the-run-is-late) sends every alert recorded so far to every workspace, without generating actions.
+
+## What happens when the instance was down? {#what-happens-when-the-instance-was-down}
+
+A position is recorded on the UTC day its check runs, because a search result cannot be read again later. So the daily run follows one rule: it happens at most once per UTC day, as soon as it can, and never for a day that has passed.
+
+| The instance was down | What happens |
+| --- | --- |
+| At the `CRON_DAILY` time, back later the same UTC day | The run starts within a few minutes of the API coming back. A restart no longer skips it |
+| For the whole UTC day | That day has no checks. Nothing fills it in later. The tooltips of the rankings chart, the keyword charts, a keyword's position history, an app's visibility chart and the portfolio's visibility, top 10 and moved charts add the line **No daily run that day** |
+| Asleep at the trigger and awake after midnight UTC | Nothing runs until the next `CRON_DAILY` time, so the new day is not checked twice |
+| Redis lost its data | The API puts every schedule back within 10 minutes and starts the day's run if it is due |
+| Upgraded from a version before 2.2.0 on a day it already ran, with Redis started empty | The day counts as run once a check was recorded after its `CRON_DAILY` time, so it is not run again |
+
+Days before the first daily run after the update are not marked, because AsoBeast did not record whether a run happened then.
+
+Charts draw a day without checks in one of three ways. The rankings chart, the keyword charts and a keyword's position history break the line there. An app's visibility chart draws the area through it, and still draws a note or a listing change on that day. The portfolio charts carry each app's latest check forward, so their lines stay whole. The rank bands chart of an app's overview leaves the day off its axis and adds no line.
+
+A run that starts late can still be going at midnight UTC. Checks after midnight count for the new day, and the tooltips of the rankings chart, the keyword charts, a keyword's position history and an app's visibility chart end the run's own day with **The daily run finished after midnight UTC**. That day's own run does not search a keyword again once every app tracking it, and their competitors, has a check that day. A run a person starts still searches everything.
+
+If the machine is often off at 03:00 UTC, set `CRON_DAILY` to an hour it is usually on. A schedule with several times a day still runs once per UTC day, at the first of them. A schedule paused with a date that rarely comes is never caught up.
+
+## What are the two workers?
+
+| Worker | Concurrency | Limiter | Default |
+| --- | --- | --- | --- |
+| `appstore` | 1 | `SCRAPE_ITUNES_RPM` requests per minute | 15 |
+| `gplay` | 1 | `SCRAPE_GPLAY_RPM` job starts per minute | 10 |
+
+The difference matters. The Apple limiter spaces requests, while the Google Play limiter spaces job starts, because one Google Play job fans out into many sequential requests of its own.
+
+### Which job runs first? {#which-job-runs-first}
+
+Each worker takes its jobs in four tiers, an earlier tier always first.
+
+| Tier | What is in it |
+| --- | --- |
+| Work a person started | The first pass of an import, the first checks of newly tracked keywords, **Run daily**, scoring a keyword and a refresh |
+| The daily run | Every job of the daily run |
+| First scores | The first popularity and difficulty of newly tracked keywords |
+| Deferred work | The weekly scoring, the rescore after a formula change, the lookups of a deep search, the searches of [keyword discovery](/zh-Hans/guides/keyword-discovery) and localization detection |
+
+Inside a tier, jobs run in the order they were queued, and the daily run still takes the jobs of each workspace in turn. So an app imported while the daily run drains gets its first positions without waiting behind it. Its first scores follow once no daily job is left waiting, ahead of the weekly scoring, a deep search or a discovery search, because a score costs several store requests and a few dozen of them could hold up the run of every workspace. **Score now** on a keyword whose first score still waits moves it to the front. A daily job that a retry or a busy pool sends back keeps its tier, so it still runs before every score job of the weekly scoring.
+
+Work a person started can still be a lot of work, such as an import with hundreds of keywords. While daily jobs wait, it takes at most half of the jobs a worker runs at once, and at least one, so the daily run always moves on. A job over that share goes back to the queue for a few seconds, or longer when thousands wait, without spending an attempt. With no daily job waiting there is no limit. A worker at concurrency 1 runs one job at a time, so there the order alone decides.
+
+What the order cannot change is in [Capacity planning](/zh-Hans/operations/capacity#what-runs-first).
+
+A deferred lookup also checks, before it reaches the store, that its workspace still has a plan in force and is not suspended, and does nothing otherwise.
+
+Reading screenshot captions runs in a third queue, `screenshots`, with its own worker at concurrency 1. While reading is on, every snapshot that records App Store screenshots queues one read, a market listing refresh included. With `SCREENSHOT_OCR=false` the screenshots are recorded as skipped and nothing is queued. It spends no store request budget and no OpenAI call. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+
+Downloading store console reports runs in a fourth queue, `store-connect`, with its own worker at concurrency 1. The same job reads the published [developer replies](/zh-Hans/concepts/stores#developer-replies) of the workspace's own App Store apps. It talks to App Store Connect with the key an owner connected, not to the public store, so it spends no store request budget and no proxy. A sync job per workspace is queued by `CRON_STORE_REPORTS` and by the connect, verify and sync buttons, and one already waiting is not queued twice. See [Read impressions and conversion from your console](/zh-Hans/guides/store-funnel).
+
+## What is the store index? {#what-is-the-store-index}
+
+Each night AsoBeast scores how much the top 10 of every keyword it checks moved since the day before, weighting the top places most, and compares that with how much the same keyword usually moves. One figure per store, country and day is kept: the share of keywords that moved more than nine days in ten of their own recent days. A calm day sits at about 10 at most, usually lower. The figure is collected quietly while it builds the weeks of history that honest thresholds need; nothing in the app shows it yet.
+
+A day is not scored when fewer than nine in ten of the keywords checked the day before were checked again, or when fewer than 20 keywords have two weeks of history in that country. When the store was searched in two different ways across a day (an upgrade that changes how a store is searched, or switching the proxy pool on or off), that day records how far the change itself moved the results instead, and for the next two weeks keywords are judged against their history from before the change, which the row counts. A day that is not scored keeps its counts and the reason. The job reads only the search results the daily run stored, so it spends no store request. It needs `RETENTION_SERP_DAYS` of at least 30, or 0, to build its baselines.
+
+## Why are the limits conservative?
+
+The iTunes endpoints informally tolerate roughly 20 requests per minute per IP address. Google Play is more sensitive still. Neither store publishes a limit or an error you can negotiate with, so AsoBeast stays well underneath by default.
+
+Raising `SCRAPE_ITUNES_RPM` or `SCRAPE_GPLAY_RPM` puts the host IP address at risk of being throttled or blocked by the store, which stops collection for every app on that host. Do not point several instances at the stores from one IP address.
+
+## How do you estimate your daily budget?
+
+Daily request volume is roughly tracked keywords multiplied by tracked markets, plus per app work for snapshots, reviews and category ranks, and one listing refresh per app, competitor and extra market.
+
+| Job | Approximate cost |
+| --- | --- |
+| Apple position check | 1 request |
+| Google Play position check | Usually 1 request (Google usually lists about 30 apps) |
+| Apple score job | 3 to 11 requests |
+| Google Play score job | 12 to 20 requests |
+| Category ranks per app | The free, paid and grossing charts of its category and of the overall chart, each one request a day captured once for the whole instance |
+| Followed category | Three charts a day, shared with any app or workspace already in them |
+| Market listing refresh | One job per app and market, the same weight as an app refresh |
+| Localization read | One more listing read per native localization of a storefront and per localization your app ships that the storefront reads besides its default |
+| App Store You Might Also Like list | Nothing extra. The list is on the product page the daily capture already reads |
+
+`GET /jobs/budget` returns an estimate broken down by kind, and the settings page renders it as a budget card with a utilization meter. The dashboard warns when the daily pipeline would exceed 85 percent of capacity. Both are [shown only to the platform operator](/zh-Hans/security/admin-surfaces#views-only-the-operator-sees).
+
+Category charts are the smallest slice of the daily budget, but they count, because the daily run captures every chart kind of each category an app sits in and of the overall chart, and every followed category adds its three charts. A chart is fetched once a day however many apps and workspaces sit in it. See [Read top charts](/zh-Hans/guides/top-charts).
+
+## Can you call the store outside the queue?
+
+No, with two exceptions. All collection goes through the queue so the limiters apply. The exceptions are a small, user initiated suggestion lookup and a store lookup when you search a store by name or ask for similar apps, both bounded by a person clicking rather than by a schedule, and by their hourly allowances.
+
+## What is retained? {#what-is-retained}
+
+The retention job prunes each table on its own window. `0` means keep forever. Every variable is described in the [configuration reference](/zh-Hans/configuration/reference).
+
+| Variable | Default | Prunes |
+| --- | --- | --- |
+| `RETENTION_RANKINGS_DAYS` | 365 | Keyword positions |
+| `RETENTION_SERP_DAYS` | 90 | SERP entries, and 16 days later the Google Play short descriptions kept from keyword scores and inspections |
+| `RETENTION_SERP_DEEP_DAYS` | 30 | SERP entries below the top 10 |
+| `RETENTION_SHELF_DAYS` | 365 | You Might Also Like reads and rows of App Store product pages |
+| `RETENTION_SNAPSHOTS_DAYS` | 180 | App snapshots, keeping the newest per app and market |
+| `RETENTION_CATEGORY_RANKS_DAYS` | 365 | Category ranks |
+| `RETENTION_CHARTS_DAYS` | 365 | Top chart captures |
+| `RETENTION_CHANGE_EVENTS_DAYS` | 0 | Metadata change events |
+| `RETENTION_DELIVERIES_DAYS` | 30 | Alert delivery log rows |
+| `RETENTION_ALERT_EVENTS_DAYS` | 30 | Completed alert claims, keeping unfinished ones |
+| `RETENTION_AUDIT_SCORES_DAYS` | 0 | Audit score history |
+| `RETENTION_ACTIONS_DAYS` | 180 | Closed action items whose rule has not fired for that long |
+| `RETENTION_AI_CALLS_DAYS` | 400 | AI call ledger rows, never from the current month |
+| `RETENTION_KEYWORD_INSPECTIONS_DAYS` | 180 | Keyword inspections |
+| `RETENTION_STORE_REPORTS_DAYS` | 35 | Downloaded store console report files. The funnel rows built from them are kept |
+
+Three exceptions are worth remembering. The newest snapshot per app is always kept regardless of age, open or snoozed action items are never pruned by age, and AI calls from the current month are never pruned because the monthly AI allowance still counts them. The same job also gives back AI calls that were reserved more than an hour ago and never settled.
+
+SERP entries are deleted one stored day at a time, oldest first, in short batches that each commit on their own. A night that is interrupted keeps what it already deleted, and the next night continues from there.
+
+## What happens when a job fails? {#what-happens-when-a-job-fails}
+
+A parse failure fails the job. BullMQ retries it with backoff, and request handling is never affected, so a broken parser degrades collection rather than taking the instance down.
+
+An App Store request that stops answering is abandoned after 15 seconds and retried like any other failure, so one slow connection cannot hold the `appstore` worker. Google Play requests have their own 30 second bound per attempt.
+
+An empty answer is not trusted when the same question had an answer within the last seven days: a search for a keyword that ranked apps, or a review feed for an app that was receiving reviews. On the App Store the job asks again three times, four seconds apart, and then fails its attempt so the queue retries it, because Apple's origin sometimes answers empty for a moment. App Store searches, lookups, charts and review feeds always reach Apple's origin rather than a copy cached at Apple's edge, so each retry sees a fresh answer. A review feed that is still empty on the last attempt ends the sync without a failed job: nothing is written, the reviews already stored stay as they are, and the next daily sync reads the feed again. A keyword search that is still empty on the last attempt ends its check the same way: no position is recorded for that day, the keyword keeps its last check, and the next check asks the store again. On Google Play the same empty answer is a soft block, and the job fails at once without retrying.
+
+Top charts follow the same rule, with the job's attempts as the second look. A chart that listed at least ten apps within the last seven days and answers empty fails every attempt, because that is how a blocked request looks. A chart that listed fewer, such as the paid chart of a small category, can honestly empty overnight, so it is treated like any other chart. Any other chart that answers empty is asked again on each attempt and stored as a capture with no rows only after the last one fails to find an app, so one blocked request on the first day of a new chart is never stored as an empty chart. The next day the chart is already known to be empty, is stored on the first attempt, and costs one request a day and no failed job. See [What does an empty chart mean?](/zh-Hans/guides/top-charts#what-does-an-empty-chart-mean)
+
+Failed jobs are visible on the queue dashboard at `/admin/queues`, which answers only to the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is). A failed chart job left by an earlier version stays in the failed count, and the header badge keeps reading degraded, until the operator cleans it on the dashboard. See [Troubleshooting](/zh-Hans/operations/troubleshooting).
+
+## How do you follow today's run for one app? {#how-do-you-follow-todays-run-for-one-app}
+
+Every app page shows a pill beside **Run daily** with where today's run of that app stands: how many of its listings, position checks and chart reads are in, out of how many the day needs. A chart read is a rank row of the app: the chart of its price class and the grossing chart, each in its category and overall, so an app counts four, not the six charts the daily run captures for everyone. A market listing counts only where the store sells the app: when a refresh finds that a storefront does not list the app or one of its competitors, the pill expects no listing of it there until a later refresh of that storefront finds it, so an app tracked in a market it is not sold in still reaches **Run complete**. Open it for one row per stage and the time the run started. It counts what landed since the daily trigger, or since midnight UTC once the trigger has passed. A run that caught up late in the day shows the time it started rather than the `CRON_DAILY` time, and its twenty hours count from that start. It says **Run complete** when every count is in and **Run delayed** when the run started over twenty hours ago with counts still missing. A workspace the daily run skips, because an operator suspended it or its plan is no longer in force, shows no pill and is not polled, and `GET /apps/{id}/run-status` answers `paused: true` next to the unchanged counts. A run that finished before the pause still reads **Run complete**. See [Rate limits](/zh-Hans/api-reference/rate-limits) for suspension and [Billing](/zh-Hans/operations/billing) for plans. While the run is collecting it asks again every ten seconds and refreshes the tables as positions land, so **Run daily** is followed by visible progress. The same answer is available as `GET /apps/{id}/run-status` and as the `app_run_status` MCP tool, computed from stored rows and never from the queue. Reviews are not counted, because a sync that finds nothing new leaves no trace.
+
+## What happens when the store stops listing an app? {#what-happens-when-the-store-stops-listing-an-app}
+
+A store can stop listing an app you or a competitor tracks: the developer removed it, the store took it down or it moved to a new store id. A listing refresh in the app's home storefront then gets an answer that the app does not exist, the iTunes lookup with no result or a Google Play not found, and records the time of that first answer as `delistedAt` on the app. Both stores are asked again twice, two and five seconds apart, before that answer is trusted, so one stray not found never delists an app. The refresh job finishes instead of failing and being retried, and an on demand **Refresh** still answers the store's `404`.
+
+While `delistedAt` is set:
+
+- Every page of the app opens with a **No longer listed** notice naming the store, the store id, the home storefront and the day it was found missing, in your time zone, with the next step: open the store page, import the app again from its new link if it moved, or delete it, or remove a competitor, if it is gone for good.
+- The app's dashboard card and table row, and the competitor card on the competitors page, carry a **Delisted** badge.
+- The guided setup stops waiting for a listing the store can no longer answer.
+- `GET /apps/{id}`, `GET /apps`, `GET /apps/{id}/competitors` and `GET /portfolio` answer `delistedAt` as a timestamp, and `null` for an app the store lists.
+- The run pill expects no listing of that app, in its home storefront or in any market, so today's run can reach **Run complete** on its position checks and chart reads.
+
+Stored history stays, position checks and chart reads go on, and the daily run keeps asking the store. The first home capture that finds the app again clears `delistedAt`, so the notice and the badges go away and the run pill counts the listing again. A market that does not list the app leaves `delistedAt` alone, because many apps are sold in some storefronts only; the run pill stops expecting that one listing instead, as [How do you follow today's run for one app?](#how-do-you-follow-todays-run-for-one-app) describes.
+
+Two captures of the same storefront can overlap, for example a **Refresh** pressed while the daily run reads the same listing. An answer that the app does not exist is recorded only when no capture of that app and storefront stored its listing after the read that got the answer started. A not found answer that arrives after an overlapping capture stored the listing therefore changes nothing and raises no alert. One that is recorded first is cleared by that capture as soon as it stores the listing.
+
+The first answer that sets `delistedAt`, and the first that adds a market after a stored listing of it, also raises the `app.delisted` and `app.unlisted_market` alerts. See [Delisted apps and unlisted markets](/zh-Hans/guides/alerts#delisted-apps-and-unlisted-markets).
+
+## What does Run daily do after a failure?
+
+Run daily collects today's work again for one app. A job that failed earlier today, because a store was down or blocked, is queued again with a fresh set of attempts, and its failed record leaves the dashboard. A job that is still waiting, running or finished today is left alone, so a second click does not queue it again. Chart reads are queued per app, so Run daily on a second app still records its chart positions when another app of the workspace read the same charts earlier that day, from the capture already stored and without asking the store again.
+
+The response counts only what the click queued. When every count is zero, today's checks were already queued, running or done, and the click still uses one of the plan's on demand Run daily credits. Requests that reach the API at the same moment queue each job once, and at most one of them counts it, even when they replace a job that failed or carry the same request id.

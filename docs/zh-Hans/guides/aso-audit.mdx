@@ -1,0 +1,195 @@
+---
+title: Run an ASO audit
+description: The audit scores a listing against a deterministic, store specific rubric, weights every factor by how much of it could be measured, and turns what fails into a ranked plan.
+icon: clipboard-check
+keywords: ["audit","audit score","rubric","factors","weights","audit history","confidence","grade","quick wins","creative analysis","limitations"]
+---
+
+The audit turns a listing into a score out of 100 with a letter grade, shows how much of that score was actually measured, and ranks the fixes by the points they would add.
+
+## Run an audit
+
+Open the audit tab on an app. The audit runs on every visit and needs no button: every check is a rule over stored data, so the same listing and the same data always produce the same score. A change in the number means a change in the listing, its rankings or its reviews.
+
+The optional AI only reads images. It reports what is visibly on the icon and the screenshots, such as a caption, the language of that caption or whether the icon carries text, and the rules score what it read. It never gives a score of its own. See [Enable the optional AI features](/zh-Hans/guides/ai-features). The check Keywords in captions answers from the text AsoBeast reads on your own machine when there is no AI analysis. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+
+## Read the score
+
+Each factor carries a store specific weight. Google Play has no subtitle or keyword field, so those factors are not listed there, and the short description takes their place.
+
+| Factor | App Store weight | Google Play weight |
+| --- | --- | --- |
+| Title | 20 | 20 |
+| Subtitle | 15 | not listed |
+| Keyword field | 15 | not listed |
+| Short description | not listed | 15 |
+| Description | 5 | 15 |
+| Screenshots | 15 | 15 |
+| Preview video | 5 | 5 |
+| Ratings and reviews | 15 | 15 |
+| Icon | 5 | 5 |
+| Keyword rankings | 10 | 10 |
+| Freshness and trust | 5 | 5 |
+| **Total** | **110** | **105** |
+
+The description weighs 15 on Google Play because Google Play indexes it. On the App Store, preview videos are read from the public store page, so the factor scores from what the page shows. A snapshot recorded before the page was read, or a page that could not be read, leaves the factor not measurable rather than scoring it as a miss. An audit that runs without a store page read lists App previews as a limitation.
+
+Every factor is a group of checks scored 0 to 10. A check that cannot be answered yet, for example because it needs competitors or the creative analysis, is listed as unanswered with what would answer it. The share of a factor's checks that are answered is its confidence, and the overall score weights each factor by its weight times its confidence. A factor measured by one light check therefore moves the overall far less than a factor measured completely, and missing data neither inflates nor lowers the score.
+
+The overall confidence is the share of the rubric that was measured. The page shows it next to the score.
+
+| Grade | Overall | Label |
+| --- | --- | --- |
+| A | 85 to 100 | Excellent |
+| B | 70 to below 85 | Good |
+| C | 50 to below 70 | Fair |
+| D | 30 to below 50 | Weak |
+| F | below 30 | Poor |
+
+A grade is called provisional while less than 60% of the rubric is measured. The factors are also split into two groups, search visibility and conversion, each with its own score.
+
+## Checks and what they read
+
+Each check reads one kind of data: the store listing, your tracked keywords, your competitors, your reviews, your rankings or the AI creative analysis. The exact thresholds live in [the check sources on GitHub](https://github.com/AsoBeast/asobeast/tree/main/apps/api/src/audit/checks), so this page names the checks without repeating numbers that could drift from the code.
+
+### Search visibility
+
+| Check | Store | Reads |
+| --- | --- | --- |
+| Title keyword, length, policy and uniqueness | Both | Keywords, listing, competitors |
+| Subtitle keyword, repetition and length | App Store | Keywords, listing |
+| Keyword field length, hygiene and relevance | App Store | Your saved keyword field |
+| Short description keyword, length, repetition and policy | Google Play | Keywords, listing |
+| Description keyword coverage, frequency and placement above the fold | Google Play | Keywords, listing |
+| Search visibility, top 10 share and weekly trend | Both | Rankings |
+| Keyword gap to competitors | Both | Competitors, rankings |
+
+### Conversion
+
+| Check | Store | Reads |
+| --- | --- | --- |
+| Description hook and formatting | Both | Listing |
+| Description call to action and social proof, for a description in English | Both | Listing |
+| Screenshot count | Both | Listing |
+| iPad screenshots | App Store, once the listing shows at least one | Listing |
+| Feature graphic | Google Play | Listing |
+| Screenshot captions, first message, style consistency | Both | AI creative analysis |
+| Keywords in screenshot captions | App Store | Read screenshot text, or the AI creative analysis when one exists, keywords |
+| Caption localization | App Store | AI creative analysis |
+| Promo video linked | Google Play | Listing |
+| Preview video present | App Store | Public store page |
+| Icon text, simplicity, contrast and distinctness | Both | AI creative analysis, competitors |
+| Average rating and rating volume | Both | Listing, competitors |
+| Recent review sentiment | Both | Reviews |
+| Current version rating | App Store | Listing |
+| Replies to negative reviews | Google Play | Reviews |
+| Update recency and release notes | Both | Listing |
+| Localizations | App Store | Listing |
+| Privacy policy linked | Google Play | Listing |
+
+Caption localization compares captions with the storefront's language only when your app declares that language, so an English only app in a non English storefront is not penalised.
+
+An app nobody has rated yet has no average rating. The average rating check then says No ratings yet and does not count toward the score, on both stores.
+
+## Featuring readiness
+
+App Store featuring editors look at more than the words on the listing, so for an App Store app the audit page carries a Featuring readiness panel beside the score. The panel is a checklist, never a score: it does not move the audit score and carries no grade of its own.
+
+Whether the store page lists an in-app event is read from the public page itself. The preview video row reuses the answer the preview video factor scores with, so the panel and the factor share one answer, and four more rows reuse what the audit already measured the same way: the average rating, the update recency, the declared localizations and the screenshot count. Each row answers Pass, Needs work, Fail or Not measured. A row the data answers carries one line of evidence and a link where one exists: to Apple's guidance for the events row and to the factor that scores it for the rest. A reused row whose check is unanswered keeps the check's own line and the same link beside Not measured, and a row with nothing behind it reads Not measured alone.
+
+Three rows read App Store Connect through the [store connection](/zh-Hans/integrations/app-store-connect) beside the funnel: Event freshness, Nominations and Promotional text. They answer only while the connection holds a key that may read the app and can still refresh them: once the connection is rejected or removed, the three rows answer Not measured until the next sync, and once the last read is older than three days they answer Not measured and say that the read is too old. The Event freshness row also waits for its own read of the events, so it answers Not measured until the first sync that reads them, and says the read is too old once that read is older than three days. The Nominations row follows the featuring nominations Apple asks developers to file ahead of a release: a submitted nomination passes with the days it went in before its publish window while that window can still run, asks for work again once the window has ended, and without a nomination it asks for work, mentioning a nomination that is still a draft and adding that the window was missed until the next release when the version the audit reads shipped recently. The Promotional text row counts the localizations of the live version whose promotional text is filled. Each row answers from its own read. A key without the Admin, App Manager or Marketing role, such as a Sales and Reports key, leaves the rows Apple refuses it Not measured with the [role it needs](/zh-Hans/integrations/app-store-connect#choose-the-key-role), while the connection and the funnel keep working. A read Apple refuses marks only the row it belongs to, so a refused version read leaves the Promotional text row Not measured while the Nominations and Event freshness rows still answer. An app the key stopped seeing, or a version read that fails for another reason, leaves the three rows Not measured with the reason while the stored read they answer from is fresh.
+
+The Event freshness row reads the in-app events of the app in App Store Connect, in the storefront the app was imported from, and judges them against a 30 day window. It passes while an approved event runs or the next approved event starts within 30 days. It asks for work when the next approved event starts later than that, when an event is still in review and none is approved, when no event has run yet, or when the last event ended in the last 30 days and nothing is lined up, and it fails once the last event ended more than 30 days ago with nothing lined up. Drafts and rejected events are named in the row but never count as lined up. The sync keeps only the next approved event, so when that event ends before the next sync, the row asks for work and says the next sync reads whether another one follows, instead of claiming nothing is scheduled. The 30 days are AsoBeast's bar, not Apple's: Apple lets one event run for at most 31 days, so a calendar that lines up the next event within a month can keep one on the product page all year. Apple keeps no date of when an event was last edited, so the row reads the event schedules.
+
+The declared accessibility features are not read yet, so the panel carries no row for them: the row appears only when a page read can tell the features a developer declares from the sentence Apple shows when none are declared.
+
+The in-app events row reads the newest home snapshot that carries a page extract. When the newest snapshot could not read the page, the panel answers from the last one that did, its footer names the day that page was read, and events that have ended are not counted. A page that was never read never fails a row: the row answers Not measured, and the footer says so.
+
+The footer also reports what the page advertises: the featured stories the app appears in and whether it carries the Editors' Choice badge. That line is informational, and nothing in the score reads it. Google Play apps have no readiness panel, because the page extract is an App Store read.
+
+## Follow the plan
+
+The page opens with one sentence: the score, its move since last week and what the top fixes are worth. The move is left out for a week after the scoring rules change. **Top fixes** beside the score lists the changes worth the most points, and **Score history** draws the score over 30 or 90 days.
+
+Every check that warns or fails carries a title, the evidence behind it and a fix. **Action plan** ranks them in three buckets.
+
+| Bucket | Horizon | What lands there |
+| --- | --- | --- |
+| Quick wins | Today | Text edits you make in the store console in minutes |
+| High impact | This week | Creative work, such as screenshots or the icon, that adds at least one point |
+| Strategic | This month | Work that needs releases, time or users, and creative work that adds less than a point |
+
+- **Lift** is how many points the overall score would gain if that one check reached 10.
+- **Impact** is high from 3 points of lift, medium from 1 and low below that.
+- **Effort** is minutes, hours or weeks.
+- **Potential** is the overall score with every advised check fixed.
+
+Each recommendation links to where the fix happens: the metadata workbench, the keywords page, the rankings, the competitors or the reviews. Fixes made in App Store Connect or Play Console, such as new screenshots, carry no link.
+
+## Unlock more of the audit
+
+An unanswered check says what would answer it. The page lists these unlocks ranked by how much of the rubric they would measure.
+
+| Unlock | What to do |
+| --- | --- |
+| Keyword field | Type your keyword field from App Store Connect into the localization's editor on the [metadata page](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field) |
+| Keywords | Score your tracked keywords so the audit knows your primary keywords |
+| Competitors | Add competitors to compare titles, icons, ratings and keyword gaps |
+| History | Wait for the daily checks; the weekly trend needs 7 days of positions |
+| Reviews | Recent review checks need 5 reviews from the last 30 days |
+| AI analysis | Run the creative analysis to read the icon and screenshots |
+
+## What the audit cannot see
+
+Public store data leaves some things out. The audit lists them on every run instead of guessing.
+
+### App Store
+
+| Limitation | Why |
+| --- | --- |
+| Past in-app events and their performance | The page shows the events that are live or upcoming. With App Store Connect connected, the readiness panel also reads when the last event ended; how each event performed stays App Store Connect only. |
+| Declared accessibility features | The page read cannot yet tell the features a developer declares from the sentence Apple shows when none are declared. |
+| Custom product pages | Not visible to AsoBeast, although pages with assigned keywords appear in organic search. |
+| Replies to reviews | The App Store review feed carries no developer replies. |
+| Rating prompts | Happen inside your app. |
+| Product page conversion | Read on the overview's [store funnel](/zh-Hans/guides/store-funnel) once App Store Connect is connected. The audit does not score it. |
+
+### Google Play
+
+| Limitation | Why |
+| --- | --- |
+| Promo video content | AsoBeast sees whether a video is linked, not what it shows. |
+| Promotional content | Offers and events published from Play Console are not visible. |
+| Custom store listings | Not visible to AsoBeast. |
+| Store listing experiments | Run and read in Play Console. |
+| Android vitals | Crash and ANR rates affect visibility but are Play Console only. |
+| Rating prompts | Happen inside your app through the In-App Review API. |
+| Store listing conversion | Play Console only. |
+
+## Follow the history
+
+A score snapshot is written daily on `CRON_AUDIT`, which defaults to `0 6 * * *`, meaning 06:00 UTC, after the daily pipeline. A finished creative analysis also records today's point, so the chart moves as soon as the checks it answers are scored.
+
+Snapshots recorded before this rubric are kept, and the chart marks the day the rubric changed with a "Rubric v4" line so a jump on that day is not mistaken for a change in the listing. Earlier version changes keep their own line when the history reaches back that far. An action never compares scores from two versions.
+
+Audit score rows follow `RETENTION_AUDIT_SCORES_DAYS`, which defaults to `0` and therefore keeps them forever.
+
+## Troubleshooting
+
+- **The score changed after upgrading.** The rubric changed to v4: a description that is not in English is no longer scored on its call to action and social proof. An app without iPad screenshots is no longer marked down for them, because the App Store lists an iPhone app as compatible with iPad too. The opening of a description is judged by its first line, and awards count as social proof. Compare points after the "Rubric v4" marker with each other, not with the points before it.
+- **A factor says not measured.** None of its checks can be answered yet. Follow the unlock it shows, or read the limitation if public data cannot measure it.
+- **The analysis is outdated.** Your icon, screenshots, competitor icons or `AI_MODEL` changed since the last analysis. Its checks stay unanswered until you analyze again.
+- **The analysis failed.** The page shows the reason. See the error table in [Enable the optional AI features](/zh-Hans/guides/ai-features#troubleshooting).
+- **The score differs between an iOS and an Android listing of the same product.** Expected. The factors and weights differ by store.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Optimize listing metadata" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
+    Fix what the audit found.
+  </Card>
+
+  <Card title="Work the Action Center" icon="list-checks" href="/zh-Hans/guides/action-center">
+    Weak audit factors you can edit become action items automatically.
+  </Card>
+</CardGroup>

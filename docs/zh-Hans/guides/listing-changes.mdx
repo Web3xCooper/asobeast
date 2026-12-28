@@ -1,0 +1,148 @@
+---
+title: Watch listing changes
+description: "Every snapshot is compared with the previous one, so a changed title, subtitle or description becomes a dated event for your apps and competitors, and each change to your own listing is measured against your keyword positions."
+icon: git-compare
+keywords: ["changes","metadata changed","diff","competitor changes","change events","change impact"]
+---
+
+The changes feed is the answer to "what did they change, and when". It records field level differences between the snapshots AsoBeast captures, for your own apps and for every competitor you track. For your own changes, the **Change impact** panel also shows how your positions moved afterwards.
+
+## Read the changes feed
+
+**Visibility and listing changes** draws the market's visibility with a marker on each day you changed your listing. Under it, a lane per app shows when you and each competitor changed text, screenshots or the icon, or shipped a release or a price. Selecting a marker jumps to that day in the list. The chart covers the window of the page, 30, 90 or 365 days, like the impact card. When its visibility line cannot load, the chart says so in place and the list of changes stays.
+
+The **Listing changes** panel lists changes under the UTC day they were detected and says **Days in UTC** beside its heading. Each row names the app, the field, the previous value and the new value. **All**, **Yours** and **Competitors** filter the rows, and **What changed** beside the list counts the changes per field; selecting a field filters the list to it.
+
+Detection is snapshot based, so the date is when AsoBeast noticed rather than when the store published. A refresh you trigger yourself narrows that gap. See [Import an app](/zh-Hans/guides/import-an-app).
+
+An Apple Arcade game has no price of its own, so no price is shown for it. A price change is recorded only when the store lists a price before and after.
+
+## Screenshot and caption changes
+
+Three kinds of event describe screenshots. All of them are recorded for your apps and for every competitor.
+
+| Field | When it appears | What it shows |
+| --- | --- | --- |
+| Screenshots | The number of screenshots changed | The two counts, exactly as before. When the images are known the event also shows which screenshots were added or removed |
+| Screenshot images | The count is the same but a screenshot was replaced or the order changed | Before and after thumbnails with the changed positions marked |
+| Screenshot captions | A caption was edited, added or removed | The captions that disappeared and the ones that appeared |
+
+Each listing is compared only with its own previous snapshot, so a market listing's screenshot and caption changes appear in that market's timeline and never against the home listing. A reordered or replaced screenshot used to leave no trace, because only the count was compared. Caption events need the screenshot text reader and appear after the snapshot has been read, so they trail the image events by a few minutes. They are skipped when a screenshot of either snapshot could not be read. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+
+## In-app events, featuring and Editors' Choice
+
+Three kinds of event record what the App Store page adds around an app rather than the listing text: the in-app events shown on the page, the featured stories the app appears in and the Editors' Choice badge. They are recorded from the App Store page, for your apps and for every competitor you track.
+
+The row keeps its content inside the change itself. A text change shows the previous and the new value, but a list of events or a badge has no single value to compare, so those columns stay empty and the row shows what appeared and what disappeared.
+
+| Field | When it appears | What the row shows |
+| --- | --- | --- |
+| In-app events | An in-app event was added to or removed from the page | Every added and removed event with its name, its kind, its badge and its date range. An event the store gives no name shows its kind, and one without either reads In-app event |
+| Featuring | The app entered or left a featured story | The heading and the title of every story the app entered or left. A story with neither reads Featured story |
+| Editors' Choice | The badge appeared on the page or went away | Whether the badge was added or removed, with the editorial notes the store attaches, when there are any |
+
+These kinds wait for a page they could read, so a capture whose page read failed in between cannot hide an event that started or ended during the gap: the diff runs against the newest earlier snapshot of the same listing whose page extract was read, not just the previous one. Until one snapshot has read an extract, nothing is recorded.
+
+No alert or webhook carries these three kinds.
+
+## Measure the impact of a change {#measure-the-impact-of-a-change}
+
+A change to your own listing is only worth repeating if it worked. The **Change impact** panel answers that for each change: how the positions of your tracked keywords and your visibility moved 7, 14 and 28 days later.
+
+### What counts as one change
+
+Every edit AsoBeast detects on your listing on one UTC day is one change, whatever the fields: a new title and a new subtitle found on the same day are measured together, and the card lists both. Version, price, screenshots, screenshot images, screenshot captions, icon, What's New and in-app events count too. Featuring and the Editors' Choice badge are the store's own decisions, so the card leaves them out rather than let them take the credit; in-app events are yours, so they stay. The icon counts only when the picture itself changes: the store can reshuffle the icon's address without changing it, so AsoBeast downloads both versions and compares the pixels before it records one, whether or not `SCREENSHOT_OCR` is on. On the App Store a new keyword field only takes effect with a new version, so a version change is where a keyword field edit lands. The dashboard tile counts every recorded change instead, once per app per UTC day, for your competitors as well.
+
+Competitor changes are never measured here. They stay in the feed below the card.
+
+### How a window is measured
+
+Each change is compared with a baseline: the most recent rank check before the day of the change, at most 3 days before it. Each window then reads the most recent rank check between 2 days before its target date and the target date itself, where the target is the day of the change plus 7, 14 or 28 days.
+
+| The window says | What it means |
+| --- | --- |
+| Measured on a date | both rank checks exist and at least one keyword was checked on both days |
+| Measurable on a date | the target date has not arrived yet |
+| No rank check near a date | no usable rank check was recorded in the 3 days up to the target |
+
+A change with no rank check in the 3 days before it cannot be measured at all, and the card says so instead of showing its windows. That happens to an app imported just before its first change, or after a pause in the daily pipeline.
+
+### Which keywords count
+
+A keyword counts in a window when it was checked on both days, whether or not it was found. A keyword you started tracking after the change has no baseline, so it drops out instead of appearing as a new ranking. Paused keywords and keywords of other markets never count.
+
+### Read the numbers
+
+| Number | Meaning |
+| --- | --- |
+| Improved, declined | keywords ranked on both days whose position went up or down |
+| Started ranking | not found within the checked depth before, ranked after |
+| Stopped ranking | ranked before, not found after |
+| Checked on both days | every keyword the window measured, including those found on neither day |
+| Median position | the middle position change over keywords ranked on both days; up means the typical keyword climbed |
+| Visibility | before and after, over the measured keywords, each weighted by its popularity on the baseline date for both numbers |
+
+Holding the popularity weights at the baseline means a weekly rescore between the two dates cannot move the visibility change; only positions do. It is also why the number can differ slightly from the overview chart, which weights each day by the popularity current on that day and covers every active keyword in every market. The formula itself is explained in [Visibility](/zh-Hans/concepts/visibility).
+
+### When changes overlap
+
+A window lists every later change to your listing that falls inside it, up to the day it was measured. Its effect is then mixed with that later change. Nothing is hidden or discounted: read the two changes together, or wait for a change with a clean window.
+
+### Markets and windows
+
+The report measures one market at a time. It opens on your home storefront; pick another market in the card when the app tracks keywords in more than one. The changes timeline shows one market at a time too: pick the market in the card to read what changed on that storefront's listings. Market changes are recorded and shown, and never sent as alerts. Changes to a native localization appear on the market's timeline with the language next to the field, and send no alert either. See [Countries and markets](/zh-Hans/concepts/countries).
+
+The card follows the window of the changes page, 30, 90 or 365 days, and measures the 12 most recent changes in it. When there are more, it says how many it measured out of how many. Rank checks older than `RETENTION_RANKINGS_DAYS` (365 days by default) are pruned, so a change older than that cannot be measured.
+
+### Conversion after a change
+
+With a store console connected, each window also reads the [store funnel](/zh-Hans/guides/store-funnel) of the market the card shows. It adds up impressions, product page views, Get taps and conversion over the same number of complete days before the change and from the day of the change on, so a 7 day window compares the 7 days before with the 7 days that start on the change. The day of the change counts as after. A Google Play app reads the store listing visitors of every market in its home market, because its listing is one listing worldwide and Google files the countries of a small app under Other, which no market can read. A window whose market the console reported nothing for in the days before the change says there is no console data instead of comparing zeros.
+
+| The store funnel says | What it means |
+| --- | --- |
+| Get taps and conversion, before and after | every day of both periods is complete, so the two are compared |
+| Final in a number of days | some days after the change are not final yet, because Apple finishes a day within three days and Google within seven |
+| No console data before this change | the console reports nothing for the whole period before the change |
+
+The changes timeline marks the day of a change whose 7 day window is measured with its conversion change, for the market the card shows. Without a connection, the card and the timeline look exactly as before, and the report carries no store funnel.
+
+<Warning>
+The report shows what moved after a change, not what the change caused. Store algorithm updates, seasonality, competitors' own edits and ordinary movement from one day to the next all shift positions too. Treat a window as evidence to weigh, and compare changes made under similar conditions.
+</Warning>
+
+The same report is available from the API as `GET /apps/{id}/changes/impact` with optional `days` and `country` parameters (see [AsoBeast API](/zh-Hans/api-reference/introduction)), and to an agent as the `change_impact` tool (see [MCP tool reference](/zh-Hans/mcp/tools)).
+
+## Read competitor changes against positions
+
+A competitor rewriting a title usually precedes a position shift on the keywords that title covers.
+
+Pair a competitor change with a position drop on the same keywords and you have the beginning of an explanation. The Action Center formalises this in `rank.investigate_drop`, which looks for a visibility fall that began within 7 days after an indexed field change of your own. See [Work the Action Center](/zh-Hans/guides/action-center).
+
+## Get notified
+
+Subscribe a channel to `metadata.changed`. In the default batched delivery mode, owned app changes and competitor changes arrive as two separate reports, so a channel can subscribe to one scope without the other. See [Send alerts](/zh-Hans/guides/alerts).
+
+## How long are changes kept?
+
+`RETENTION_CHANGE_EVENTS_DAYS` defaults to `0`, which keeps change events forever. See [Configuration reference](/zh-Hans/configuration/reference). That default is deliberate: change history is small, and it is the record you most want years later when explaining a ranking trend.
+
+## Troubleshooting
+
+- **A change you made is not listed.** No snapshot has been captured since the store published it. Refresh the listing.
+- **A change appears with no visible difference.** Stores sometimes reformat whitespace or punctuation. The diff shows exactly what differed.
+- **Competitor changes stopped.** Confirm the competitor is still tracked and that its listing has not been removed from the storefront.
+- **Every window says Measurable on a date.** The change is recent. The first window arrives a week after it.
+- **A window says No rank check near a date.** The daily pipeline did not check your keywords around that day. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+- **A change is missing from the impact card.** It is older than the page window, or at least 12 more recent changes came after it.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Track competitors" icon="users" href="/zh-Hans/guides/competitors">
+    Add the listings whose changes you want to see.
+  </Card>
+
+  <Card title="Work the Action Center" icon="list-checks" href="/zh-Hans/guides/action-center">
+    Where a change plus a drop becomes an investigation.
+  </Card>
+</CardGroup>

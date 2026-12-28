@@ -1,0 +1,120 @@
+---
+title: Visibility
+sidebarTitle: Visibility
+description: "Visibility rolls the positions of an app's tracked keywords into one number from 0 to 100, each keyword weighted by its popularity and discounted by how far down the results it ranks."
+icon: eye
+keywords: ["visibility","visibility score","search visibility","position weight","popularity weighted","7 day change","trend","peer comparison","top 10 share","peers"]
+---
+
+Visibility answers one question: how close is the app to ranking first for every keyword it tracks? It is 100 when the app holds position 1 for all of them and 0 when it was found for none.
+
+## How is visibility calculated?
+
+Each tracked keyword contributes its popularity, multiplied by a weight for the position the app held that day. The sum is divided by the popularity of every keyword counted and shown as a share of 100.
+
+```text
+visibility = 100 × sum(popularity × weight) / sum(popularity)
+weight     = 1 / log2(position + 1), or 0 when the app was not found
+```
+
+The weight halves by position 3 and keeps falling more slowly after that, so climbing from 5 to 1 moves visibility far more than climbing from 150 to 100.
+
+| Position | Weight |
+| --- | --- |
+| 1 | 1.00 |
+| 2 | 0.63 |
+| 3 | 0.50 |
+| 5 | 0.39 |
+| 10 | 0.29 |
+| 20 | 0.23 |
+| 50 | 0.18 |
+| 100 | 0.15 |
+| 200 | 0.13 |
+| Not found | 0 |
+
+This is the position discount of discounted cumulative gain, the standard measure for a ranked list of search results. Popularity plays the part of the gain, so a keyword people actually search moves the number and a phrase nobody types barely does.
+
+The API returns visibility with one decimal. The overview and portfolio cards round it to a whole number.
+
+On the overview, the visibility chart draws the range before the one you chose as a second, quieter line, so a rise or a fall reads against the same days one range earlier. A dashed vertical line marks each day your own listing changed in that market, with a diamond when that day brought a release, and the link under the chart opens [listing changes](/zh-Hans/guides/listing-changes), where you can read what each change did.
+
+## A worked example
+
+An app tracks three keywords on one day.
+
+| Keyword | Popularity | Position | Weight | Counted |
+| --- | --- | --- | --- | --- |
+| habit tracker | 60 | 3 | 0.50 | 30 |
+| daily planner | 20 | 1 | 1.00 | 20 |
+| focus timer | 20 | Not found | 0 | 0 |
+
+The counted values add up to 50 out of a possible 100, so visibility is 50.0. Tracking a fourth keyword with a popularity of 50 that the app does not rank for raises the possible total to 150 and lowers visibility to 33.3, although no position moved.
+
+## Which keywords count? {#which-keywords-count}
+
+Every active keyword the app tracks. A paused keyword is left out of today's number and out of the history. The overview counts every market the app tracks keywords in until you choose one in its market switcher, and then only the keywords of that market; see [What does the overview count?](/zh-Hans/concepts/countries#what-does-the-overview-count). The portfolio card for an app counts every market, and a group pools the keywords of every listing in it.
+
+| Input | What is used |
+| --- | --- |
+| Day | The latest day on which any keyword of the app was checked |
+| Position | The position recorded for that keyword on that day, or, while the daily run has not reached it yet, its position of the day before. A keyword checked on neither day counts as not found |
+| Popularity | The latest score on or before that day, even for a keyword still counted at its position of the day before, on the scale described in [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring#which-scale-does-a-response-use) |
+| No popularity yet | Counts as a popularity of 10 out of 100, so a new keyword still counts a little before its first score |
+| Popularity of 0 | Adds nothing to either sum, so the keyword cannot move the number |
+
+What not found means, and why it is never position zero, is explained in [Positions](/zh-Hans/concepts/positions).
+
+## What do the 7 and 30 day changes mean? {#what-do-the-7-and-30-day-changes-mean}
+
+The difference in points between visibility on the latest checked day and visibility 7 or 30 days earlier. For that earlier day each keyword counts with its check of that day, or, when that day's check is missing, its check of the day after, or else of the day before, with the popularity it had on the day of that check. A daily run that missed a few keywords on the earlier day therefore does not count them as not found. The latest day reads each keyword the same way from the other side, with its check of that day or else of the day before, so a run still in progress does not count the keywords it has not reached yet as not found, and the change settles when the run finishes. Every keyword counts on the latest day with its popularity of that day, so the run reaching a keyword changes only its position. A score that arrives during the run still moves the number, as any rescore does. The change is missing when no keyword was checked within a day of the earlier day. The keyword movers, the keywords in the top 10 and the moved count of the same comparison read each keyword's earlier position the same way, so they always agree.
+
+Both days are calculated over the keywords tracked today, each with the popularity it had on that day. Adding a keyword therefore changes past values too: on the days before its first check it counts as not found, and its own position moves the change from then on.
+
+## Where else is visibility used? {#where-else-is-visibility-used}
+
+| Place | Difference |
+| --- | --- |
+| [Portfolio](/zh-Hans/guides/portfolio) | Each app shows its visibility with the 7 day change and a 30 day sparkline. A group shows one blended number over the keywords of all its listings |
+| [Change impact](/zh-Hans/guides/listing-changes#measure-the-impact-of-a-change) | Covers one market and only the keywords checked on both days, and weights both numbers by the popularity on the last check before the change, so only positions move it |
+| [Compare two dates](/zh-Hans/guides/read-rankings#compare-two-dates) | Counts on each day only the keywords checked near it, so a keyword without a check stays out instead of counting as not found, and leaves a keyword tracked after the From day out of that day |
+| [Share of voice](#share-of-voice) | Divides your visibility by the summed visibility of your app and the competitors checked that day, over the same keywords |
+| [Action Center](/zh-Hans/guides/action-center) | Calculated per market from the keywords checked each day, weighted by today's popularity. `rank.investigate_drop` and `rank.investigate_unexplained_drop` read a fall in it, after a listing change or without one, and `market.improve_country` reads the gap between a market and the home market |
+
+## Share of voice {#share-of-voice}
+
+Share of voice is your visibility divided by the summed visibility of your app and the competitors you track that were checked that day, over the same keywords, as a percentage.
+
+Three keywords with popularity 8, 5 and 3 on the raw scale, where you rank 3, 12 and nowhere, competitor A ranks 9, 4 and 8, and competitor B ranks only the third keyword at 2, give visibilities of 33.4, 34.4 and 11.8. Your share of voice is 33.4 divided by 79.6, 42.0 percent. Against competitor A alone it is 49.3 percent.
+
+Only the competitors checked on a day count on that day, so adding a competitor does not rewrite the days before its first check. The chart tooltip says how many were counted, for example `vs 1 competitor`, and the line steps on the day one is added.
+
+A number is missing, with its reason, when you track no competitor, when none was checked on the latest day yet, or when nobody ranks for the keywords at all. A share of 0 with competitors ranking is a real 0.
+
+The **non branded** share leaves out the keywords classed as your own brand or a competitor's brand. See [Keyword type](/zh-Hans/glossary#keyword-type). It appears only once your keywords carry a class, and the chart draws it only when it differs from the total.
+
+It has its own figure beside visibility on the overview, and selecting that figure draws its chart. The API answers it as `shareOfVoice` and `nonBrandedShareOfVoice` on `GET /apps/{id}/summary`, and as daily series on `GET /apps/{id}/visibility-history?compare=competitors`, and the `app_summary` and `visibility_history` MCP tools read the same. Compare it with itself over time: 42 percent of a small set of competitors is not a market share.
+
+## How do you compare with your peers? {#how-do-you-compare-with-your-peers}
+
+When your top 10 places fall, did the search results of the market move, or was it your listing? The peer comparison answers by setting your share beside the share of the apps that sit in the same top 10s.
+
+The share is the percentage of your tracked keywords in one market, active or paused, where your app holds a top 10 place. A keyword day counts only when your app's own check ran on it, and a keyword counts on a day only while it has a check from that day or the three days before, so a keyword the run has not reached for longer leaves the share until its next check.
+
+Each line ends on the last day your keywords were checked, up to the end you pick (today by default), and is drawn back from that day's share day by day, over the keywords counted on that day. A day moves a line only when one of those keywords, checked on that day and within the three days before it, gained or lost a top 10 place. Each keyword reaches back to the start of its latest run of checks no more than three days apart: one added, resumed or back after a longer gap keeps the place it held then on every earlier day, and one paused or unchecked since leaves the whole line. Adding or pausing keywords never moves it, so the line reads the share as it is on that last day, not as it was then, and stays between 0 and 100. A missed daily run moves nothing that day, and its changes show on the next day that checked the keyword. Untracking a keyword removes it from the whole line.
+
+Your peers are every competitor you track, plus up to 10 other apps that sit most often in those top 10s on at least 5 of your keywords, or 5 percent of them when that is more. The peers' line averages only the peers that reach that floor and come from another developer, because apps from your own developer tend to fall together; the rest are listed beside it. The line needs at least 3 apps in it, so the list can name more peers than the line holds.
+
+When your line falls while the peers' line stays flat, the fall looks like your own. An app that went from 302 top 10 places to 218 overnight while 13 competitors held theirs is that case. The sentence under the chart counts how many peers fell at least half as far as you, and when more than half of them did, the results of the market moved.
+
+Brand keywords lift your own share, since peers rarely hold them, so compare the movement, not the height of the two lines. On the App Store, a search that leaves out an app tracked the day before is asked once more, which makes tracked apps look slightly steadier than untracked peers. When AsoBeast changes how it reads a store's search, that day and up to three days after it are named on the chart, because their steps may compare the two. The comparison reaches 90 days back, the default retention of search results.
+
+It shows on the overview under the **Top 10** figure as **Against peers**. The API answers it on `GET /apps/{id}/peer-comparison` with `country`, `from` and `to`, and the [`peer_comparison`](/zh-Hans/mcp/tools#market-signals) MCP tool reads the same.
+
+## How should I read it?
+
+As a trend. Visibility depends on which keywords you track, so the useful comparison is the same app against itself over time.
+
+- **Adding keywords moves it.** A keyword you do not rank for yet lowers the number on the day you add it and on every past day. One you already rank for lifts the 7 day change for a week and the 30 day change for a month, because the days before its first check count it as not found. Read each change once its earlier day comes after the keyword's first check.
+- **A rescore moves it.** The weekly scoring job can change popularity, which changes how much each position counts, without any position moving.
+- **Stores are not comparable.** App Store and Google Play popularity come from different evidence, so the same number means different things on each. See [App Store and Google Play](/zh-Hans/concepts/stores).
+- **Apps are only comparable on the same keywords.** Two apps tracking different keywords measure different things.

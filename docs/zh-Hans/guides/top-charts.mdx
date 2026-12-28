@@ -1,0 +1,119 @@
+---
+title: Read top charts
+description: "Read the free, paid and grossing charts of any storefront and category side by side, see who climbed, entered, fell and dropped out, follow a category and capture today on demand."
+icon: trophy
+keywords: ["top charts","trending","free","paid","grossing","follow","chart capture","category"]
+---
+
+The top charts page shows the whole chart an app is ranked in, not just your own position. Open **Top charts** in the sidebar, pick a category and a day, and read every app in it with how far it moved.
+
+The page opens with one sentence on where your app sits and what moved. A panel above the charts lists your apps and competitors with their place in the free, paid and grossing chart, also when they sit below the rows a column shows. The page then shows the free, paid and grossing charts of one category side by side, the top 25 of each, and a bar on each chart says how much of it moved and how much held since the comparison. **Open table** reads the whole chart of one kind with search, sort, columns and the row actions, and the **Layout** switch moves between the two. The layout, the kind and every filter live in the page address.
+
+## What is a chart?
+
+A chart is one store, one storefront, one category, one kind and one device.
+
+| Part | Values |
+| --- | --- |
+| Store | App Store or Google Play |
+| Country | Any storefront of that store |
+| Category | Overall, or one of the 25 app categories and 16 game genres Apple charts. On Google Play, the categories the Play chart lists, grouped as apps, games and family |
+| Kind | Free, paid or grossing |
+| Device | iPhone on the App Store. Google Play charts have no device, and iPad charts are not captured yet. The device control appears once a store charts more than one device |
+
+The App Store chart feed answers 100 apps and Google Play answers 200, so a chart ends there. An app outside that depth is not in the chart, the same rule [category ranks](/zh-Hans/guides/category-ranks) follow.
+
+Each row keeps the title, developer and icon its storefront showed on that day, so an older capture reads the way the chart looked then.
+
+Every filter lives in the page address, so a link to a chart on a day opens that chart on that day. On a phone, the country, category and comparison sit behind **Filters**.
+
+## Why does the App Store overall chart differ by kind? {#why-does-the-app-store-overall-chart-differ-by-kind}
+
+On the App Store the free overall chart holds no games, while the paid and grossing overall charts do. In a US capture of the top 100, the free chart holds none, the grossing chart about a third and the paid chart over half. AsoBeast stores exactly what Apple's chart feed answers for each kind, and that feed leaves games out of the free overall list only. Apple's own web charts can differ from the feed, so a position here may not match the one Apple shows.
+
+Read games in a games chart. Pick the **Games** category, or one of the game genres, and all three kinds list games. Google Play answers the same apps list for all three kinds, so this applies to the App Store only.
+
+The same rule shapes [category ranks](/zh-Hans/guides/category-ranks): a free game has no position in the overall free chart, while the same game can hold a real position in the overall grossing chart.
+
+## Where do captures come from? {#where-do-captures-come-from}
+
+A chart is captured once a day, and one capture serves every workspace on the instance.
+
+- **Your apps.** The daily run captures the free, paid and grossing charts of every category a tracked app sits in, and of the overall chart, for its home storefront. Your [category ranks](/zh-Hans/guides/category-ranks) are read from the same capture, and an app is still judged only against its own price class and grossing.
+- **Followed categories.** Press **Follow category** and the daily run captures the three charts of that category every day from tomorrow, even when none of your apps is in it. Following writes nothing to the store until the next run. The plan counts a category once however many of its kinds the workspace follows. **Followed charts** lists one entry per category against the plan's limit, opens any of them and stops following one.
+- **Capture today.** When today has no capture, **Capture today** fetches that chart while you wait and shows it. Each column and the table carry their own button, and the empty state says what a capture costs on your plan. A chart the store lists no apps in is captured as empty once it is known to be empty, and the confirmation says so.
+
+The day picker enables only the days a capture exists for. The arrows beside it step to the previous and next captured day. A captured day is a UTC day, and **Days in UTC** beside the picker says so, while the capture time in each footer is in your time zone.
+
+## What does an empty chart mean? {#what-does-an-empty-chart-mean}
+
+Some charts are empty by nature. Google Play lists no paid apps in the Shopping category of several storefronts, for example. The daily run asks the store, and when a chart that listed no app in the last seven days answers empty on every attempt of its job, AsoBeast stores the answer as a capture with no rows. The column and the table then read **No apps in this chart** with the store, the category and the day, the day appears in the day picker, and **Capture today** is not offered for a day that is already captured. From then on the chart is stored on the first attempt, once a day like any other, and adds no failed job.
+
+**Capture today** has no second attempt to wait for. On a chart the daily run has not yet found empty, an empty answer is reported ("Google Play lists no apps in this chart today") but not stored, so the day stays open and the daily run settles it. On a chart that was already stored empty, the capture is stored at once.
+
+A chart that listed at least ten apps within the last seven days and suddenly answers empty is treated as a store that did not answer, because that is how a blocked request looks. The answer is not stored, the daily job fails and the queue retries it, and **Capture today** says the store did not answer. After a week without a listed app, the empty answer follows the rules above. So does the empty answer of a chart that listed fewer apps, such as the paid chart of a small category, because such a chart can honestly empty overnight. See [What happens when a job fails?](/zh-Hans/concepts/pipeline#what-happens-when-a-job-fails)
+
+## How do you read movement?
+
+Each row compares its position with an earlier capture. Pick the window with **Compare**: the previous day, 7 days ago or 30 days ago. The comparison is the newest capture at or before the chosen day minus the window, and no older than one more window, so a 7 day comparison reads a capture between 7 and 14 days earlier.
+
+| Change | Meaning |
+| --- | --- |
+| Up or down | The app moved by that many places. The previous position is shown beside it |
+| No change | The app held its position. The change column shows a dash |
+| New | The app is in this chart but was not in the comparison capture |
+| No earlier capture | No capture exists inside the window, so nothing can be compared |
+
+The trending panel lists the climbers, the new entries, the fallers and the apps that dropped out of the chart since the comparison, up to ten each. Beside the three columns it switches between the free, paid and grossing charts. In the table it sits beside the chart on a laptop and stays in view while you scroll. Sort the table by **Change** to read the new entries first, then the biggest climbs.
+
+In the table, **History** shows the top ten of the shown day across the last captured days, with your app picked out. It needs four captured days.
+
+## How do you act on a row?
+
+- A row that is one of your apps is badged **Yours** and links to its overview.
+- A row you track as a competitor is badged with the app it competes with and links to that app's competitors.
+- Any other row offers a plus button that adds it as a competitor to one of your apps on the same store, with a menu when you track more than one. The competitor is checked in the searches its app already runs. See [Track competitors](/zh-Hans/guides/competitors).
+- Every row opens its listing in the store.
+
+The table shows a **Price** column on the paid and grossing charts only, because every row of a free chart is free.
+
+To hear when one of your apps enters or leaves a chart, or reaches the top 10 of one, subscribe a channel to the chart events. See [Chart moves](/zh-Hans/guides/alerts#chart-moves).
+
+## What does it cost? {#what-does-it-cost}
+
+| Action | Cost |
+| --- | --- |
+| A chart in the daily run | One store request a day, on either store, shared by every app and workspace in that chart. A category of a tracked app is three charts, and so is the overall chart |
+| Capture today | One store request, and one chart capture of the daily allowance: 30 a day on Indie, 150 on Ultimate, unmetered on a self-hosted instance. It is spent once per chart kind. A chart already captured today, or being captured by another request at that moment, costs nothing |
+| Follow a category | One unit of the plan's follow limit and three more charts in the daily run. Indie follows up to 10 categories, Ultimate 50, and a self-hosted instance has no limit. After a move to a smaller plan, the daily run keeps capturing only the oldest categories the plan has room for, each with every kind it holds |
+
+A refused capture or follow costs nothing. See [Rate limits](/zh-Hans/api-reference/rate-limits) for how the allowance is counted and [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline) for the budget.
+
+## How long are captures kept?
+
+`RETENTION_CHARTS_DAYS` defaults to 365 days. Set it to `0` to keep chart history forever. See [Configuration reference](/zh-Hans/configuration/reference).
+
+## Troubleshooting
+
+- **A day has no capture.** Nothing asked for that category that day: no app of yours sat in it and nobody followed it, or the run shed category work under pressure. Follow the category so the daily run keeps it.
+- **A column says the store listed no apps.** The store answered and the chart had no rows that day. A category can have free apps and no paid ones, so open another kind or another day. **Capture today** cannot fill a day that is already captured, and on a chart not yet known to be empty it reports the empty answer without storing it until the daily run has confirmed it.
+- **Only the first 25 rows show in a column.** A column lists the top 25. Open the table for the rest of the chart.
+- **An app you expected is missing.** It is outside the depth the store answers: 100 on the App Store, 200 on Google Play.
+- **A category is missing from the list.** The list follows the categories Apple and Google Play chart today. Kids is an age band on the App Store, not a chart.
+- **A game is missing from the free overall chart.** The App Store free overall chart holds no games. Open the Games category instead. See [Why does the App Store overall chart differ by kind?](#why-does-the-app-store-overall-chart-differ-by-kind).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Follow category ranks" icon="trophy" href="/zh-Hans/guides/category-ranks">
+    Your own position in the charts over time.
+  </Card>
+
+  <Card title="Track competitors" icon="swords" href="/zh-Hans/guides/competitors">
+    Compare titles, keywords and positions with the apps you add.
+  </Card>
+
+  <Card title="The daily pipeline" icon="clock" href="/zh-Hans/concepts/pipeline">
+    What the daily run captures and what it costs.
+  </Card>
+</CardGroup>

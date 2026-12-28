@@ -1,0 +1,203 @@
+---
+title: Troubleshooting
+description: "Twenty symptoms a self-hosted AsoBeast instance produces, each with its cause and its fix, from a stack that refuses to start to alerts that never arrive."
+icon: life-buoy
+keywords: ["troubleshooting","404","409","no rankings","alerts not arriving","signed out"]
+---
+
+Each entry below names the symptom the way you would describe it, then gives the cause and the fix.
+
+## Startup and access
+
+<AccordionGroup>
+  <Accordion title="The stack refuses to start">
+    Compose exits with a message about `POSTGRES_PASSWORD` or `AUTH_SECRET`. Both are required in the root `.env` and Compose refuses to start when either is missing or empty. Generate them, then start again.
+
+    ```bash
+    printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+    ```
+  </Accordion>
+
+  <Accordion title="The API exits immediately on boot">
+    Two settings stop the API at boot.
+
+    - `AUTH_SECRET` is shorter than 32 characters. The API refuses to run with a weak signing secret. Generate one with `openssl rand -hex 32` and recreate the API container.
+    - `AUTH_COOKIE_SECURE` is `false` while `NODE_ENV` is `production`, which the Docker image always sets. The log reads `AUTH_COOKIE_SECURE must be true when NODE_ENV is production.` Set it back to `true` and see [Sessions do not persist behind a proxy](#sessions-do-not-persist-behind-a-proxy) for ways to reach the stack without TLS. See [What the API refuses to start with](/zh-Hans/security/hosting#what-the-api-refuses-to-start-with).
+
+    A failed migration also stops the API at boot. The log then reports `P3018` or `P3009` and names the migration. See [If a migration fails](/zh-Hans/operations/upgrades#if-a-migration-fails).
+  </Accordion>
+
+  <Accordion title="I cannot register a second account">
+    Registration closed automatically once the owner account existed, which is the default. Set `AUTH_ALLOW_REGISTRATION=true` and restart the API. See [Authentication and accounts](/zh-Hans/security/authentication).
+  </Accordion>
+
+  <Accordion title="I am signed out after a restart">
+    `AUTH_SECRET` changed, which invalidates every session signature. Personal API tokens are unaffected. See [Rotate secrets](/zh-Hans/operations/rotate-secrets).
+  </Accordion>
+
+  <Accordion title="Sessions do not persist behind a proxy" id="sessions-do-not-persist-behind-a-proxy">
+    `AUTH_COOKIE_SECURE=true` marks the cookie `Secure`, so a browser reaching the site over plain HTTP from another machine discards it. Setting it to `false` is not an option, because the Docker image then refuses to boot. Pick one of these instead.
+
+    - Terminate TLS in front of port 3001 with your own reverse proxy and certificate.
+    - Compose the Cloudflare Tunnel overlay, which terminates TLS at Cloudflare.
+    - Forward the port over SSH and open `http://localhost:3001` in Chrome or Firefox, which keep a `Secure` cookie on localhost without TLS. Safari does not. See [Signing in returns to the sign in form](#signing-in-returns-to-the-sign-in-form).
+
+    ```bash
+    ssh -N -L 3001:localhost:3001 user@nas.local
+    ```
+
+    See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+  </Accordion>
+
+  <Accordion title="Signing in returns to the sign in form" id="signing-in-returns-to-the-sign-in-form">
+    The API accepted the registration or the password, but the browser did not keep the session cookie, so the next request arrived signed out. The form then shows the message "Your browser did not keep the session cookie". On an older release, registering lands on the sign in form and signing in simply loads it again. Confirming an email address does not show this message: a browser that is not signed in is asked to sign in, and the message appears there. The cookie is `Secure`, and a browser stores it only over HTTPS or on an origin it treats as secure. Three causes cover almost every case.
+
+    - **Safari on plain HTTP, even on localhost.** Chrome and Firefox keep a `Secure` cookie on `http://localhost` and `http://127.0.0.1`. Safari drops it there, so `http://localhost:3001` accepts the sign in and bounces straight back. WebKit tracks the gap as [bug 281149](https://bugs.webkit.org/show_bug.cgi?id=281149), and the MDN compatibility data records it for `Set-Cookie`. Safari 27.0 announces support for `Secure` cookies on loopback hosts, but the change depends on the system cookie storage, and on macOS 26.6 that storage still drops the cookie, so Safari 27.0 there behaves as before.
+    - **Plain HTTP from another machine.** A LAN address or any hostname that is not loopback is not a secure origin in any browser.
+    - **Cookies blocked for the site.** A browser setting, extension or policy that blocks all cookies discards the cookie even over HTTPS.
+
+    To confirm, open the developer tools and register or sign in. A `POST /api/backend/auth/register` that answers `201`, or a `POST /api/backend/auth/login` that answers `200`, with a `Set-Cookie: asobeast_session` header, followed by no stored `asobeast_session` cookie, is this problem.
+
+    Pick one fix.
+
+    - Use Chrome or Firefox for a local evaluation on `http://localhost:3001`.
+    - Put TLS in front of the stack. For a local evaluation that works in Safari, run Caddy with the Caddyfile below and open `https://localhost`. Caddy signs the certificate with its own local authority, which the system has to trust before Safari accepts it.
+    - Compose the Cloudflare Tunnel overlay for a host you reach from elsewhere.
+
+    ```caddyfile
+    localhost {
+      reverse_proxy 127.0.0.1:3001
+    }
+    ```
+
+    Set `TRUST_PROXY=1` as [Bring your own proxy](/zh-Hans/security/hosting#bring-your-own-proxy) describes. Do not set `AUTH_COOKIE_SECURE=false` to get past this, because the Docker image then refuses to boot.
+  </Accordion>
+</AccordionGroup>
+
+## Admin surfaces
+
+<AccordionGroup>
+  <Accordion title="/admin/queues returns 404">
+    You are not signed in as the owner in that browser. The surface answers `404` rather than `403` so it does not confirm it exists. Sign in and reload, or check that `BULL_BOARD_ENABLED` is not `false`. See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces).
+  </Accordion>
+
+  <Accordion title="/admin/support returns 404 although I am signed in as the operator">
+    An earlier release let the operator suspend the bootstrap workspace, which takes the support surface and the queue dashboard away from the operator's own credentials. Restore the workspace from the command line, see [Suspending and restoring from the command line](/zh-Hans/operations/hosted-observability#suspending-and-restoring-from-the-command-line). Current releases refuse that suspension.
+  </Accordion>
+
+  <Accordion title="/docs returns 404">
+    `API_DOCS` defaults to `owner`, which gates the documentation routes the same way. Sign in as the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is), or set `API_DOCS=public` if the surface should be readable by anyone. See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces).
+  </Accordion>
+
+  <Accordion title="The admin area says my workspace needs a plan">
+    With billing on, the admin area, `/admin/queues`, `/docs` and `/metrics` open only while the operator's own workspace has a plan in force, so a trial that was never started or that ended closes all of them. Start the trial or choose a plan on the upgrade page, as the notice offers, or set `plan` on the bootstrap workspace in the database. See [When the operator's workspace has no plan](/zh-Hans/security/admin-surfaces#when-the-operators-workspace-has-no-plan).
+  </Accordion>
+
+  <Accordion title="Every admin surface answers 404 and no account is the operator" id="every-admin-surface-answers-404-and-no-account-is-the-operator">
+    The workspace `ws_default` was erased while other accounts survived, which older releases allowed from **Settings**. Check for it.
+
+    ```bash
+    docker compose exec -T postgres psql --username asobeast --dbname asobeast \
+      --command "select id, name from \"Workspace\" where id = 'ws_default';"
+    ```
+
+    No row means the operator is gone. Register a fresh account, which gets a workspace of its own, then give that account the bootstrap workspace. Registration is closed by default once accounts exist, so set `AUTH_ALLOW_REGISTRATION=true` and restart the API for the sign up, then set it back to `false` and restart again. An existing account whose workspace holds no apps works as well and needs no sign up. Replace the email with the account you chose.
+
+    ```bash
+    docker compose exec -T postgres psql --username asobeast --dbname asobeast --set=ON_ERROR_STOP=1 <<'SQL'
+    begin;
+    insert into "Workspace" ("id", "name") values ('ws_default', 'Default');
+    update "User" set "workspaceId" = 'ws_default', "role" = 'owner' where "email" = 'you@example.com';
+    commit;
+    SQL
+    ```
+
+    The account is the platform operator from its next request, with no restart and no new sign in. The workspace it registered with stays behind empty and can be left alone. Use a fresh account rather than a customer's, because a user takes no data with it: the apps and keywords of the workspace it leaves stay there. On an instance with `BILLING_ENABLED=true` the admin surfaces also need an entitled operator, so add `"plan"` to the insert with `'ultimate'` as its value. See [Deleting the operator workspace](/zh-Hans/security/admin-surfaces#deleting-the-operator-workspace).
+  </Accordion>
+</AccordionGroup>
+
+## Collection
+
+<AccordionGroup>
+  <Accordion title="No rankings appeared overnight">
+    The daily pipeline starts at `CRON_DAILY`, which defaults to `0 3 * * *` and is evaluated in UTC rather than in your local timezone. If the API was down at that time, the run starts once it is back, on the same UTC day only. See [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down). Check `pipeline.lastDailyRunAt` on `/api/backend/health`, then look at the queue dashboard for stuck or failed jobs. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+  </Accordion>
+
+  <Accordion title="My rankings stopped moving and a banner says the store is broken">
+    The parser canary confirmed that a store stopped parsing, so collection is paused for that store. The banner appears after two consecutive failing canary runs rather than on the first, so a single blip is never announced, and it clears on its own within a minute of the canary returning `ok`. Your stored history is untouched: a break pauses collection, it does not remove anything. Nothing on your side needs changing. See [Recover from a broken store parser](/zh-Hans/operations/scraper-breakage).
+  </Accordion>
+
+  <Accordion title="Rankings show >200 instead of a number">
+    Not a failure. The keyword was checked and the app was not found within the depth that check reached. The bound is read from that row's own depth. See [Positions and rank depth](/zh-Hans/concepts/positions).
+  </Accordion>
+
+  <Accordion title="Collection is slow or jobs are backing up">
+    Both workers run at concurrency 1 behind a rate limiter, so a large keyword and market count simply takes longer. As the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is), check the request budget card on the settings page or `GET /jobs/budget`. Remove keywords or markets rather than raising the limits, which risks the store throttling your IP address. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+  </Accordion>
+
+  <Accordion title="The health badge says degraded after an upgrade">
+    Failed jobs from before the upgrade are still counted. The badge reads the failed job count of the store and alert queues, and a failed job stays in that count until it is removed, so failures from a keyword the upgrade paused keep the badge degraded. Sign in as the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is), open `/admin/queues`, select the store queue, open its failed jobs and clean them. The badge recovers on the next health check. See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces).
+  </Accordion>
+
+  <Accordion title="Scores changed after upgrading">
+    Expected after an upgrade that changes the scoring formula. Each score row records the `formulaVersion` that produced it, and the API queues one rescore for every tracked keyword whose latest score used an older version, through the same rate limited queues as weekly scoring. Until its job runs, a keyword keeps its old numbers and the table says "Older formula". A large list takes a while: about 100 minutes per 150 App Store keywords at the default rate limit. See [Popularity, difficulty and opportunity](/zh-Hans/concepts/scoring#what-happens-to-old-scores-after-an-upgrade).
+  </Accordion>
+
+  <Accordion title="A store import fails to parse">
+    A store changed a response shape. The failure is contained to the provider layer, the job fails, and BullMQ retries it with backoff while request handling continues. See [Recover from a broken store parser](/zh-Hans/operations/scraper-breakage) for triage, containment and recovery.
+  </Accordion>
+</AccordionGroup>
+
+## Alerts and AI
+
+<AccordionGroup>
+  <Accordion title="Webhook alerts never arrive">
+    The endpoint returned a non 2xx status, which the delivery log records per channel on the settings page. Fix the endpoint, then use flush now to claim the facts currently pending. See [Send alerts](/zh-Hans/guides/alerts).
+  </Accordion>
+
+  <Accordion title="Email alerts never arrive">
+    Email stays disabled until both `SMTP_HOST` and `SMTP_FROM` are set. One without the other leaves it off. Check the delivery log for a relay rejection, which usually means the envelope sender is not on a domain the relay accepts. Mail that arrives but lands in spam needs the sending domain authenticated. See [Email deliverability](/zh-Hans/operations/email-deliverability).
+  </Accordion>
+
+  <Accordion title="A confirmation, recovery or invitation email never arrives">
+    Account email is recorded like alert email. Every attempt writes a row to the delivery log on the `account` channel, with the event naming what it was for, `verification`, `recovery` or `invitation`, and one of three outcomes.
+
+    | Outcome | What it means |
+    | --- | --- |
+    | `delivered` | The relay accepted the envelope. Anything after that is the recipient's mail provider |
+    | `failed` | The relay refused it, and `detail` carries its response with credentials and link tokens scrubbed out |
+    | `skipped` | The instance has no SMTP transport, so nothing was attempted. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting) |
+
+    Read the rows with the database the deployment already has.
+
+    ```bash
+    docker compose exec -T postgres psql --username asobeast --dbname asobeast \
+      --command "select \"createdAt\", event, status, detail from \"AlertDelivery\" where channel = 'account' order by \"createdAt\" desc limit 20;"
+    ```
+
+    The same outcomes are counted in `/metrics` as `asobeast_account_mail_attempts` over the last day, and `mail.failures.clustered` fires once a fifth of the attempts are being refused. See [Hosted observability](/zh-Hans/operations/hosted-observability).
+
+    The relay is verified once before the first message of a process, so a wrong host, port or credential fails with the relay's own response rather than being discovered by a customer who never got their link.
+  </Accordion>
+
+  <Accordion title="Alert links point at localhost or are missing">
+    `WEB_PUBLIC_URL` is unset, so the `link` field is `null` by design rather than a guess that would not open. Set it to your public origin. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+  </Accordion>
+
+  <Accordion title="The AI endpoints return 409">
+    `OPENAI_API_KEY` is unset, which disables the AI audit, the metadata drafts card and action explanations. Every other feature works without it. See [Enable the optional AI features](/zh-Hans/guides/ai-features).
+  </Accordion>
+</AccordionGroup>
+
+## Still stuck?
+
+Collect the bounded diagnostics below and include them in a report. [Get help](/zh-Hans/support) says whether your case belongs in an issue or in a Q&A discussion.
+
+```bash
+docker compose ps
+docker compose logs --no-color --tail=200 api web
+```
+
+<Warning>
+  Never paste the output of `docker compose config` into an issue. It contains the resolved database password, and with the tunnel overlay composed it also contains the Cloudflare Tunnel token, which is enough to route traffic through your tunnel.
+</Warning>
