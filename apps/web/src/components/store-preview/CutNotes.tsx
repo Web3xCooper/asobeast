@@ -1,12 +1,14 @@
+import { useTranslations } from "next-intl";
 import { InfoTip } from "@/components/ui/info-tip";
 import type { FieldCut } from "@/lib/store-preview/cut-sentence";
 
 function EstimateTip() {
+  const translate = useTranslations("metadata");
   return (
     <InfoTip
-      label="About the estimate"
-      title="Where the store cuts text"
-      summary="Measured with the store's font where this device has it, otherwise a close substitute. The store's own rendering can differ by a few pixels."
+      label={translate("cutNotes.aboutTheEstimate")}
+      title={translate("cutNotes.whereTheStoreCutsText")}
+      summary={translate("cutNotes.measuredWithTheStoreS")}
     >
       <a
         href="https://docs.asobeast.com/guides/metadata-workbench#preview-the-listing-in-the-store"
@@ -14,13 +16,14 @@ function EstimateTip() {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read how the preview measures
+        {translate("cutNotes.readHowThePreviewMeasures")}
       </a>
     </InfoTip>
   );
 }
 
 export function CutNotes({ cuts }: { cuts: readonly FieldCut[] }) {
+  const translate = useTranslations("metadata");
   if (cuts.length === 0) return null;
   return (
     <div data-slot="store-preview-cuts" className="flex items-start gap-3">
@@ -34,7 +37,7 @@ export function CutNotes({ cuts }: { cuts: readonly FieldCut[] }) {
         ))}
       </div>
       <span className="flex shrink-0 items-center gap-1 text-caption text-muted-foreground">
-        <span>Estimate</span>
+        <span>{translate("cutNotes.estimate")}</span>
         <EstimateTip />
       </span>
     </div>

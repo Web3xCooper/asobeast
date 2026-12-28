@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Check, CircleDashed, Minus, type LucideIcon } from "lucide-react";
 import type { CoveragePreviewTarget } from "@asobeast/shared";
@@ -44,12 +45,15 @@ export function DraftTargetList({
 }: {
   targets: readonly CoveragePreviewTarget[];
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   if (targets.length === 0) return null;
   return (
     <div className="flex flex-col gap-1 border-t border-border-subtle px-2 pt-3 first:border-t-0 first:pt-0">
       <h3 id={headingId} className={LIST_HEAD}>
-        <span className="text-foreground">Targets</span>
+        <span className="text-foreground">
+          {translate("draftTargetList.targets")}
+        </span>
       </h3>
       <ul aria-labelledby={headingId} className="flex list-none flex-col p-0">
         {targets.map((target) => {

@@ -1,10 +1,12 @@
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function StorePreviewSkeleton() {
+  const translate = useTranslations("metadata");
   return (
     <div
       role="status"
-      aria-label="Loading the store preview"
+      aria-label={translate("storePreviewSkeleton.loadingTheStorePreview")}
       className="flex flex-col gap-3"
     >
       <Skeleton className="h-9 w-56" />

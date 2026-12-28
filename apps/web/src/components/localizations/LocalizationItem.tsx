@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Sparkles } from "lucide-react";
 import type {
   AppLocalizationItem,
@@ -47,6 +48,7 @@ export function LocalizationItem({
   editorKey?: string;
   onProposalSettled?: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const name = localizationName(item.localization);
   const claimFocus = useFocusClaim(localizationFocusKey(item.localization));
 
@@ -90,11 +92,11 @@ export function LocalizationItem({
               <Button
                 variant="outline"
                 size="xs"
-                aria-label={`Draft with AI: ${name}`}
+                aria-label={translate("localizationItem.draftWithAI", { name })}
                 onClick={() => onDraft(item.localization)}
               >
                 <Sparkles aria-hidden />
-                Draft with AI
+                {translate("localizationItem.draftWithAI228")}
               </Button>
             </div>
           ) : null}
@@ -126,10 +128,16 @@ function UnlistedHomeNote({
   storefront: string;
   name: string;
 }) {
+  const translate = useTranslations("metadata");
   const code = storefront.toUpperCase();
   return (
     <p className="text-caption text-muted-foreground">
-      <span>{`The ${code} storefront does not list ${name}. It shows this listing by default, so AsoBeast reads it as the ${code} default.`}</span>
+      <span>
+        {translate("localizationItem.theStorefrontDoesNotList", {
+          code,
+          name,
+        })}
+      </span>
     </p>
   );
 }

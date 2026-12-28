@@ -30,7 +30,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   type Comparison,
@@ -116,7 +115,10 @@ export function AuditBenchmarks({
         </CardTitle>
         {compared ? (
           <CardAction className={cn(PANEL_COUNT, "numeric")}>
-            {pluralize(compared.competitors, "competitor")}
+            {translate("benchmarkRivalCount", {
+              count: String(compared.competitors),
+              countForm: compared.competitors === 1 ? "one" : "other",
+            })}
           </CardAction>
         ) : null}
       </CardHeader>
@@ -128,7 +130,10 @@ export function AuditBenchmarks({
               scrollFocus="overflow"
             >
               <TableCaption className="sr-only">
-                {`How your listing compares with ${pluralize(compared.competitors, "competitor")}`}
+                {translate("benchmarkCaption", {
+                  count: String(compared.competitors),
+                  countForm: compared.competitors === 1 ? "one" : "other",
+                })}
               </TableCaption>
               <TableHeader>
                 <TableRow>
@@ -147,7 +152,10 @@ export function AuditBenchmarks({
           </CardContent>
           <CardFooter className="justify-between">
             <span>
-              {`Read from the stored listings of ${pluralize(compared.competitors, "competitor")}`}
+              {translate("benchmarkEvidence", {
+                count: String(compared.competitors),
+                countForm: compared.competitors === 1 ? "one" : "other",
+              })}
             </span>
             <Link
               href={competitorsHref}
@@ -161,7 +169,7 @@ export function AuditBenchmarks({
         <CardContent>
           <EmptyState
             title={translate("noCompetitorsToCompareWith")}
-            body="Track a few rivals and the audit compares your listing with theirs."
+            body={translate("auditBenchmarks.trackAFewRivalsAnd")}
             action={
               <Button asChild variant="outline">
                 <Link href={competitorsHref}>

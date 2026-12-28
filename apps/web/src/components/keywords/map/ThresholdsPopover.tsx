@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,6 @@ import {
   parseThresholdInput,
   ZONE_THRESHOLD_MAX,
   ZONE_THRESHOLD_MIN,
-  zoneRule,
   type ZoneThresholds,
 } from "@/lib/keyword-zones";
 import { useZoneThresholds } from "../use-zone-thresholds";
@@ -69,6 +69,7 @@ function ThresholdField({
 }
 
 export function ThresholdsPopover() {
+  const translate = useTranslations("metadata");
   const titleId = useId();
   const { thresholds, setThresholds, resetThresholds, isDefault } =
     useZoneThresholds();
@@ -79,7 +80,7 @@ export function ThresholdsPopover() {
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="print:hidden">
           <SlidersHorizontal aria-hidden />
-          <span>Thresholds</span>
+          <span>{translate("thresholdsPopover.thresholds")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -90,9 +91,11 @@ export function ThresholdsPopover() {
       >
         <div className="flex items-start justify-between gap-3">
           <PopoverHeader>
-            <PopoverTitle id={titleId}>Zone thresholds</PopoverTitle>
+            <PopoverTitle id={titleId}>
+              {translate("thresholdsPopover.zoneThresholds")}
+            </PopoverTitle>
             <PopoverDescription>
-              The two numbers that cut the map into zones. Kept in this browser.
+              {translate("thresholdsPopover.theTwoNumbersThatCut")}
             </PopoverDescription>
           </PopoverHeader>
           <Button
@@ -103,21 +106,24 @@ export function ThresholdsPopover() {
               if (!isDefault) resetThresholds();
             }}
           >
-            Reset
+            {translate("thresholdsPopover.reset")}
           </Button>
         </div>
         <ThresholdField
-          label="Popularity at least"
+          label={translate("thresholdsPopover.popularityAtLeast")}
           value={thresholds.popularity}
           onValid={update("popularity")}
         />
         <ThresholdField
-          label="Difficulty at most"
+          label={translate("thresholdsPopover.difficultyAtMost")}
           value={thresholds.difficulty}
           onValid={update("difficulty")}
         />
         <p className="text-caption text-muted-foreground">
-          {`Quick wins are ${zoneRule("quickWins", thresholds).toLowerCase()}.`}
+          {translate("mapQuickWinThresholds", {
+            popularity: String(thresholds.popularity),
+            difficulty: String(thresholds.difficulty),
+          })}
         </p>
       </PopoverContent>
     </Popover>

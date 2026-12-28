@@ -81,5 +81,332 @@
   "screenshotsInStoreOrder": "Screenshots in store order",
   "captured": "Captured",
   "uncovered": "Uncovered",
-  "wordsSplit": "Words split"
+  "wordsSplit": "Words split",
+  "metadataPage": {
+    "noMetadataAuditYet": "No metadata audit yet",
+    "theAuditAppearsOnceA": "The audit appears once a snapshot of this listing is stored."
+  },
+  "keywordMap": {
+    "dotShapes": "Dot shapes",
+    "clearFilters": "Clear filters",
+    "noKeywordsMatchTheseFilters": "No keywords match these filters",
+    "noScoredKeywordsMatchThese": "No scored keywords match these filters",
+    "nothingToMapYet": "Nothing to map yet",
+    "noTrackedKeywordHasBoth": "No tracked keyword has both a popularity and a difficulty yet. Scores arrive with the weekly scoring run.",
+    "tooFewScoredKeywords": "Too few scored keywords",
+    "opportunityMap": "Opportunity map"
+  },
+  "keywordMapChart": {
+    "keywordOpportunityMap": "Keyword opportunity map",
+    "keywordsByDifficultyAndPopularity": "Keywords by difficulty and popularity",
+    "difficulty": "Difficulty",
+    "popularity": "Popularity"
+  },
+  "mapOverlay": {
+    "position": "Position",
+    "popularity": "Popularity",
+    "difficulty": "Difficulty",
+    "opportunity": "Opportunity",
+    "floorAnswer": "Floor answer",
+    "paused": "Paused"
+  },
+  "mapZoneLegend": {
+    "zones": "Zones",
+    "about": "About {name}",
+    "readTheOpportunityMap": "Read the opportunity map",
+    "opportunityMapZones": "Opportunity map zones",
+    "zone": "Zone",
+    "rule": "Rule",
+    "keywords": "Keywords",
+    "notOnTheMap": "Not on the map",
+    "missingAPopularityOrA": "Missing a popularity or a difficulty"
+  },
+  "thresholdsPopover": {
+    "thresholds": "Thresholds",
+    "zoneThresholds": "Zone thresholds",
+    "theTwoNumbersThatCut": "The two numbers that cut the map into zones. Kept in this browser.",
+    "reset": "Reset",
+    "popularityAtLeast": "Popularity at least",
+    "difficultyAtMost": "Difficulty at most"
+  },
+  "addLocalizationDialog": {
+    "readIn": "Read in",
+    "addLocalization": "Add localization",
+    "addALocalization": "Add a localization",
+    "pickALanguageYouShip": "Pick a language you ship in App Store Connect. Its keyword field is read in every storefront on its list.",
+    "searchLanguages": "Search languages",
+    "noLanguageFound": "No language found.",
+    "readInYourMarkets": "Read in your markets",
+    "otherLanguages": "Other languages"
+  },
+  "appLocalizationsSection": {
+    "keywordFields": "Keyword fields",
+    "appleSLocalizationTable": "Apple’s localization table",
+    "aboutAppStoreLocalizations": "About App Store localizations",
+    "aKeywordFieldBelongsTo": "A keyword field belongs to a language",
+    "searchInEveryStorefrontOn": "Search in every storefront on its list reads it, and words combine only within one localization.",
+    "appStoreLocalizations": "App Store localizations",
+    "localizationsCouldNotBeLoaded": "Localizations could not be loaded.",
+    "ofCharactersUsed": "{value1} of {value2} characters used",
+    "ofCharactersUsed198": "{value1} of {value2} characters used"
+  },
+  "findLocalizationsButton": {
+    "couldNotLookForLocalizations": "Could not look for localizations",
+    "findLocalizations": "Find localizations"
+  },
+  "importFromStoreButton": {
+    "importFromAppStoreConnect": "Import from App Store Connect",
+    "importFromAppStoreConnect211": "Import from App Store Connect?",
+    "import": "Import",
+    "importing": "Importing…"
+  },
+  "keywordFieldEditor": {
+    "separateKeywordsWithCommas": "Separate keywords with commas.",
+    "storedAs": "Stored as",
+    "keywordField": "{name} keyword field",
+    "fitnessWorkoutRunningCardio": "fitness,workout,running,cardio",
+    "saving": "Saving…",
+    "saveKeywordField": "Save keyword field"
+  },
+  "localizationItem": {
+    "draftWithAI": "Draft with AI: {name}",
+    "draftWithAI228": "Draft with AI",
+    "theStorefrontDoesNotList": "The {code} storefront does not list {name}. It shows this listing by default, so AsoBeast reads it as the {code} default."
+  },
+  "localizationMatrix": {
+    "notRead": "Not read",
+    "localizationMatrix": "Localization matrix",
+    "whichOfYourMarketsRead": "Which of your markets read each localization",
+    "readInYourMarkets": "Read in your markets",
+    "suggested": "suggested",
+    "whichOfYourMarketsRead232": "Which of your markets read each localization, and up to {value1} suggested markets",
+    "suggested235": "{value1}, suggested"
+  },
+  "readRoleBadge": {
+    "notReadInYourMarkets": "Not read in your markets"
+  },
+  "removeLocalizationDialog": {
+    "removed": "Removed {name}",
+    "couldNotRemove": "Could not remove {name}",
+    "removeLocalization": "Remove localization",
+    "remove": "Remove",
+    "removing": "Removing…"
+  },
+  "saveKeywordFieldDialog": {
+    "chooseTheMarketsThatShould": "Choose the markets that should track its phrases. Every market on its list reads the field either way.",
+    "marketsThatTrackThePhrases": "Markets that track the phrases",
+    "seePlans": "See plans",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save",
+    "saveAndTrack": "Save and track",
+    "new": "{value1} new",
+    "new248": "{value1} new"
+  },
+  "stopImportButton": {
+    "couldNotStopImporting": "Could not stop importing",
+    "stopImporting": "Stop importing"
+  },
+  "unlistedLocalizations": {
+    "notListedYet": "Not listed yet",
+    "localizationsYourMarketsReadThat": "Localizations your markets read that are not listed",
+    "add": "Add {name}",
+    "add259": "Add",
+    "yourMarketsReadTheseLocalizations": "Your markets read these localizations. Add one your app ships in App Store Connect and the import brings its keyword field; a localization the store serves is added on its own after the next capture of that market.",
+    "yourMarketsReadTheseLocalizations261": "Your markets read these localizations. Add one your app ships in App Store Connect to type its keyword field; a localization the store serves is added on its own after the next capture of that market.",
+    "couldNotAddTheLocalization": "Could not add the localization"
+  },
+  "useAddLocalization": {
+    "added": "Added {value1}",
+    "added263": "Added {value1}"
+  },
+  "useKeywordFieldSave": {
+    "savedTheKeywordField": "Saved the {name} keyword field"
+  },
+  "coverageByFieldDetails": {
+    "moreInTheTable": "{value1} more in the table",
+    "moreInTheTable266": "{value1} more in the table",
+    "of": " of {value1}"
+  },
+  "coverageTable": {
+    "ofCovered": "{value1} of {value2} covered",
+    "ofCovered272": "{value1} of {value2} covered"
+  },
+  "draftLocalizationSelect": {
+    "draftsAreWrittenInTo": "Drafts are written in {value1}. To fill its keyword field with keywords in another language instead, say so in the instructions.",
+    "draftsAreWrittenInTo275": "Drafts are written in {value1}. To fill its keyword field with keywords in another language instead, say so in the instructions."
+  },
+  "metadataAssistantPanel": {
+    "couldnTCopySelectAnd": "Couldn't copy. Select and copy it manually.",
+    "useInDraft": "Use in draft: {label}",
+    "copyDraft": "Copy {label} draft",
+    "regenerate": "Regenerate",
+    "generateDrafts": "Generate drafts",
+    "draftedIn": "Drafted in {value1}",
+    "draftsAreSuggestionsNeverWrites": "Drafts are suggestions. {PRODUCT_NAME} never writes to the store.",
+    "draftedIn283": "Drafted in {value1}"
+  },
+  "metadataAuditView": {
+    "trackKeywordsToSeeHow": "Track keywords to see how your metadata covers them."
+  },
+  "notSearchedLabel": {
+    "whyTheStoreDoesNot": "Why the store does not search {value1}",
+    "theAppStoreDoesNot": "The App Store does not search this field, so words in it do not help you rank. Write it for the people who read your page.",
+    "whyTheStoreDoesNot286": "Why the store does not search {value1}"
+  },
+  "screenshotCaptionsCard": {
+    "screenshotsAreRecordedWithEvery": "Screenshots are recorded with every snapshot. Refresh the app to capture them.",
+    "screenshot": "Screenshot {value1}",
+    "ofWithACaption": "{captioned} of {value2} with a caption",
+    "screenshot290": "Screenshot {value1}",
+    "ofWithACaption288": "{captioned} of {value2} with a caption"
+  },
+  "descriptionDensity": {
+    "googlePlaySearchesTheDescription": "Google Play searches the description.",
+    "repeatedWordsShown": "Repeated words shown",
+    "wordDensity": "Word density"
+  },
+  "highlightedText": {
+    "descriptionWithMarked": "Description with {row} marked"
+  },
+  "densityColumns": {
+    "tracked": "Tracked",
+    "showInText": "Show in text"
+  },
+  "descriptionFold": {
+    "changed": "Changed",
+    "description": "Description"
+  },
+  "draftActionList": {
+    "aboutListingChecksOnly": "About listing checks only",
+    "whatTheDraftIsChecked": "What the draft is checked against",
+    "theDraftRunsThroughThe": "The draft runs through the same listing checks as the Action Center: keywords to add, keywords to move into a stronger field and text that breaks a store rule. Rank, review and conversion actions are not previewed, because a draft does not change them.",
+    "actionCenter": "Action Center",
+    "listingChecksOnly": "Listing checks only"
+  },
+  "draftCoveragePanel": {
+    "eachTrackedKeywordIsJudged": "Each tracked keyword is judged against the draft with the same rules as Keyword coverage, so a draft that ships reads the same in the table on the next capture.",
+    "readHowCoverageIsJudged": "Read how coverage is judged"
+  },
+  "draftFieldInput": {
+    "changedFromTheLiveListing": "Changed from the live listing",
+    "live": "Live",
+    "revertToTheLiveListing": "Revert {label} to the live listing",
+    "revert": "Revert",
+    "wordsSearchReadsInThe": "Words search reads in the {value1}",
+    "wordsSearchReadsInThe317": "Words search reads in the {value1}"
+  },
+  "draftFieldsCard": {
+    "draftListing": "Draft listing",
+    "matchesTheLiveListing": "Matches the live listing"
+  },
+  "draftStorePreview": {
+    "inTheStore": "In the store"
+  },
+  "draftTargetList": {
+    "targets": "Targets"
+  },
+  "keywordFieldHandoff": {
+    "reviewInTheKeywordField": "Review in the keyword field editor"
+  },
+  "removeRepeatsButton": {
+    "removeRepeats": "Remove repeats"
+  },
+  "searchWordChips": {
+    "repeat": "repeat",
+    "andMore": "and {hidden} more",
+    "searchAlreadyReadsFromThe": "Search already reads “{word}” from the {value2}",
+    "searchAlreadyReadsFromThe324": "Search already reads “{word}” from the {value2}"
+  },
+  "placementChip": {
+    "suggestedWhyBelongsThere": "Suggested: {label}. Why {subject} belongs there",
+    "whereBelongs": "Where {subject} belongs"
+  },
+  "savedTargets": {
+    "notSet": "Not set"
+  },
+  "targetFigures": {
+    "popularity": "Popularity",
+    "position": "Position"
+  },
+  "targetSlot": {
+    "removeFrom": "Remove {value} from {label}",
+    "move": "{way, select, up {Move {phrase} up} other {Move {phrase} down}}"
+  },
+  "targetsBlock": {
+    "aboutTargetKeywords": "About target keywords",
+    "targetsAndSuggestedFields": "Targets and suggested fields",
+    "aTargetIsAPhrase": "A target is a phrase this localization should rank for: slot 1 for the title, slots 2 and 3 for the subtitle. Each target and candidate names the field its stored scores suggest. Picking a phrase you do not track yet tracks it in every market that reads this localization.",
+    "readAboutTargetKeywords": "Read about target keywords",
+    "readHowSuggestionsAreMade": "Read how suggestions are made",
+    "targetsFor": "Targets for {value1}",
+    "targetsFor339": "Targets for {value1}"
+  },
+  "targetsBody": {
+    "readingTheTargetKeywords": "Reading the target keywords…",
+    "showFewerSlots": "Show fewer slots",
+    "showMoreSlots": "Show more slots"
+  },
+  "targetsFooter": {
+    "done": "Done",
+    "discardChanges": "Discard changes",
+    "saveTargets": "Save targets"
+  },
+  "targetsLimitNotice": {
+    "seePlans": "See plans"
+  },
+  "screenshotThumb": {
+    "imageUnavailable": "{alt}, image unavailable",
+    "unavailable": "Unavailable"
+  },
+  "cutNotes": {
+    "aboutTheEstimate": "About the estimate",
+    "whereTheStoreCutsText": "Where the store cuts text",
+    "measuredWithTheStoreS": "Measured with the store's font where this device has it, otherwise a close substitute. The store's own rendering can differ by a few pixels.",
+    "readHowThePreviewMeasures": "Read how the preview measures",
+    "estimate": "Estimate"
+  },
+  "listingStorePreview": {
+    "couldNotReadTheScreenshots": "Could not read the screenshots of this listing."
+  },
+  "playProductPage": {
+    "install": "Install"
+  },
+  "ratingLine": {
+    "noRatingsYet": "No ratings yet"
+  },
+  "screenshotRow": {
+    "noScreenshotsCapturedYet": "No screenshots captured yet",
+    "screenshot": "Screenshot {value1}",
+    "screenshot358": "Screenshot {value1}"
+  },
+  "storePreview": {
+    "storeView": "Store view",
+    "phoneSize": "Phone size"
+  },
+  "storePreviewSkeleton": {
+    "loadingTheStorePreview": "Loading the store preview"
+  },
+  "fieldCharacterUsage": "{over, select, yes {{used}/{limit} · {excess} over} other {{used}/{limit}}}",
+  "keywordFieldUsage": "{over, select, yes {{used}/{limit} · {excess} over the limit} other {{used}/{limit}}}",
+  "keywordFieldImportInstructions": "Edit the keywords there, and this field imports them again with every release. The connection lives in <link>Integrations</link>.",
+  "keywordFieldImportStopped": "The last import stopped: {error}",
+  "keywordFieldUnreadMarkets": "None of your markets reads {name}. Storefronts that read it: {markets}. Add one of them as a keyword market to track these phrases there.",
+  "localizationImportPaused": "Importing from App Store Connect is paused because the connection needs attention in <link>Integrations</link>. The fields are editable here again and follow the store once the key works.",
+  "saveNamedKeywordField": "Save the {name} keyword field",
+  "snapshotOfDate": "Snapshot of <date></date> · ",
+  "keywordFieldSavedUnder": " The keyword field is saved under <link>{label}</link>.",
+  "coveragePotentiallyMissing": "{countForm, select, one {{reason}, so {count} keyword may be missing.} other {{reason}, so {count} keywords may be missing.}}",
+  "coverageTrackedKeywordCount": "{countForm, select, one {{count} tracked keyword} other {{count} tracked keywords}}",
+  "densityLiveDescription": "{countForm, select, one {The live description holds {held} of your {count} tracked keyword.} other {The live description holds {held} of your {count} tracked keywords.}}",
+  "densityShowWordInText": "Show in text<hidden> for {word}</hidden>",
+  "coverageScreenshotNote": "{unread, select, yes {Screenshot text is a weak signal that Apple has not confirmed. It never changes whether a keyword counts as covered. A dashed circle means the screenshots of that keyword's listing have not been read yet.} other {Screenshot text is a weak signal that Apple has not confirmed. It never changes whether a keyword counts as covered.}}",
+  "coverageTableCaption": "{screenshots, select, yes {Keyword coverage across {fields}, screenshot text, with uncovered keywords marked.} other {Keyword coverage across {fields}, with uncovered keywords marked.}}",
+  "coverageKeywordColumn": "Keyword",
+  "coverageBucketColumn": "Bucket",
+  "mapTooFewScored": "{narrowed, select, yes {The map needs at least {minimum} keywords with both scores. These filters leave {count}.} other {The map needs at least {minimum} keywords with both scores. {count} of {minimum} so far.}}",
+  "mapQuickWinThresholds": "Quick wins are popularity {popularity} or more and difficulty {difficulty} or less.",
+  "mapPopularityThreshold": "Popularity {value}",
+  "mapDifficultyThreshold": "Difficulty {value}",
+  "densityWordCount": "{countForm, select, one {{count} word} other {{count} words}}"
 }

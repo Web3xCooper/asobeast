@@ -28,7 +28,7 @@ export function ScreenshotCard({
         {failed ? (
           <span
             role="img"
-            aria-label={`${alt}, image unavailable`}
+            aria-label={translate("screenshotCard.imageUnavailable", { alt })}
             style={{ width: PLACEHOLDER_WIDTH, height: SCREENSHOT_HEIGHT }}
             className="grid place-items-center rounded-lg border bg-muted text-center text-caption text-muted-foreground"
           >
@@ -48,7 +48,8 @@ export function ScreenshotCard({
         )}
         <figcaption className="table-caption caption-bottom pt-2 text-dense">
           <span dir="auto" className="block font-medium wrap-anywhere">
-            {screenshot.captionText ?? "No readable caption"}
+            {screenshot.captionText ??
+              translate("screenshotCard.noReadableCaption")}
           </span>
           <span className="block text-caption text-muted-foreground">
             {screenshot.captionLanguage
@@ -57,7 +58,10 @@ export function ScreenshotCard({
           </span>
           {hits.length > 0 ? (
             <span className="block text-caption wrap-anywhere text-faint-foreground">
-              {`${hits.length === 1 ? "Keyword" : "Keywords"}: ${formatList(hits)}`}
+              {translate("screenshotKeywords", {
+                countForm: hits.length === 1 ? "one" : "other",
+                list: formatList(hits),
+              })}
             </span>
           ) : null}
         </figcaption>

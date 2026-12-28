@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { AppIcon } from "@/components/AppIcon";
 import {
   STORE_SCREEN_WIDTHS,
@@ -13,6 +14,7 @@ import type { SurfaceProps } from "./surface-props";
 const LAYOUT = STORE_TEXT_LAYOUTS.GOOGLE_PLAY.product;
 
 export function PlayProductPage({ listing, device, measure }: SurfaceProps) {
+  const translate = useTranslations("metadata");
   return (
     <div className="flex flex-col gap-4 px-4 py-4">
       <div className="flex items-start gap-4">
@@ -29,7 +31,7 @@ export function PlayProductPage({ listing, device, measure }: SurfaceProps) {
       </div>
       <div className="flex items-center justify-between gap-3">
         <RatingLine rating={listing.rating} />
-        <StoreButton label="Install" />
+        <StoreButton label={translate("playProductPage.install")} />
       </div>
       {listing.shortDescription ? (
         <CutText

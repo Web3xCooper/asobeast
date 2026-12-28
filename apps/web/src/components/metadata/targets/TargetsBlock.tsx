@@ -45,11 +45,12 @@ const OPEN_FOCUS = "targets:open";
 const DOC_LINK = "font-medium text-foreground link-underline";
 
 function TargetsTip() {
+  const translate = useTranslations("metadata");
   return (
     <InfoTip
-      label="About target keywords"
-      title="Targets and suggested fields"
-      summary="A target is a phrase this localization should rank for: slot 1 for the title, slots 2 and 3 for the subtitle. Each target and candidate names the field its stored scores suggest. Picking a phrase you do not track yet tracks it in every market that reads this localization."
+      label={translate("targetsBlock.aboutTargetKeywords")}
+      title={translate("targetsBlock.targetsAndSuggestedFields")}
+      summary={translate("targetsBlock.aTargetIsAPhrase")}
     >
       <a
         href="https://docs.asobeast.com/concepts/countries#target-keywords-of-a-localization"
@@ -57,7 +58,7 @@ function TargetsTip() {
         rel="noreferrer"
         className={DOC_LINK}
       >
-        Read about target keywords
+        {translate("targetsBlock.readAboutTargetKeywords")}
       </a>
       <a
         href="https://docs.asobeast.com/concepts/scoring#where-does-each-keyword-belong"
@@ -65,7 +66,7 @@ function TargetsTip() {
         rel="noreferrer"
         className={DOC_LINK}
       >
-        Read how suggestions are made
+        {translate("targetsBlock.readHowSuggestionsAreMade")}
       </a>
     </InfoTip>
   );
@@ -117,6 +118,7 @@ export function TargetsBlock({
   id: string;
   localization: AppStoreLocalization;
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const sectionRef = useRef<HTMLElement>(null);
   const saveRef = useRef<HTMLButtonElement>(null);
@@ -172,7 +174,9 @@ export function TargetsBlock({
         >
           <CardTitle asChild>
             <h2 id={headingId}>
-              {`Targets for ${localizationName(localization)}`}
+              {translate("targetsBlock.targetsFor339", {
+                value1: localizationName(localization),
+              })}
             </h2>
           </CardTitle>
           <CardAction className="flex flex-wrap items-center justify-end gap-2 @max-lg/card-header:col-start-1 @max-lg/card-header:row-start-2 @max-lg/card-header:justify-self-start @max-lg/card-header:justify-start">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,13 @@ import {
 } from "@/components/ui/collapsible";
 
 function FoldSummary({ count, changed }: { count: string; changed: boolean }) {
+  const translate = useTranslations("metadata");
   return (
     <span className="flex items-baseline gap-2 pr-8">
       {changed ? (
-        <span className="text-caption text-muted-foreground">Changed</span>
+        <span className="text-caption text-muted-foreground">
+          {translate("descriptionFold.changed")}
+        </span>
       ) : null}
       <span className="numeric text-label text-faint-foreground">{count}</span>
     </span>
@@ -33,6 +37,7 @@ export function DescriptionFold({
   changed: boolean;
   children: ReactNode;
 }) {
+  const translate = useTranslations("metadata");
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -43,7 +48,7 @@ export function DescriptionFold({
               className="transition-transform duration-150 ease-out data-[open=true]:rotate-90"
               data-open={open}
             />
-            <span>Description</span>
+            <span>{translate("descriptionFold.description")}</span>
           </Button>
         </CollapsibleTrigger>
         {open ? null : <FoldSummary count={count} changed={changed} />}

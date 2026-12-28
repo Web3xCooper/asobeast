@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -80,6 +81,7 @@ export function FactorRow({
   store: Store;
   totalWeight: number;
 }) {
+  const translate = useTranslations("audit");
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const status = scoreStatus(factor.score);
@@ -122,7 +124,7 @@ export function FactorRow({
             "numeric text-right text-dense text-muted-foreground",
           )}
         >
-          {`${factor.weight} pts`}
+          {translate("factorRow.pts142", { value1: String(factor.weight) })}
         </span>
         <span className="grid grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-2.5">
           <Meter
@@ -148,7 +150,10 @@ export function FactorRow({
             size="icon-sm"
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
-            aria-label={`${open ? "Hide" : "Show"} checks for ${factor.label}`}
+            aria-label={translate("toggleFactorChecks", {
+              open: open ? "yes" : "no",
+              factor: factor.label,
+            })}
             onClick={() => setOpen(!open)}
           >
             <ChevronRight

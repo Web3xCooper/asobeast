@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import { CartesianGrid, Scatter, ScatterChart, XAxis, YAxis } from "recharts";
 import {
@@ -29,19 +30,22 @@ export function KeywordMapChart({
   onZone: (zone: KeywordZone) => void;
   chartRef?: Ref<HTMLDivElement>;
 }) {
+  const translate = useTranslations("metadata");
   return (
     <ChartContainer
       ref={chartRef}
       config={{}}
       role="region"
-      aria-label="Keyword opportunity map"
+      aria-label={translate("keywordMapChart.keywordOpportunityMap")}
       className={`${CHART_HEIGHT.hero} w-full`}
     >
       <ScatterChart
         accessibilityLayer
         role="group"
         tabIndex={-1}
-        aria-label="Keywords by difficulty and popularity"
+        aria-label={translate(
+          "keywordMapChart.keywordsByDifficultyAndPopularity",
+        )}
         aria-describedby={describedBy}
         margin={CHART_MARGIN}
       >
@@ -53,7 +57,7 @@ export function KeywordMapChart({
           name="Difficulty"
           height={44}
           label={{
-            value: "Difficulty",
+            value: translate("keywordMapChart.difficulty"),
             position: "insideBottom",
             fill: "var(--muted-foreground)",
             fontSize: 11,
@@ -65,14 +69,21 @@ export function KeywordMapChart({
           name="Popularity"
           width={48}
           label={{
-            value: "Popularity",
+            value: translate("keywordMapChart.popularity"),
             angle: -90,
             position: "insideLeft",
             fill: "var(--muted-foreground)",
             fontSize: 11,
           }}
         />
-        {thresholdLines(thresholds)}
+        {thresholdLines(thresholds, {
+          popularity: translate("mapPopularityThreshold", {
+            value: String(thresholds.popularity),
+          }),
+          difficulty: translate("mapDifficultyThreshold", {
+            value: String(thresholds.difficulty),
+          }),
+        })}
         <Scatter data={points} shape={MapDotShape} isAnimationActive={false} />
       </ScatterChart>
     </ChartContainer>

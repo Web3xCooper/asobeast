@@ -11,9 +11,11 @@ export function NotSearchedLabel({ field }: { field: MetadataField }) {
         {translate("notSearchedByTheStore")}
       </span>
       <InfoTip
-        label={`Why the store does not search ${METADATA_FIELD_LABELS[field]}`}
+        label={translate("notSearchedLabel.whyTheStoreDoesNot286", {
+          value1: METADATA_FIELD_LABELS[field],
+        })}
         title={translate("notSearchedByTheStore")}
-        summary="The App Store does not search this field, so words in it do not help you rank. Write it for the people who read your page."
+        summary={translate("notSearchedLabel.theAppStoreDoesNot")}
       >
         <a
           href="https://docs.asobeast.com/concepts/stores#what-does-each-store-index"

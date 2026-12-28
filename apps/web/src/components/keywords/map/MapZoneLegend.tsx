@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -32,8 +33,12 @@ export function MapZoneLegend({
   selected: KeywordZone | null;
   onToggle: (zone: KeywordZone) => void;
 }) {
+  const translate = useTranslations("metadata");
   return (
-    <ul aria-label="Zones" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+    <ul
+      aria-label={translate("mapZoneLegend.zones")}
+      className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+    >
       {KEYWORD_ZONES.map((zone) => {
         const name = ZONE_LABELS[zone];
         const count = counts.zones[zone];
@@ -59,7 +64,7 @@ export function MapZoneLegend({
               <span className="ml-auto numeric">{String(count)}</span>
             </Button>
             <InfoTip
-              label={`About ${name}`}
+              label={translate("mapZoneLegend.about", { name })}
               title={name}
               summary={`${zoneMeaning(zone)} ${zoneRule(zone, thresholds)}.`}
             >
@@ -69,7 +74,7 @@ export function MapZoneLegend({
                 rel="noreferrer"
                 className="font-medium text-foreground link-underline"
               >
-                Read the opportunity map
+                {translate("mapZoneLegend.readTheOpportunityMap")}
               </a>
             </InfoTip>
           </li>
@@ -86,15 +91,16 @@ export function MapZoneTable({
   counts: ZoneCounts;
   thresholds: ZoneThresholds;
 }) {
+  const translate = useTranslations("metadata");
   return (
     <div className="sr-only">
       <table>
-        <caption>Opportunity map zones</caption>
+        <caption>{translate("mapZoneLegend.opportunityMapZones")}</caption>
         <thead>
           <tr>
-            <th scope="col">Zone</th>
-            <th scope="col">Rule</th>
-            <th scope="col">Keywords</th>
+            <th scope="col">{translate("mapZoneLegend.zone")}</th>
+            <th scope="col">{translate("mapZoneLegend.rule")}</th>
+            <th scope="col">{translate("mapZoneLegend.keywords")}</th>
           </tr>
         </thead>
         <tbody>
@@ -106,8 +112,8 @@ export function MapZoneTable({
             </tr>
           ))}
           <tr>
-            <th scope="row">Not on the map</th>
-            <td>Missing a popularity or a difficulty</td>
+            <th scope="row">{translate("mapZoneLegend.notOnTheMap")}</th>
+            <td>{translate("mapZoneLegend.missingAPopularityOrA")}</td>
             <td>{String(counts.unplotted)}</td>
           </tr>
         </tbody>

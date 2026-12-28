@@ -100,7 +100,7 @@ export function AuditHealthChart({
       <ChartNotice
         height={HEIGHT}
         title={translate("noAuditSnapshotsYet")}
-        body="The daily audit snapshot builds this trend."
+        body={translate("auditHealthChart.theDailyAuditSnapshotBuilds")}
       />
     );
   }
@@ -109,9 +109,11 @@ export function AuditHealthChart({
     return (
       <ChartStat
         height={HEIGHT}
-        label={`Last daily snapshot · ${formatDay(last.date)}`}
+        label={translate("auditHealthChart.lastDailySnapshot126", {
+          value1: formatDay(last.date),
+        })}
         value={String(last.overall)}
-        note="A trend needs a few more daily snapshots."
+        note={translate("auditHealthChart.aTrendNeedsAFew")}
       />
     );
   }
@@ -148,7 +150,9 @@ export function AuditHealthChart({
               x={change.date}
               {...CHANGE_MARKER_PROPS}
               label={{
-                value: `Rubric ${change.version}`,
+                value: translate("auditHealthChart.rubric128", {
+                  value1: change.version,
+                }),
                 position:
                   change.labelPosition === "insideRight"
                     ? "insideTopRight"

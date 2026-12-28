@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import type { PlacementSuggestion } from "@asobeast/shared";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ export function PlacementChip({
   suggestion: PlacementSuggestion;
   relevance: number | null;
 }) {
+  const translate = useTranslations("metadata");
   const titleId = useId();
   const label = PLACEMENT_LABELS[suggestion.field];
   const parts = placementSentence(suggestion, relevance);
@@ -31,7 +33,10 @@ export function PlacementChip({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Suggested: ${label}. Why ${subject} belongs there`}
+          aria-label={translate("placementChip.suggestedWhyBelongsThere", {
+            label,
+            subject,
+          })}
           className="inline-flex shrink-0 rounded-md"
         >
           <Badge
@@ -50,7 +55,7 @@ export function PlacementChip({
       >
         <PopoverHeader>
           <PopoverTitle id={titleId} className="wrap-anywhere">
-            {`Where ${subject} belongs`}
+            {translate("placementChip.whereBelongs", { subject })}
           </PopoverTitle>
         </PopoverHeader>
         <p className="text-muted-foreground">

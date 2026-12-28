@@ -49,7 +49,7 @@ function NoKeywords({ id }: { id: string }) {
         <CardContent>
           <EmptyState
             title={translate("noKeywordsTrackedYet")}
-            body="Track keywords to see how your metadata covers them."
+            body={translate("metadataAuditView.trackKeywordsToSeeHow")}
             action={
               <Button asChild variant="outline">
                 <Link href={`/apps/${id}/keywords`}>

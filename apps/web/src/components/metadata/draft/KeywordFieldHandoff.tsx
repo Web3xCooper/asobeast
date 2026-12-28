@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueryStates } from "nuqs";
 import { ArrowDown } from "lucide-react";
 import type { AppStoreLocalization } from "@asobeast/shared";
@@ -12,6 +13,7 @@ export function KeywordFieldHandoff({
 }: {
   localization: AppStoreLocalization;
 }) {
+  const translate = useTranslations("metadata");
   const [, setQuery] = useQueryStates({
     fieldLocale: fieldLocaleParser,
     fieldFromDraft: fieldFromDraftParser,
@@ -38,7 +40,7 @@ export function KeywordFieldHandoff({
       }
     >
       <ArrowDown aria-hidden />
-      <span>Review in the keyword field editor</span>
+      <span>{translate("keywordFieldHandoff.reviewInTheKeywordField")}</span>
     </Button>
   );
 }

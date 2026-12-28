@@ -62,7 +62,11 @@ function MeasuredLine({ confidence }: { confidence: number | undefined }) {
       <span className="font-medium text-warning">
         {translate("provisional")}
       </span>
-      <span>{` · ${percent(confidence)}% measured`}</span>
+      <span>
+        {translate("auditScorePanel.measured", {
+          value1: String(percent(confidence)),
+        })}
+      </span>
     </p>
   );
 }
@@ -199,7 +203,7 @@ function ScoreFigures({ audit }: { audit: AppAuditResult }) {
               value={`${percent(confidence)}%`}
               share={confidence}
               tone="neutral"
-              note="of the rubric"
+              note={translate("auditScorePanel.ofTheRubric")}
             />
           )}
         </div>
@@ -260,10 +264,7 @@ export function AuditScorePanel({ audit }: { audit: AppAuditResult }) {
         </Suspense>
       </CardContent>
       <CardFooter>
-        <span>
-          One snapshot a day. A rubric change can move the score without a
-          listing change.
-        </span>
+        <span>{translate("auditScorePanel.oneSnapshotADayA")}</span>
       </CardFooter>
     </Card>
   );

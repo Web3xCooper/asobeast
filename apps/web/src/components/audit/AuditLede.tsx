@@ -14,19 +14,21 @@ import { topFixes } from "./top-fixes";
 import { useAuditRange } from "./use-audit-range";
 
 function WeekMove({ audit }: { audit: AppAuditResult }) {
+  const translate = useTranslations("audit");
   const { shownRange } = useAuditRange();
   const { data } = useSuspenseQuery(
     auditHistoryOptions(audit.appId, presetToRange(shownRange)),
   );
   const change = weekChange(data.points, audit);
   if (change === null) return null;
-  if (change === 0) return <span>, unchanged since last week</span>;
+  if (change === 0) return <span>{translate("weekUnchanged")}</span>;
   return (
-    <>
-      <span>{change > 0 ? ", up " : ", down "}</span>
-      <span className={FIGURE}>{String(Math.abs(change))}</span>
-      <span> since last week</span>
-    </>
+    <span>
+      {translate.rich(change > 0 ? "weekUp" : "weekDown", {
+        change: String(Math.abs(change)),
+        figure: (text) => <span className={FIGURE}>{text}</span>,
+      })}
+    </span>
   );
 }
 
@@ -35,24 +37,26 @@ function TopFixesClause({ fixes }: { fixes: AuditRecommendation[] }) {
   if (fixes.length === 0) {
     return <span>{translate("noChangeIsWaitingOnYouRightNow")}</span>;
   }
-  const one = fixes.length === 1;
-  const subject = one ? "The top fix" : `The top ${fixes.length} fixes`;
+  const count = fixes.length;
   const worth = fixesWorth(fixes);
-  if (worth === null) {
-    return (
-      <>
-        <span className={FIGURE}>{subject}</span>
-        <span>{one ? " is listed below." : " are listed below."}</span>
-      </>
-    );
-  }
+  const figure = (text: React.ReactNode) => (
+    <span className={FIGURE}>{text}</span>
+  );
   return (
-    <>
-      <span className={FIGURE}>{subject}</span>
-      <span>{one ? " is worth " : " are worth "}</span>
-      <span className={FIGURE}>{worth}</span>
-      <span>.</span>
-    </>
+    <span>
+      {worth === null
+        ? translate.rich("topFixesListed", {
+            count: String(count),
+            countForm: count === 1 ? "one" : "other",
+            figure,
+          })
+        : translate.rich("topFixesWorth", {
+            count: String(count),
+            countForm: count === 1 ? "one" : "other",
+            figure,
+            worth,
+          })}
+    </span>
   );
 }
 

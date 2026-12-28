@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import { RotateCcw } from "lucide-react";
 import type { ListingTargetsResult } from "@asobeast/shared";
@@ -25,6 +26,7 @@ export function TargetsFooter({
   firstSlot: () => HTMLElement | null;
   onDone: (() => void) | undefined;
 }) {
+  const translate = useTranslations("metadata");
   const focusAfter = useFocusAfterCommit();
   const missing = result && !targets.edited ? missingMarkets(result) : [];
   if (!targets.edited && !onDone && missing.length === 0) return null;
@@ -46,7 +48,7 @@ export function TargetsFooter({
         ) : null}
         {onDone ? (
           <Button variant="outline" onClick={onDone}>
-            <span>Done</span>
+            <span>{translate("targetsFooter.done")}</span>
           </Button>
         ) : null}
         {targets.edited ? (
@@ -61,7 +63,7 @@ export function TargetsFooter({
               }}
             >
               <RotateCcw aria-hidden />
-              <span>Discard changes</span>
+              <span>{translate("targetsFooter.discardChanges")}</span>
             </Button>
             <Button
               ref={saveRef}
@@ -70,7 +72,7 @@ export function TargetsFooter({
                 if (!targets.saving) targets.save();
               }}
             >
-              Save targets
+              {translate("targetsFooter.saveTargets")}
             </Button>
           </>
         ) : null}

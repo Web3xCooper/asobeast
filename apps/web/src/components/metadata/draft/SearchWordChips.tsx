@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { METADATA_FIELD_LABELS } from "@/lib/metadata-display";
 import type { SearchWord } from "@/lib/store-preview/search-words";
 
@@ -10,6 +11,7 @@ export function SearchWordChips({
   label: string;
   words: readonly SearchWord[];
 }) {
+  const translate = useTranslations("metadata");
   if (words.length === 0) return null;
   const hidden = words.length - SHOWN_WORDS;
   return (
@@ -22,7 +24,10 @@ export function SearchWordChips({
           key={word}
           title={
             readFrom
-              ? `Search already reads “${word}” from the ${METADATA_FIELD_LABELS[readFrom].toLowerCase()}`
+              ? translate("searchWordChips.searchAlreadyReadsFromThe324", {
+                  word,
+                  value2: METADATA_FIELD_LABELS[readFrom].toLowerCase(),
+                })
               : undefined
           }
           className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm border border-border bg-muted px-1.5 text-caption"
@@ -31,13 +36,17 @@ export function SearchWordChips({
             {word}
           </span>
           {readFrom ? (
-            <span className="shrink-0 text-warning">repeat</span>
+            <span className="shrink-0 text-warning">
+              {translate("searchWordChips.repeat")}
+            </span>
           ) : null}
         </li>
       ))}
       {hidden > 0 ? (
         <li className="text-caption text-muted-foreground">
-          <span>{`and ${hidden} more`}</span>
+          <span>
+            {translate("searchWordChips.andMore", { hidden: String(hidden) })}
+          </span>
         </li>
       ) : null}
     </ul>

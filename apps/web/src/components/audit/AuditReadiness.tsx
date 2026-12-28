@@ -143,7 +143,10 @@ export function AuditReadiness({ audit }: { audit: AppAuditResult }) {
             <h2 id={headingId}>{translate("featuringReadiness")}</h2>
           </CardTitle>
           <CardAction className={cn(PANEL_COUNT, "numeric")}>
-            {`${passes} of ${readiness.items.length} pass`}
+            {translate("auditReadiness.ofPass137", {
+              passes: String(passes),
+              value2: String(readiness.items.length),
+            })}
           </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col px-2">

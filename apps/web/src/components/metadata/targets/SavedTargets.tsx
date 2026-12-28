@@ -22,7 +22,7 @@ export function SavedTargets({ slots }: { slots: TargetSlots }) {
               </span>
               {phrase === null ? (
                 <span className="text-dense text-faint-foreground">
-                  Not set
+                  {t("savedTargets.notSet")}
                 </span>
               ) : (
                 <span

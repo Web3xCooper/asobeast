@@ -82,7 +82,9 @@ function BucketPanel({
                 size="sm"
                 onClick={() => setExpanded(true)}
               >
-                {`Show all ${items.length}`}
+                {translate("auditActionPlan.showAll113", {
+                  value1: String(items.length),
+                })}
               </Button>
             </div>
           ) : null}

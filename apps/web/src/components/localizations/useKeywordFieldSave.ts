@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -38,6 +39,7 @@ export function useKeywordFieldSave(
   item: AppLocalizationItem,
   onSaved: () => void,
 ) {
+  const translate = useTranslations("metadata");
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [review, setReview] = useState<Review | null>(null);
@@ -56,9 +58,12 @@ export function useKeywordFieldSave(
       );
       invalidateLocalizationMutation(queryClient, id);
       onSaved();
-      toast.success(`Saved the ${name} keyword field`, {
-        description: savedDescription(result),
-      });
+      toast.success(
+        translate("useKeywordFieldSave.savedTheKeywordField", { name }),
+        {
+          description: savedDescription(result),
+        },
+      );
       if (tracksNewPhrases(plan, trackIn)) queuedToast("scoring");
     },
     onError: (err) =>

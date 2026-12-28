@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -42,6 +43,7 @@ export function RemoveLocalizationDialog({
   id: string;
   item: AppLocalizationItem;
 }) {
+  const translate = useTranslations("metadata");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [fieldLocale, setFieldLocale] = useQueryState(
@@ -70,10 +72,15 @@ export function RemoveLocalizationDialog({
       if (fieldLocale === item.localization) {
         void setFieldLocale(null, { history: "replace" });
       }
-      toast.success(`Removed ${name}`);
+      toast.success(translate("removeLocalizationDialog.removed", { name }));
     },
     onError: (err) =>
-      toast.error(apiErrorMessage(err, `Could not remove ${name}`)),
+      toast.error(
+        apiErrorMessage(
+          err,
+          translate("removeLocalizationDialog.couldNotRemove", { name }),
+        ),
+      ),
   });
   const removeOnce = useSingleFlight(remove);
 
@@ -89,20 +96,22 @@ export function RemoveLocalizationDialog({
           size="sm"
           className="text-destructive hover:text-destructive"
         >
-          Remove localization
+          {translate("removeLocalizationDialog.removeLocalization")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {translate("removeLocalizationDialog.remove")} {name}?
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {removeDescription(item)}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={remove.isPending}
-          label="Remove"
-          pendingLabel="Removing…"
+          label={translate("removeLocalizationDialog.remove")}
+          pendingLabel={translate("removeLocalizationDialog.removing")}
           onConfirm={removeOnce}
         />
       </AlertDialogContent>

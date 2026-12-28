@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
   LocalizationReader,
   LocalizationReadRole,
@@ -30,8 +31,13 @@ export function ReaderChips({
 }: {
   readers: readonly LocalizationReader[];
 }) {
+  const translate = useTranslations("metadata");
   if (readers.length === 0) {
-    return <Badge variant="outline">Not read in your markets</Badge>;
+    return (
+      <Badge variant="outline">
+        {translate("readRoleBadge.notReadInYourMarkets")}
+      </Badge>
+    );
   }
   return (
     <>

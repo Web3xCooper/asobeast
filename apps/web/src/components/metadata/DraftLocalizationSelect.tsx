@@ -72,7 +72,9 @@ export function DraftLocalizationSelect({ appId }: { appId: string }) {
       </Select>
       {draftLocale ? (
         <p id={hintId} className="text-caption text-muted-foreground">
-          {`Drafts are written in ${APP_STORE_LOCALIZATIONS[draftLocale]}. To fill its keyword field with keywords in another language instead, say so in the instructions.`}
+          {translate("draftLocalizationSelect.draftsAreWrittenInTo275", {
+            value1: APP_STORE_LOCALIZATIONS[draftLocale],
+          })}
         </p>
       ) : null}
     </div>

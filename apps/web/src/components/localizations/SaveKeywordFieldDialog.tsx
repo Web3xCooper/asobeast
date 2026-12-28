@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import Link from "next/link";
 import { Gauge, Loader2, TriangleAlert } from "lucide-react";
@@ -43,6 +44,7 @@ export function SaveKeywordFieldDialog({
   onClose: () => void;
   returnFocus: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const groupId = useId();
   const name = localizationName(preview.localization);
   const [trackIn, setTrackIn] = useState<string[]>(() =>
@@ -76,10 +78,11 @@ export function SaveKeywordFieldDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Save the {name} keyword field</DialogTitle>
+          <DialogTitle>
+            {translate("saveNamedKeywordField", { name })}
+          </DialogTitle>
           <DialogDescription>
-            Choose the markets that should track its phrases. Every market on
-            its list reads the field either way.
+            {translate("saveKeywordFieldDialog.chooseTheMarketsThatShould")}
           </DialogDescription>
         </DialogHeader>
 
@@ -89,7 +92,9 @@ export function SaveKeywordFieldDialog({
             <p className="text-body text-muted-foreground">{dropped}</p>
           ) : null}
           <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">Markets that track the phrases</legend>
+            <legend className="sr-only">
+              {translate("saveKeywordFieldDialog.marketsThatTrackThePhrases")}
+            </legend>
             {preview.markets.map((market) => {
               const checkboxId = `${groupId}-${market.country}`;
               return (
@@ -111,7 +116,9 @@ export function SaveKeywordFieldDialog({
                   <ReadRoleBadge role={market.role} />
                   {market.newPhrases.length > 0 ? (
                     <span className="text-caption text-muted-foreground">
-                      {`${market.newPhrases.length} new`}
+                      {translate("saveKeywordFieldDialog.new248", {
+                        value1: String(market.newPhrases.length),
+                      })}
                     </span>
                   ) : null}
                 </div>
@@ -131,7 +138,9 @@ export function SaveKeywordFieldDialog({
                   <>
                     {" "}
                     <Button asChild variant="link" className="h-auto p-0">
-                      <Link href={UPGRADE_PATH}>See plans</Link>
+                      <Link href={UPGRADE_PATH}>
+                        {translate("saveKeywordFieldDialog.seePlans")}
+                      </Link>
                     </Button>
                   </>
                 ) : null}
@@ -153,7 +162,7 @@ export function SaveKeywordFieldDialog({
               if (!pending) onClose();
             }}
           >
-            Cancel
+            {translate("saveKeywordFieldDialog.cancel")}
           </Button>
           <Button
             disabled={quota?.over === true}
@@ -164,10 +173,10 @@ export function SaveKeywordFieldDialog({
           >
             {pending ? <Loader2 className="animate-spin" /> : null}
             {pending
-              ? "Saving…"
+              ? translate("saveKeywordFieldDialog.saving")
               : trackIn.length === 0
-                ? "Save"
-                : "Save and track"}
+                ? translate("saveKeywordFieldDialog.save")
+                : translate("saveKeywordFieldDialog.saveAndTrack")}
           </Button>
         </DialogFooter>
       </DialogContent>

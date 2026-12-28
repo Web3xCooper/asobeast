@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { ArrowDownToLine } from "lucide-react";
 import { ZONE_LABELS } from "@/lib/keyword-zones";
@@ -40,6 +41,7 @@ export function MapOverlay({
   multiMarket: boolean;
   surfaceRef: RefObject<HTMLElement | null>;
 }) {
+  const translate = useTranslations("metadata");
   const overlayRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = overlayRef.current;
@@ -70,28 +72,37 @@ export function MapOverlay({
       </p>
       <dl className="grid gap-1">
         <OverlayRow
-          label="Position"
+          label={translate("mapOverlay.position")}
           value={
             point.position === null
               ? capitalized(rankWords(point))
               : String(point.position)
           }
         />
-        <OverlayRow label="Popularity" value={String(point.popularity)} />
-        <OverlayRow label="Difficulty" value={String(point.difficulty)} />
+        <OverlayRow
+          label={translate("mapOverlay.popularity")}
+          value={String(point.popularity)}
+        />
+        <OverlayRow
+          label={translate("mapOverlay.difficulty")}
+          value={String(point.difficulty)}
+        />
         {point.opportunity === null ? null : (
-          <OverlayRow label="Opportunity" value={String(point.opportunity)} />
+          <OverlayRow
+            label={translate("mapOverlay.opportunity")}
+            value={String(point.opportunity)}
+          />
         )}
       </dl>
       {point.floor ? (
         <p className="flex items-center gap-1 text-muted-foreground">
           <ArrowDownToLine aria-hidden className="size-3" />
-          <span>Floor answer</span>
+          <span>{translate("mapOverlay.floorAnswer")}</span>
         </p>
       ) : null}
       <p className="flex flex-wrap gap-x-2 text-muted-foreground">
         <span>{ZONE_LABELS[point.zone]}</span>
-        {point.active ? null : <span>Paused</span>}
+        {point.active ? null : <span>{translate("mapOverlay.paused")}</span>}
       </p>
     </div>
   );

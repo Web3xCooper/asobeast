@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ComponentType } from "react";
 import type { Store } from "@asobeast/shared";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
@@ -91,6 +92,7 @@ export function StorePreview({
   listing: PreviewListing;
   source: PreviewSource;
 }) {
+  const translate = useTranslations("metadata");
   const [surface, setSurface] = useState<StoreSurface>("search");
   const [device, setDevice] = useState<StorePreviewDevice>("small");
   const measure = useTextMeasure();
@@ -100,14 +102,14 @@ export function StorePreview({
     <div data-slot="store-preview" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <OptionStrip
-          label="Store view"
+          label={translate("storePreview.storeView")}
           options={STORE_SURFACES}
           labels={SURFACE_LABELS}
           value={surface}
           onChange={setSurface}
         />
         <OptionStrip
-          label="Phone size"
+          label={translate("storePreview.phoneSize")}
           options={STORE_PREVIEW_DEVICES}
           labels={DEVICE_LABELS[listing.store]}
           value={device}

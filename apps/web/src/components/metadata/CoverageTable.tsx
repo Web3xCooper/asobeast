@@ -59,16 +59,15 @@ const COVERAGE_PARAMS = {
 };
 
 function ScreenshotTextNote({ rows }: { rows: KeywordCoverageRow[] }) {
+  const translate = useTranslations("metadata");
   const withUnreadListing = rows.some(
     (row) => screenshotTextMark(row) === "unread",
   );
   return (
     <span>
-      {`Screenshot text is a weak signal that Apple has not confirmed. It never changes whether a keyword counts as covered.${
-        withUnreadListing
-          ? " A dashed circle means the screenshots of that keyword's listing have not been read yet."
-          : ""
-      }`}
+      {translate("coverageScreenshotNote", {
+        unread: withUnreadListing ? "yes" : "no",
+      })}
     </span>
   );
 }
@@ -168,8 +167,8 @@ export function CoverageTable({
   const [params, setParams] = useQueryStates(COVERAGE_PARAMS);
   const fields = useMemo(() => presentFields(rows), [rows]);
   const columns = useMemo(
-    () => coverageColumns(fields, withScreenshotText),
-    [fields, withScreenshotText],
+    () => coverageColumns(fields, withScreenshotText, translate),
+    [fields, withScreenshotText, translate],
   );
   const { sorting, onSortingChange } = useUrlSorting(
     params,
@@ -214,7 +213,10 @@ export function CoverageTable({
           </CardTitle>
           <CardAction className={PANEL_COUNT}>
             <span className="numeric">
-              {`${formatNumber(coveredRows(rows).length)} of ${formatNumber(rows.length)} covered`}
+              {translate("coverageTable.ofCovered272", {
+                value1: formatNumber(coveredRows(rows).length),
+                value2: formatNumber(rows.length),
+              })}
             </span>
           </CardAction>
         </CardHeader>
@@ -232,7 +234,12 @@ export function CoverageTable({
           />
           <Table>
             <TableCaption className="sr-only">
-              {`Keyword coverage across ${fields.map((field) => METADATA_FIELD_LABELS[field]).join(", ")}${withScreenshotText ? ", screenshot text" : ""}, with uncovered keywords marked.`}
+              {translate("coverageTableCaption", {
+                fields: fields
+                  .map((field) => METADATA_FIELD_LABELS[field])
+                  .join(", "),
+                screenshots: withScreenshotText ? "yes" : "no",
+              })}
             </TableCaption>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (

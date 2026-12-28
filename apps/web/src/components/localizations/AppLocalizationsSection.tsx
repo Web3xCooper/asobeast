@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -84,14 +85,18 @@ function useRefreshWhenReadLands(id: string, pending: boolean) {
 }
 
 function KeywordFieldsHeader({ result }: { result: AppLocalizationsResult }) {
+  const translate = useTranslations("metadata");
   const space = keywordFieldSpace(result.localizations);
   return (
     <h3 className={SUB_HEADER}>
-      <span>Keyword fields</span>
+      <span>{translate("appLocalizationsSection.keywordFields")}</span>
       <span className={SUB_HEADER_COUNT}>{result.localizations.length}</span>
       {space ? (
         <span className={SUB_HEADER_NOTE}>
-          {`${formatNumber(space.used)} of ${formatNumber(space.limit)} characters used`}
+          {translate("appLocalizationsSection.ofCharactersUsed198", {
+            value1: formatNumber(space.used),
+            value2: formatNumber(space.limit),
+          })}
         </span>
       ) : null}
     </h3>
@@ -118,6 +123,7 @@ function LocalizationsBody({
   suggestion: KeywordFieldSuggestion | null;
   homeLocalization: AppStoreLocalization;
 }) {
+  const translate = useTranslations("metadata");
   const suggestions = useQuery({
     ...marketSuggestionsOptions(id),
     retry: false,
@@ -138,16 +144,16 @@ function LocalizationsBody({
         ) : null}
         {result.storeImport === "paused" ? (
           <p className="border-b border-border px-4 py-3 text-dense text-muted-foreground">
-            Importing from App Store Connect is paused because the connection
-            needs attention in{" "}
-            <Link
-              href={STORE_CONNECTIONS_PATH}
-              className="font-medium text-foreground link-underline"
-            >
-              Integrations
-            </Link>
-            . The fields are editable here again and follow the store once the
-            key works.
+            {translate.rich("localizationImportPaused", {
+              link: (text) => (
+                <Link
+                  href={STORE_CONNECTIONS_PATH}
+                  className="font-medium text-foreground link-underline"
+                >
+                  {text}
+                </Link>
+              ),
+            })}
           </p>
         ) : null}
         {grid ? (
@@ -176,7 +182,7 @@ function LocalizationsBody({
           rel="noreferrer"
           className={FOOTER_LINK}
         >
-          Apple&rsquo;s localization table
+          {translate("appLocalizationsSection.appleSLocalizationTable")}
         </a>
       </CardFooter>
     </>
@@ -184,11 +190,12 @@ function LocalizationsBody({
 }
 
 function LocalizationsHelp() {
+  const translate = useTranslations("metadata");
   return (
     <InfoTip
-      label="About App Store localizations"
-      title="A keyword field belongs to a language"
-      summary="Search in every storefront on its list reads it, and words combine only within one localization."
+      label={translate("appLocalizationsSection.aboutAppStoreLocalizations")}
+      title={translate("appLocalizationsSection.aKeywordFieldBelongsTo")}
+      summary={translate("appLocalizationsSection.searchInEveryStorefrontOn")}
     />
   );
 }
@@ -206,6 +213,7 @@ export function AppLocalizationsSection({
   homeLocalization: AppStoreLocalization;
   ownerWhileLoading: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const auth = useAuth();
   const isOwner = auth.isLoading ? ownerWhileLoading : auth.isOwner;
   const { data, error, isError, refetch } = useQuery({
@@ -230,7 +238,9 @@ export function AppLocalizationsSection({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={HEADING_ID}>App Store localizations</h2>
+            <h2 id={HEADING_ID}>
+              {translate("appLocalizationsSection.appStoreLocalizations")}
+            </h2>
           </CardTitle>
           <CardAction
             className={cn(
@@ -271,7 +281,9 @@ export function AppLocalizationsSection({
               <ErrorState
                 error={error}
                 retry={() => void refetch()}
-                title="Localizations could not be loaded."
+                title={translate(
+                  "appLocalizationsSection.localizationsCouldNotBeLoaded",
+                )}
               />
             ) : (
               <Skeleton className="h-64 w-full" />

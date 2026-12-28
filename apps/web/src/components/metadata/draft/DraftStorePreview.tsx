@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useDeferredValue, useId } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useMarket } from "@/components/app-detail/use-market";
@@ -22,6 +23,7 @@ export function DraftStorePreview({
   localization: string | undefined;
   className?: string;
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const { market, home } = useMarket(id);
   const country = queryMarket(market, home);
@@ -38,7 +40,7 @@ export function DraftStorePreview({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>In the store</h2>
+            <h2 id={headingId}>{translate("draftStorePreview.inTheStore")}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent>

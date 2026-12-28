@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
@@ -32,12 +33,13 @@ function KeywordFieldUsage({
   field: KeywordFieldDraft;
   countId: string;
 }) {
+  const translate = useTranslations("metadata");
   const over = field.over > 0;
   return (
     <>
       <div className="flex items-center justify-between gap-3 text-caption">
         <span className="text-muted-foreground">
-          Separate keywords with commas.
+          {translate("keywordFieldEditor.separateKeywordsWithCommas")}
         </span>
         <span
           id={countId}
@@ -47,12 +49,17 @@ function KeywordFieldUsage({
             over ? "font-medium text-signal-down" : "text-muted-foreground",
           )}
         >
-          {`${field.used}/${KEYWORD_FIELD_CHAR_LIMIT}${over ? ` · ${field.over} over the limit` : ""}`}
+          {translate("keywordFieldUsage", {
+            used: String(field.used),
+            limit: String(KEYWORD_FIELD_CHAR_LIMIT),
+            over: over ? "yes" : "no",
+            excess: String(field.over),
+          })}
         </span>
       </div>
       {field.storedAs === null ? null : (
         <p className="text-caption text-muted-foreground">
-          Stored as{" "}
+          {translate("keywordFieldEditor.storedAs")}{" "}
           <span className="font-mono break-all">{field.storedAs}</span>
         </p>
       )}
@@ -65,25 +72,28 @@ export function StoreFieldNotice({
 }: {
   sync: AppLocalizationStoreSync | null;
 }) {
+  const translate = useTranslations("metadata");
   const imported: Phrase = sync?.at
     ? ["Imported from App Store Connect · last read ", momentPart(sync.at), "."]
     : ["Imported from App Store Connect · waiting for its first read."];
   return (
     <>
       <p className="text-caption text-muted-foreground">
-        <PhraseText phrase={imported} /> Edit the keywords there, and this field
-        imports them again with every release. The connection lives in{" "}
-        <Link
-          href={STORE_CONNECTIONS_PATH}
-          className="font-medium text-foreground link-underline"
-        >
-          Integrations
-        </Link>
-        .
+        <PhraseText phrase={imported} />{" "}
+        {translate.rich("keywordFieldImportInstructions", {
+          link: (text) => (
+            <Link
+              href={STORE_CONNECTIONS_PATH}
+              className="font-medium text-foreground link-underline"
+            >
+              {text}
+            </Link>
+          ),
+        })}
       </p>
       {sync?.error ? (
         <p role="alert" className="text-dense text-destructive">
-          The last import stopped: {sync.error}
+          {translate("keywordFieldImportStopped", { error: sync.error })}
         </p>
       ) : null}
     </>
@@ -109,6 +119,7 @@ export function KeywordFieldEditor({
   drafted?: string;
   onProposalSettled?: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const countId = useId();
   const editor = useRef<HTMLTextAreaElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
@@ -159,18 +170,23 @@ export function KeywordFieldEditor({
         rows={3}
         spellCheck={false}
         dir="auto"
-        aria-label={`${name} keyword field`}
+        aria-label={translate("keywordFieldEditor.keywordField", { name })}
         aria-describedby={countId}
         aria-invalid={managed ? undefined : over}
         className="bg-card"
-        placeholder={managed ? undefined : "fitness,workout,running,cardio"}
+        placeholder={
+          managed
+            ? undefined
+            : translate("keywordFieldEditor.fitnessWorkoutRunningCardio")
+        }
       />
       <KeywordFieldUsage field={field} countId={countId} />
       {item.readBy.length === 0 ? (
         <p className="text-caption text-muted-foreground">
-          None of your markets reads {name}. Storefronts that read it:{" "}
-          {formatList(readingStorefrontNames(item.localization))}. Add one of
-          them as a keyword market to track these phrases there.
+          {translate("keywordFieldUnreadMarkets", {
+            name,
+            markets: formatList(readingStorefrontNames(item.localization)),
+          })}
         </p>
       ) : null}
       {managed ? null : (
@@ -191,7 +207,9 @@ export function KeywordFieldEditor({
               }}
             >
               {busy ? <Loader2 className="animate-spin" /> : null}
-              {busy ? "Saving…" : "Save keyword field"}
+              {busy
+                ? translate("keywordFieldEditor.saving")
+                : translate("keywordFieldEditor.saveKeywordField")}
             </Button>
           </div>
           {review ? (

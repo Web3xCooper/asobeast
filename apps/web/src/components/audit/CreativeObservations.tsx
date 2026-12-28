@@ -84,7 +84,9 @@ export function CreativeObservations({
     <>
       {creative.stale ? (
         <p className="border-t border-border px-4 py-2.5 text-caption text-muted-foreground">
-          These observations describe your previous screenshots.
+          {translate(
+            "creativeObservations.theseObservationsDescribeYourPrevious",
+          )}
         </p>
       ) : null}
       {icon ? <IconObservations icon={icon} /> : null}
