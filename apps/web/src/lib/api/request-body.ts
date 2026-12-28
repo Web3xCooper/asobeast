@@ -1,8 +1,8 @@
 import { REQUEST_BODY_LIMIT_BYTES } from "@asobeast/shared";
 
 export class RequestBodyTooLargeError extends Error {
-  constructor() {
-    super(`The request body is larger than ${REQUEST_BODY_LIMIT_BYTES} bytes.`);
+  constructor(limit = REQUEST_BODY_LIMIT_BYTES) {
+    super(`The request body is larger than ${limit} bytes.`);
   }
 }
 
@@ -23,9 +23,10 @@ function joined(chunks: Uint8Array[], length: number): Uint8Array<ArrayBuffer> {
 
 export async function readBoundedBody(
   request: Request,
+  limit = REQUEST_BODY_LIMIT_BYTES,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (declaredLength(request) > REQUEST_BODY_LIMIT_BYTES) {
-    throw new RequestBodyTooLargeError();
+  if (declaredLength(request) > limit) {
+    throw new RequestBodyTooLargeError(limit);
   }
   if (request.body === null) return new Uint8Array();
   const reader = request.body.getReader();
@@ -36,9 +37,9 @@ export async function readBoundedBody(
       const { done, value } = await reader.read();
       if (done) return joined(chunks, length);
       length += value.byteLength;
-      if (length > REQUEST_BODY_LIMIT_BYTES) {
+      if (length > limit) {
         await reader.cancel().catch(() => undefined);
-        throw new RequestBodyTooLargeError();
+        throw new RequestBodyTooLargeError(limit);
       }
       chunks.push(value);
     }

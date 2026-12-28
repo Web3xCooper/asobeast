@@ -1227,6 +1227,7 @@ model ExternalDataConnection {
   verifiedAt            DateTime
   disconnectedAt        DateTime?
   createdAt             DateTime                     @default(now())
+  csvBudgets            ExternalDataBudget[]         @relation("CsvExternalDataConnection")
   activeBudget          ExternalDataBudget?          @relation("ActiveExternalDataConnection")
   snapshots             ExternalDataSnapshot[]
   usage                 ExternalDataUsage[]
@@ -1325,6 +1326,8 @@ model ExternalDataUsage {
 model ExternalDataBudget {
   workspaceId                  String                  @id
   workspace                    Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  csvConnectionId              String?
+  csvConnection                ExternalDataConnection? @relation("CsvExternalDataConnection", fields: [csvConnectionId, workspaceId], references: [id, workspaceId], onDelete: NoAction)
   activeConnectionId           String?
   activeConnection             ExternalDataConnection? @relation("ActiveExternalDataConnection", fields: [activeConnectionId, workspaceId], references: [id, workspaceId], onDelete: NoAction)
   paidCallsPaused              Boolean                 @default(false)
@@ -1346,6 +1349,7 @@ model ExternalDataBudget {
   updatedAt                    DateTime                @updatedAt
 
   @@unique([activeConnectionId, workspaceId])
+  @@index([csvConnectionId, workspaceId])
 }
 
 model StoreReportRequest {

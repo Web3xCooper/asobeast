@@ -125,9 +125,11 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const forwarded =
     typeof window === "undefined" ? await serverForwardHeaders() : {};
+  const headers = mergeHeaders(forwarded, init?.headers);
+  if (init?.body instanceof FormData) headers.delete("content-type");
   const res = await fetch(`${apiBase()}${path}`, {
     ...init,
-    headers: mergeHeaders(forwarded, init?.headers),
+    headers,
     cache: "no-store",
   });
   if (!res.ok) {

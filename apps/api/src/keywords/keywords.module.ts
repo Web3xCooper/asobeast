@@ -64,6 +64,7 @@ import { TrackedKeywordAccess } from './tracked-keyword.access';
     KeywordFieldService,
     KeywordFieldWriter,
     KeywordSuggestionService,
+    KeywordPairTracker,
     KeywordTracker,
     MarketListingRequests,
     SpiderService,

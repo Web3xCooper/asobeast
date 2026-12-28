@@ -23,7 +23,8 @@ export function KeywordCalibration({
   const locale = useLocale();
   const status = useQuery(appTweakConnectionOptions);
   const current = status.data?.connection;
-  const visible = current && current.status !== "disconnected";
+  const visible =
+    status.data?.hasCsvData || (current && current.status !== "disconnected");
   const ranks = useQuery({
     ...rankingsOptions(appId, {
       country: keyword.country,

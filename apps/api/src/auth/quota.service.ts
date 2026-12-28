@@ -37,6 +37,7 @@ interface Admission<T> {
   scope: string;
   write: () => Promise<T>;
   count: () => Promise<number>;
+  beforeCommit?: (result: T) => Promise<void>;
 }
 
 @Injectable()
@@ -95,7 +96,10 @@ export class QuotaService {
     );
   }
 
-  admitKeywordMarkets<T>(write: (tx: Tx) => Promise<T>): Promise<T> {
+  admitKeywordMarkets<T>(
+    write: (tx: Tx) => Promise<T>,
+    beforeCommit?: (result: T) => Promise<void>,
+  ): Promise<T> {
     return this.prisma.withTransaction((tx) =>
       this.admit({
         tx,
@@ -103,6 +107,7 @@ export class QuotaService {
         scope: '',
         write: () => write(tx),
         count: () => countKeywordMarkets(tx),
+        beforeCommit,
       }),
     );
   }
@@ -145,10 +150,15 @@ export class QuotaService {
     scope,
     write,
     count,
+    beforeCommit,
   }: Admission<T>): Promise<T> {
     const { plan, limits } = await this.entitlement(tx);
     const limit = limitOf(limits, resource);
-    if (limit === null) return write();
+    if (limit === null) {
+      const result = await write();
+      await beforeCommit?.(result);
+      return result;
+    }
 
     await this.serialize(tx, resource, scope);
 
@@ -165,6 +175,7 @@ export class QuotaService {
         requested: after - before,
       });
     }
+    await beforeCommit?.(result);
     return result;
   }
 

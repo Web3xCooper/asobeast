@@ -17,6 +17,7 @@ import { useCachedMarket } from "@/components/app-detail/use-market";
 import { countryParser } from "@/lib/search-params";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { CsvImportDialog } from "./CsvImportDialog";
 import { FreeImportButton } from "./FreeImport";
 import { RefreshButton } from "./RefreshButton";
 import { SavedData } from "./SavedData";
@@ -35,20 +36,23 @@ export function KeywordRefresh({
   narrowed?: boolean;
 }) {
   return (
-    <RefreshButton
-      key={country}
-      scopes={[
-        {
-          appId,
-          narrowed,
-          keywords: keywords
-            .filter((keyword) => keyword.active)
-            .map((keyword) => keyword.text),
-        },
-      ]}
-      store={store}
-      country={country}
-    />
+    <>
+      <CsvImportDialog appId={appId} />
+      <RefreshButton
+        key={country}
+        scopes={[
+          {
+            appId,
+            narrowed,
+            keywords: keywords
+              .filter((keyword) => keyword.active)
+              .map((keyword) => keyword.text),
+          },
+        ]}
+        store={store}
+        country={country}
+      />
+    </>
   );
 }
 
@@ -126,7 +130,9 @@ function BusinessScope({
   const connection = useQuery(appTweakConnectionOptions);
   const keywords = useQuery({
     ...keywordsOptions(appId, country),
-    enabled: connection.data?.connection?.status === "active",
+    enabled:
+      connection.data?.hasCsvData ||
+      connection.data?.connection?.status === "active",
     refetchInterval: false,
   });
   const rows = keywords.data ?? [];
@@ -139,7 +145,9 @@ function BusinessScope({
   const competitorKeywords = useQueries({
     queries: comparable.map((app) => ({
       ...keywordsOptions(app.id, country),
-      enabled: connection.data?.connection?.status === "active",
+      enabled:
+        connection.data?.hasCsvData ||
+        connection.data?.connection?.status === "active",
       refetchInterval: false as const,
     })),
   });
@@ -164,6 +172,7 @@ function BusinessScope({
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <RefreshButton scopes={scopes} store={store} country={country} />
           <FreeImportButton />
+          <CsvImportDialog appId={appId} />
         </div>
         <div className="w-full space-y-3 empty:hidden">
           <SavedData appId={appId} country={country} keywords={rows} />
@@ -175,6 +184,7 @@ function BusinessScope({
     <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
       <RefreshButton scopes={scopes} store={store} country={country} />
       <FreeImportButton />
+      <CsvImportDialog appId={appId} />
     </div>
   ) : (
     <div className="space-y-3">
@@ -193,6 +203,7 @@ function BusinessScope({
         <div className="flex flex-wrap items-center gap-2">
           <RefreshButton scopes={scopes} store={store} country={country} />
           <FreeImportButton />
+          <CsvImportDialog appId={appId} />
         </div>
       </section>
       <SavedData appId={appId} country={country} keywords={rows} />

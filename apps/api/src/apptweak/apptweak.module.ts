@@ -1,5 +1,7 @@
+import { CsvImportService } from './csv-import.service';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
+import { KeywordsModule } from '../keywords/keywords.module';
 import { AppTweakClient } from './apptweak.client';
 import { AppTweakController } from './apptweak.controller';
 import { AppTweakWorker } from './apptweak.worker';
@@ -15,7 +17,7 @@ import { AppTweakSavedDataService } from './saved-data.service';
 import { AppTweakUsageService } from './usage.service';
 
 @Module({
-  imports: [BullModule.registerQueue({ name: APPTWEAK_QUEUE })],
+  imports: [KeywordsModule, BullModule.registerQueue({ name: APPTWEAK_QUEUE })],
   controllers: [AppTweakController],
   providers: [
     AppTweakClient,
@@ -29,6 +31,7 @@ import { AppTweakUsageService } from './usage.service';
     AppTweakSavedDataService,
     AppTweakUsageService,
     AppTweakImportService,
+    CsvImportService,
     AppTweakFusionReader,
   ],
   exports: [AppTweakFusionReader],

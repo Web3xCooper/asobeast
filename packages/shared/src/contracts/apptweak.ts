@@ -55,6 +55,7 @@ export interface AppTweakConnection {
 }
 
 export interface AppTweakConnectionState {
+  hasCsvData?: boolean;
   available: boolean;
   connection: AppTweakConnection | null;
 }
@@ -452,3 +453,67 @@ export type AppTweakSuggestionSnapshot = Extract<
   AppTweakSnapshot,
   { metric: 'suggested_keywords' }
 >;
+
+export const APPTWEAK_CSV_MAX_FILES = 32;
+export const APPTWEAK_CSV_BYTES = 24 * 1024 * 1024;
+export const APPTWEAK_CSV_BODY_BYTES = APPTWEAK_CSV_BYTES + 64 * 1024;
+
+export interface AppTweakCsvRequest {
+  appId: string;
+}
+
+export interface AppTweakCsvConfirmation extends AppTweakCsvRequest {
+  previewId: string;
+  trackKeywords: boolean;
+}
+
+export interface AppTweakCsvCounts {
+  metrics: number;
+  rankings: number;
+  suggestions: number;
+  newKeywords: number;
+}
+
+export const APPTWEAK_CSV_CATEGORIES = [
+  'condensed_keywords_v4',
+  'keywords_stats_v2',
+  'keywords_rankings',
+  'keywords_volume_history_v2',
+  'search_ads_sov',
+  'analytics',
+  'category_rankings_v2',
+  'monthly_active_users',
+  'overview',
+  'reviews',
+  'reviews_stats',
+  'timeline',
+  'similar_apps',
+  'featured_content',
+  'featured_today',
+  'search_ads_term',
+  'unknown',
+] as const;
+export type AppTweakCsvCategory = (typeof APPTWEAK_CSV_CATEGORIES)[number];
+
+export interface AppTweakCsvFile extends AppTweakCsvCounts {
+  name: string;
+  category: AppTweakCsvCategory;
+  skipped: boolean;
+  ignoredColumns: string[];
+  markets: AppTweakMarket[];
+  ignoredRows: number;
+}
+
+export interface AppTweakCsvPreview extends AppTweakCsvCounts {
+  previewId: string;
+  appId: string;
+  storeAppId: string;
+  files: AppTweakCsvFile[];
+  overQuota: number;
+  estimatedCredits: '0';
+}
+
+export interface AppTweakCsvResult extends AppTweakCsvCounts {
+  tracked: number;
+  creditCost: '0';
+}

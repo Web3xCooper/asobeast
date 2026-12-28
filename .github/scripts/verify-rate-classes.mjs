@@ -12,6 +12,21 @@ const STORE_CLASS = "@SpendsStoreCapacity()";
 const HTTP_DECORATOR = /^\s*@(Get|Post|Put|Patch|Delete)\(\s*('([^']*)')?/;
 const CONTROLLER_DECORATOR = /^@Controller\(\s*('([^']*)')?/;
 
+const APPTWEAK_DECORATOR = /^\s*@RouteFor\('([^']+)'\)/;
+const apptweakContract = readFileSync(
+  join(root, "packages", "shared", "src", "contracts", "apptweak-routes.ts"),
+  "utf8",
+);
+const apptweakRoot = /^const ROOT = '([^']+)'/m.exec(apptweakContract)?.[1];
+const apptweakRoutes = new Map(
+  Array.from(
+    apptweakContract.matchAll(
+      /^  (\w+): \{\s+method: '(\w+)',\s+path: `\$\{ROOT\}([^`]+)`/gm,
+    ),
+    ([, name, method, path]) => [name, [method, apiPath(apptweakRoot, path)]],
+  ),
+);
+
 function controllerFiles(dir) {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
@@ -50,10 +65,14 @@ function scan(file) {
     if (controller) base = controller[2] ?? "";
 
     const http = HTTP_DECORATOR.exec(line);
-    if (http) {
+    const named = APPTWEAK_DECORATOR.exec(line);
+    const route = http
+      ? [http[1], apiPath(base, http[3] ?? "")]
+      : named && apptweakRoutes.get(named[1]);
+    if (route) {
       current = {
-        method: http[1].toLowerCase(),
-        path: apiPath(base, http[3] ?? ""),
+        method: route[0].toLowerCase(),
+        path: route[1],
         line: index,
         decorators: lines
           .slice(decoratorStart(lines, index), index + 1)

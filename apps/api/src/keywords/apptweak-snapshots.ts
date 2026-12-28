@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { normalizeText, Store } from '@asobeast/shared';
+import { snapshotSources, sourceFilter } from '../apptweak/snapshot-sources';
 import { PrismaService } from '../prisma/prisma.service';
 
 const snapshotFields = {
@@ -49,18 +50,16 @@ export async function readAppTweakSnapshots(
   prisma: PrismaService,
   filters: readonly Prisma.ExternalDataSnapshotWhereInput[],
   byRankDay = false,
+  byConnection = false,
 ): Promise<SavedSnapshot[] | null> {
   if (!filters.length) return null;
   return prisma.withTransaction(
     async (tx) => {
-      const budget = await tx.externalDataBudget.findFirst({
-        where: { activeConnection: { status: { not: 'disconnected' } } },
-        select: { activeConnectionId: true },
-      });
-      if (!budget?.activeConnectionId) return null;
+      const ids = await snapshotSources(tx);
+      if (!ids.length) return null;
 
       const where = {
-        connectionId: budget.activeConnectionId,
+        connectionId: sourceFilter(ids),
         source: 'apptweak',
         OR: [...filters],
       } satisfies Prisma.ExternalDataSnapshotWhereInput;
@@ -68,6 +67,7 @@ export async function readAppTweakSnapshots(
         where,
         select: { ...snapshotFields, scopeKey: true },
         distinct: [
+          ...(byConnection ? (['connectionId'] as const) : []),
           'appId',
           'store',
           'country',

@@ -10,6 +10,11 @@ export const LATER_RELEASES: readonly Release[] = [
     changes: [
       {
         kind: "new",
+        title: "Bring your AppTweak exports",
+        text: "Import keyword data from CSV files or a ZIP archive without connecting an account or spending credits. Preview the matches and choose whether to track new keywords.",
+      },
+      {
+        kind: "new",
         title: "AppTweak on demand",
         text: "Connect AppTweak in Integrations to fill missing keyword data or compare ranks with your own tracking. Review the cost before each refresh, set spending limits, and keep the original values for comparison.",
       },

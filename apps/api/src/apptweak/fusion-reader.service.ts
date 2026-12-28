@@ -8,7 +8,7 @@ import type {
   AppTweakSnapshot,
 } from '@asobeast/shared';
 import { PrismaService } from '../prisma/prisma.service';
-import { stateOf } from './budget.store';
+import { snapshotSources, sourceFilter } from './snapshot-sources';
 import { AppTweakConnectionService } from './connection.service';
 import { scopeKey, type Cell } from './fetch-plan';
 import { fuse, type NativeValue } from './fusion';
@@ -42,21 +42,20 @@ export class AppTweakFusionReader {
   async read(
     cells: (MetricCell | RankCell)[],
   ): Promise<Map<string, FusionCandidate>> {
-    if (!this.connections.available || !cells.length)
-      return new Map<string, FusionCandidate>();
+    if (!cells.length) return new Map<string, FusionCandidate>();
     return this.prisma.withTransaction(async (tx) => {
-      const { connection } = await stateOf(tx);
-      if (!connection) return new Map<string, FusionCandidate>();
+      const ids = await snapshotSources(tx, this.connections.available);
+      if (!ids.length) return new Map<string, FusionCandidate>();
       const keys = [...new Set(cells.map(fusionKey))];
       const [snapshots, overrides] = await Promise.all([
         tx.$queryRaw<ExternalDataSnapshot[]>`
           SELECT s.* FROM unnest(${keys}::text[]) AS cells(key)
           CROSS JOIN LATERAL (SELECT * FROM "ExternalDataSnapshot"
-            WHERE "connectionId" = ${connection.id} AND "scopeKey" = cells.key
-            ORDER BY "fetchedAt" DESC, id DESC LIMIT 1) s
+            WHERE "connectionId" = ANY(${ids}::text[]) AND "scopeKey" = cells.key
+            ORDER BY "dataDate" DESC NULLS LAST, "fetchedAt" DESC, id DESC LIMIT 1) s
         `,
         tx.externalDataOverride.findMany({
-          where: { connectionId: connection.id, scopeKey: { in: keys } },
+          where: { connectionId: sourceFilter(ids), scopeKey: { in: keys } },
           include: { snapshot: true },
         }),
       ]);

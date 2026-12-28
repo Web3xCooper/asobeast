@@ -11,7 +11,8 @@ import {
   type AppTweakSuggestedKeyword,
 } from '@asobeast/shared';
 import { PrismaService } from '../prisma/prisma.service';
-import { BudgetStore, stateOf } from './budget.store';
+import { BudgetStore } from './budget.store';
+import { snapshotSources, sourceFilter } from './snapshot-sources';
 import { AppTweakConnectionService } from './connection.service';
 import { AppTweakError } from './errors';
 import { appTarget } from './local-target';
@@ -28,9 +29,8 @@ export class AppTweakSavedDataService {
   read(query: AppTweakSavedDataQuery): Promise<AppTweakSavedDataResponse> {
     return this.prisma.withTransaction(async (tx) => {
       const app = await appTarget(tx, query.appId);
-      const { connection } = await stateOf(tx);
-      if (!connection || !this.connections.available)
-        return { items: [], nextCursor: null };
+      const ids = await snapshotSources(tx, this.connections.available);
+      if (!ids.length) return { items: [], nextCursor: null };
       const country = query.country?.toLowerCase();
       const keyword =
         query.keyword === undefined ? undefined : normalizeText(query.keyword);
@@ -41,16 +41,17 @@ export class AppTweakSavedDataService {
       const limit = query.limit ?? 50;
       const cursor = query.cursor
         ? await tx.externalDataSnapshot.findFirst({
-            where: { id: query.cursor, connectionId: connection.id },
+            where: { id: query.cursor, connectionId: sourceFilter(ids) },
             select: { id: true, fetchedAt: true },
           })
         : null;
       if (query.cursor && !cursor) return { items: [], nextCursor: null };
+      const volumeHistoryDay = Prisma.sql`CASE WHEN s.raw->>'csvCategory' = 'keywords_volume_history_v2' THEN s."dataDate" END`;
       const rows = await tx.$queryRaw<ExternalDataSnapshot[]>(Prisma.sql`
         SELECT latest.* FROM (
-          SELECT DISTINCT ON (s."scopeKey") s.* FROM "ExternalDataSnapshot" s
-          WHERE s."connectionId" = ${connection.id} AND s.store = ${app.store}::"Store"
-          AND (s."appId" = ${app.id} OR (s."appId" IS NULL AND EXISTS (
+          SELECT DISTINCT ON (s."scopeKey", ${volumeHistoryDay}) s.* FROM "ExternalDataSnapshot" s
+          WHERE s."connectionId" IN (${Prisma.join(ids)}) AND s.store = ${app.store}::"Store"
+          AND (s."appId" = ${app.id} OR s.raw->>'importedForAppId' = ${app.id} OR (s."appId" IS NULL AND EXISTS (
             SELECT 1 FROM "TrackedKeyword" t JOIN "Keyword" k ON k.id = t."keywordId"
             WHERE t."appId" = ${app.primaryAppId ?? app.id} AND k.store = s.store AND k.country = s.country AND k.text = s.keyword
           )))
@@ -59,7 +60,7 @@ export class AppTweakSavedDataService {
           ${query.device ? Prisma.sql`AND s.device = ${query.device}::"ExternalDataDevice"` : Prisma.empty}
           ${keyword !== undefined ? Prisma.sql`AND s.keyword = ${keyword}` : Prisma.empty}
           ${query.metric ? Prisma.sql`AND s.metric = ${query.metric}::"ExternalDataMetric"` : Prisma.empty}
-          ORDER BY s."scopeKey", s."fetchedAt" DESC, s.id DESC
+          ORDER BY s."scopeKey", ${volumeHistoryDay}, s."dataDate" DESC NULLS LAST, s."fetchedAt" DESC, s.id DESC
         ) latest
         ${cursor ? Prisma.sql`WHERE (latest."fetchedAt", latest.id) < (${cursor.fetchedAt}, ${cursor.id})` : Prisma.empty}
         ORDER BY latest."fetchedAt" DESC, latest.id DESC LIMIT ${limit + 1}
@@ -73,11 +74,10 @@ export class AppTweakSavedDataService {
 
   adopt(snapshotId: string, actor: string): Promise<AppTweakOverride> {
     return this.budgets.locked(async (tx, workspaceId) => {
-      const { connection } = await stateOf(tx);
-      if (!connection || !this.connections.available)
-        throw new AppTweakError('SNAPSHOT_NOT_FOUND');
+      const ids = await snapshotSources(tx, this.connections.available);
+      if (!ids.length) throw new AppTweakError('SNAPSHOT_NOT_FOUND');
       const snapshot = await tx.externalDataSnapshot.findFirst({
-        where: { id: snapshotId, connectionId: connection.id },
+        where: { id: snapshotId, connectionId: sourceFilter(ids) },
       });
       if (!snapshot) throw new AppTweakError('SNAPSHOT_NOT_FOUND');
       const view = snapshotView(snapshot);
@@ -89,9 +89,10 @@ export class AppTweakSavedDataService {
       )
         throw new AppTweakError('NON_CALIBRATABLE_SNAPSHOT');
       const existing = await tx.externalDataOverride.findFirst({
-        where: { connectionId: connection.id, scopeKey: snapshot.scopeKey },
+        where: { connectionId: sourceFilter(ids), scopeKey: snapshot.scopeKey },
       });
       const data = {
+        ...(ids.length > 1 && { connectionId: snapshot.connectionId }),
         snapshotId,
         adoptedByUserId: actor,
         adoptedAt: new Date(),
@@ -105,7 +106,7 @@ export class AppTweakSavedDataService {
             data: {
               ...data,
               workspaceId,
-              connectionId: connection.id,
+              connectionId: snapshot.connectionId,
               scopeKey: snapshot.scopeKey,
             },
           });
@@ -115,11 +116,10 @@ export class AppTweakSavedDataService {
 
   restore(id: string): Promise<void> {
     return this.budgets.locked(async (tx) => {
-      const { connection } = await stateOf(tx);
-      if (!connection || !this.connections.available)
-        throw new AppTweakError('OVERRIDE_NOT_FOUND');
+      const ids = await snapshotSources(tx, this.connections.available);
+      if (!ids.length) throw new AppTweakError('OVERRIDE_NOT_FOUND');
       const result = await tx.externalDataOverride.deleteMany({
-        where: { id, connectionId: connection.id },
+        where: { id, connectionId: sourceFilter(ids) },
       });
       if (!result.count) throw new AppTweakError('OVERRIDE_NOT_FOUND');
     });

@@ -25,6 +25,13 @@ import {
 import { AppTweakError } from './errors';
 
 const BUDGET_LOCK = 1_094_343_508;
+
+export async function lockBudget(
+  tx: Prisma.TransactionClient,
+  workspaceId: string,
+) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${BUDGET_LOCK}::int, hashtext(${workspaceId}))`;
+}
 export const MAX_QUEUE_AGE_MS = 10 * 60_000;
 export const MAX_RUN_AGE_MS = 10 * 60_000;
 
@@ -105,7 +112,7 @@ export class BudgetStore {
       'an AppTweak budget transaction',
     );
     return this.prisma.withTransaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${BUDGET_LOCK}::int, hashtext(${workspaceId}))`;
+      await lockBudget(tx, workspaceId);
       return run(tx, workspaceId);
     });
   }

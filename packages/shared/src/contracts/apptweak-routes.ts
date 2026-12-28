@@ -4,6 +4,10 @@ import type {
   AppTweakBalanceResponse,
   AppTweakBudgetResponse,
   AppTweakBudgetUpdateRequest,
+  AppTweakCsvRequest,
+  AppTweakCsvConfirmation,
+  AppTweakCsvPreview,
+  AppTweakCsvResult,
   AppTweakConnectRequest,
   AppTweakConnection,
   AppTweakConnectionState,
@@ -25,6 +29,8 @@ import type {
 } from './apptweak';
 
 export const APPTWEAK_ERROR_STATUS = {
+  INVALID_CSV: 400,
+  CSV_PREVIEW_CHANGED: 409,
   INVALID_TARGET: 400,
   CONFIRMATION_REQUIRED: 400,
   FORCE_REFRESH_CONFIRMATION_REQUIRED: 400,
@@ -138,6 +144,20 @@ export const APPTWEAK_ROUTES = {
     successStatus: 200,
     errors: [],
   },
+  csvPreview: {
+    method: 'POST',
+    path: `${ROOT}/csv/preview`,
+    access: 'owner_session',
+    successStatus: 200,
+    errors: ['INVALID_CSV', 'TARGET_NOT_FOUND'],
+  },
+  csvImport: {
+    method: 'POST',
+    path: `${ROOT}/csv/import`,
+    access: 'owner_session',
+    successStatus: 200,
+    errors: ['INVALID_CSV', 'TARGET_NOT_FOUND', 'CSV_PREVIEW_CHANGED'],
+  },
   importWorkspaces: {
     method: 'GET',
     path: `${ROOT}/import-workspaces`,
@@ -247,6 +267,8 @@ export interface AppTweakRouteContracts {
     body: AppTweakBudgetUpdateRequest;
     response: AppTweakBudgetResponse;
   };
+  csvPreview: { body: AppTweakCsvRequest; response: AppTweakCsvPreview };
+  csvImport: { body: AppTweakCsvConfirmation; response: AppTweakCsvResult };
   importWorkspaces: { response: AppTweakImportWorkspacesResponse };
   importPreview: {
     body: AppTweakImportPreviewRequest;

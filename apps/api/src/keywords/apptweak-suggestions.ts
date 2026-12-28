@@ -24,15 +24,20 @@ export async function appTweakSuggestions(
   country: string | undefined,
   now: Date,
 ): Promise<AppTweakSuggestionSnapshot[] | null> {
-  const rows = await readAppTweakSnapshots(prisma, [
-    {
-      appId: app.id,
-      store: app.store,
-      ...(country ? { country } : {}),
-      keyword: null,
-      metric: 'suggested_keywords',
-    },
-  ]);
+  const rows = await readAppTweakSnapshots(
+    prisma,
+    [
+      {
+        appId: app.id,
+        store: app.store,
+        ...(country ? { country } : {}),
+        keyword: null,
+        metric: 'suggested_keywords',
+      },
+    ],
+    false,
+    true,
+  );
   return (
     rows?.flatMap((row) => {
       const market = suggestionMarket(row);

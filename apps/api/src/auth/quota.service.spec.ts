@@ -230,17 +230,28 @@ describe('QuotaService', () => {
 
   it('rejects a bulk add as a whole rather than filling to the limit', async () => {
     const { quota, stored, scoped } = build(true, { markets: 995 });
-
+    const beforeCommit = jest.fn<Promise<void>, [number]>();
     await expect(
       detailOf(() =>
         scoped(() =>
           quota.admitKeywordMarkets(() => {
             stored.markets += 10;
-            return Promise.resolve(null);
-          }),
+            return Promise.resolve(10);
+          }, beforeCommit),
         ),
       ),
     ).resolves.toMatchObject({ used: 995, requested: 10, limit: 1000 });
+    expect(beforeCommit).not.toHaveBeenCalled();
+
+    stored.markets = 995;
+    await scoped(() =>
+      quota.admitKeywordMarkets(() => {
+        stored.markets += 5;
+        return Promise.resolve(5);
+      }, beforeCommit),
+    );
+    expect(beforeCommit).toHaveBeenCalledTimes(1);
+    expect(beforeCommit).toHaveBeenCalledWith(5);
   });
 
   it('gives an ultimate workspace the larger limits', async () => {
