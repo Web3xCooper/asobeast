@@ -13,6 +13,11 @@ import {
 } from '@asobeast/shared';
 import { QuotaService } from '../auth/quota.service';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  loadKeywordFusion,
+  projectComparisonRow,
+  projectTrackedScores,
+} from './apptweak-keyword-read';
 import { classifyBuckets } from './buckets';
 import {
   ListingVerdicts,
@@ -80,6 +85,7 @@ export class KeywordsService {
       listingMarks?: boolean;
       brandFacts?: boolean;
       topApps?: boolean;
+      includeAppTweak?: boolean;
     } = {},
   ): Promise<TrackedKeywordItem[]> {
     const app = await ensureApp(this.prisma, appId);
@@ -99,34 +105,48 @@ export class KeywordsService {
     );
     const keywordIds = rows.map((row) => row.keywordId);
     const today = utcDayOf(new Date());
-    const [facts, serpDays, hold, acquisitions, competitors, topAppRows] =
-      await Promise.all([
-        listingFacts(
-          this.prisma,
-          app,
-          [...new Set(rows.map((row) => row.keyword.country))],
-          {
-            coverage: options.coverageFacts,
-            marks: options.listingMarks,
-            brand: options.brandFacts,
-          },
-        ),
-        loadSerpDays(this.prisma, keywordIds),
-        options.holdFacts
-          ? retainedPositionFacts(this.prisma, appId, keywordIds)
-          : Promise.resolve(null),
-        app.store === Store.GOOGLE_PLAY
-          ? playAcquisitions(
-              this.prisma,
-              appId,
-              rows.map((row) => row.keyword.text),
-            )
-          : null,
-        options.competitorFacts || options.topApps
-          ? this.competitorStoreAppIds(appId)
-          : null,
-        options.topApps ? loadTopAppRows(this.prisma, keywordIds, today) : null,
-      ]);
+    const [
+      facts,
+      serpDays,
+      hold,
+      acquisitions,
+      competitors,
+      topAppRows,
+      fusion,
+    ] = await Promise.all([
+      listingFacts(
+        this.prisma,
+        app,
+        [...new Set(rows.map((row) => row.keyword.country))],
+        {
+          coverage: options.coverageFacts,
+          marks: options.listingMarks,
+          brand: options.brandFacts,
+        },
+      ),
+      loadSerpDays(this.prisma, keywordIds),
+      options.holdFacts
+        ? retainedPositionFacts(this.prisma, appId, keywordIds)
+        : Promise.resolve(null),
+      app.store === Store.GOOGLE_PLAY
+        ? playAcquisitions(
+            this.prisma,
+            appId,
+            rows.map((row) => row.keyword.text),
+          )
+        : null,
+      options.competitorFacts || options.topApps
+        ? this.competitorStoreAppIds(appId)
+        : null,
+      options.topApps ? loadTopAppRows(this.prisma, keywordIds, today) : null,
+      options.includeAppTweak
+        ? loadKeywordFusion(
+            this.prisma,
+            app.store,
+            rows.map(({ keyword }) => keyword),
+          )
+        : null,
+    ]);
     const volatility = volatilities(serpDays);
     const rivals =
       options.competitorFacts && competitors
@@ -138,30 +158,35 @@ export class KeywordsService {
           competitors: competitors ?? new Set(),
         })
       : null;
-    return sortTracked(
-      classifyBuckets(
-        withTrackedRivalNames(
-          rows.map((row) => ({
-            ...toTrackedKeywordItem(
-              row,
-              facts,
-              volatility.get(row.keywordId) ?? null,
-              hold ? (hold.get(row.keywordId) ?? null) : undefined,
-            ),
-            ...(acquisitions
-              ? {
-                  playAcquisitions:
-                    acquisitions.get(normalizeText(row.keyword.text)) ?? null,
-                }
-              : {}),
-            ...(rivals
-              ? { competitorsInTop10: rivals.get(row.keywordId) ?? null }
-              : {}),
-            ...(topApps ? { topApps: topApps.get(row.keywordId) ?? null } : {}),
-          })),
-        ),
+    const items = classifyBuckets(
+      withTrackedRivalNames(
+        rows.map((row) => ({
+          ...toTrackedKeywordItem(
+            row,
+            facts,
+            volatility.get(row.keywordId) ?? null,
+            hold ? (hold.get(row.keywordId) ?? null) : undefined,
+          ),
+          ...(fusion
+            ? { appTweak: fusion.metrics(row.keyword, row.keyword.metrics[0]) }
+            : {}),
+          ...(acquisitions
+            ? {
+                playAcquisitions:
+                  acquisitions.get(normalizeText(row.keyword.text)) ?? null,
+              }
+            : {}),
+          ...(rivals
+            ? { competitorsInTop10: rivals.get(row.keywordId) ?? null }
+            : {}),
+          ...(topApps ? { topApps: topApps.get(row.keywordId) ?? null } : {}),
+        })),
       ),
-      sort,
+    );
+    if (!fusion) return sortTracked(items, sort);
+    const originals = new Map(items.map((item) => [item.keywordId, item]));
+    return sortTracked(items.map(projectTrackedScores), sort).map(
+      (item) => originals.get(item.keywordId) ?? item,
     );
   }
 
@@ -195,8 +220,13 @@ export class KeywordsService {
       });
   }
 
-  async compare(appId: string, onlyGaps: boolean): Promise<KeywordComparison> {
-    await ensureApp(this.prisma, appId);
+  async compare(
+    appId: string,
+    onlyGaps: boolean,
+    includeAppTweak = false,
+    useEffectiveValues = false,
+  ): Promise<KeywordComparison> {
+    const app = await ensureApp(this.prisma, appId);
 
     const competitors = await this.prisma.app.findMany({
       where: { primaryAppId: appId },
@@ -216,7 +246,7 @@ export class KeywordsService {
             metrics: {
               orderBy: { date: 'desc' },
               take: 1,
-              select: { traffic: true, difficulty: true },
+              select: { traffic: true, difficulty: true, date: true },
             },
           },
         },
@@ -224,20 +254,29 @@ export class KeywordsService {
     });
 
     const appIds = [appId, ...competitors.map((competitor) => competitor.id)];
-    const latest = await latestPositions(
-      this.prisma,
-      appIds,
-      tracked.map((row) => row.keywordId),
-    );
-
+    const [latest, fusion] = await Promise.all([
+      latestPositions(
+        this.prisma,
+        appIds,
+        tracked.map((row) => row.keywordId),
+      ),
+      includeAppTweak
+        ? loadKeywordFusion(
+            this.prisma,
+            app.store,
+            tracked.map(({ keyword }) => keyword),
+            appIds,
+          )
+        : null,
+    ]);
     const rows = tracked.map((row) => {
-      const you = latest.get(positionKey(appId, row.keywordId)) ?? null;
-      const positions: Record<string, number | null> = {};
-      for (const competitor of competitors) {
-        positions[competitor.id] =
-          latest.get(positionKey(competitor.id, row.keywordId)) ?? null;
-      }
-      const metric = row.keyword.metrics[0] ?? null;
+      const checkOf = (id: string) =>
+        latest.get(positionKey(id, row.keywordId));
+      const you = checkOf(appId)?.position ?? null;
+      const positions = Object.fromEntries(
+        competitors.map(({ id }) => [id, checkOf(id)?.position ?? null]),
+      );
+      const metric = row.keyword.metrics[0];
       return {
         keywordId: row.keywordId,
         text: row.keyword.text,
@@ -248,11 +287,36 @@ export class KeywordsService {
         positions,
         gap: isGap(you, positions),
         unchecked: uncheckedApps(latest, appIds, row.keywordId),
+        ...(fusion
+          ? {
+              appTweak: {
+                metrics: fusion.metrics(row.keyword, metric),
+                ranks: Object.fromEntries(
+                  appIds.map((id) => [
+                    id,
+                    fusion.rank(row.keyword, id, checkOf(id)),
+                  ]),
+                ),
+              },
+            }
+          : {}),
       };
     });
-
-    const filtered = onlyGaps ? rows.filter((row) => row.gap) : rows;
-    return { competitors, rows: sortComparison(filtered) };
+    if (!fusion || !useEffectiveValues) {
+      return {
+        competitors,
+        rows: sortComparison(onlyGaps ? rows.filter((row) => row.gap) : rows),
+      };
+    }
+    const effective = rows.map((row) => projectComparisonRow(row, appId));
+    const sorted = sortComparison(
+      onlyGaps ? effective.filter((row) => row.gap) : effective,
+    );
+    const originals = new Map(rows.map((row) => [row.keywordId, row]));
+    return {
+      competitors,
+      rows: sorted.map((row) => originals.get(row.keywordId)!),
+    };
   }
 
   async addManual(

@@ -1,4 +1,9 @@
 import {
+  projectComparisonRow,
+  projectTrackedScores,
+} from '../keywords/apptweak-keyword-read';
+import { effectiveThreatChecks } from './apptweak-threat-checks';
+import {
   BadRequestException,
   ConflictException,
   Injectable,
@@ -14,6 +19,7 @@ import {
   KeywordComparison,
   parseStoreUrl,
   PositionMapPoint,
+  Store,
   THREAT_WINDOW_DAYS,
   TrackedKeywordItem,
   utcDayOf,
@@ -50,6 +56,7 @@ function utcToday(): Date {
 interface AppRow {
   id: string;
   name: string | null;
+  store: Store;
   delistedAt: Date | null;
   snapshots: {
     title: string;
@@ -158,33 +165,60 @@ export class CompetitorsService {
     await this.prisma.app.delete({ where: { id: competitor.id } });
   }
 
-  async analysis(appId: string): Promise<CompetitorAnalysis> {
+  async analysis(
+    appId: string,
+    includeAppTweak = false,
+  ): Promise<CompetitorAnalysis> {
     await this.ensureApp(appId);
-    const [comparison, tracked, primary, competitors] = await Promise.all([
-      this.keywords.compare(appId, false),
-      this.keywords.listTracked(appId),
-      this.appRow({ id: appId }),
-      this.prisma.app.findMany({
-        where: { primaryAppId: appId },
-        orderBy: { createdAt: 'asc' },
-        select: this.appSelect(),
-      }),
-    ]);
+    const [nativeComparison, tracked, primary, competitors] = await Promise.all(
+      [
+        this.keywords.compare(appId, false, includeAppTweak, includeAppTweak),
+        this.keywords.listTracked(appId, undefined, undefined, {
+          includeAppTweak,
+        }),
+        this.appRow({ id: appId }),
+        this.prisma.app.findMany({
+          where: { primaryAppId: appId },
+          orderBy: { createdAt: 'asc' },
+          select: this.appSelect(),
+        }),
+      ],
+    );
     if (!primary) {
       throw new NotFoundException(`App ${appId} not found`);
     }
 
-    const trackedById = new Map(tracked.map((item) => [item.keywordId, item]));
+    const comparison = includeAppTweak
+      ? {
+          ...nativeComparison,
+          rows: nativeComparison.rows.map((row) =>
+            projectComparisonRow(row, appId),
+          ),
+        }
+      : nativeComparison;
+    const trackedById = new Map(
+      tracked.map((item) => [item.keywordId, projectTrackedScores(item)]),
+    );
     const scope = gapScope(appId, competitors);
     const rows = gapRows(comparison, trackedById);
     const today = utcDayOf(new Date());
     const read = threatReadScope(rows, scope);
-    const recent = await recentChecks(
+    const since = addUtcDays(today, -(THREAT_WINDOW_DAYS + 1));
+    const nativeChecks = await recentChecks(
       this.prisma,
       read.appIds,
       read.keywordIds,
-      addUtcDays(today, -(THREAT_WINDOW_DAYS + 1)),
+      since,
     );
+    const recent =
+      includeAppTweak && comparison.rows.some((row) => row.appTweak)
+        ? await effectiveThreatChecks(
+            this.prisma,
+            rows,
+            { ...read, store: primary.store, since, today },
+            nativeChecks,
+          )
+        : nativeChecks;
 
     return {
       metadataComparison: [
@@ -281,6 +315,7 @@ export class CompetitorsService {
     return {
       id: true,
       name: true,
+      store: true,
       delistedAt: true,
       snapshots: {
         ...LATEST_HOME_LISTING,

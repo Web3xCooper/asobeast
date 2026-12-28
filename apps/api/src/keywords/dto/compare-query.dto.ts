@@ -8,4 +8,12 @@ export class CompareQueryDto {
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   onlyGaps: boolean = false;
+
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  includeAppTweak?: boolean;
 }

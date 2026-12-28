@@ -1,6 +1,11 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { RankingSeries, SerpMovers } from '@asobeast/shared';
+import {
+  type ApiTokenScope,
+  RankingSeries,
+  SerpMovers,
+} from '@asobeast/shared';
+import { CurrentTokenScope } from '../auth/decorators/current-token-scope.decorator';
 import { RankingHistoryQueryDto } from './dto/ranking-history-query.dto';
 import { SerpMoversQueryDto } from './dto/serp-movers-query.dto';
 import { RankingsService } from './rankings.service';
@@ -23,8 +28,9 @@ export class RankingsController {
   history(
     @Param('id') id: string,
     @Query() query: RankingHistoryQueryDto,
+    @CurrentTokenScope() tokenScope?: ApiTokenScope,
   ): Promise<RankingSeries> {
-    return this.rankings.history(id, query);
+    return this.rankings.history(id, query, tokenScope === undefined);
   }
 
   @Get(':id/serp-movers')

@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  type ApiTokenScope,
   KeywordBreakdown,
   KeywordComparison,
   KeywordCountrySummary,
@@ -25,6 +26,7 @@ import {
   SpiderStatus,
   TrackedKeywordItem,
 } from '@asobeast/shared';
+import { CurrentTokenScope } from '../auth/decorators/current-token-scope.decorator';
 import { OnDemandLimiter } from '../auth/on-demand.limiter';
 import { SpendsStoreCapacity } from '../auth/decorators/spends-store-capacity.decorator';
 import { RateLimitClass } from '../auth/rate-limit/rate-class';
@@ -72,6 +74,7 @@ export class KeywordsController {
   list(
     @Param('id') id: string,
     @Query() query: ListKeywordsQueryDto,
+    @CurrentTokenScope() tokenScope?: ApiTokenScope,
   ): Promise<TrackedKeywordItem[]> {
     return this.keywords.listTracked(id, query.sort, query.country, {
       holdFacts: true,
@@ -80,6 +83,7 @@ export class KeywordsController {
       listingMarks: true,
       brandFacts: true,
       topApps: true,
+      includeAppTweak: tokenScope === undefined,
     });
   }
 
@@ -98,8 +102,14 @@ export class KeywordsController {
   compare(
     @Param('id') id: string,
     @Query() query: CompareQueryDto,
+    @CurrentTokenScope() tokenScope?: ApiTokenScope,
   ): Promise<KeywordComparison> {
-    return this.keywords.compare(id, query.onlyGaps);
+    return this.keywords.compare(
+      id,
+      query.onlyGaps,
+      tokenScope === undefined,
+      tokenScope === undefined && query.includeAppTweak === true,
+    );
   }
 
   @Get('keywords/:keywordId/breakdown')
