@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { DefaultLegendContentProps } from "recharts";
 import { seriesDash } from "./theme";
 
@@ -13,11 +14,12 @@ export function SeriesLegend({
   labels: SeriesLabels;
   order: string[];
 }) {
+  const workspaceText = useTranslations("workspace");
   if (!payload?.length) return null;
 
   return (
     <ul
-      aria-label="Charted series"
+      aria-label={workspaceText("seriesLegendChartedSeries")}
       className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-3"
     >
       {payload

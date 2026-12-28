@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import {
@@ -72,6 +73,7 @@ export function ErrorState({
   layout?: ErrorLayout;
   className?: string;
 }) {
+  const navigationText = useTranslations("navigation");
   const classes = LAYOUT[layout];
   const Title = layout === "page" ? "h1" : "p";
   const recovery = recoveryFor(error, scope);
@@ -110,15 +112,11 @@ export function ErrorState({
       )}
       {statusPage ? (
         <p className="text-caption text-muted-foreground">
-          {statusPageNotice ? (
-            statusPageNotice((text) => statusPageLink(statusPage, text))
-          ) : (
-            <>
-              <span>If this keeps happening, </span>
-              {statusPageLink(statusPage, "check the status page")}
-              <span>.</span>
-            </>
-          )}
+          {statusPageNotice
+            ? statusPageNotice((text) => statusPageLink(statusPage, text))
+            : navigationText.rich("statusPageIfThisKeepsHappeningLinkCheck", {
+                link: (chunks) => statusPageLink(statusPage, chunks),
+              })}
         </p>
       ) : null}
     </div>

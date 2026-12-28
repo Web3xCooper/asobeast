@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 export function RowCount({
   shown,
   total,
@@ -7,11 +8,16 @@ export function RowCount({
   total: number;
   noun: string;
 }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <p className="text-body text-muted-foreground" aria-live="polite">
-      <span className="numeric font-medium text-foreground">{shown}</span>
-      {" of "}
-      <span className="numeric font-medium text-foreground">{total}</span>
+      {workspaceText.rich("rowCountValueShownValueOfValueTotal", {
+        shown: String(shown),
+        total: String(total),
+        value: (chunks) => (
+          <span className="numeric font-medium text-foreground">{chunks}</span>
+        ),
+      })}
       <span>{` ${total === 1 ? noun : `${noun}s`}`}</span>
     </p>
   );

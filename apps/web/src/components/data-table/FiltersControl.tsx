@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useState,
   type ComponentProps,
@@ -38,10 +39,11 @@ function FiltersButton({
   active,
   ...props
 }: ComponentProps<typeof Button> & { active: number }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Button variant="outline" size="sm" {...props}>
       <ListFilter aria-hidden />
-      Filters
+      {workspaceText("topCharts.filters")}
       {active > 0 ? (
         <Badge variant="secondary" className="numeric">
           {active}
@@ -73,6 +75,7 @@ export function FiltersPopover({
   otherWidth,
   children,
 }: FiltersControlProps) {
+  const workspaceText = useTranslations("workspace");
   const { open, setOpen, onCloseAutoFocus } = useWidthBoundOpen(
     !useIsMobile(),
     otherWidth,
@@ -85,7 +88,7 @@ export function FiltersPopover({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label="Filters"
+        aria-label={workspaceText("topCharts.filters")}
         className="w-60"
         onCloseAutoFocus={onCloseAutoFocus}
       >
@@ -101,6 +104,7 @@ export function FiltersSheet({
   description,
   children,
 }: FiltersControlProps & { description: string }) {
+  const workspaceText = useTranslations("workspace");
   const { open, setOpen, onCloseAutoFocus } = useWidthBoundOpen(
     useIsMobile(),
     otherWidth,
@@ -117,7 +121,7 @@ export function FiltersSheet({
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <SheetHeader>
-          <SheetTitle>Filters</SheetTitle>
+          <SheetTitle>{workspaceText("topCharts.filters")}</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col items-start gap-2">{children}</div>

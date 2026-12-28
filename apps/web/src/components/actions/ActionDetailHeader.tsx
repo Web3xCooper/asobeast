@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { actionTitle, type ActionItem } from "@asobeast/shared";
@@ -17,6 +18,7 @@ import { StatusIcon } from "./ActionStatusIcon";
 import { PriorityWord } from "./PriorityWord";
 
 export function ActionDetailHeader({ item }: { item: ActionItem }) {
+  const actionsText = useTranslations("actions");
   const href = actionHref(item);
 
   return (
@@ -34,13 +36,15 @@ export function ActionDetailHeader({ item }: { item: ActionItem }) {
       <SheetTitle className="text-balance">{actionHeadline(item)}</SheetTitle>
       <SheetDescription>
         {actionTitle(item.rule, item.evidence)} ·{" "}
-        {item.scope.appName ?? "An app"} · {storeLabel(item.scope.store)} ·{" "}
-        {formatCountry(item.scope.country)}
+        {item.scope.appName ?? actionsText("actionDetailHeaderAnApp")} ·{" "}
+        {storeLabel(item.scope.store)} · {formatCountry(item.scope.country)}
       </SheetDescription>
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild size="sm">
           <Link href={href}>
-            Fix it in {actionSection(href)}
+            {actionsText("startHereFixItInSection", {
+              section: actionSection(href),
+            })}
             <ArrowRight aria-hidden />
           </Link>
         </Button>

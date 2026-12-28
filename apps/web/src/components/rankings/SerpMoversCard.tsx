@@ -49,6 +49,7 @@ function ownership(item: SerpMoverItem, id: string): string | null {
 }
 
 function EntrantRow({ item, id }: { item: SerpMoverItem; id: string }) {
+  const workspaceText = useTranslations("workspace");
   const owner = ownership(item, id);
   return (
     <li className="flex min-h-10 items-center gap-3 rounded-md px-2 py-1 text-dense transition-colors duration-150 ease-out hover:bg-muted sm:min-h-9">
@@ -69,7 +70,9 @@ function EntrantRow({ item, id }: { item: SerpMoverItem; id: string }) {
           id={id}
           storeAppId={item.storeAppId}
           title={item.title}
-          label={`Track ${item.title}`}
+          label={workspaceText("serpMoversCardTrackTitle", {
+            title: item.title,
+          })}
           className="print:hidden"
         />
       ) : null}
@@ -88,17 +91,22 @@ function SerpMoversList({
   country: string | null;
   onWiden: () => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const { data } = useSuspenseQuery(serpMoversOptions(id, days, country));
   const market = country ? formatCountry(country) : null;
 
   if (data.items.length === 0) {
     return (
       <EmptyState
-        title={`No new entrants in the last ${days} days`}
+        title={workspaceText("serpMoversCardNoNewEntrantsInTheLast", {
+          days: String(days),
+        })}
         body={
           market
-            ? `Nobody broke into the top 10 for your tracked keywords in ${market} in this window.`
-            : "Nobody broke into the top 10 for your tracked keywords in this window."
+            ? workspaceText("serpMoversCardNobodyBrokeIntoTheTopFor", {
+                market: market,
+              })
+            : workspaceText("serpMoversCardNobodyBrokeIntoTheTopFor2")
         }
         action={
           days === WIDEST_WINDOW ? null : (
@@ -108,7 +116,9 @@ function SerpMoversList({
               className="print:hidden"
               onClick={onWiden}
             >
-              {`Look back ${WIDEST_WINDOW} days`}
+              {workspaceText("serpMoversCardLookBackDaysDays", {
+                days: String(WIDEST_WINDOW),
+              })}
             </Button>
           )
         }
@@ -156,6 +166,7 @@ export function SerpMoversSkeleton() {
 }
 
 export function SerpMoversCard({ id }: { id: string }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   const [days, setDays] = useQueryState("movers", moverDaysParser);
   const [country] = useQueryState("country", countryParser);
@@ -207,7 +218,11 @@ export function SerpMoversCard({ id }: { id: string }) {
       </CardContent>
       <CardFooter>
         <span>
-          {`${country ? formatCountry(country) : "All markets"} · last ${days} days`}
+          {workspaceText("moversWindowScopeSelectMarketMarketLastDays", {
+            scope: country ? "market" : "all",
+            market: country ? formatCountry(country) : "",
+            days: String(days),
+          })}
         </span>
       </CardFooter>
     </Card>

@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { actionActivityScope } from "@/lib/action-filters";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { actionActivityOptions, actionSummaryFor } from "@/lib/queries";
 import { NOT_GENERATED_LEDE, QUIET_RUN_LEDE, runChanges } from "./run-lede";
 
@@ -25,7 +25,12 @@ export function RunLede({ appId }: { appId?: string }) {
   if (run.kind === "unknown") return <span>{NOT_GENERATED_LEDE}</span>;
   if (run.kind === "stale") {
     return (
-      <span>{`The queue was last generated more than ${pluralize(run.days, "day")} ago.`}</span>
+      <span>
+        {translate("queueAgeTheQueueWasLastGeneratedMore", {
+          days: run.days,
+          formattedDays: formatNumber(run.days),
+        })}
+      </span>
     );
   }
   if (run.changes.length === 0) return <span>{QUIET_RUN_LEDE}</span>;
@@ -64,7 +69,11 @@ export function RunFacts({ appId }: { appId?: string }) {
       {withheld > 0 ? (
         <>
           <span aria-hidden> · </span>
-          <span>{`${formatNumber(withheld)} withheld by the per app cap`}</span>
+          <span>
+            {translate("runLedeCountWithheldByThePerApp", {
+              count: formatNumber(withheld),
+            })}
+          </span>
         </>
       ) : null}
     </span>

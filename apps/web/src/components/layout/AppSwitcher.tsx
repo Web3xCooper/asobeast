@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
@@ -54,6 +55,7 @@ function TriggerLabel({
   current: AppListItem | undefined;
   subtitle: string;
 }) {
+  const navigationText = useTranslations("navigation");
   return (
     <>
       {current ? (
@@ -68,7 +70,7 @@ function TriggerLabel({
       )}
       <span className="grid min-w-0 flex-1 text-left leading-tight">
         <span className="truncate font-medium">
-          {current ? appLabel(current) : "All apps"}
+          {current ? appLabel(current) : navigationText("appSwitcherAllApps")}
         </span>
         <span className="truncate text-caption text-muted-foreground">
           {current ? appMarket(current) : subtitle}
@@ -80,13 +82,19 @@ function TriggerLabel({
 }
 
 function ImportEntry() {
+  const navigationText = useTranslations("navigation");
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <ImportAppDialog>
-          <SidebarMenuButton size="lg" tooltip="Import app">
+          <SidebarMenuButton
+            size="lg"
+            tooltip={navigationText("appSwitcherImportApp")}
+          >
             <Plus />
-            <span className="font-medium">Import app</span>
+            <span className="font-medium">
+              {navigationText("appSwitcherImportApp")}
+            </span>
           </SidebarMenuButton>
         </ImportAppDialog>
       </SidebarMenuItem>
@@ -95,6 +103,7 @@ function ImportEntry() {
 }
 
 export function AppSwitcher() {
+  const navigationText = useTranslations("navigation");
   const [open, setOpen] = useState(false);
   const [importing, setImporting] = useState(false);
   const [managingFolders, setManagingFolders] = useState(false);
@@ -151,10 +160,16 @@ export function AppSwitcher() {
               size="lg"
               aria-label={
                 current
-                  ? `Switch app, currently ${appLabel(current)}`
-                  : "Choose an app"
+                  ? navigationText("appSwitcherSwitchAppCurrentlyApp", {
+                      app: appLabel(current),
+                    })
+                  : navigationText("appSwitcherChooseAnApp")
               }
-              tooltip={current ? appLabel(current) : "All apps"}
+              tooltip={
+                current
+                  ? appLabel(current)
+                  : navigationText("appSwitcherAllApps")
+              }
               className="data-[state=open]:bg-sidebar-accent"
             >
               <TriggerLabel
@@ -165,16 +180,20 @@ export function AppSwitcher() {
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            aria-label="Switch app"
+            aria-label={navigationText("appSwitcherSwitchApp")}
             side={isMobile ? "bottom" : "right"}
             className="w-72 p-0"
           >
             <Command>
-              <CommandInput placeholder="Search apps…" />
+              <CommandInput
+                placeholder={navigationText("appSwitcherSearchApps")}
+              />
               <CommandList>
-                <CommandEmpty>No apps match.</CommandEmpty>
+                <CommandEmpty>
+                  {navigationText("appSwitcherNoAppsMatch")}
+                </CommandEmpty>
                 {folders.length === 0 ? (
-                  <CommandGroup heading="Apps">
+                  <CommandGroup heading={navigationText("apps")}>
                     {(apps ?? []).map((app) => renderAppItem(app))}
                   </CommandGroup>
                 ) : (
@@ -193,9 +212,14 @@ export function AppSwitcher() {
                       );
                     })}
                     {uncategorizedApps.length > 0 ? (
-                      <CommandGroup heading="Uncategorized">
+                      <CommandGroup
+                        heading={navigationText("appSwitcherUncategorized")}
+                      >
                         {uncategorizedApps.map((app) =>
-                          renderAppItem(app, "Uncategorized"),
+                          renderAppItem(
+                            app,
+                            navigationText("appSwitcherUncategorized"),
+                          ),
                         )}
                       </CommandGroup>
                     ) : null}
@@ -211,7 +235,7 @@ export function AppSwitcher() {
                     }}
                   >
                     <FolderCog />
-                    <span>Manage folders</span>
+                    <span>{navigationText("appSwitcherManageFolders")}</span>
                   </CommandItem>
                   <CommandItem
                     value="import app"
@@ -221,7 +245,7 @@ export function AppSwitcher() {
                     }}
                   >
                     <Plus />
-                    <span>Import app</span>
+                    <span>{navigationText("appSwitcherImportApp")}</span>
                   </CommandItem>
                 </CommandGroup>
               </CommandList>

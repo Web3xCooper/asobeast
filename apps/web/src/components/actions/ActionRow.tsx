@@ -68,7 +68,7 @@ function RowReason({
           <>
             <AppIcon src={iconUrl} size={16} />
             <span className="min-w-0 font-medium wrap-anywhere text-foreground">
-              {item.scope.appName ?? "Unknown app"}
+              {item.scope.appName ?? translate("actionRowUnknownApp")}
             </span>
           </>
         )}
@@ -172,6 +172,7 @@ export function ActionRow({
   tabbable: boolean;
   onFocus: () => void;
 }) {
+  const actionsText = useTranslations("actions");
   const headline = actionHeadline(item);
   const selectable = selection.selectable.includes(item.id);
   const checked = selectable && selection.isSelected(item.id);
@@ -192,7 +193,9 @@ export function ActionRow({
           <Checkbox
             checked={checked}
             onCheckedChange={() => selection.toggle(item.id)}
-            aria-label={`Select ${headline}`}
+            aria-label={actionsText("actionRowSelectHeadline", {
+              headline: headline,
+            })}
           />
         </label>
       ) : (

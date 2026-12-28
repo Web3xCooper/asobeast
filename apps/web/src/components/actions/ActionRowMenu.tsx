@@ -41,7 +41,7 @@ export function ActionRowMenu({
   };
   const copyLink = async () => {
     await navigator.clipboard.writeText(`${window.location.origin}${href}`);
-    toast.success("Link copied");
+    toast.success(translate("actionRowMenuLinkCopied"));
   };
 
   return (
@@ -54,7 +54,9 @@ export function ActionRowMenu({
           variant="ghost"
           size="icon-sm"
           aria-disabled={busy || undefined}
-          aria-label={`More actions for ${headline}`}
+          aria-label={translate("actionRowMenuMoreActionsForHeadline", {
+            headline: headline,
+          })}
           data-command="more"
           className="size-11 @2xl/queue:size-7"
         >
@@ -91,7 +93,7 @@ export function ActionRowMenu({
               }
             >
               {translate("snooze")}
-              {days} days
+              {translate("snoozeDaysDays", { days: String(days) })}
             </DropdownMenuItem>
           ))
         )}

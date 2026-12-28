@@ -51,7 +51,9 @@ function StartControls({
     <div className="flex flex-wrap items-center gap-2">
       <Button asChild size="sm">
         <Link href={href}>
-          {`Fix it in ${actionSection(href)}`}
+          {translate("startHereFixItInSection", {
+            section: actionSection(href),
+          })}
           <ArrowRight aria-hidden />
         </Link>
       </Button>
@@ -110,7 +112,9 @@ export function StartHere({
           </CardTitle>
           {truncated ? null : (
             <CardAction className={PANEL_COUNT}>
-              {`highest impact of ${formatNumber(open.length)} open`}
+              {translate("startHereHighestImpactOfCountOpen", {
+                count: formatNumber(open.length),
+              })}
             </CardAction>
           )}
         </CardHeader>
@@ -137,7 +141,8 @@ export function StartHere({
                       <>
                         <AppIcon src={iconOf(top.scope.appId)} size={16} />
                         <span className="min-w-0 font-medium wrap-anywhere text-foreground">
-                          {top.scope.appName ?? "Unknown app"}
+                          {top.scope.appName ??
+                            translate("actionRowUnknownApp")}
                         </span>
                       </>
                     ) : null}

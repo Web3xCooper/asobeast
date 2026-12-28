@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useDeferredValue, useState } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { PANEL_ACTION, PANEL_BLEED } from "@/components/layout/panel-classes";
@@ -61,6 +62,7 @@ const CLEARED_VIEW = {
 };
 
 export function ActionCenter({ appId }: { appId?: string }) {
+  const actionsText = useTranslations("actions");
   const [view, setView] = useQueueView();
   const q = useDeferredValue(view.q);
 
@@ -140,7 +142,7 @@ export function ActionCenter({ appId }: { appId?: string }) {
             <Card>
               <CardHeader className="flex min-h-[47px] flex-wrap items-center justify-between gap-2">
                 <CardTitle asChild>
-                  <h2 id="queue-heading">Queue</h2>
+                  <h2 id="queue-heading">{actionsText("actionCenterQueue")}</h2>
                 </CardTitle>
                 <CardAction className={`${PANEL_ACTION} min-w-0`}>
                   <StatusTabs

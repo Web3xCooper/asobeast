@@ -268,14 +268,14 @@ export function ActionToolbar({
         </div>
         <QueueSelect
           label={translate("groupBy")}
-          prefix="Group"
+          prefix={translate("actionToolbarGroup")}
           value={view.group}
           labels={groups}
           onChange={(group) => void setView({ group })}
         />
         <QueueSelect
           label={translate("sortBy")}
-          prefix="Sort"
+          prefix={translate("actionToolbarSort")}
           value={view.sort}
           labels={SORT_LABEL}
           onChange={(sort) => void setView({ sort })}

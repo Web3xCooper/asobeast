@@ -146,7 +146,11 @@ export function ActionDetailBody({
       <p className="text-caption text-muted-foreground">
         <span>{translate("evidenceLastConfirmed")}</span>
         <LocalTime value={shown.lastSeenAt} form="date" />
-        <span>{` · formula ${shown.formulaVersion}`}</span>
+        <span>
+          {translate("actionDetailBodyFormulaVersion", {
+            version: shown.formulaVersion,
+          })}
+        </span>
       </p>
     </div>
   );

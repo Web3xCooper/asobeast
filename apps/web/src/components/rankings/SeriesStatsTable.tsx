@@ -57,6 +57,7 @@ function ChangeCell({
 }
 
 function PositionCell({ stats }: { stats: SeriesStats }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   if (stats.latest === null) return DASH;
   const { position, depth, resultCount } = stats.latest;
@@ -77,10 +78,14 @@ function PositionCell({ stats }: { stats: SeriesStats }) {
       {stats.staleSince === null ? null : (
         <span
           className="inline-flex items-center gap-1 text-tick text-faint-foreground"
-          title={`Last checked ${formatDay(stats.staleSince)}`}
+          title={workspaceText("seriesStatsTableLastCheckedDay", {
+            day: formatDay(stats.staleSince),
+          })}
         >
           <Clock className="size-3" aria-hidden />
-          <span className="sr-only">last checked </span>
+          <span className="sr-only">
+            {workspaceText("staleRankLastChecked")}
+          </span>
           <span className="max-sm:sr-only">
             {formatDayMonth(stats.staleSince)}
           </span>
@@ -110,20 +115,25 @@ export function SeriesStatsTable({
   range: RangePreset;
   onRemove: (keywordId: string, trigger: HTMLElement) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   const period = `in the ${rangeLabel(range).toLowerCase()}`;
   return (
     <Table density="compact" containerClassName="print:overflow-visible">
       <TableCaption className="sr-only">
-        Charted keywords with their position, change, best and average
+        {workspaceText(
+          "seriesStatsTableChartedKeywordsWithTheirPositionChange",
+        )}
       </TableCaption>
       <TableHeader>
         <TableRow className="hover:bg-card">
           <TableHead className={LEAD}>{translate("keyword")}</TableHead>
           <TableHead numeric>{translate("position")}</TableHead>
-          <TableHead numeric>{`${range} change`}</TableHead>
+          <TableHead numeric>
+            {workspaceText("seriesStatsTableRangeChange", { range: range })}
+          </TableHead>
           <TableHead numeric className={WIDE_ONLY}>
-            Best
+            {workspaceText("seriesStatsTableBest")}
           </TableHead>
           <TableHead numeric className={WIDE_ONLY}>
             {translate("average")}
@@ -167,7 +177,10 @@ export function SeriesStatsTable({
                 variant="ghost"
                 size="icon-sm"
                 id={seriesRemoveId(stats.keywordId)}
-                aria-label={`Remove ${keywordLabel(stats)} from the chart`}
+                aria-label={workspaceText(
+                  "seriesStatsTableRemoveKeywordFromTheChart",
+                  { keyword: keywordLabel(stats) },
+                )}
                 onClick={(event) =>
                   onRemove(stats.keywordId, event.currentTarget)
                 }

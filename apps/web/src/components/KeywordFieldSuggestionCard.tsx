@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Copy } from "lucide-react";
@@ -31,6 +32,7 @@ const COPIED_MS = 1500;
 type ReadyField = Extract<SuggestedKeywordField, { state: "ready" }>;
 
 function CopyField({ value }: { value: string }) {
+  const workspaceText = useTranslations("workspace");
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -46,15 +48,20 @@ function CopyField({ value }: { value: string }) {
   return (
     <Button variant="outline" size="sm" onClick={copy}>
       <Copy aria-hidden />
-      <span>{copied ? "Copied" : "Copy"}</span>
+      <span>
+        {copied
+          ? workspaceText("keywordFieldSuggestionCardCopied")
+          : workspaceText("integrations.mcpCopy")}
+      </span>
     </Button>
   );
 }
 
 function AddedTerms({ added, leftOut }: ReadyField) {
+  const workspaceText = useTranslations("workspace");
   return (
     <p className="text-caption text-faint-foreground">
-      <span>Adds </span>
+      <span>{workspaceText("keywordFieldSuggestionCardAdds")} </span>
       <span translate="no" className="font-medium text-foreground">
         {formatList(added)}
       </span>
@@ -105,6 +112,7 @@ function KeywordFieldSuggestionSection({
   editLink = null,
   heading: Heading = "h3",
 }: SuggestionProps) {
+  const workspaceText = useTranslations("workspace");
   const headingId = useId();
   const field = suggestedKeywordField(stored, suggestion);
 
@@ -112,11 +120,15 @@ function KeywordFieldSuggestionSection({
     <section aria-labelledby={headingId}>
       <Heading id={headingId} className={SUB_HEADER}>
         <span>
-          {`Suggested keyword field${
-            suggestion.localization
-              ? ` · ${localizationName(suggestion.localization)}`
-              : ""
-          }`}
+          {workspaceText(
+            "keywordFieldHaslocalizationSelectYesSuggestedKeywordField",
+            {
+              hasLocalization: suggestion.localization ? "yes" : "no",
+              localization: suggestion.localization
+                ? localizationName(suggestion.localization)
+                : "",
+            },
+          )}
         </span>
         {field.state === "ready" ? (
           <span className={SUB_HEADER_COUNT}>
@@ -126,7 +138,9 @@ function KeywordFieldSuggestionSection({
       </Heading>
       {field.state === "covered" ? (
         <p className="px-4 py-3 text-dense text-muted-foreground">
-          No other tracked keyword to add.
+          {workspaceText(
+            "keywordFieldSuggestionCardNoOtherTrackedKeywordToAdd",
+          )}
         </p>
       ) : (
         <SuggestionBody
@@ -151,6 +165,7 @@ export function KeywordFieldSuggestionRow({
   suggestion: KeywordFieldSuggestion;
   stored: StoredKeywordField;
 }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <KeywordFieldSuggestionSection
       suggestion={suggestion}
@@ -161,7 +176,7 @@ export function KeywordFieldSuggestionRow({
             href={editLocalizationHref(id, localization)}
             className="text-dense text-foreground link-underline"
           >
-            Edit this keyword field
+            {workspaceText("keywordFieldSuggestionCardEditThisKeywordField")}
           </Link>
         )
       }

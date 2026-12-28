@@ -33,6 +33,7 @@ export function KeywordPicker({
   value: string[];
   onChange: (next: string[]) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   const [open, setOpen] = useState(false);
   const label = pickerLabel(tracked);
@@ -53,7 +54,9 @@ export function KeywordPicker({
           variant="outline"
           className="justify-between gap-2 print:hidden"
         >
-          {`${value.length} selected`}
+          {workspaceText("keywordPickerCountSelected", {
+            count: String(value.length),
+          })}
           <ChevronsUpDown className="size-4 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
@@ -92,7 +95,9 @@ export function KeywordPicker({
                   onChange(topByOpportunity(tracked, DEFAULT_SELECTION))
                 }
               >
-                Top {DEFAULT_SELECTION} by opportunity
+                {workspaceText("topOpportunityTopCountByOpportunity", {
+                  count: String(DEFAULT_SELECTION),
+                })}
               </CommandItem>
               <CommandItem onSelect={() => onChange([])}>
                 {translate("clear")}

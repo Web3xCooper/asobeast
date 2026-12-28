@@ -50,6 +50,7 @@ export function PositionsChart({
   annotations: AppAnnotationItem[];
   chartRef: RefObject<HTMLDivElement | null>;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
   const changesRead = useQuery(
@@ -84,7 +85,7 @@ export function PositionsChart({
       />
       {failedRead(changesRead) ? (
         <InlineQueryError
-          message="The listing changes could not be loaded."
+          message={workspaceText("positionsChartTheListingChangesCouldNotBe")}
           read={changesRead}
         />
       ) : null}

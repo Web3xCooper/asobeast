@@ -41,7 +41,9 @@ export function ActionBulkBar({
       className="sticky bottom-4 z-20 flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 shadow-overlay"
     >
       <span className="text-body font-medium">
-        {`${formatNumber(count)} selected`}
+        {translate("actionBulkBarCountSelected", {
+          count: formatNumber(count),
+        })}
       </span>
       <Button
         size="sm"
@@ -72,7 +74,7 @@ export function ActionBulkBar({
                 onUpdate({ status: "SNOOZED", snoozedUntil: snoozeUntil(days) })
               }
             >
-              {days} days
+              {translate("snoozeDaysDays", { days: String(days) })}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -89,7 +91,7 @@ export function ActionBulkBar({
           className={BAR_BUTTON}
           onClick={onSelectAll}
         >
-          Select all {formatNumber(shown)} shown
+          {translate("bulkSelectAllCountShown", { count: formatNumber(shown) })}
         </Button>
       ) : null}
       <Button

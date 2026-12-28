@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { ACTION_PRIORITIES, type ActionPriority } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { ACTION_PRIORITY_LABEL } from "./action-copy";
 
 export function PriorityToggles({
@@ -27,7 +27,14 @@ export function PriorityToggles({
             size="sm"
             variant={pressed ? "secondary" : "outline"}
             aria-pressed={pressed}
-            aria-label={`${ACTION_PRIORITY_LABEL[priority]}, ${pluralize(count, "action")}`}
+            aria-label={translate(
+              "priorityPriorityCountPluralOneFormattedcountAction",
+              {
+                priority: ACTION_PRIORITY_LABEL[priority],
+                count,
+                formattedCount: formatNumber(count),
+              },
+            )}
             onClick={() =>
               onChange(
                 pressed

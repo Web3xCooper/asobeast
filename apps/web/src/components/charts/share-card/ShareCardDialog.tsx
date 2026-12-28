@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useEffectEvent,
@@ -62,10 +63,11 @@ function ShareTrigger({
   subject,
   ...props
 }: ComponentProps<typeof Button> & { subject: string }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Button variant="outline" size="sm" className="print:hidden" {...props}>
       <Share2 aria-hidden />
-      Share
+      {workspaceText("shareCardDialogShare")}
       <span className="sr-only">{` ${subject}`}</span>
     </Button>
   );
@@ -84,6 +86,7 @@ export function ShareCardDialog({
   loading?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const [open, setOpen] = useState(false);
   const card = useShareCard(source, open, loading);
   const reportClosed = useEffectEvent(() => onOpenChange?.(false));
@@ -95,8 +98,10 @@ export function ShareCardDialog({
   const description = headlineSentence(source.headline, card.options.change);
   const copyDescription = async () => {
     if (loading) return;
-    if (await copyText(description)) toast.success("Alt text copied");
-    else toast.error("The browser refused to copy the alt text");
+    if (await copyText(description))
+      toast.success(workspaceText("shareCardDialogAltTextCopied"));
+    else
+      toast.error(workspaceText("shareCardDialogTheBrowserRefusedToCopyThe"));
   };
   return (
     <Dialog
@@ -112,9 +117,11 @@ export function ShareCardDialog({
       </DialogTrigger>
       <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle>{`Share ${subject}`}</DialogTitle>
+          <DialogTitle>
+            {workspaceText("shareCardDialogShareSubject", { subject: subject })}
+          </DialogTitle>
           <DialogDescription>
-            A picture of this chart, ready to post.
+            {workspaceText("shareCardDialogAPictureOfThisChartReady")}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
@@ -130,7 +137,7 @@ export function ShareCardDialog({
               rel="noreferrer"
               className="link-underline"
             >
-              Read about share cards
+              {workspaceText("shareCardDialogReadAboutShareCards")}
             </a>
           </p>
         </DialogBody>
@@ -141,7 +148,7 @@ export function ShareCardDialog({
             onClick={copyDescription}
           >
             <Type aria-hidden />
-            Copy alt text
+            {workspaceText("shareCardDialogCopyAltText")}
           </Button>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <Button
@@ -150,11 +157,11 @@ export function ShareCardDialog({
               onClick={card.download}
             >
               <ImageDown aria-hidden />
-              Download PNG
+              {workspaceText("shareCardDialogDownloadPng")}
             </Button>
             <Button aria-disabled={busy} onClick={card.copy}>
               <Copy aria-hidden />
-              Copy image
+              {workspaceText("shareCardDialogCopyImage")}
             </Button>
           </div>
         </DialogFooter>

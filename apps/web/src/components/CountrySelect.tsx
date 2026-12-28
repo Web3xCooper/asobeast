@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import type { Store } from "@asobeast/shared";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ export function CountrySelect({
   onChange: (code: string) => void;
   ariaLabel?: string;
 }) {
+  const workspaceText = useTranslations("workspace");
   const errorId = useId();
   const other = value === "" || !COUNTRY_OPTIONS.includes(value);
   const error = other && value.length === 2 ? marketError(store, value) : null;
@@ -40,7 +42,9 @@ export function CountrySelect({
         onValueChange={(next) => onChange(next === OTHER ? "" : next)}
       >
         <SelectTrigger id={id} aria-label={ariaLabel} className="w-[220px]">
-          <SelectValue>{other ? "Other…" : countryLabel(value)}</SelectValue>
+          <SelectValue>
+            {other ? workspaceText("countrySelectOther") : countryLabel(value)}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {COUNTRY_OPTIONS.map((code) => (
@@ -48,15 +52,17 @@ export function CountrySelect({
               {countryLabel(code)}
             </SelectItem>
           ))}
-          <SelectItem value={OTHER}>Other…</SelectItem>
+          <SelectItem value={OTHER}>
+            {workspaceText("countrySelectOther")}
+          </SelectItem>
         </SelectContent>
       </Select>
       {other ? (
         <Input
-          aria-label="Storefront country code"
+          aria-label={workspaceText("countrySelectStorefrontCountryCode")}
           value={value}
           onChange={(event) => onChange(event.target.value.toLowerCase())}
-          placeholder="two letter code, e.g. se"
+          placeholder={workspaceText("countrySelectTwoLetterCodeEGSe")}
           maxLength={2}
           className="w-[220px]"
           aria-invalid={error !== null}

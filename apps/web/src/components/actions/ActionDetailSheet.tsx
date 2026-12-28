@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ActionItem, ActionListResult } from "@asobeast/shared";
@@ -25,11 +26,18 @@ function useListedItem(id: string): ActionItem | undefined {
 }
 
 function PendingHeader({ missing }: { missing: boolean }) {
+  const actionsText = useTranslations("actions");
   return (
     <SheetHeader className="border-b p-4 pr-12">
-      <SheetTitle>{missing ? "Action not found" : "Loading action"}</SheetTitle>
+      <SheetTitle>
+        {missing
+          ? actionsText("actionDetailSheetActionNotFound")
+          : actionsText("actionDetailSheetLoadingAction")}
+      </SheetTitle>
       <SheetDescription>
-        {missing ? ACTION_NOT_FOUND : "Reading the action and its history."}
+        {missing
+          ? ACTION_NOT_FOUND
+          : actionsText("actionDetailSheetReadingTheActionAndItsHistory")}
       </SheetDescription>
     </SheetHeader>
   );

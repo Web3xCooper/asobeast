@@ -36,8 +36,7 @@ export function ActionShortcutsDialog({
         <DialogHeader>
           <DialogTitle>{translate("keyboardShortcuts")}</DialogTitle>
           <DialogDescription>
-            Work the queue without the mouse. Shortcuts pause while you type or
-            while a menu is open.
+            {translate("actionShortcutsDialogWorkTheQueueWithoutTheMouse")}
           </DialogDescription>
         </DialogHeader>
         <table className="w-full text-body">

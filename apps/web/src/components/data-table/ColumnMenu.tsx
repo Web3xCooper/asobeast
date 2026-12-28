@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
 import { Columns3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export function ColumnMenu({
   options?: readonly ViewOption[];
   choices?: readonly ViewChoice[];
 }) {
+  const workspaceText = useTranslations("workspace");
   const hideable = columns.filter((column) => column.getCanHide());
 
   return (
@@ -61,7 +63,9 @@ export function ColumnMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>Show columns</DropdownMenuLabel>
+        <DropdownMenuLabel>
+          {workspaceText("columnMenuShowColumns")}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {hideable.map((column) => (
           <DropdownMenuCheckboxItem
@@ -76,7 +80,9 @@ export function ColumnMenu({
         {options.length > 0 ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Show in the table</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {workspaceText("columnMenuShowInTheTable")}
+            </DropdownMenuLabel>
             {options.map((option) => (
               <Fragment key={option.id}>
                 <DropdownMenuCheckboxItem

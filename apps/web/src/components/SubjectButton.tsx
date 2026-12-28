@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -12,11 +13,14 @@ export function SubjectButton({
   subject,
   ...props
 }: SubjectButtonProps) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Button variant="outline" size="sm" {...props}>
       {icon}
       {label}
-      <span className="sr-only">{` of ${subject}`}</span>
+      <span className="sr-only">
+        {workspaceText("subjectButtonOfSubject", { subject: subject })}
+      </span>
     </Button>
   );
 }

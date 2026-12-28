@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import {
   CHANGE_FIELD_LABELS,
@@ -49,6 +50,7 @@ export function CompareTimeline({
   changes: readonly ChangeEventItem[];
   annotations: readonly AppAnnotationItem[];
 }) {
+  const workspaceText = useTranslations("workspace");
   const headingId = useId();
   const entries = timelineOf(changes, annotations);
   return (
@@ -57,11 +59,11 @@ export function CompareTimeline({
       className="flex min-w-0 flex-col gap-2"
     >
       <h3 id={headingId} className="text-label font-semibold">
-        Between these days
+        {workspaceText("compareTimelineBetweenTheseDays")}
       </h3>
       {entries.length === 0 ? (
         <p className="text-dense text-faint-foreground">
-          No listing change or annotation between these days.
+          {workspaceText("compareTimelineNoListingChangeOrAnnotationBetween")}
         </p>
       ) : (
         <ul className="flex flex-col">

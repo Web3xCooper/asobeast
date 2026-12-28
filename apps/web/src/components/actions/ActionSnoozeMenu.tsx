@@ -79,8 +79,10 @@ export function ActionSnoozeMenu({
       >
         <Clock aria-hidden className="size-4" />
         {snoozedUntil
-          ? `Wakes ${formatMomentDate(snoozedUntil, zone)}`
-          : "Wake now"}
+          ? translate("actionSnoozeMenuWakesDay", {
+              day: formatMomentDate(snoozedUntil, zone),
+            })
+          : translate("wakeNow")}
       </Button>
     );
   }
@@ -105,7 +107,7 @@ export function ActionSnoozeMenu({
             key={days}
             onSelect={() => swap(() => onSnooze(snoozeUntil(days)))}
           >
-            {days} days
+            {translate("snoozeDaysDays", { days: String(days) })}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

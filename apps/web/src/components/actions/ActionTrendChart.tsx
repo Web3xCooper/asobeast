@@ -47,7 +47,7 @@ export function ActionTrendChart({
         title={
           state === "empty"
             ? translate("noActionHistory")
-            : "Not enough history yet"
+            : translate("actionTrendChartNotEnoughHistoryYet")
         }
         body={data.summary}
       />
@@ -66,7 +66,9 @@ export function ActionTrendChart({
         config={config}
         className={`${CHART_HEIGHT.compact} w-full`}
         role="region"
-        aria-label={`${data.metricLabel} over time`}
+        aria-label={translate("actionTrendChartMetricOverTime", {
+          metric: data.metricLabel,
+        })}
       >
         <LineChart accessibilityLayer data={data.rows} margin={CHART_MARGIN}>
           <CartesianGrid {...GRID_PROPS} />

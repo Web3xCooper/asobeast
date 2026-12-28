@@ -81,11 +81,15 @@ const keepUnless =
     current === keywordId ? null : current;
 
 function EmptyMap({ storefront }: { storefront: Storefront }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   return (
     <EmptyState
       title={translate("nothingOnTheMapYet")}
-      body={`Inspect a keyword in ${storeLabel(storefront.store)}, ${formatCountry(storefront.country)} and it lands here by its popularity and difficulty.`}
+      body={workspaceText("inspectionMapInspectAKeywordInStoreCountry", {
+        store: storeLabel(storefront.store),
+        country: formatCountry(storefront.country),
+      })}
       className={`${CHART_HEIGHT.hero} justify-center px-6`}
     />
   );
@@ -180,6 +184,7 @@ export function InspectionMap({
   onSelect: (point: InspectionPoint) => void;
   hops?: ReactNode;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const { thresholds } = useZoneThresholds();
   const [freshSince] = useState(() => Date.now());
@@ -219,7 +224,9 @@ export function InspectionMap({
         <CardAction className="flex items-center gap-3 self-center">
           {points.length > 0 ? (
             <span className="hidden text-label text-faint-foreground sm:inline">
-              {`${formatNumber(points.length)} in this storefront`}
+              {workspaceText("inspectionMapCountInThisStorefront", {
+                count: formatNumber(points.length),
+              })}
             </span>
           ) : null}
           <ThresholdsPopover />
@@ -258,7 +265,7 @@ export function InspectionMap({
                   name={translate("difficulty")}
                   height={44}
                   label={{
-                    value: "Difficulty",
+                    value: workspaceText("inspectionMapDifficulty"),
                     position: "insideBottom",
                     fill: "var(--muted-foreground)",
                     fontSize: 11,
@@ -270,7 +277,7 @@ export function InspectionMap({
                   name={translate("popularity")}
                   width={48}
                   label={{
-                    value: "Popularity",
+                    value: workspaceText("inspectionMapPopularity"),
                     angle: -90,
                     position: "insideLeft",
                     fill: "var(--muted-foreground)",

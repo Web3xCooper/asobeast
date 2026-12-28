@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type {
@@ -31,6 +32,7 @@ export function useActionUpdate(
   item: ActionItem,
   { queueStatuses }: { queueStatuses?: readonly ActionStatus[] } = {},
 ) {
+  const actionsText = useTranslations("actions");
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -62,22 +64,27 @@ export function useActionUpdate(
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "Could not update the action",
+          : actionsText("use-action-updateCouldNotUpdateTheAction"),
       );
     },
     onSuccess: (_updated, body, context) => {
       if (body.revert) return;
       if (body.status === "OPEN") {
-        toast.success("Action reopened");
+        toast.success(actionsText("use-action-updateActionReopened"));
         return;
       }
       if (body.status === "SNOOZED") return;
-      toast.success(body.status === "DONE" ? "Marked done" : "Dismissed", {
-        action: {
-          label: "Undo",
-          onClick: () => update(undoRequest(context.before)),
+      toast.success(
+        body.status === "DONE"
+          ? actionsText("use-action-updateMarkedDone")
+          : actionsText("statusDismissed"),
+        {
+          action: {
+            label: "Undo",
+            onClick: () => update(undoRequest(context.before)),
+          },
         },
-      });
+      );
     },
     onSettled: () => invalidateActionMutation(queryClient, item.scope.appId),
   });

@@ -145,6 +145,7 @@ function PendingInspection({
   checking: boolean;
   onCheck: (leaving: HTMLButtonElement | null) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const button = useRef<HTMLButtonElement>(null);
   const translate = useTranslations("keywords.research");
   return (
@@ -161,7 +162,9 @@ function PendingInspection({
           <span>
             {inspection.startedAt === null
               ? translate("queuedForStore")
-              : "Reading the store. This usually takes under a minute."}
+              : workspaceText(
+                  "inspectionDetailReadingTheStoreThisUsuallyTakes",
+                )}
           </span>
         </p>
         {polling ? null : (
@@ -240,6 +243,7 @@ function CompletedInspection({
   items: readonly KeywordInspectionSummary[];
   onSelect: (id: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const at = inspection.completedAt ?? inspection.requestedAt;
   return (
@@ -259,7 +263,10 @@ function CompletedInspection({
           <h3 id="inspection-results">{translate("searchResults")}</h3>
           {inspection.results.length > 0 ? (
             <span className="numeric text-faint-foreground">
-              {`Top ${Math.min(10, inspection.results.length)} of ${inspection.results.length}`}
+              {workspaceText("topCharts.columnTop", {
+                shown: String(Math.min(10, inspection.results.length)),
+                total: String(inspection.results.length),
+              })}
             </span>
           ) : null}
         </div>
@@ -309,6 +316,7 @@ export function InspectionDetail({
   onInspected: (inspection: KeywordInspection) => void;
   onSelect: (id: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const queryClient = useQueryClient();
   const read = useQuery(keywordInspectionOptions(id));
@@ -326,7 +334,7 @@ export function InspectionDetail({
     return (
       <EmptyInspection
         title={translate("thisInspectionNoLongerExists")}
-        body="It may have been deleted. Run a new one above."
+        body={workspaceText("inspectionDetailItMayHaveBeenDeletedRun")}
       />
     );
   }
@@ -335,7 +343,9 @@ export function InspectionDetail({
       <DetailPanel heading={<FallbackHeading />}>
         <div className="p-4">
           <InlineQueryError
-            message="The inspection could not be loaded."
+            message={workspaceText(
+              "inspectionDetailTheInspectionCouldNotBeLoaded",
+            )}
             read={read}
           />
         </div>

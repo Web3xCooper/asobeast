@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TOP_ACTION_LIMIT } from "@/lib/action-filters";
 import { formatNumber } from "@/lib/format";
@@ -9,6 +10,7 @@ import { ActionLine } from "./ActionLine";
 import { DoNextPanel, NoOpenActions } from "./DoNextPanel";
 
 function ActionList({ appId }: { appId: string }) {
+  const actionsText = useTranslations("actions");
   const { data: summary } = useSuspenseQuery(actionSummaryFor(appId));
   const { data: list } = useSuspenseQuery(
     actionsOptions({ status: ["OPEN"], limit: TOP_ACTION_LIMIT }, appId),
@@ -24,7 +26,11 @@ function ActionList({ appId }: { appId: string }) {
         <li key={item.id}>
           <ActionLine item={item} href={actionDetailHref(appId, item.id)}>
             {item.reopenCount > 0 ? (
-              <span>{`Reopened ${item.reopenCount}×`}</span>
+              <span>
+                {actionsText("actionsSummaryCardReopenedCount", {
+                  count: String(item.reopenCount),
+                })}
+              </span>
             ) : null}
           </ActionLine>
         </li>

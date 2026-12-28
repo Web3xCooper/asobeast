@@ -16,6 +16,7 @@ import {
 } from "./visibility-help";
 
 export function VisibilityHelp({ note }: { note?: string }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("appManagement");
   return (
     <InfoTip
@@ -24,18 +25,19 @@ export function VisibilityHelp({ note }: { note?: string }) {
       summary={translate("visibilityHelpSummary")}
     >
       <p className="text-muted-foreground">
-        Each keyword counts in proportion to its popularity, and less the lower
-        it ranks:
+        {workspaceText("visibilityHelpEachKeywordCountsInProportionTo")}
       </p>
       <Table className="text-caption">
         <TableCaption className="sr-only">
-          Share of a keyword&apos;s popularity counted at each position
+          {workspaceText("visibilityHelpShareOfAKeywordSPopularity")}
         </TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead scope="col">Position</TableHead>
+            <TableHead scope="col">
+              {workspaceText("visibilityHelpPosition")}
+            </TableHead>
             <TableHead scope="col" className="text-right">
-              Counts
+              {workspaceText("visibilityHelpCounts")}
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -49,9 +51,9 @@ export function VisibilityHelp({ note }: { note?: string }) {
         </TableBody>
       </Table>
       <p className="text-muted-foreground">
-        A keyword without a popularity score yet counts as popularity{" "}
-        {UNSCORED_POPULARITY}, and one with popularity 0 does not count. Changes
-        are in points.
+        {workspaceText("unscoredVisibilityAKeywordWithoutAPopularityScore", {
+          fallback: String(UNSCORED_POPULARITY),
+        })}
       </p>
       {note ? <p className="text-muted-foreground">{note}</p> : null}
       <a
@@ -60,7 +62,7 @@ export function VisibilityHelp({ note }: { note?: string }) {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read the full calculation
+        {workspaceText("visibilityHelpReadTheFullCalculation")}
       </a>
     </InfoTip>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Select,
   SelectContent,
@@ -21,6 +22,7 @@ export function SelectFilter<T extends string>({
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (next: T) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Select
       value={value}
@@ -31,7 +33,10 @@ export function SelectFilter<T extends string>({
     >
       <SelectTrigger
         size="sm"
-        aria-label={accessibilityLabel ?? `Filter by ${title.toLowerCase()}`}
+        aria-label={
+          accessibilityLabel ??
+          workspaceText("alerts.filterBy", { title: title.toLowerCase() })
+        }
       >
         <SelectValue>
           {options.find((option) => option.value === value)?.label}
