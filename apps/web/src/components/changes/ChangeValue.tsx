@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 import type { ChangeEventItem } from "@asobeast/shared";
-import { CHANGE_FIELD_LABELS } from "@asobeast/shared";
 import {
   Tooltip,
   TooltipContent,
@@ -44,6 +43,7 @@ export function ChangeValue({
   event: ChangeEventItem;
   dense: boolean;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeValueCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const { field, before, after } = event;
 
@@ -67,7 +67,7 @@ export function ChangeValue({
         <TooltipTrigger asChild>
           <span className="break-words">
             <span className="text-muted-foreground">
-              {CHANGE_FIELD_LABELS.whatsNew} updated:{" "}
+              {translateCopy("whatsNewUpdated")}
             </span>
             <span
               className={cn(
@@ -80,7 +80,7 @@ export function ChangeValue({
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs">
-          Previous: {inlineNotes(before)}
+          {translateCopy("previous")} {inlineNotes(before)}
         </TooltipContent>
       </Tooltip>
     );

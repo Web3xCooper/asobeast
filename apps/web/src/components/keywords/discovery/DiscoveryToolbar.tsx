@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type MouseEvent } from "react";
 import { RefreshCw } from "lucide-react";
 import type { KeywordDiscoveryList } from "@asobeast/shared";
@@ -49,6 +50,7 @@ export function DiscoveryToolbar({
   actions: DiscoveryActions;
   onTrackSelected: (button: HTMLElement) => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveryToolbarCopy");
   const switchId = useId();
   const hintId = useId();
   const recommended = recommendedIds(list.items);
@@ -75,9 +77,9 @@ export function DiscoveryToolbar({
           }}
         />
         <div className="flex flex-col">
-          <Label htmlFor={switchId}>Auto-track ranked</Label>
+          <Label htmlFor={switchId}>{translateCopy("autoTrackRanked")}</Label>
           <span id={hintId} className="text-caption text-muted-foreground">
-            Track every keyword the app ranks for, as soon as it is found
+            {translateCopy("trackEveryKeywordTheAppRanksFor")}
           </span>
         </div>
       </div>
@@ -95,7 +97,7 @@ export function DiscoveryToolbar({
             aria-hidden
             className={cn(refreshing && "motion-safe:animate-spin")}
           />
-          Refresh discoveries
+          {translateCopy("refreshDiscoveries")}
         </Button>
         {selected.length > 0 ? (
           <BulkTrack

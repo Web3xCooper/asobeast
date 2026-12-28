@@ -50,21 +50,24 @@ function DistributionRows({
   counts: RatingCounts;
   total: number;
 }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.ratingsDistributionCopy",
+  );
   const translate = useTranslations("storeAnalysis.reviews");
   const largest = Math.max(...STARS_HIGH_TO_LOW.map((star) => counts[star]));
   return (
     <CardContent className="flex flex-col gap-1 px-2">
       <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
         <span>{translate("stars")}</span>
-        <span className="text-right">Ratings</span>
-        <span className="text-right">Share</span>
+        <span className="text-right">{translateCopy("ratings")}</span>
+        <span className="text-right">{translateCopy("share")}</span>
       </div>
       <ul className="flex list-none flex-col p-0">
         {STARS_HIGH_TO_LOW.map((star) => (
           <li key={star} className={cn(COLUMNS, BREAKDOWN_STATIC_ROW)}>
             <BreakdownBar share={largest === 0 ? 0 : counts[star] / largest} />
             <span className="relative font-medium whitespace-nowrap">
-              {`${star} star`}
+              {translateCopy("starRating", { stars: star })}
             </span>
             <span className="numeric relative text-right">
               {formatNumber(counts[star])}
@@ -80,6 +83,9 @@ function DistributionRows({
 }
 
 export function RatingsDistribution({ id }: { id: string }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.ratingsDistributionCopy",
+  );
   const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const histogram = useQuery(ratingsHistogramOptions(id));
@@ -101,7 +107,7 @@ export function RatingsDistribution({ id }: { id: string }) {
         {counts === null || total === null ? (
           <CardContent>
             <InlineQueryError
-              message="Could not load the ratings distribution."
+              message={translateCopy("couldNotLoadTheRatingsDistribution")}
               read={histogram}
             />
           </CardContent>

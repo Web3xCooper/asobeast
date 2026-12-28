@@ -80,6 +80,7 @@ function StoreSearchResults({
   search: StoreSearch;
   onPick: (result: StoreSearchResult) => void;
 }) {
+  const translateCopy = useTranslations("appManagement.storeSearchFieldCopy");
   const translate = useTranslations("appManagement");
   if (search.error) {
     return (
@@ -112,7 +113,10 @@ function StoreSearchResults({
   if (search.settled && search.results.length === 0) {
     return (
       <p role="status" className="text-body text-muted-foreground">
-        {`No listing named “${search.q}” in ${formatCountry(country)}.`}
+        {translateCopy("noListing", {
+          query: search.q,
+          market: formatCountry(country),
+        })}
       </p>
     );
   }
@@ -120,7 +124,10 @@ function StoreSearchResults({
     <ul
       id={listId}
       role="list"
-      aria-label={`Results from ${storeLabel(store)} in ${formatCountry(country)}`}
+      aria-label={translateCopy("results", {
+        store: storeLabel(store),
+        market: formatCountry(country),
+      })}
       aria-busy={search.pending}
       className="flex max-h-64 flex-col gap-1 overflow-y-auto"
     >

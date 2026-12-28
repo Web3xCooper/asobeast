@@ -59,8 +59,11 @@ function ScoreValue({
   metric: GradeMetric;
   emphasize?: boolean;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveryColumnsCopy");
   return value === null ? (
-    <Missing label={`No ${label.toLowerCase()} score`} />
+    <Missing
+      label={translateCopy("unavailableScore", { metric: label.toLowerCase() })}
+    />
   ) : (
     <ScoreReadout
       value={value}
@@ -72,22 +75,24 @@ function ScoreValue({
 }
 
 function NarrowOpportunity({ value }: { value: number | null }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveryColumnsCopy");
   if (value === null) return null;
   return (
     <span className="flex basis-full items-center gap-1.5 text-caption sm:hidden">
       <span aria-hidden className="text-muted-foreground">
-        Opportunity
+        {translateCopy("opportunity")}
       </span>
       <GradedNumber
         value={`${value}`}
         grade={grade("opportunity", value)}
-        label="Opportunity"
+        label={translateCopy("opportunity")}
       />
     </span>
   );
 }
 
 function PositionValue({ item }: { item: KeywordDiscoveryItem }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveryColumnsCopy");
   const t = useTranslations("keywords");
   const text = rankText(item);
   if (text === null) {
@@ -118,7 +123,7 @@ function PositionValue({ item }: { item: KeywordDiscoveryItem }) {
     <GradedNumber
       value={text}
       grade={tier}
-      label="Position"
+      label={translateCopy("position")}
       marker={false}
       className={positionChipClass(tier)}
     />
@@ -126,9 +131,10 @@ function PositionValue({ item }: { item: KeywordDiscoveryItem }) {
 }
 
 function MetricTip({ label, summary }: { label: string; summary: string }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveryColumnsCopy");
   return (
     <InfoTip
-      label={`About ${label.toLowerCase()}`}
+      label={translateCopy("aboutMetric", { metric: label.toLowerCase() })}
       title={label}
       summary={summary}
     >
@@ -138,9 +144,59 @@ function MetricTip({ label, summary }: { label: string; summary: string }) {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read about keyword discovery
+        {translateCopy("readAboutKeywordDiscovery")}
       </a>
     </InfoTip>
+  );
+}
+
+function DiscoveryHeader({
+  column,
+  label,
+}: Omit<React.ComponentProps<typeof SortableHeader>, "label"> & {
+  label: "keyword" | "source";
+}) {
+  const translate = useTranslations("storeAnalysis.discoveryColumnsCopy");
+  return <SortableHeader column={column} label={translate(label)} />;
+}
+
+function DiscoveryLabel({ label }: { label: "recommended" | "actions" }) {
+  const translate = useTranslations("storeAnalysis.discoveryColumnsCopy");
+  return <span>{translate(label)}</span>;
+}
+
+function DiscoveryPositionHeader({
+  column,
+}: Pick<React.ComponentProps<typeof SortableHeader>, "column">) {
+  const translate = useTranslations("storeAnalysis.discoveryColumnsCopy");
+  return (
+    <span className="inline-flex items-center gap-1">
+      <SortableHeader column={column} label={translate("position")} />
+      <MetricTip
+        label={translate("position")}
+        summary={translate("positionHelp")}
+      />
+    </span>
+  );
+}
+
+function DiscoveryCheckbox({
+  row,
+}: {
+  row: {
+    original: KeywordDiscoveryItem;
+    getIsSelected: () => boolean;
+    toggleSelected: (selected: boolean) => void;
+  };
+}) {
+  const translate = useTranslations("storeAnalysis.discoveryColumnsCopy");
+  return (
+    <Checkbox
+      data-discovery-select
+      checked={row.getIsSelected()}
+      onCheckedChange={(value) => row.toggleSelected(!!value)}
+      aria-label={translate("selectKeyword", { keyword: row.original.text })}
+    />
   );
 }
 
@@ -154,27 +210,20 @@ const selectColumn = columnHelper.display({
       aria-label={SELECT_ALL_DISCOVERIES}
     />
   ),
-  cell: ({ row }) => (
-    <Checkbox
-      data-discovery-select
-      checked={row.getIsSelected()}
-      onCheckedChange={(value) => row.toggleSelected(!!value)}
-      aria-label={`Select ${row.original.text}`}
-    />
-  ),
+  cell: ({ row }) => <DiscoveryCheckbox row={row} />,
 });
 
 const keywordColumn = columnHelper.accessor("text", {
   id: "keyword",
   sortFn: "text",
   sortDescFirst: false,
-  header: ({ column }) => <SortableHeader column={column} label="Keyword" />,
+  header: ({ column }) => <DiscoveryHeader column={column} label="keyword" />,
   cell: ({ row }) => (
     <span className="flex min-w-28 flex-wrap items-center gap-x-2 leading-tight">
       <span className="font-medium wrap-anywhere">{row.original.text}</span>
       {row.original.recommended ? (
         <span className="text-label text-muted-foreground max-sm:hidden">
-          Recommended
+          <DiscoveryLabel label="recommended" />
         </span>
       ) : null}
       <NarrowOpportunity value={shownScore(row.original.opportunity)} />
@@ -188,7 +237,7 @@ const sourceColumn = (store: Store) =>
     meta: { wideOnly: true },
     sortFn: "text",
     sortDescFirst: false,
-    header: ({ column }) => <SortableHeader column={column} label="Source" />,
+    header: ({ column }) => <DiscoveryHeader column={column} label="source" />,
     cell: ({ getValue }) => (
       <span className="text-muted-foreground">{getValue()}</span>
     ),
@@ -198,15 +247,7 @@ const positionColumn = columnHelper.accessor((row) => nullsLast(row.position), {
   id: "position",
   ...SORTABLE,
   sortDescFirst: false,
-  header: ({ column }) => (
-    <span className="inline-flex items-center gap-1">
-      <SortableHeader column={column} label="Position" />
-      <MetricTip
-        label="Position"
-        summary="Where your app appears in the store search for this phrase. A position up to 50 can come from another search made today or yesterday; a dash means not checked yet."
-      />
-    </span>
-  ),
+  header: ({ column }) => <DiscoveryPositionHeader column={column} />,
   cell: ({ row }) => <PositionValue item={row.original} />,
 });
 
@@ -282,7 +323,11 @@ const actionsColumn = columnHelper.display({
   id: "actions",
   enableHiding: false,
   meta: { label: "Actions" },
-  header: () => <span className="sr-only">Actions</span>,
+  header: () => (
+    <span className="sr-only">
+      <DiscoveryLabel label="actions" />
+    </span>
+  ),
   cell: ({ row }) => <DiscoveryRowActions item={row.original} />,
 });
 

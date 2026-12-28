@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CollapsedSectionsProvider } from "@/components/layout/CollapsedSections";
@@ -32,10 +33,11 @@ function CompetitorListSection({ id }: { id: string }) {
 }
 
 function TrackedPanel({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.competitorsViewCopy");
   return (
     <CollapsibleCard
       section={COMPETITOR_SECTION.tracked}
-      title="Track the apps you rank against"
+      title={translateCopy("trackTheAppsYouRankAgainst")}
       actions={<TrackedSummary id={id} />}
     >
       <div className={SECTION_BODY}>
@@ -47,7 +49,7 @@ function TrackedPanel({ id }: { id: string }) {
             <CompetitorListSection id={id} />
           </Suspense>
           <p className={SECTION_FOOTER}>
-            A new competitor gets positions on the next keyword check
+            {translateCopy("aNewCompetitorGetsPositionsOnThe")}
           </p>
         </div>
       </div>

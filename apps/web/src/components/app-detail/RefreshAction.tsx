@@ -24,6 +24,7 @@ interface RefreshedListing {
 }
 
 export function RefreshAction({ appId }: { appId: string }) {
+  const translateCopy = useTranslations("appManagement.refreshActionCopy");
   const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const { market: country, refreshable } = useCachedMarket(appId);
@@ -61,8 +62,8 @@ export function RefreshAction({ appId }: { appId: string }) {
         }}
         aria-label={
           country === undefined
-            ? "Refresh"
-            : `Refresh ${formatCountry(country)} listing`
+            ? translateCopy("refresh")
+            : translateCopy("refreshMarket", { market: formatCountry(country) })
         }
       >
         {mutation.isPending ? (

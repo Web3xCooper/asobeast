@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { MouseEvent } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { isCheckFresh, type CompetitorGapKeyword } from "@asobeast/shared";
@@ -91,7 +92,13 @@ function ScoreCell({
   label: string;
   value: number | null;
 }) {
-  if (value === null) return <Dash label={`No ${label.toLowerCase()} yet`} />;
+  const translateCopy = useTranslations("storeAnalysis.gapColumnsCopy");
+  if (value === null)
+    return (
+      <Dash
+        label={translateCopy("missingScore", { metric: label.toLowerCase() })}
+      />
+    );
   return (
     <GradedNumber
       value={String(value)}
@@ -111,13 +118,14 @@ function KeywordButton({
   multiMarket: boolean;
   onOpen: GapColumnScope["onOpenBreakdown"];
 }) {
+  const translateCopy = useTranslations("storeAnalysis.gapColumnsCopy");
   const country = row.country;
   return (
     <div className="flex flex-col gap-0.5">
       <button
         type="button"
         title={row.text}
-        aria-label={`${row.text}, why apps rank`}
+        aria-label={translateCopy("whyAppsRank", { keyword: row.text })}
         data-breakdown-keyword={row.keywordId}
         onClick={(event: MouseEvent<HTMLButtonElement>) =>
           onOpen(row.keywordId, event.currentTarget)
@@ -197,6 +205,22 @@ function scoreColumn(
   });
 }
 
+function GapHeader({
+  column,
+  label,
+}: Omit<React.ComponentProps<typeof SortableHeader>, "label"> & {
+  label:
+    | "keyword"
+    | "bestCompetitor"
+    | "theirPosition"
+    | "yourPosition"
+    | "why"
+    | "margin";
+}) {
+  const translate = useTranslations("storeAnalysis.gapColumnsCopy");
+  return <SortableHeader column={column} label={translate(label)} />;
+}
+
 export function gapColumns(scope: GapColumnScope) {
   return columnHelper.columns([
     columnHelper.accessor("text", {
@@ -204,9 +228,7 @@ export function gapColumns(scope: GapColumnScope) {
       sortFn: "text",
       sortDescFirst: false,
       enableHiding: false,
-      header: ({ column }) => (
-        <SortableHeader column={column} label="Keyword" />
-      ),
+      header: ({ column }) => <GapHeader column={column} label="keyword" />,
       cell: ({ row }) => (
         <KeywordButton
           row={row.original}
@@ -228,7 +250,7 @@ export function gapColumns(scope: GapColumnScope) {
         sortDescFirst: false,
         meta: { label: "Best competitor" },
         header: ({ column }) => (
-          <SortableHeader column={column} label="Best competitor" />
+          <GapHeader column={column} label="bestCompetitor" />
         ),
         cell: ({ row }) => (
           <CompetitorCell row={row.original} competitors={scope.competitors} />
@@ -240,7 +262,7 @@ export function gapColumns(scope: GapColumnScope) {
       ...POSITION_SORT,
       meta: { label: "Their position", numeric: true, phone: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="Their position" />
+        <GapHeader column={column} label="theirPosition" />
       ),
       cell: ({ row }) =>
         row.original.bestCompetitorPosition === null ? (
@@ -258,7 +280,7 @@ export function gapColumns(scope: GapColumnScope) {
       enableHiding: false,
       meta: { numeric: true },
       header: ({ column }) => (
-        <SortableHeader column={column} label="Your position" />
+        <GapHeader column={column} label="yourPosition" />
       ),
       cell: ({ row }) => <YoursCell row={row.original} today={scope.today} />,
     }),
@@ -271,7 +293,7 @@ export function gapColumns(scope: GapColumnScope) {
       sortUndefined: "last",
       sortDescFirst: false,
       enableHiding: false,
-      header: ({ column }) => <SortableHeader column={column} label="Why" />,
+      header: ({ column }) => <GapHeader column={column} label="why" />,
       cell: ({ row }) => <span>{threatText(row.original)}</span>,
     }),
     columnHelper.accessor((row) => gapSortValue("margin", row), {
@@ -279,7 +301,7 @@ export function gapColumns(scope: GapColumnScope) {
       ...SCORE_SORT,
       enableHiding: false,
       meta: { numeric: true },
-      header: ({ column }) => <SortableHeader column={column} label="Margin" />,
+      header: ({ column }) => <GapHeader column={column} label="margin" />,
       cell: ({ row }) =>
         row.original.gap === null ? (
           <Dash label={NO_COMPETITOR} />

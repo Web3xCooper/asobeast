@@ -59,6 +59,9 @@ function BreakdownBody({
   read: BreakdownRead;
   onClose: () => void;
 }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.keywordBreakdownSheetCopy",
+  );
   const translate = useTranslations("storeAnalysis.competitors");
   if (read.data) {
     return (
@@ -74,9 +77,7 @@ function BreakdownBody({
           ))}
         </ul>
         <p className="text-caption text-muted-foreground">
-          These are rules of thumb from what {PRODUCT_NAME} can see. Neither
-          store publishes how it weighs a field, and installs are not visible
-          for other apps.
+          {translateCopy("rankingCaveat", { product: PRODUCT_NAME })}
         </p>
       </div>
     );
@@ -84,9 +85,9 @@ function BreakdownBody({
   if (isNotFound(read.error)) {
     return (
       <div className="flex flex-col items-start gap-3 text-dense">
-        <p>This keyword is not tracked any more.</p>
+        <p>{translateCopy("thisKeywordIsNotTrackedAnyMore")}</p>
         <Button variant="outline" size="sm" onClick={onClose}>
-          Close
+          {translateCopy("close")}
         </Button>
       </div>
     );
@@ -94,7 +95,7 @@ function BreakdownBody({
   if (failedRead(read)) {
     return (
       <InlineQueryError
-        message="The breakdown could not be loaded."
+        message={translateCopy("theBreakdownCouldNotBeLoaded")}
         read={read}
       />
     );
@@ -119,6 +120,9 @@ function descriptionOf(read: BreakdownRead): string {
 }
 
 export function KeywordBreakdownSheet({ appId }: { appId: string }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.keywordBreakdownSheetCopy",
+  );
   const [keywordId, setKeywordId] = useQueryState("keyword", breakdownParser);
   const [shownId, setShownId] = useState(keywordId);
   if (keywordId !== "" && keywordId !== shownId) setShownId(keywordId);
@@ -151,7 +155,7 @@ export function KeywordBreakdownSheet({ appId }: { appId: string }) {
         }}
       >
         <SheetHeader>
-          <SheetTitle>Why apps rank for this keyword</SheetTitle>
+          <SheetTitle>{translateCopy("whyAppsRankForThisKeyword")}</SheetTitle>
           <SheetDescription>{descriptionOf(read)}</SheetDescription>
         </SheetHeader>
         <BreakdownBody appId={appId} read={read} onClose={close} />

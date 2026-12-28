@@ -21,6 +21,7 @@ export function MarketSwitcher({
   id: string;
   allowAll?: boolean;
 }) {
+  const translateCopy = useTranslations("appManagement.marketSwitcherCopy");
   const translate = useTranslations("appManagement");
   const { market, scope, home, markets, select } = useMarket(id);
   const selected = markets.find((entry) => entry.country === market);
@@ -33,12 +34,14 @@ export function MarketSwitcher({
   return (
     <div className="flex flex-wrap items-center gap-2 print:hidden">
       <Label htmlFor={`market-${id}`}>
-        {allowAll ? "Market" : "Listing market"}
+        {allowAll ? translateCopy("market") : translateCopy("listingMarket")}
       </Label>
       <Select value={value} onValueChange={choose}>
         <SelectTrigger id={`market-${id}`} className="w-[240px]">
           <SelectValue>
-            {value === ALL_MARKETS ? "All markets" : marketLabel(selected)}
+            {value === ALL_MARKETS
+              ? translateCopy("allMarkets")
+              : marketLabel(selected)}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>

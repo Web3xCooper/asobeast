@@ -66,6 +66,7 @@ export function DeleteAppMenu({
   name: string;
   folderId?: string | null;
 }) {
+  const translateCopy = useTranslations("appManagement.deleteAppMenuCopy");
   const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -117,7 +118,7 @@ export function DeleteAppMenu({
             ref={trigger}
             variant="ghost"
             size="icon-sm"
-            aria-label={`App actions, ${name}`}
+            aria-label={translateCopy("appActions", { name: name })}
           >
             <MoreVertical />
           </Button>
@@ -187,7 +188,9 @@ export function DeleteAppMenu({
                 deleteOnce();
               }}
             >
-              {mutation.isPending ? "Deleting…" : "Delete app"}
+              {mutation.isPending
+                ? translateCopy("deleting")
+                : translateCopy("deleteApp")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

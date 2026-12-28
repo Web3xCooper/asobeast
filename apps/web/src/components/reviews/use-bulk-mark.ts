@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { ReviewItem } from "@asobeast/shared";
@@ -20,6 +21,7 @@ export function useBulkMark(
   appId: string,
   onMarked: (reviewIds: string[]) => void,
 ) {
+  const translateCopy = useTranslations("storeAnalysis.useBulkMarkCopy");
   const queryClient = useQueryClient();
   const inTurn = (reviews: readonly ReviewItem[]) =>
     bulkMarkInTurn(queryClient, reviews);
@@ -45,13 +47,16 @@ export function useBulkMark(
     mutationFn: (mark: BulkMark) => send(mark, false),
     onSettled,
     onError: (error, { reviews }) => {
-      toast.error(apiErrorMessage(error, "Could not undo the mark"), {
-        duration: UNDO_TOAST_MS,
-        action: {
-          label: "Try again",
-          onClick: () => undoing.mutate(inTurn(reviews)),
+      toast.error(
+        apiErrorMessage(error, translateCopy("couldNotUndoTheMark")),
+        {
+          duration: UNDO_TOAST_MS,
+          action: {
+            label: "Try again",
+            onClick: () => undoing.mutate(inTurn(reviews)),
+          },
         },
-      });
+      );
     },
   });
   const marking = useMutation({
@@ -79,7 +84,9 @@ export function useBulkMark(
     },
     onSettled,
     onError: (error) => {
-      toast.error(apiErrorMessage(error, "Could not mark the reviews"));
+      toast.error(
+        apiErrorMessage(error, translateCopy("couldNotMarkTheReviews")),
+      );
     },
   });
 

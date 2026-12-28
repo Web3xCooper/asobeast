@@ -107,6 +107,7 @@ export function ImportAppDialog({
   onOpenChange?: (open: boolean) => void;
   returnFocus?: RefObject<HTMLElement | null>;
 }) {
+  const translateCopy = useTranslations("appManagement.importAppDialogCopy");
   const translate = useTranslations("appManagement");
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -220,7 +221,7 @@ export function ImportAppDialog({
             <StoreSearchField
               id="import-url"
               label={translate("appNameOrStoreURL")}
-              hint="Type a name to search, or paste a store URL."
+              hint={translateCopy("typeANameToSearchOrPaste")}
               placeholder={PLACEHOLDERS[store]}
               store={store}
               country={country}

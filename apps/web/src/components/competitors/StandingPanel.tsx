@@ -61,6 +61,7 @@ function AppName({
   icons: Icons;
   size: number;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.standingPanelCopy");
   return (
     <span className="relative flex min-w-0 items-center gap-2">
       <span aria-hidden className="shrink-0">
@@ -69,7 +70,7 @@ function AppName({
       <bdi className="line-clamp-2 font-medium wrap-anywhere">
         {name ?? UNNAMED_COMPETITOR}
       </bdi>
-      {isYou ? <Badge variant="brand">You</Badge> : null}
+      {isYou ? <Badge variant="brand">{translateCopy("you")}</Badge> : null}
     </span>
   );
 }
@@ -81,13 +82,14 @@ function VisibilityList({
   points: readonly PositionMapPoint[];
   icons: Icons;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.standingPanelCopy");
   const translate = useTranslations("storeAnalysis.competitors");
   return (
     <div className="px-2 pb-3">
       <div aria-hidden className={cn(VISIBILITY_COLUMNS, LIST_HEAD, "pb-2")}>
-        <span>App</span>
-        <span className="text-right">Rating</span>
-        <span className="text-right">Visibility</span>
+        <span>{translateCopy("app")}</span>
+        <span className="text-right">{translateCopy("rating")}</span>
+        <span className="text-right">{translateCopy("visibility")}</span>
       </div>
       <ul aria-label={translate("visibilityByApp")}>
         {standingRows(points).map((point) => (
@@ -116,14 +118,18 @@ function VisibilityList({
                 <GradedNumber
                   value={formatRating(point.ratingAvg)}
                   grade={grade("rating", point.ratingAvg)}
-                  label="Rating"
+                  label={translateCopy("rating")}
                   aligned
                 />
               )}
             </span>
             <span className="numeric relative text-right font-medium">
               <span aria-hidden>{point.visibility.toFixed(1)}</span>
-              <span className="sr-only">{`Visibility ${point.visibility.toFixed(1)}`}</span>
+              <span className="sr-only">
+                {translateCopy("visibilityValue", {
+                  score: point.visibility.toFixed(1),
+                })}
+              </span>
             </span>
           </li>
         ))}
@@ -141,8 +147,9 @@ function ListingText({
   store: Store;
   icons: Icons;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.standingPanelCopy");
   return (
-    <ul aria-label="Listing text by app">
+    <ul aria-label={translateCopy("listingTextByApp")}>
       {rows.map((row) => (
         <li
           key={row.appId}
@@ -162,7 +169,10 @@ function ListingText({
                     line.text === null && "text-muted-foreground",
                   )}
                 >
-                  {line.text ?? `No ${line.label.toLowerCase()}`}
+                  {line.text ??
+                    translateCopy("noListingText", {
+                      field: line.label.toLowerCase(),
+                    })}
                 </dd>
                 <dd
                   className={cn(
@@ -171,7 +181,11 @@ function ListingText({
                   )}
                 >
                   <span aria-hidden>{line.count}</span>
-                  <span className="sr-only">{`${line.count.replace("/", " of ")} characters`}</span>
+                  <span className="sr-only">
+                    {translateCopy("characterCount", {
+                      count: line.count.replace("/", " of "),
+                    })}
+                  </span>
                 </dd>
               </div>
             ))}
@@ -195,6 +209,7 @@ function StandingContent({
   store: Store;
   icons: Icons;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.standingPanelCopy");
   const translate = useTranslations("storeAnalysis.competitors");
   const listings = [...analysis.metadataComparison].sort(
     (a, b) => Number(b.isYou) - Number(a.isYou),
@@ -205,7 +220,7 @@ function StandingContent({
       <EmptyState
         className={SECTION_EMPTY}
         title={translate("nothingToCompareYet")}
-        body="Add a competitor to see its visibility and listing text beside yours."
+        body={translateCopy("addACompetitorToSeeItsVisibility")}
       />
     );
   }
@@ -214,7 +229,7 @@ function StandingContent({
       <div className={cn(SECTION_SHEET, "border-t-0")}>
         <ListingText rows={listings} store={store} icons={icons} />
         <p className={SECTION_FOOTER}>
-          Home storefront listing, from each app’s latest snapshot
+          {translateCopy("homeStorefrontListingFromEachAppS")}
         </p>
       </div>
     );
@@ -223,11 +238,9 @@ function StandingContent({
     <div className={cn(SECTION_SHEET, "border-t-0")}>
       <VisibilityList points={analysis.positionMap} icons={icons} />
       <p className={SECTION_FOOTER}>
-        <span>
-          Visibility over the keywords you track, from the latest checks
-        </span>
+        <span>{translateCopy("visibilityOverTheKeywordsYouTrackFrom")}</span>
         <Link href={`/apps/${id}?visView=share`} className={FOOTER_LINK}>
-          Share of voice trend
+          {translateCopy("shareOfVoiceTrend")}
         </Link>
       </p>
     </div>
@@ -235,6 +248,7 @@ function StandingContent({
 }
 
 function StandingBody({ id, view }: { id: string; view: StandingView }) {
+  const translateCopy = useTranslations("storeAnalysis.standingPanelCopy");
   const read = useQuery(competitorAnalysisOptions(id));
   const appRead = useQuery(appDetailOptions(id));
   const { data: competitors } = useQuery(competitorsOptions(id));
@@ -242,7 +256,7 @@ function StandingBody({ id, view }: { id: string; view: StandingView }) {
   if (failed) {
     return (
       <InlineQueryError
-        message="The comparison could not be loaded."
+        message={translateCopy("theComparisonCouldNotBeLoaded")}
         read={failed}
       />
     );
@@ -270,6 +284,7 @@ function StandingBody({ id, view }: { id: string; view: StandingView }) {
 }
 
 export function StandingPanel({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.standingPanelCopy");
   const translate = useTranslations("storeAnalysis.competitors");
   const [view, setView] = useState<StandingView>("visibility");
   return (
@@ -283,7 +298,7 @@ export function StandingPanel({ id }: { id: string }) {
             setView(STANDING_VIEWS.find((value) => value === next) ?? view)
           }
         >
-          <TabsList aria-label="Comparison">
+          <TabsList aria-label={translateCopy("comparison")}>
             {STANDING_VIEWS.map((value) => (
               <TabsOption key={value} value={value}>
                 {STANDING_VIEW_LABELS[value]}

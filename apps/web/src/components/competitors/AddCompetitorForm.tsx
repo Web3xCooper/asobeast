@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { ComponentProps, FormEvent } from "react";
 import {
@@ -33,6 +34,7 @@ export function AddCompetitorForm({
   id: string;
   submitVariant?: ComponentProps<typeof Button>["variant"];
 }) {
+  const translateCopy = useTranslations("storeAnalysis.addCompetitorFormCopy");
   const queryClient = useQueryClient();
   const { data: detail } = useSuspenseQuery(appDetailOptions(id));
   const [url, setUrl] = useState("");
@@ -47,7 +49,11 @@ export function AddCompetitorForm({
     onSuccess: (competitor) => {
       invalidateCompetitorMutation(queryClient, id);
       setUrl("");
-      toast.success(`Added ${competitor.name ?? "competitor"}`);
+      toast.success(
+        translateCopy("addedCompetitor", {
+          name: competitor.name ?? "competitor",
+        }),
+      );
     },
     onError: outcome.fail,
   });
@@ -83,8 +89,10 @@ export function AddCompetitorForm({
     <form onSubmit={submit}>
       <StoreSearchField
         id="competitor-search"
-        label={`Competitor name or ${storeLabel(detail.store)} URL`}
-        hint="Type a name to search, or paste a store URL."
+        label={translateCopy("competitorSearch", {
+          store: storeLabel(detail.store),
+        })}
+        hint={translateCopy("typeANameToSearchOrPaste")}
         placeholder={STORE_URL_EXAMPLES[detail.store]}
         store={detail.store}
         country={detail.country}
@@ -101,7 +109,9 @@ export function AddCompetitorForm({
           aria-disabled={inert || undefined}
         >
           {mutation.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
-          {mutation.isPending ? "Adding…" : "Add competitor"}
+          {mutation.isPending
+            ? translateCopy("adding")
+            : translateCopy("addCompetitor")}
         </Button>
       </StoreSearchField>
     </form>

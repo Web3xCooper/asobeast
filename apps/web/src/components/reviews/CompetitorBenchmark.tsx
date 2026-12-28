@@ -40,12 +40,15 @@ function ReservedLine() {
 }
 
 function BenchmarkHelp() {
+  const translateCopy = useTranslations(
+    "storeAnalysis.competitorBenchmarkCopy",
+  );
   const translate = useTranslations("storeAnalysis.reviews");
   return (
     <InfoTip
-      label="About the competitor benchmark"
+      label={translateCopy("aboutTheCompetitorBenchmark")}
       title={translate("competitorBenchmark")}
-      summary="The middle value of the new ratings average of up to 10 of your tracked competitors over the same range, the first ones you added that the store still lists. Competitors with too few new ratings are left out, and nothing is compared below three. On the App Store, apps with very many ratings often have no figure over a short range."
+      summary={translateCopy("theMiddleValueOfTheNewRatings")}
     >
       <a
         href={NEW_RATINGS_GUIDE}
@@ -53,7 +56,7 @@ function BenchmarkHelp() {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read how the benchmark is worked out
+        {translateCopy("readHowTheBenchmarkIsWorkedOut")}
       </a>
     </InfoTip>
   );
@@ -76,6 +79,9 @@ function MedianText({
   days: number;
   own: number | null;
 }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.competitorBenchmarkCopy",
+  );
   const [lead, value, middle] = benchmarkParts(
     benchmark.median,
     benchmark.count,
@@ -88,7 +94,7 @@ function MedianText({
       <GradedNumber
         value={formatRating(value)}
         grade={grade("rating", value)}
-        label="Competitors' median new ratings average"
+        label={translateCopy("competitorsMedianNewRatingsAverage")}
       />
       <span>{` ${middle}. `}</span>
     </span>
@@ -104,6 +110,9 @@ export function CompetitorBenchmark({
   store: Store;
   range: RatingsRange;
 }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.competitorBenchmarkCopy",
+  );
   const bounds = presetToRange(range);
   const list = useQuery(competitorsOptions(id));
   const own = useQuery(ratingsHistoryOptions(id, bounds));
@@ -118,7 +127,10 @@ export function CompetitorBenchmark({
 
   if (failedRead(list)) {
     return (
-      <InlineQueryError message="Competitors could not load." read={list} />
+      <InlineQueryError
+        message={translateCopy("competitorsCouldNotLoad")}
+        read={list}
+      />
     );
   }
   if (list.data === undefined || !enabled) return null;
@@ -136,7 +148,7 @@ export function CompetitorBenchmark({
   if (outcome.kind === "retry") {
     return (
       <InlineQueryError
-        message="Competitor ratings could not load."
+        message={translateCopy("competitorRatingsCouldNotLoad")}
         read={retryOf(failed)}
       />
     );

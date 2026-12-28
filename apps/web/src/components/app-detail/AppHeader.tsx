@@ -19,6 +19,7 @@ function storeUrl(detail: AppDetail): string {
 }
 
 export function AppHeader({ id }: { id: string }) {
+  const translateCopy = useTranslations("appManagement.appHeaderCopy");
   const translate = useTranslations("appManagement");
   const { data: detail } = useSuspenseQuery(appDetailOptions(id));
   const name = detail.name ?? "Untitled app";
@@ -38,7 +39,11 @@ export function AppHeader({ id }: { id: string }) {
             <p className="flex flex-wrap items-center gap-x-2 text-label text-muted-foreground">
               <span>{storeLabel(detail.store)}</span>
               <span aria-hidden>·</span>
-              <span>{`Home storefront ${formatCountry(detail.country)}`}</span>
+              <span>
+                {translateCopy("homeStorefront", {
+                  market: formatCountry(detail.country),
+                })}
+              </span>
               <span aria-hidden className="print:hidden">
                 ·
               </span>

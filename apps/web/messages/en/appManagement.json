@@ -304,5 +304,67 @@
     "peerPlacesLost": "{count, plural, one {Lost {value} top 10 place} other {Lost {value} top 10 places}}",
     "peerPlacesGained": "{count, plural, one {Gained {value} top 10 place} other {Gained {value} top 10 places}}",
     "allMarkets": "All markets"
+  },
+  "annotationsCardCopy": {
+    "remove": "Remove",
+    "theMarkerDisappearsFromTheRankHistory": "The marker disappears from the rank history and visibility charts.",
+    "removing": "Removing…",
+    "couldNotLoadTheAnnotations": "Could not load the annotations.",
+    "noAnnotationsYet": "No annotations yet",
+    "pinAReleaseAListingChangeOr": "Pin a release, a listing change or the start of a campaign to its day, and the charts draw a line there.",
+    "annotationAdded": "Annotation added",
+    "date": "Date",
+    "label": "Label",
+    "release5210": "Release 5.21.0",
+    "tagOptional": "Tag (optional)",
+    "wave": "wave",
+    "adding": "Adding…",
+    "add": "Add",
+    "addAnnotation": "Add annotation",
+    "addAnAnnotation": "Add an annotation",
+    "annotations": "Annotations",
+    "drawnAsDashedLinesOnThisApp": "Drawn as dashed lines on this app’s charts",
+    "removeLabel": "Remove {label}",
+    "removedLabel": "Removed {label}",
+    "removeLabelError": "Could not remove {label}",
+    "confirmRemove": "Remove {label}?"
+  },
+  "appLinkCopy": {
+    "untitledApp": "Untitled app",
+    "unlinkUnnamed": "The counterpart app will no longer appear as this app’s linked listing. Keywords and rankings are unaffected.",
+    "unlinkNamed": "{name} will no longer appear as this app’s linked listing. Keywords and rankings are unaffected.",
+    "pairListing": "Pair this app with its {store} listing to switch between them from the header.",
+    "noUnlinkedApps": "No unlinked {store} apps to link. Import one first."
+  },
+  "marketSwitcherCopy": {
+    "market": "Market",
+    "listingMarket": "Listing market",
+    "allMarkets": "All markets"
+  },
+  "refreshActionCopy": {
+    "refresh": "Refresh",
+    "refreshMarket": "Refresh {market} listing"
+  },
+  "deleteAppMenuCopy": {
+    "deleting": "Deleting…",
+    "deleteApp": "Delete app",
+    "appActions": "App actions, {name}"
+  },
+  "importAppDialogCopy": {
+    "typeANameToSearchOrPaste": "Type a name to search, or paste a store URL."
+  },
+  "appHeaderCopy": {
+    "homeStorefront": "Home storefront {market}"
+  },
+  "reportHeaderCopy": {
+    "printed": "Printed {moment} from {product}",
+    "report": "{page} report"
+  },
+  "delistedBadgeCopy": {
+    "delistedSince": "Not listed in its store since {date}"
+  },
+  "storeSearchFieldCopy": {
+    "noListing": "No listing named “{query}” in {market}.",
+    "results": "Results from {store} in {market}"
   }
 }

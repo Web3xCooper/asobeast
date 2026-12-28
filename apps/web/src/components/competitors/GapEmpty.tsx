@@ -30,13 +30,14 @@ export function GapEmpty({
   tab: GapTab;
   country: string;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.gapEmptyCopy");
   const translate = useTranslations("storeAnalysis.competitors");
   if (kind === "noCompetitors") {
     return (
       <EmptyState
         className={SECTION_EMPTY}
         title={translate("addACompetitorToSeeGaps")}
-        body="One search serves every app, so this costs no extra store requests."
+        body={translateCopy("oneSearchServesEveryAppSoThis")}
         action={
           <a
             href="#competitor-search"
@@ -53,7 +54,7 @@ export function GapEmpty({
       <EmptyState
         className={SECTION_EMPTY}
         title={translate("everyCompetitorYouTrackIsDelisted")}
-        body="There is nothing to compare against until you track one the store still lists."
+        body={translateCopy("thereIsNothingToCompareAgainstUntil")}
       />
     );
   }
@@ -62,7 +63,7 @@ export function GapEmpty({
       <EmptyState
         className={SECTION_EMPTY}
         title={notCompared(country)}
-        body="They are compared from the next daily check."
+        body={translateCopy("theyAreComparedFromTheNextDaily")}
       />
     );
   }

@@ -76,6 +76,7 @@ const DAY_HEADING =
   "flex min-w-0 flex-1 scroll-mt-16 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function ConversionChip({ value }: { value: number }) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineCopy");
   const tone =
     value > 0
       ? "text-signal-up"
@@ -84,7 +85,9 @@ function ConversionChip({ value }: { value: number }) {
         : "text-muted-foreground";
   return (
     <span className={cn("numeric", tone)}>
-      {`Conversion ${value > 0 ? "+" : ""}${value}%`}
+      {translateCopy("conversion", {
+        value: `${value > 0 ? "+" : ""}${value}`,
+      })}
     </span>
   );
 }
@@ -105,6 +108,7 @@ function DayConversion({ id, days, day, homeCountry }: DayScope) {
 }
 
 function DayEffect({ id, days, day, homeCountry }: DayScope) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const impact = useChangeImpact(id, days, homeCountry);
   const item = impact?.items.find((entry) => entry.changedOn === day);
@@ -112,7 +116,11 @@ function DayEffect({ id, days, day, homeCountry }: DayScope) {
   if (effect === null) return null;
   if (effect.kind === "pending") {
     return (
-      <span className="text-muted-foreground">{`Measurable on ${formatDayMonth(effect.measurableOn)}`}</span>
+      <span className="text-muted-foreground">
+        {translateCopy("measurableOn", {
+          date: formatDayMonth(effect.measurableOn),
+        })}
+      </span>
     );
   }
   return (
@@ -127,7 +135,7 @@ function DayEffect({ id, days, day, homeCountry }: DayScope) {
         period="points"
         digits={MEASURE_DIGITS}
       />
-      <span>{`after ${effect.days} days`}</span>
+      <span>{translateCopy("afterDays", { days: String(effect.days) })}</span>
     </a>
   );
 }
@@ -171,6 +179,7 @@ function TimelineEmpty({
   onWiden: () => void;
   onClear: () => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineCopy");
   const translate = useTranslations("storeAnalysis.changes");
   if (days === null) {
     return (
@@ -188,12 +197,12 @@ function TimelineEmpty({
   return (
     <EmptyState
       className="px-4 py-12"
-      title={`No changes in the last ${days} days`}
-      body="Listing changes appear after a daily refresh finds one."
+      title={translateCopy("noChanges", { days: String(days) })}
+      body={translateCopy("listingChangesAppearAfterADailyRefresh")}
       action={
         days === WIDEST_WINDOW ? null : (
           <Button variant="outline" onClick={onWiden}>
-            {`Show ${WIDEST_WINDOW} days`}
+            {translateCopy("showDays", { days: String(WIDEST_WINDOW) })}
           </Button>
         )
       }
@@ -212,6 +221,7 @@ function TimelineDays({
   homeCountry: string | null;
   groups: TimelineDay[];
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineCopy");
   return groups.map((group) => {
     const scope =
       homeCountry === null ? null : { id, days, day: group.day, homeCountry };
@@ -228,7 +238,12 @@ function TimelineDays({
           >
             <span>
               <span>{formatDay(group.day)}</span>
-              <span className="font-normal text-faint-foreground">{` · ${pluralize(changesShownOn(group), "change")}`}</span>
+              <span className="font-normal text-faint-foreground">
+                {translateCopy("dayChangeCount", {
+                  count: changesShownOn(group),
+                  formatted: String(changesShownOn(group)),
+                })}
+              </span>
             </span>
             {scope ? (
               <Suspense fallback={null}>
@@ -261,6 +276,7 @@ function Timeline({
   shown: ShownChange | null;
   onShown: () => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const headingId = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -313,8 +329,10 @@ function Timeline({
             <CardTitle asChild>
               <h2 id={headingId}>
                 {homeListing
-                  ? "Listing changes"
-                  : `Listing changes · ${formatCountry(listing)}`}
+                  ? translateCopy("listingChanges")
+                  : translateCopy("listingChangesMarket", {
+                      market: formatCountry(listing),
+                    })}
               </h2>
             </CardTitle>
             <UtcDaysNote />

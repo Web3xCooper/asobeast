@@ -304,5 +304,67 @@
     "peerPlacesLost": "{count, plural, other {跌出 {value} 个前 10 名}}",
     "peerPlacesGained": "{count, plural, other {进入 {value} 个前 10 名}}",
     "allMarkets": "所有地区"
+  },
+  "annotationsCardCopy": {
+    "remove": "移除",
+    "theMarkerDisappearsFromTheRankHistory": "标记将从排名历史和可见度图表中移除。",
+    "removing": "正在移除…",
+    "couldNotLoadTheAnnotations": "无法加载标记。",
+    "noAnnotationsYet": "暂无标记",
+    "pinAReleaseAListingChangeOr": "为版本发布、商店页面变更或活动开始添加日期标记，图表会在对应日期画一条线。",
+    "annotationAdded": "已添加标记",
+    "date": "日期",
+    "label": "标签",
+    "release5210": "发布 5.21.0",
+    "tagOptional": "标记类型（选填）",
+    "wave": "推广活动",
+    "adding": "正在添加…",
+    "add": "添加",
+    "addAnnotation": "添加标记",
+    "addAnAnnotation": "添加标记",
+    "annotations": "标记",
+    "drawnAsDashedLinesOnThisApp": "在此应用的图表上以虚线显示",
+    "removeLabel": "移除{label}",
+    "removedLabel": "已移除{label}",
+    "removeLabelError": "无法移除{label}",
+    "confirmRemove": "移除{label}？"
+  },
+  "appLinkCopy": {
+    "untitledApp": "未命名应用",
+    "unlinkUnnamed": "取消关联后，对应应用将不再显示为此应用的关联商店页面。关键词和排名不受影响。",
+    "unlinkNamed": "取消关联后，{name} 将不再显示为此应用的关联商店页面。关键词和排名不受影响。",
+    "pairListing": "将此应用与其 {store} 商店页面关联，即可在页眉切换。",
+    "noUnlinkedApps": "没有可关联的 {store} 应用。请先导入一个。"
+  },
+  "marketSwitcherCopy": {
+    "market": "市场",
+    "listingMarket": "商店页面市场",
+    "allMarkets": "所有市场"
+  },
+  "refreshActionCopy": {
+    "refresh": "刷新",
+    "refreshMarket": "刷新{market}的商店页面"
+  },
+  "deleteAppMenuCopy": {
+    "deleting": "正在删除…",
+    "deleteApp": "删除应用",
+    "appActions": "{name}的应用操作"
+  },
+  "importAppDialogCopy": {
+    "typeANameToSearchOrPaste": "输入名称搜索，或粘贴商店链接。"
+  },
+  "appHeaderCopy": {
+    "homeStorefront": "主商店市场：{market}"
+  },
+  "reportHeaderCopy": {
+    "printed": "{product}报告，打印于{moment}",
+    "report": "{page}报告"
+  },
+  "delistedBadgeCopy": {
+    "delistedSince": "自{date}起已从商店下架"
+  },
+  "storeSearchFieldCopy": {
+    "noListing": "在{market}找不到名为“{query}”的商店页面。",
+    "results": "{store}在{market}的搜索结果"
   }
 }

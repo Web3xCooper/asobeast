@@ -154,13 +154,14 @@ function KeywordCell({
   market: string | null;
   onOpenBreakdown: (keywordId: string, opener: HTMLElement) => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.comparisonColumnsCopy");
   return (
     <div className="flex flex-col gap-0.5">
       <span className="inline-flex items-center gap-2 font-medium">
         <button
           type="button"
           title={row.text}
-          aria-label={`${row.text}, why apps rank`}
+          aria-label={translateCopy("whyAppsRank", { keyword: row.text })}
           data-breakdown-keyword={row.keywordId}
           onClick={(event) =>
             onOpenBreakdown(row.keywordId, event.currentTarget)
@@ -169,7 +170,7 @@ function KeywordCell({
         >
           {row.text}
         </button>
-        {row.gap ? <Badge variant="flat">Gap</Badge> : null}
+        {row.gap ? <Badge variant="flat">{translateCopy("gap")}</Badge> : null}
       </span>
       {market !== null || scores.length > 0 ? (
         <span className="flex items-center gap-2 text-caption text-muted-foreground">

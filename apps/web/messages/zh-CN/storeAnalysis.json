@@ -231,5 +231,266 @@
     "selectAllShown": "选择当前显示的全部评论",
     "withdrawFromAppStore": "从 App Store 撤回",
     "withdrawThisResponse": "撤回这条回复？"
+  },
+  "changeActivityCopy": {
+    "noVisibilityRecordedInThisWindow": "此时间范围内没有可见度记录",
+    "notEnoughVisibilityHistoryYet": "可见度历史数据不足",
+    "theLineNeedsFourDailyChecksOf": "此曲线需要该市场关键词的四次每日检查数据。",
+    "couldNotLoadTheVisibilityLine": "无法加载可见度曲线。",
+    "visibilityCaption": "此曲线涵盖在{market}跟踪的所有关键词的可见度。选择标记可在下方列表打开对应日期。",
+    "laneCount": "{count} 项变更"
+  },
+  "changeImpactCardCopy": {
+    "noRankCheckJustBeforeThisChange": "此变更前没有近期排名检查，因此无法衡量它对排名的影响。",
+    "aChangeAppearsHereOnceARefresh": "刷新检测到你的商店页面有修改后，变更会显示在这里。扩大时间范围可查看更早的变更。",
+    "trackKeywordsInThisMarketToSee": "跟踪此市场的关键词，了解商店页面变更如何影响它们的排名。",
+    "hereVisibilityCoversOnlyThisMarketS": "此处的可见度仅涵盖此市场在两天均检查过的关键词，并按变更前最后一次检查时的热度加权，因此只有排名变化会影响可见度。",
+    "baselineDate": "与{date}的排名检查比较",
+    "noChanges": "过去 {days} 天内你的商店页面没有变更",
+    "noTrackedKeywords": "尚未在{market}跟踪关键词",
+    "fullScope": "过去 {days} 天内你的商店页面有 {count, plural, other {{formatted} 项变更}} · 可见度仅涵盖两天均检查过的关键词 · 市场 {market}",
+    "partialScope": "过去 {days} 天内你的商店页面有 {total} 项变更，显示最近 {shown} 项 · 可见度仅涵盖两天均检查过的关键词 · 市场 {market}"
+  },
+  "changeImpactWindowTileCopy": {
+    "overlap": "重叠。"
+  },
+  "changeTimelineCopy": {
+    "listingChangesAppearAfterADailyRefresh": "每日刷新发现商店页面变更后，变更会显示在这里。",
+    "listingChanges": "商店页面变更",
+    "measurableOn": "{date}可衡量",
+    "afterDays": "{days} 天后",
+    "noChanges": "过去 {days} 天内没有变更",
+    "showDays": "显示 {days} 天",
+    "listingChangesMarket": "商店页面变更 · {market}",
+    "conversion": "转化率 {value}%",
+    "dayChangeCount": " · {count, plural, other {{formatted} 项变更}}"
+  },
+  "changeTimelineRowCopy": {
+    "unknownApp": "未知应用",
+    "competitor": "竞品",
+    "yours": "你的应用",
+    "hideVersions": "隐藏版本",
+    "showVersions": "显示版本",
+    "versions": "{count} 个版本",
+    "hideAppVersions": "隐藏 {name} 的版本",
+    "showAppVersions": "显示 {name} 的版本",
+    "latestSuffix": " · 最新 "
+  },
+  "changeValueCopy": {
+    "previous": "此前：",
+    "whatsNewUpdated": "更新说明已更新："
+  },
+  "recentChangesCardCopy": {
+    "unknownApp": "未知应用",
+    "competitor": "竞品",
+    "yours": "你的应用",
+    "listingChangesAppearHereAfterTheDaily": "每日刷新后，商店页面变更会显示在这里。",
+    "versions": "{count} 个版本",
+    "showMore": "再显示 {count} 项",
+    "shipped": " 发布了 ",
+    "latestSuffix": " · 最新 "
+  },
+  "addCompetitorFormCopy": {
+    "typeANameToSearchOrPaste": "输入名称搜索，或粘贴商店链接。",
+    "adding": "正在添加…",
+    "addCompetitor": "添加竞品",
+    "addedCompetitor": "已添加{name}",
+    "competitorSearch": "竞品名称或 {store} 链接"
+  },
+  "breakdownAppCardCopy": {
+    "editItOnTheMetadataPage": "在元数据页面编辑",
+    "you": "你",
+    "checked": "检查时间",
+    "whereYouStand": "你的排名情况",
+    "whyItMayRankAboveYou": "它可能排在你前面的原因",
+    "notRead": "未读取：",
+    "noKeywordField": "尚未保存{localization}的关键词字段。"
+  },
+  "comparisonMatrixCopy": {
+    "oneSearchServesEveryAppSoThis": "一次搜索可供所有应用使用，因此无需额外请求商店。",
+    "youRankEverywhereYourCompetitorsDo": "竞品有排名的关键词，你的应用也都有排名。",
+    "trackKeywordsAndRunADailyCheck": "跟踪关键词并运行每日检查，即可并排查看排名。",
+    "goToKeywords": "前往关键词"
+  },
+  "competitorListCopy": {
+    "remove": "移除",
+    "removing": "正在移除…",
+    "removedCompetitor": "已移除{name}",
+    "removeCompetitorError": "无法移除{name}",
+    "removeCompetitor": "移除{name}",
+    "trackedCompetitors": "已跟踪 {count} 款",
+    "removeDescription": "{name} 将从对比中移除。重新添加后才会再次采集其关键词排名。",
+    "confirmRemove": "移除 {name}？"
+  },
+  "competitorsViewCopy": {
+    "trackTheAppsYouRankAgainst": "跟踪与你竞争排名的应用",
+    "aNewCompetitorGetsPositionsOnThe": "下次关键词检查时会获取新竞品的排名"
+  },
+  "gapAnalysisCopy": {
+    "gapLists": "差距列表",
+    "gapMarket": "差距分析市场",
+    "theGapAnalysisCouldNotBeLoaded": "无法加载差距分析。"
+  },
+  "gapEmptyCopy": {
+    "oneSearchServesEveryAppSoThis": "一次搜索可供所有应用使用，因此无需额外请求商店。",
+    "thereIsNothingToCompareAgainstUntil": "跟踪一款仍在商店上架的竞品后，即可进行比较。",
+    "theyAreComparedFromTheNextDaily": "下次每日检查后开始比较。"
+  },
+  "keywordBreakdownSheetCopy": {
+    "thisKeywordIsNotTrackedAnyMore": "此关键词已停止跟踪。",
+    "close": "关闭",
+    "theBreakdownCouldNotBeLoaded": "无法加载详细分析。",
+    "whyAppsRankForThisKeyword": "应用在此关键词下获得排名的原因",
+    "rankingCaveat": "这些判断基于 {product} 能获取的数据。两家商店均未公开各字段的权重，其他应用的安装量也不可见。"
+  },
+  "shelfPresencePanelCopy": {
+    "pagesThatRecommendYourApp": "推荐你的应用的页面",
+    "thePagesCouldNotBeLoaded": "无法加载页面。"
+  },
+  "standingPanelCopy": {
+    "you": "你",
+    "app": "应用",
+    "rating": "评分",
+    "visibility": "可见度",
+    "listingTextByApp": "各应用的商店页面文案",
+    "addACompetitorToSeeItsVisibility": "添加竞品即可并排比较可见度和商店页面文案。",
+    "homeStorefrontListingFromEachAppS": "各应用最新快照中的主市场商店页面",
+    "visibilityOverTheKeywordsYouTrackFrom": "根据最新检查得出的已跟踪关键词可见度",
+    "shareOfVoiceTrend": "声量份额趋势",
+    "theComparisonCouldNotBeLoaded": "无法加载对比数据。",
+    "comparison": "对比",
+    "visibilityValue": "可见度 {score}",
+    "noListingText": "没有{field}",
+    "characterCount": "{count} 个字符"
+  },
+  "comparisonColumnsCopy": {
+    "gap": "差距",
+    "whyAppsRank": "{keyword}，应用的排名原因"
+  },
+  "discoveredKeywordsCopy": {
+    "discoveredKeywords": "发现的关键词",
+    "searchDiscoveredKeywords": "搜索发现的关键词",
+    "showAll": "显示全部"
+  },
+  "discoveryRowsCopy": {
+    "keywordDiscoveries": "关键词发现",
+    "keywordDiscoveriesKeywordsNearYourListingThat": "关键词发现会展示与你的商店页面相关且尚未跟踪的关键词，以及应用在各关键词下的排名。",
+    "showing": "显示 {shown} 项，共 {total} 项",
+    "showMore": "再显示 {count} 项"
+  },
+  "discoveryStateTabsCopy": {
+    "discoveredKeywordStates": "发现的关键词状态"
+  },
+  "discoveryToolbarCopy": {
+    "autoTrackRanked": "自动跟踪有排名的关键词",
+    "trackEveryKeywordTheAppRanksFor": "发现应用有排名的关键词后立即跟踪",
+    "refreshDiscoveries": "刷新关键词发现"
+  },
+  "keywordsTabsCopy": {
+    "keywordLists": "关键词列表",
+    "tracked": "已跟踪",
+    "trackedCount": "已跟踪 {count} 个",
+    "unseenDiscoveries": "已发现 {count} 个关键词，有新发现待查看",
+    "discovered": "已发现",
+    "discoveredCount": "已发现 {count} 个"
+  },
+  "discoveryColumnsCopy": {
+    "opportunity": "机会",
+    "position": "排名",
+    "readAboutKeywordDiscovery": "了解关键词发现",
+    "unavailableScore": "没有{metric}分数",
+    "aboutMetric": "关于{metric}",
+    "keyword": "关键词",
+    "source": "来源",
+    "selectKeyword": "选择 {keyword}",
+    "recommended": "推荐",
+    "actions": "操作",
+    "positionHelp": "你的应用在此词组的商店搜索结果中的排名。前 50 名的排名数据可能来自今天或昨天的另一次搜索。短横线表示尚未检查。"
+  },
+  "discoveryRowActionsCopy": {
+    "track": "跟踪",
+    "trackKeyword": "跟踪 {keyword}",
+    "dismissKeyword": "忽略 {keyword}"
+  },
+  "competitorBenchmarkCopy": {
+    "aboutTheCompetitorBenchmark": "关于竞品基准",
+    "theMiddleValueOfTheNewRatings": "取同一时间范围内至多 10 款已跟踪竞品的新增评分平均值的中位数，按添加顺序选取仍在商店上架的竞品。新增评分太少的竞品不计入，符合条件的竞品少于三款时不比较。在 App Store 中，评分很多的应用在较短时间范围内往往没有该数据。",
+    "readHowTheBenchmarkIsWorkedOut": "了解竞品基准的计算方式",
+    "competitorsMedianNewRatingsAverage": "竞品新增评分平均值的中位数",
+    "competitorsCouldNotLoad": "无法加载竞品。",
+    "competitorRatingsCouldNotLoad": "无法加载竞品评分。"
+  },
+  "newRatingsChartCopy": {
+    "theDailyPipelineStoresTheNumberOf": "每日采集会在每次快照中保存评分数量。",
+    "ratingsSoFar": "累计评分数",
+    "dailyBarsNeedAFewMoreDaily": "每日柱状图还需要几次每日快照。",
+    "newRatingsBetweenDailyReads": "两次每日采集之间的新增评分"
+  },
+  "newRatingsSentenceCopy": {
+    "aboutTheNewRatingsAverage": "关于新增评分平均值",
+    "readHowTheNewRatingsAverageIs": "了解新增评分平均值的计算方式",
+    "appStoreAverage": "仅计算此时间范围内的新增评分，依据 App Store 每天报告的平均分和评分数量得出。曲线上的每个点是截至当天的 7 天平均值。",
+    "googlePlayAverage": "仅计算此时间范围内的新增评分，依据 Google Play 每天报告的各星级评分数量得出。曲线上的每个点是截至当天的 7 天平均值。"
+  },
+  "ratingByVersionCopy": {
+    "reviews": "评论",
+    "average": "平均分",
+    "moreVersions": "以及其他 {count} 个版本",
+    "latestReviews": "共 {total, plural, other {{formatted} 条评论}}，取其中最新的 {loaded} 条",
+    "allReviews": "基于全部 {total, plural, other {{formatted} 条评论}}"
+  },
+  "ratingsDistributionCopy": {
+    "ratings": "评分数",
+    "share": "占比",
+    "couldNotLoadTheRatingsDistribution": "无法加载评分分布。",
+    "starRating": "{stars} 星"
+  },
+  "ratingsGoalCardCopy": {
+    "days": "天数"
+  },
+  "ratingsPanelCopy": {
+    "ratingsFigures": "评分数据",
+    "rating": "评分",
+    "ratings": "评分数"
+  },
+  "reviewMentionsCopy": {
+    "faded": "热度下降",
+    "aboutWhatPeopleMention": "关于评论中提到的内容",
+    "readHowThemesAreFound": "了解如何发现主题",
+    "phrase": "词组",
+    "reviews": "评论",
+    "couldNotLoadWhatPeopleMention": "无法加载评论中提到的内容。",
+    "matchingReviews": "基于符合筛选条件的 {count, plural, other {{formatted} 条评论}}"
+  },
+  "reviewsBulkBarCopy": {
+    "clear": "清除",
+    "selectedCount": "已选 {count} 条"
+  },
+  "reviewsToolbarCopy": {
+    "nothingToExportNoReviewMatchesThis": "没有评论符合搜索条件，无法导出",
+    "couldNotExportReviews": "无法导出评论",
+    "exportNewest": "导出符合筛选条件且最新的 {limit} 条评论",
+    "exportLowest": "导出符合筛选条件且评分最低的 {limit} 条评论"
+  },
+  "useBulkMarkCopy": {
+    "couldNotUndoTheMark": "无法撤销标记",
+    "couldNotMarkTheReviews": "无法标记评论"
+  },
+  "screenshotChangeValueCopy": {
+    "screenshots": "{label}截图",
+    "screenshotPosition": "{label}，第 {position} 张截图"
+  },
+  "gapColumnsCopy": {
+    "missingScore": "暂无{metric}",
+    "whyAppsRank": "{keyword}，应用的排名原因",
+    "keyword": "关键词",
+    "bestCompetitor": "排名最高的竞品",
+    "theirPosition": "竞品排名",
+    "yourPosition": "你的排名",
+    "why": "原因",
+    "margin": "差值"
+  },
+  "changeFieldBreakdownCopy": {
+    "rangeCount": "{days} 天内有 {count, plural, other {{formatted} 项变更}}。选择一行可筛选列表。"
   }
 }

@@ -190,6 +190,7 @@ export function VisibilityAreaChart({
   id: string;
   range: VisibilityRange;
 }) {
+  const translateCopy = useTranslations("dashboard.visibilityAreaChartCopy");
   const t = useTranslations("appManagement.overview");
   const locale = useLocale();
   const fadeId = useFadeId();
@@ -318,19 +319,19 @@ export function VisibilityAreaChart({
             href={`/apps/${id}/changes${country ? `?market=${country}` : ""}`}
             className={FOOTER_LINK}
           >
-            See what each change did
+            {translateCopy("seeWhatEachChangeDid")}
           </Link>
         ) : null}
       </div>
       {failedRead(earlierRead) ? (
         <InlineQueryError
-          message="The range before could not be loaded."
+          message={translateCopy("theRangeBeforeCouldNotBeLoaded")}
           read={earlierRead}
         />
       ) : null}
       {failedRead(changesRead) ? (
         <InlineQueryError
-          message="The listing changes could not be loaded."
+          message={translateCopy("theListingChangesCouldNotBeLoaded")}
           read={changesRead}
         />
       ) : null}

@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { fieldCounts, fieldGroupLabel, type FieldCount } from "./change-fields";
 import { FieldBreakdownSkeleton } from "./skeletons";
@@ -39,6 +39,9 @@ function Count({ value }: { value: number }) {
 }
 
 function FieldBreakdown({ id }: { id: string }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.changeFieldBreakdownCopy",
+  );
   const translate = useTranslations("storeAnalysis.changes");
   const headingId = useId();
   const { events, days } = useChangeEvents(id);
@@ -90,7 +93,13 @@ function FieldBreakdown({ id }: { id: string }) {
           </ul>
         </CardContent>
         <CardFooter>
-          <span>{`${pluralize(events.length, "change")} in ${days} days. A row filters the list.`}</span>
+          <span>
+            {translateCopy("rangeCount", {
+              count: events.length,
+              formatted: String(events.length),
+              days: String(days),
+            })}
+          </span>
         </CardFooter>
       </Card>
     </section>

@@ -142,6 +142,9 @@ export function FunnelOnlyCell({ impact, store }: WindowProps) {
 }
 
 export function ChangeImpactWindowTile({ impact, store }: WindowProps) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.changeImpactWindowTileCopy",
+  );
   const notice = overlapNotice(impact.overlappingChanges);
   const status = windowStatusLine(impact);
   const measured = impact.movement !== null && impact.status === "measured";
@@ -158,7 +161,9 @@ export function ChangeImpactWindowTile({ impact, store }: WindowProps) {
       ) : null}
       {notice ? (
         <p className={NOTE}>
-          <span className="font-medium text-warning">Overlap. </span>
+          <span className="font-medium text-warning">
+            {translateCopy("overlap")}{" "}
+          </span>
           <span>{notice}</span>
         </p>
       ) : null}

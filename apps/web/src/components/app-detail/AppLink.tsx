@@ -66,6 +66,7 @@ function LinkedControl({
   appId: string;
   counterpart: AppGroupMember;
 }) {
+  const translateCopy = useTranslations("appManagement.appLinkCopy");
   const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -118,9 +119,9 @@ function LinkedControl({
               {translate("unlinkStoreListing")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {counterpart.name ?? "The counterpart app"} will no longer appear
-              as this app’s linked listing. Keywords and rankings are
-              unaffected.
+              {counterpart.name == null
+                ? translateCopy("unlinkUnnamed")
+                : translateCopy("unlinkNamed", { name: counterpart.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -136,6 +137,7 @@ function LinkedControl({
 }
 
 function LinkTrigger({ detail }: { detail: AppDetail }) {
+  const translateCopy = useTranslations("appManagement.appLinkCopy");
   const translate = useTranslations("appManagement");
   const [open, setOpen] = useState(false);
   const otherStore = OTHER_STORE[detail.store];
@@ -152,8 +154,7 @@ function LinkTrigger({ detail }: { detail: AppDetail }) {
         <DialogHeader>
           <DialogTitle>{translate("linkStoreListing")}</DialogTitle>
           <DialogDescription>
-            Pair this app with its {storeLabel(otherStore)} listing to switch
-            between them from the header.
+            {translateCopy("pairListing", { store: storeLabel(otherStore) })}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
@@ -180,6 +181,7 @@ function LinkCandidates({
   detail: AppDetail;
   onLinked: () => void;
 }) {
+  const translateCopy = useTranslations("appManagement.appLinkCopy");
   const translate = useTranslations("appManagement");
   const queryClient = useQueryClient();
   const otherStore = OTHER_STORE[detail.store];
@@ -203,7 +205,7 @@ function LinkCandidates({
   if (candidates.length === 0) {
     return (
       <p className="text-dense text-muted-foreground">
-        No unlinked {storeLabel(otherStore)} apps to link. Import one first.
+        {translateCopy("noUnlinkedApps", { store: storeLabel(otherStore) })}
       </p>
     );
   }
@@ -221,7 +223,7 @@ function LinkCandidates({
             <AppIcon src={candidate.iconUrl} size={36} />
             <span className="flex flex-col">
               <span className="text-dense font-medium">
-                {candidate.name ?? "Untitled app"}
+                {candidate.name ?? translateCopy("untitledApp")}
               </span>
               <span className="text-caption text-muted-foreground">
                 {candidate.country.toUpperCase()}

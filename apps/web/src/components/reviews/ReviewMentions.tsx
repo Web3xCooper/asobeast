@@ -129,8 +129,9 @@ function ThemeRow({
 }
 
 function FadedThemes({ comparison }: { comparison: ReviewThemesComparison }) {
+  const translateCopy = useTranslations("storeAnalysis.reviewMentionsCopy");
   return (
-    <ThemeGroup label="Faded">
+    <ThemeGroup label={translateCopy("faded")}>
       {comparison.faded.map((theme) => (
         <li
           key={theme.phrase}
@@ -147,6 +148,7 @@ function FadedThemes({ comparison }: { comparison: ReviewThemesComparison }) {
 }
 
 export function ReviewMentions({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.reviewMentionsCopy");
   const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const { view, query, setQuery } = useReviewView();
@@ -173,7 +175,7 @@ export function ReviewMentions({ id }: { id: string }) {
           {data ? (
             <CardAction className={PANEL_ACTION}>
               <InfoTip
-                label="About what people mention"
+                label={translateCopy("aboutWhatPeopleMention")}
                 title={translate("whatPeopleMention")}
                 summary={themesSummary({
                   negativeScoreMax: data.negativeScoreMax,
@@ -188,7 +190,7 @@ export function ReviewMentions({ id }: { id: string }) {
                   rel="noreferrer"
                   className="font-medium text-foreground link-underline"
                 >
-                  Read how themes are found
+                  {translateCopy("readHowThemesAreFound")}
                 </a>
               </InfoTip>
             </CardAction>
@@ -199,8 +201,8 @@ export function ReviewMentions({ id }: { id: string }) {
             <CardContent className="flex flex-col gap-1 px-2">
               {data.themes.length > 0 ? (
                 <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
-                  <span>Phrase</span>
-                  <span className="text-right">Reviews</span>
+                  <span>{translateCopy("phrase")}</span>
+                  <span className="text-right">{translateCopy("reviews")}</span>
                 </div>
               ) : null}
               {REVIEW_THEME_KINDS.map((kind) => {
@@ -231,7 +233,10 @@ export function ReviewMentions({ id }: { id: string }) {
             </CardContent>
             <CardFooter className="flex-col items-start gap-1">
               <span>
-                {`From ${pluralize(data.reviews, "review")} matching the filters`}
+                {translateCopy("matchingReviews", {
+                  count: data.reviews,
+                  formatted: formatNumber(data.reviews),
+                })}
               </span>
               {note ? <span>{note}</span> : null}
             </CardFooter>
@@ -239,7 +244,7 @@ export function ReviewMentions({ id }: { id: string }) {
         ) : (
           <CardContent>
             <InlineQueryError
-              message="Could not load what people mention."
+              message={translateCopy("couldNotLoadWhatPeopleMention")}
               read={themes}
             />
           </CardContent>
