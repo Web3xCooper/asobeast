@@ -1,113 +1,113 @@
 ---
-title: Set up a development environment
-description: "Start PostgreSQL and Redis with the development Compose file, install with pnpm and run the API, the web app and the shared package together with pnpm dev."
+title: 设置开发环境
+description: "使用开发 Compose 文件启动 PostgreSQL 和 Redis，通过 pnpm 安装，并运行 pnpm dev 同时启动 API、Web 应用和共享包。"
 icon: code
 keywords: ["development","pnpm","turborepo","prisma migrate","playwright"]
 ---
 
-Development runs the applications on your machine and only the datastores in Docker. `pnpm dev` starts the shared packages and the MCP server in watch mode, the API and the web app together through Turborepo.
+开发模式在你的机器上运行应用，只有数据存储运行在 Docker 中。`pnpm dev` 会以监视模式启动共享包和 MCP 服务器，并通过 Turborepo 同时启动 API 和 Web 应用。
 
-## Prerequisites
+## 前提条件
 
-| Requirement | Value |
+| 要求 | 值 |
 | --- | --- |
-| Node.js | 22 or newer |
-| pnpm | 12.4.1, pinned by `packageManager` in the root `package.json` |
-| Docker | For PostgreSQL and Redis only |
+| Node.js | 22 或更新版本 |
+| pnpm | 12.4.1，由根目录 `package.json` 中的 `packageManager` 固定 |
+| Docker | 仅用于 PostgreSQL 和 Redis |
 
-## Start the development services
+## 启动开发服务
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-This starts `postgres:18-alpine` on host port 5433 and `redis:8-alpine` on host port 6380, both bound to `127.0.0.1` so a locally running API can reach them without exposing either service on the network. Their container ports remain 5432 and 6379. The development database uses the password `asobeast`, which is fine because nothing is exposed beyond your machine. Never reuse it in a deployment.
+这会在主机端口 5433 启动 `postgres:18-alpine`，在主机端口 6380 启动 `redis:8-alpine`，两者都绑定到 `127.0.0.1`，以便本地运行的 API 访问，同时不会向网络暴露任一服务。它们的容器端口仍为 5432 和 6379。开发数据库使用密码 `asobeast`，这没有问题，因为不会暴露到你的机器之外。切勿在部署中复用该密码。
 
-These services run as the `asobeast-dev` Compose project, with their own containers and their own volumes. A self-hosted stack started from `docker-compose.yml` on the same machine keeps its data separately, so starting, resetting or removing the development services never touches it.
+这些服务以 `asobeast-dev` Compose 项目运行，拥有自己的容器和卷。同一台机器上从 `docker-compose.yml` 启动的自托管栈会单独保留数据，因此启动、重置或移除开发服务绝不会触碰它。
 
-## Install and run
+## 安装并运行
 
 <Steps>
-  <Step title="Install the workspace">
+  <Step title="安装工作区">
     ```bash
     pnpm install
     ```
   </Step>
-  <Step title="Create the local environment files">
+  <Step title="创建本地环境文件">
     ```bash
     cp apps/api/.env.example apps/api/.env
     cp apps/web/.env.example apps/web/.env
     ```
 
-    Set `AUTH_SECRET` in `apps/api/.env` to at least 32 characters. Generate one with `openssl rand -hex 32`. The API refuses to boot without it.
+    将 `apps/api/.env` 中的 `AUTH_SECRET` 设置为至少 32 个字符。可使用 `openssl rand -hex 32` 生成。没有它，API 会拒绝启动。
   </Step>
-  <Step title="Apply migrations and seed">
+  <Step title="应用迁移并初始化数据">
     ```bash
     pnpm --filter api db:migrate
     pnpm --filter api db:seed
     ```
   </Step>
-  <Step title="Run everything">
+  <Step title="运行全部内容">
     ```bash
     pnpm dev
     ```
 
-    The API listens on 4000, the web app on 3000, and `@asobeast/shared` rebuilds on change.
+    API 监听 4000，Web 应用监听 3000，`@asobeast/shared` 会在更改后重新构建。
   </Step>
 </Steps>
 
-## Commands
+## 命令
 
-Every command runs from the repository root.
+每条命令都从仓库根目录运行。
 
-| Command | Purpose |
+| 命令 | 用途 |
 | --- | --- |
-| `pnpm dev` | Run the shared packages, the MCP server, the API and the web app together |
-| `pnpm --filter api dev` | Run only the API |
-| `pnpm --filter web dev` | Run only the web app |
-| `pnpm build` | Build every package, respecting the dependency graph |
-| `pnpm lint` | Lint every package |
-| `pnpm test` | Run the unit suites |
-| `pnpm --filter api test:e2e` | API end to end suite with mocked store providers |
-| `pnpm --filter web test:e2e` | Playwright suite against the typed mock API |
-| `pnpm --filter api db:migrate` | Apply migrations |
-| `pnpm --filter api db:seed` | Seed the default workspace |
-| `pnpm --filter api db:studio` | Open Prisma Studio |
-| `pnpm format:check` | Check formatting without writing files |
+| `pnpm dev` | 同时运行共享包、MCP 服务器、API 和 Web 应用 |
+| `pnpm --filter api dev` | 仅运行 API |
+| `pnpm --filter web dev` | 仅运行 Web 应用 |
+| `pnpm build` | 按依赖关系构建每个包 |
+| `pnpm lint` | 对每个包运行 lint |
+| `pnpm test` | 运行单元测试套件 |
+| `pnpm --filter api test:e2e` | 使用模拟商店提供程序的 API 端到端测试套件 |
+| `pnpm --filter web test:e2e` | 针对类型化模拟 API 的 Playwright 套件 |
+| `pnpm --filter api db:migrate` | 应用迁移 |
+| `pnpm --filter api db:seed` | 初始化默认工作区 |
+| `pnpm --filter api db:studio` | 打开 Prisma Studio |
+| `pnpm format:check` | 检查格式而不写入文件 |
 
-## Browser tests
+## 浏览器测试
 
-Install the browsers once before the first Playwright run.
+首次运行 Playwright 前安装一次浏览器。
 
 ```bash
 pnpm --filter web exec playwright install chromium webkit
 ```
 
-The WebKit browser runs one spec, `engine-hydration.spec.ts`, which loads every signed in route in Safari's engine and fails on a hydration error. Dates and country names are worded by each engine's own ICU data, so only a real second engine notices a difference.
+WebKit 浏览器运行一个规格文件 `engine-hydration.spec.ts`，它会在 Safari 引擎中加载每个已登录路由，并在发生 hydration 错误时失败。日期和国家或地区名称由各引擎自己的 ICU 数据措辞，因此只有真正的第二个引擎才能发现差异。
 
-The browser suite is hermetic. A typed `node:http` mock API runs on port 4100 and serves both server side prefetching and browser fetches, so no PostgreSQL, Redis or store request is involved. Playwright reuses a running dev server locally and builds the production bundle in continuous integration.
+浏览器套件完全隔离。类型化的 `node:http` 模拟 API 在端口 4100 运行，同时服务服务器端预取和浏览器请求，因此不涉及 PostgreSQL、Redis 或商店请求。Playwright 在本地复用正在运行的开发服务器，在持续集成中构建生产包。
 
-## Test email alerts locally
+## 本地测试邮件提醒
 
-Run a throwaway SMTP sink and point the API at it.
+运行一次性 SMTP 接收服务，并将 API 指向它。
 
 ```bash
 docker run -p 1025:1025 -p 8025:8025 axllent/mailpit
 ```
 
-Then set `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_FROM="AsoBeast <alerts@localhost>"` and `WEB_PUBLIC_URL=http://localhost:3000` in `apps/api/.env`, so the logo and buttons appear, add an email alert on the settings page, and read the messages at `http://localhost:8025`. Mailpit's HTML check tab reports client support for a delivered message. Set `WEB_PUBLIC_URL` to an `https` address, for example `https://aso.localhost`, to see the essential alerts turn on after the first daily run.
+然后在 `apps/api/.env` 中设置 `SMTP_HOST=localhost`、`SMTP_PORT=1025`、`SMTP_FROM="AsoBeast <alerts@localhost>"` 和 `WEB_PUBLIC_URL=http://localhost:3000`，使徽标和按钮显示；在设置页面添加邮件提醒，并在 `http://localhost:8025` 读取消息。Mailpit 的 HTML 检查标签页会报告邮件在各客户端的支持情况。将 `WEB_PUBLIC_URL` 设置为 `https` 地址，例如 `https://aso.localhost`，可在首次每日运行后看到基础提醒开启。
 
-## Preview email templates {#preview-email-templates}
+## 预览邮件模板 {#preview-email-templates}
 
-Every email is a React Email template. Start the preview server and open `http://localhost:3030`.
+每封邮件都是 React Email 模板。启动预览服务器并打开 `http://localhost:3030`。
 
 ```bash
 pnpm --filter api email:dev
 ```
 
-Previews live in `apps/api/src/mail/previews` and render the same fixtures the specs use. The logo loads from the web app, so run `pnpm --filter web dev` alongside to see it.
+预览位于 `apps/api/src/mail/previews`，渲染规格测试使用的相同固定数据。徽标从 Web 应用加载，因此请同时运行 `pnpm --filter web dev` 才能看到它。
 
-## Repository layout
+## 仓库布局
 
 ```text
 apps/
@@ -123,12 +123,12 @@ docker-compose.dev.yml  PostgreSQL + Redis for development
 docker-compose.yml      full self hosted stack
 ```
 
-Every request and response shape the frontend consumes lives in `@asobeast/shared`. Prisma generated types never leave `apps/api`, and packages never import each other by relative path.
+前端使用的每个请求和响应形状都位于 `@asobeast/shared`。Prisma 生成的类型绝不会离开 `apps/api`，包之间也绝不通过相对路径互相导入。
 
-All store traffic crosses the `StoreProvider` boundary in `apps/api/src/store-providers/`. No other module imports a scraper library, which contains a parser breakage to one file.
+所有商店流量都经过 `apps/api/src/store-providers/` 中的 `StoreProvider` 边界。没有其他模块导入爬虫库，从而将解析器故障限制在一个文件中。
 
-## Contributing
+## 参与贡献
 
-Commits follow Conventional Commits in the form `type(scope): subject`, enforced by a `commit-msg` hook. Feature work is open on the current release line, and the compatibility promise constrains it: the HTTP contract, the `@asobeast/shared` contract types and the MCP tool surface stay compatible throughout a major version. See [Upgrade and roll back](/zh-Hans/install/upgrade) for what that covers.
+提交遵循 `type(scope): subject` 形式的 Conventional Commits，并由 `commit-msg` 钩子强制执行。功能工作在当前发布线上开放，兼容性承诺会约束它：在一个主版本内，HTTP 契约、`@asobeast/shared` 契约类型和 MCP 工具表面保持兼容。其覆盖范围请参阅[升级和回滚](/zh-Hans/install/upgrade)。
 
-Read [CONTRIBUTING.md](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md) before opening a pull request.
+打开拉取请求前，请阅读 [CONTRIBUTING.md](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md)。

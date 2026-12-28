@@ -1,44 +1,44 @@
 ---
-title: Self-host with Docker Compose
-description: "Clone the repository, generate the two required secrets and run docker compose up. The API applies migrations and seeds the default workspace on first boot."
+title: 使用 Docker Compose 自托管
+description: "克隆仓库，生成两个必需密钥并运行 docker compose up。API 会在首次启动时应用迁移并初始化默认工作区。"
 icon: container
 keywords: ["docker compose","self-host","install","POSTGRES_PASSWORD","AUTH_SECRET"]
 ---
 
-Docker Compose is the supported way to run AsoBeast. Three commands take you from a clone to a running instance, because the API applies its own database migrations and seeds the default workspace when it boots.
+Docker Compose 是运行 AsoBeast 的受支持方式。三条命令即可从克隆进入运行中的实例，因为 API 启动时会自行应用数据库迁移并初始化默认工作区。
 
-## Install AsoBeast
+## 安装 AsoBeast
 
 <Steps>
-  <Step title="Clone the repository">
+  <Step title="克隆仓库">
     ```bash
     git clone https://github.com/AsoBeast/asobeast.git
     cd asobeast
     ```
   </Step>
-  <Step title="Generate the two required secrets">
+  <Step title="生成两个必需密钥">
     ```bash
     printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
     chmod 600 .env
     ```
 
-    Both values are URL safe and stay in the ignored root `.env`. Compose refuses to start when either one is missing or empty, so a half configured instance never boots. `chmod 600` keeps the file readable only by its owner.
+    两个值都可安全用于 URL，并保存在已被忽略的根目录 `.env` 中。缺少任一值或任一值为空时，Compose 都会拒绝启动，因此配置不完整的实例绝不会启动。`chmod 600` 使文件仅所有者可读取。
   </Step>
-  <Step title="Start the stack">
+  <Step title="启动栈">
     ```bash
     docker compose up --build -d --wait
     ```
 
-    `--wait` returns only once every health check passes, so a successful exit means the stack is serving.
+    `--wait` 仅在每项健康检查通过后返回，因此成功退出意味着栈已开始提供服务。
   </Step>
-  <Step title="Create the owner account">
-    Open `http://localhost:3001`. A fresh installation redirects to registration. The first account becomes the owner, and registration closes automatically afterwards unless you set `AUTH_ALLOW_REGISTRATION=true`. Safari does not keep the session cookie over plain `http://localhost`, so use Chrome or Firefox, or put TLS in front of the stack. See [Signing in returns to the sign in form](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form).
+  <Step title="创建所有者账号">
+    打开 `http://localhost:3001`。全新安装会重定向到注册页面。第一个账号成为所有者，之后注册会自动关闭，除非你设置 `AUTH_ALLOW_REGISTRATION=true`。Safari 不会在普通 `http://localhost` 上保留会话 Cookie，请使用 Chrome 或 Firefox，或在栈前配置 TLS。请参阅[登录后又返回登录表单](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form)。
   </Step>
 </Steps>
 
-## Run the published images instead
+## 改为运行已发布镜像
 
-`docker compose up --build` compiles both applications from your clone. `docker-compose.pull.yml` runs the images published for each release instead, which needs neither a clone nor a build:
+`docker compose up --build` 会从你的克隆编译两个应用。`docker-compose.pull.yml` 改为运行每个版本发布的镜像，既不需要克隆，也不需要构建：
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
@@ -47,54 +47,54 @@ chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait
 ```
 
-Both files declare the same project name, the same volumes and the same limits, so an installation can move between them without touching its data. See [Run a published release](/zh-Hans/install/published-images) for the tag shapes and for `ASOBEAST_IMAGE_TAG`.
+两个文件声明相同的项目名称、卷和限制，因此安装可在两者之间迁移而无需触碰数据。标签形式和 `ASOBEAST_IMAGE_TAG` 请参阅[运行已发布版本](/zh-Hans/install/published-images)。
 
-## What does each service do?
+## 每个服务负责什么？
 
-| Service | Role | Notes |
+| 服务 | 角色 | 说明 |
 | --- | --- | --- |
-| `postgres` | Durable system of record | Volume `pgdata`. Back this up |
-| `redis` | BullMQ queue state | Volume `redisdata`, with an append only file. Reconstructible, so it needs no application backup |
-| `api` | NestJS API, queue workers, daily pipeline | Applies Prisma migrations and seeds the default workspace on boot |
-| `web` | Next.js dashboard and same origin proxy | The only service that publishes a port |
+| `postgres` | 持久化事实记录系统 | 卷 `pgdata`。请备份 |
+| `redis` | BullMQ 队列状态 | 卷 `redisdata`，使用仅追加文件。可重建，因此不需要应用级备份 |
+| `api` | NestJS API、队列工作进程、每日流水线 | 启动时应用 Prisma 迁移并初始化默认工作区 |
+| `web` | Next.js 仪表盘和同源代理 | 唯一发布端口的服务 |
 
-There is no manual migration step. The API waits for PostgreSQL and Redis to report healthy, applies every pending forward migration, seeds the default workspace and then listens.
+无需手动执行迁移。API 会等待 PostgreSQL 和 Redis 报告健康，应用所有待执行的前向迁移，初始化默认工作区，然后开始监听。
 
-## What is exposed?
+## 暴露哪些内容？
 
-Only one host port, 3001 unless `ASOBEAST_PORT` in the root `.env` names another, published to port 3000 in the `web` container. The API, PostgreSQL and Redis stay on Docker networks that are not reachable from the host, and the `backend` network is marked `internal`.
+只暴露一个主机端口：除非根目录 `.env` 中的 `ASOBEAST_PORT` 指定其他端口，否则为 3001，映射到 `web` 容器的 3000 端口。API、PostgreSQL 和 Redis 仍位于无法从主机访问的 Docker 网络中，`backend` 网络标记为 `internal`。
 
-The browser never talks to the API directly. It calls `/api/backend/*` on the web origin, and the Next.js proxy forwards those requests to `API_INTERNAL_URL`, which Compose sets to `http://api:4000`. The web image reads that value at runtime, so pointing it at a different API needs no rebuild.
+浏览器从不直接与 API 通信。它请求 Web 源上的 `/api/backend/*`，Next.js 代理将这些请求转发到 `API_INTERNAL_URL`，Compose 将其设置为 `http://api:4000`。Web 镜像在运行时读取该值，因此指向不同 API 无需重新构建。
 
-Every service has a health check and a restart policy, and the application containers run as non root users.
+每个服务都有健康检查和重启策略，应用容器以非 root 用户运行。
 
-## Verify the installation
+## 验证安装
 
-| URL | What it tells you |
+| URL | 说明 |
 | --- | --- |
-| `http://localhost:3001` | The dashboard is serving |
-| `http://localhost:3001/api/health` | The web container is alive |
-| `http://localhost:3001/api/backend/health` | The API is alive and reachable through the proxy |
-| `http://localhost:3001/admin/queues` | The queue dashboard, for the signed in platform operator |
-| `http://localhost:3001/docs` | The OpenAPI surface, for the signed in platform operator under the default `API_DOCS=owner` |
+| `http://localhost:3001` | 仪表盘正在提供服务 |
+| `http://localhost:3001/api/health` | Web 容器存活 |
+| `http://localhost:3001/api/backend/health` | API 存活，且可通过代理访问 |
+| `http://localhost:3001/admin/queues` | 队列仪表盘，供已登录的平台操作员使用 |
+| `http://localhost:3001/docs` | OpenAPI 接口，默认 `API_DOCS=owner` 时供已登录的平台操作员使用 |
 
-With `ASOBEAST_PORT` set, use that port in each address.
+设置 `ASOBEAST_PORT` 后，请在每个地址中使用该端口。
 
 <Warning>
-  `/admin/queues` and `/docs` answer 404 to anyone who is not the signed in [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is). That is deliberate. A 403 would confirm the surface exists, so the gate answers as though it does not.
+  对于非已登录[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)，`/admin/queues` 和 `/docs` 返回 404。这是刻意设计。403 会确认该接口存在，因此访问限制会让响应看起来像接口不存在。
 </Warning>
 
-## Customize the installation {#customize-the-installation}
+## 自定义安装 {#customize-the-installation}
 
-The root `.env` carries only `POSTGRES_PASSWORD` and `AUTH_SECRET`. Everything else has a working default, including `WEB_PUBLIC_URL`, which builds every link in an email and defaults to `http://localhost:3001`. Set it in the root `.env` when a person reaches the stack at another origin. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting). When another service already uses port 3001, set `ASOBEAST_PORT` there to a free port number, such as `3002`; the default `WEB_PUBLIC_URL` follows it, so open `http://localhost:<port>` instead. The value is a port number only. An address such as `127.0.0.1:3002` is refused when the API starts.
+根目录 `.env` 只包含 `POSTGRES_PASSWORD` 和 `AUTH_SECRET`。其他每项设置都有可用默认值，包括 `WEB_PUBLIC_URL`，它用于构建邮件中的每个链接，默认值为 `http://localhost:3001`。当用户通过其他源访问栈时，请在根目录 `.env` 中设置它。请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。当 3001 已被其他服务占用时，请在其中将 `ASOBEAST_PORT` 设置为空闲端口号，例如 `3002`；默认 `WEB_PUBLIC_URL` 会随之变化，因此请改为打开 `http://localhost:<port>`。该值只能是端口号。类似 `127.0.0.1:3002` 的地址会在 API 启动时被拒绝。
 
-On a host with more memory than the stack needs, the `POSTGRES_*` variables in the root `.env` give the database more of it. See [Sizing PostgreSQL](/zh-Hans/operations/capacity#sizing-postgresql).
+如果主机内存多于栈的需要，根目录 `.env` 中的 `POSTGRES_*` 变量可为数据库分配更多内存。请参阅[调整 PostgreSQL 规格](/zh-Hans/operations/capacity#sizing-postgresql)。
 
-Copy `apps/api/.env.example` to `apps/api/.env` only when you want an optional feature such as email alerts, the AI assisted audit, a different collection schedule or different retention windows. Compose loads that file when it exists and ignores it when it does not. See [Configuration reference](/zh-Hans/configuration/reference).
+只有需要邮件提醒、AI 辅助诊断、不同采集计划或不同保留窗口等可选功能时，才将 `apps/api/.env.example` 复制为 `apps/api/.env`。Compose 会在该文件存在时加载，不存在时忽略。请参阅[配置参考](/zh-Hans/configuration/reference)。
 
-Values set directly in `docker-compose.yml`, including `DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT` and `WEB_PUBLIC_URL`, override anything an older `apps/api/.env` sets for the same keys. Run `docker compose config` to inspect the resolved topology.
+直接在 `docker-compose.yml` 中设置的值，包括 `DATABASE_URL`、`REDIS_HOST`、`REDIS_PORT` 和 `WEB_PUBLIC_URL`，会覆盖较早的 `apps/api/.env` 为相同键设置的任何值。运行 `docker compose config` 可检查解析后的拓扑。
 
-## Common operations
+## 常用操作
 
 ```bash
 docker compose ps
@@ -102,24 +102,24 @@ docker compose logs --no-color --tail=200 api web
 docker compose down
 ```
 
-Never paste resolved Compose configuration into an issue, because it contains the database password.
+切勿将解析后的 Compose 配置粘贴到 issue 中，因为其中包含数据库密码。
 
-## Next steps
+## 下一步
 
 <CardGroup cols={2}>
-  <Card title="Import an app" icon="download" href="/zh-Hans/guides/import-an-app">
-    Paste a store URL and start tracking.
+  <Card title="导入应用" icon="download" href="/zh-Hans/guides/import-an-app">
+    粘贴商店 URL 并开始跟踪。
   </Card>
 
-  <Card title="Authentication and accounts" icon="lock" href="/zh-Hans/security/authentication">
-    The owner bootstrap, sessions and registration.
+  <Card title="身份验证和账号" icon="lock" href="/zh-Hans/security/authentication">
+    所有者初始化、会话和注册。
   </Card>
 
-  <Card title="Back up PostgreSQL" icon="database-backup" href="/zh-Hans/operations/backups">
-    The only thing in the stack that needs backing up.
+  <Card title="备份 PostgreSQL" icon="database-backup" href="/zh-Hans/operations/backups">
+    栈中唯一需要备份的内容。
   </Card>
 
-  <Card title="Upgrade and roll back" icon="circle-arrow-up" href="/zh-Hans/install/upgrade">
-    Forward migrations, pinned tags and what a rollback can undo.
+  <Card title="升级和回滚" icon="circle-arrow-up" href="/zh-Hans/install/upgrade">
+    前向迁移、固定标签以及回滚可以撤销什么。
   </Card>
 </CardGroup>

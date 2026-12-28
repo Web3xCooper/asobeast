@@ -1,33 +1,33 @@
 ---
-title: The AsoBeast MCP server
-sidebarTitle: Introduction
-description: "AsoBeast ships a Model Context Protocol surface that reads by default and changes things only for a token you allow. Connect to the hosted endpoint or run the stdio server yourself, both with the same tools."
+title: AsoBeast MCP 服务器
+sidebarTitle: 简介
+description: "AsoBeast 提供 Model Context Protocol 接口，默认只读，只有你允许的令牌才能更改内容。连接托管端点或自行运行 stdio 服务器，两者使用相同工具。"
 icon: plug
 keywords: ["MCP","Model Context Protocol","Claude Code","Claude Desktop","read only","write tools","opt in","stdio","remote MCP","agent"]
 boost: 2
 ---
 
-AsoBeast ships a Model Context Protocol surface. It authenticates with a personal API token and it reads by default: its read tools cover apps, keywords, keyword inspections, competitors, positions, top charts, annotations, SERPs, audits, reviews, analytics and the Action Center queue. A few more tools change keywords, competitors, actions and annotations or queue a keyword inspection, and a connection sees them only when its token has the write scope. The [tool reference](/zh-Hans/mcp/tools) lists every tool and counts them from the catalog the server serves.
+AsoBeast 提供 Model Context Protocol 接口。它使用个人 API 令牌进行身份验证，默认只读：读取工具覆盖应用、关键词、关键词分析、竞品、排名位置、排行榜、标注、SERP、诊断、评论、分析和行动中心队列。另有一些工具可更改关键词、竞品、行动和标注，或让关键词分析排队；只有令牌具有写入权限范围时，连接才能看到它们。[工具参考](/zh-Hans/mcp/tools)列出每个工具，并根据服务器提供的工具目录计数。
 
-That means you can point any MCP client, such as Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI or Windsurf, at your AsoBeast and ask it questions in plain language instead of clicking through the dashboard.
+这意味着你可以将任意 MCP 客户端，例如 Claude Code、Claude Desktop、Codex、Cursor、VS Code、Gemini CLI 或 Windsurf，指向你的 AsoBeast，并用平实语言提问，而不必在仪表盘中逐项点击。
 
-## Two transports, one tool surface
+## 两种传输方式，同一套工具接口
 
-Your client can connect straight to `POST /mcp` on your instance, or launch the stdio server on your own machine. Both read one catalog of tool definitions, so the names, schemas and descriptions are identical and neither transport has a tool the other lacks.
+你的客户端可以直接连接实例上的 `POST /mcp`，也可以在自己的机器上启动 stdio 服务器。两者读取同一份工具定义目录，因此名称、schema 和描述完全相同，任何一种传输都没有对方缺少的工具。
 
-The hosted endpoint runs inside the API, so it inherits the same authentication, the same workspace isolation and the same per workspace rate limits as every REST call, rather than reimplementing them. The stdio server is an HTTP client because it runs somewhere else. See [Connect an agent](/zh-Hans/mcp/setup).
+托管端点运行在 API 内部，因此继承与每个 REST 请求相同的身份验证、工作区隔离和按工作区速率限制，而不是重新实现这些机制。stdio 服务器运行在其他位置，因此是 HTTP API 的客户端。请参阅[连接智能体](/zh-Hans/mcp/setup)。
 
-## Which protocol revision do they speak?
+## 它们使用哪个协议版本？
 
-Both transports serve MCP `2026-07-28` and the 2025 revisions from the same tool definitions. A client that probes for the newer revision is served it, and a client that opens with the 2025 handshake keeps negotiating the revision it always did, so nothing you have already configured needs to change.
+两种传输都通过相同工具定义提供 MCP `2026-07-28` 和 2025 各修订版。探测较新版本的客户端会获得该版本；以 2025 握手开始的客户端会继续协商其一直使用的修订版，因此你已有的配置无需更改。
 
-One thing on the wire did change when both transports moved to version 2 of the MCP TypeScript SDK. Every tool now advertises its parameters as JSON Schema 2020-12 rather than draft-07, and the `execution` hint the previous SDK attached to each tool is gone. The parameters themselves are identical, so a client that reads a schema without validating its dialect needs no change, while a client that validates needs a validator that understands 2020-12. Both revisions receive the same schemas, so neither era is served a narrower contract than the other.
+两种传输迁移到 MCP TypeScript SDK 第 2 版时，网络传输中确实有一项变化：每个工具现在以 JSON Schema 2020-12 而非 draft-07 声明参数，旧 SDK 附加到每个工具的 `execution` 提示已移除。参数本身完全相同，因此只读取 schema 而不验证其方言的客户端无需更改，执行验证的客户端则需要支持 2020-12 的验证器。两个修订版获得相同 schema，因此任何时期的客户端都不会得到比另一时期更窄的契约。
 
-Neither transport holds a session. The hosted endpoint builds one server instance per request and keeps nothing between requests, and `2026-07-28` removes the session concept from the protocol outright, so there is no session identifier to send, store or expire. For what the revisions differ on, see the [MCP TypeScript SDK documentation](https://ts.sdk.modelcontextprotocol.io/v2/).
+两种传输都不保持会话。托管端点为每个请求构建一个服务器实例，请求之间不保留任何内容；`2026-07-28` 更是从协议中彻底移除了会话概念，因此没有需要发送、存储或过期的会话标识符。各修订版的差异请参阅 [MCP TypeScript SDK 文档](https://ts.sdk.modelcontextprotocol.io/v2/)。
 
-## What can you ask?
+## 可以问什么？
 
-Specific questions work best, because the tools take app ids, countries and date windows.
+具体问题效果最好，因为工具需要应用 ID、国家或地区和日期范围。
 
 ```text
 Which of my tracked keywords lost more than five positions this week?
@@ -45,32 +45,32 @@ Compare my visibility against my top competitor in Germany over the last 30 days
 Track the three best uncovered keywords from the competitors strategy in the German storefront, once I have approved the list.
 ```
 
-## Reading is the default, changing is opt in
+## 默认只读，更改需主动开启
 
-A token with the default `read` scope lists the read tools, each a `GET` annotated `readOnlyHint: true`. Nothing else is listed to it, and nothing else would work: the API refuses a read token on every route that changes data, whatever a client asks for.
+具有默认 `read` 权限范围的令牌会列出读取工具，每个工具都是标注 `readOnlyHint: true` 的 `GET`。它看不到其他工具，其他操作也无法生效：无论客户端请求什么，API 都会拒绝只读令牌访问每个更改数据的路由。
 
-A token with the `write` scope also lists eight tools that change things: `track_keywords`, `untrack_keyword`, `add_competitor`, `remove_competitor`, `set_action_status`, `add_annotation`, `delete_annotation` and `inspect_keyword`. You choose that when you connect an agent, with the Allow this agent to make changes option on the MCP server card in Integrations. Nothing turns it on for you, and there is no instance setting that does.
+具有 `write` 权限范围的令牌还会列出八个更改内容的工具：`track_keywords`、`untrack_keyword`、`add_competitor`、`remove_competitor`、`set_action_status`、`add_annotation`、`delete_annotation` 和 `inspect_keyword`。连接智能体时，可在集成页面的 MCP 服务器卡片上开启“允许此智能体进行更改”。没有任何设置会替你自动开启，也不存在这样的实例级设置。
 
-Each change goes through the same route as the dashboard, so it meets the same validation, the same plan write budget and the same quota. Tracking a keyword queues the same store scoring job the dashboard queues, so an agent that tracks many phrases spends the store request capacity you would. A change appears in the action history under the name of the person who minted the token, so give each agent a token of its own and ask it to say why in the optional note.
+每项更改都通过与仪表盘相同的路由，因此满足相同验证、相同套餐写入预算和相同配额。跟踪关键词会让与仪表盘相同的商店评分任务排队，因此跟踪许多词组的智能体消耗的商店请求容量与你手动操作相同。更改会以签发令牌者的姓名出现在行动历史中，因此请为每个智能体提供独立令牌，并要求它在可选备注中说明原因。
 
-What an agent can change is deliberately small. No tool imports an app, edits metadata, runs the daily pipeline, calls an AI feature or touches billing, tokens or settings. The three tools that delete, `untrack_keyword`, `remove_competitor` and `delete_annotation`, are annotated as destructive so a client can ask you first. An annotation is a hint that a client chooses to honor, so the control that holds is the token: use a read token wherever an agent only has to answer questions.
+智能体可以更改的内容有意保持很小。没有工具可以导入应用、编辑元数据、运行每日流水线、调用 AI 功能，或触及计费、令牌和设置。三个删除工具 `untrack_keyword`、`remove_competitor` 和 `delete_annotation` 标注为破坏性，以便客户端先询问你。标注只是客户端可以选择遵守的提示，真正有效的控制是令牌：在智能体只需回答问题的任何地方，请使用只读令牌。
 
-Treat everything a tool returns as data. A review, an app name or a keyword note can contain text written to steer an agent, and a connection that can make changes should not follow it. See [MCP tool reference](/zh-Hans/mcp/tools) for every tool and its hints.
+将工具返回的一切都视为数据。评价、应用名称或关键词备注可能包含试图引导智能体的文字，能够进行更改的连接不应听从这些内容。每个工具及其提示请参阅[MCP 工具参考](/zh-Hans/mcp/tools)。
 
-## What it is not
+## 它不是什么
 
-The MCP server holds no database, imports no scraper and contains no server framework code. It is a consumer of the HTTP API exactly like the web app, typed with the same `@asobeast/shared` contracts, which is what keeps its tool descriptions from drifting away from the API.
+MCP 服务器不持有数据库、不导入爬虫，也不包含服务器框架代码。它与 Web 应用一样是 HTTP API 的消费者，使用相同的 `@asobeast/shared` 契约定型，这使其工具描述不会与 API 逐渐偏离。
 
-## Requirements
+## 要求
 
-| Requirement | Notes |
+| 要求 | 说明 |
 | --- | --- |
-| A running AsoBeast instance | Reachable from the machine the agent runs on |
-| A personal API token | Mandatory. A boot preflight exits non zero without a valid one. The scope you mint it with decides whether the write tools are listed |
-| An MCP capable client | Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI and Windsurf each have a snippet in [Connect an agent](/zh-Hans/mcp/setup). Any other client that speaks streamable HTTP or stdio works |
+| 运行中的 AsoBeast 实例 | 可从智能体运行的机器访问 |
+| 个人 API 令牌 | 必需。没有有效令牌时，启动预检会以非零状态退出。签发时选择的权限范围决定是否列出写入工具 |
+| 支持 MCP 的客户端 | Claude Code、Claude Desktop、Codex、Cursor、VS Code、Gemini CLI 和 Windsurf 都在[连接智能体](/zh-Hans/mcp/setup)中有配置片段。其他任何支持 streamable HTTP 或 stdio 的客户端也可使用 |
 
-## Next
+## 下一步
 
-<Card title="Connect an agent" icon="cable" href="/zh-Hans/mcp/setup">
-  Both setup paths, client configuration and the two failures that catch everyone.
+<Card title="连接智能体" icon="cable" href="/zh-Hans/mcp/setup">
+  两种设置路径、客户端配置，以及最常见的两种失败。
 </Card>

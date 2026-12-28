@@ -1,36 +1,36 @@
 ---
-title: Run a published release
-description: "Every GitHub release publishes multi-architecture API and web images to GitHub Container Registry, tagged by version, minor, major, commit and latest."
+title: 运行已发布版本
+description: "每个 GitHub 版本都会向 GitHub Container Registry 发布多架构 API 和 Web 镜像，并按版本、次版本、主版本、提交和 latest 打标签。"
 icon: package
 keywords: ["ghcr","container images","release","docker run","latest","pinned version","portainer","app template"]
 ---
 
-Every release publishes a `latest` tag that follows the newest version, so a deployment that names no tag tracks the current release.
+每个版本都会发布跟随最新版本的 `latest` 标签，因此未指定标签的部署会跟踪当前版本。
 
-Pin an explicit version when you want an upgrade to be a decision rather than a restart. A release can carry a schema migration, and `latest` moving underneath an unattended `docker pull` applies that migration on the next restart.
+当你希望升级是一个主动决定而不是重启的结果时，请固定明确版本。某个版本可能包含 schema 迁移，而无人值守的 `docker pull` 若让 `latest` 在背后移动，下次重启时就会应用该迁移。
 
-## Which images are published?
+## 发布哪些镜像？
 
-Each GitHub release builds both applications for `linux/amd64` and `linux/arm64`, signs a build provenance attestation and pushes them to GitHub Container Registry.
+每个 GitHub 版本都会为 `linux/amd64` 和 `linux/arm64` 构建两个应用，签名构建来源证明，并将它们推送到 GitHub Container Registry。
 
-| Image | Contents |
+| 镜像 | 内容 |
 | --- | --- |
-| `ghcr.io/asobeast/asobeast-api` | NestJS API, queue workers, Prisma migrations |
-| `ghcr.io/asobeast/asobeast-web` | Next.js dashboard and the same origin proxy |
+| `ghcr.io/asobeast/asobeast-api` | NestJS API、队列工作进程、Prisma 迁移 |
+| `ghcr.io/asobeast/asobeast-web` | Next.js 仪表盘和同源代理 |
 
-Five tag shapes are published for every release. Pick the narrowest one your upgrade policy allows.
+每个版本发布五种标签形式。请选择升级策略允许的最窄标签。
 
-| Tag shape | Example for release `v1.0.0` | Moves when |
+| 标签形式 | 版本 `v1.0.0` 的示例 | 何时移动 |
 | --- | --- | --- |
-| Version | `1.0.0` | Never |
-| Minor | `1.0` | A patch release ships |
-| Major | `1` | Any release in that major ships. It never moves to the next major, so change the tag to follow one |
-| Commit | `sha-<commit>` | Never |
-| Latest | `latest` | Any release ships |
+| 版本 | `1.0.0` | 从不 |
+| 次版本 | `1.0` | 发布补丁版本时 |
+| 主版本 | `1` | 发布该主版本中的任何版本时。绝不会移动到下一个主版本，因此要跟随新主版本需更改标签 |
+| 提交 | `sha-<commit>` | 从不 |
+| 最新 | `latest` | 发布任何版本时 |
 
-## Run the stack
+## 运行栈
 
-The sequence below creates the networks and volumes, starts PostgreSQL and Redis on an internal network, attaches the API to both networks and publishes only the web app. Replace `<version>` with the release to run, such as the newest on the [releases page](https://github.com/AsoBeast/asobeast/releases).
+以下序列会创建网络和卷，在内部网络启动 PostgreSQL 和 Redis，将 API 连接到两个网络，并且只发布 Web 应用。将 `<version>` 替换为要运行的版本，例如[版本页面](https://github.com/AsoBeast/asobeast/releases)上的最新版本。
 
 ```bash
 export ASOBEAST_IMAGE_TAG=<version>
@@ -77,24 +77,24 @@ docker run -d --name asobeast-web --restart unless-stopped \
   "ghcr.io/asobeast/asobeast-web:$ASOBEAST_IMAGE_TAG"
 ```
 
-Change the first number of `--publish` to serve on another host port. The API image applies database migrations and seeds the default workspace when it starts. Add any optional API setting as a further `--env` flag on the API container. This PostgreSQL runs with the image's own settings, without the memory ceiling, sizing variables and slow statement log the Compose files add. See [Sizing PostgreSQL](/zh-Hans/operations/capacity#sizing-postgresql).
+更改 `--publish` 的第一个数字可使用其他主机端口。API 镜像启动时会应用数据库迁移并初始化默认工作区。如需任何可选 API 设置，请在 API 容器上添加更多 `--env` 参数。此 PostgreSQL 使用镜像自身设置，没有 Compose 文件添加的内存上限、规格变量和慢速语句日志。请参阅[调整 PostgreSQL 规格](/zh-Hans/operations/capacity#sizing-postgresql)。
 
-## Why two networks?
+## 为什么使用两个网络？
 
-Separating them is what keeps the datastores unreachable. `asobeast-backend` is created with `--internal`, so containers on it have no route off the host.
+分离网络可确保数据存储无法从外部访问。`asobeast-backend` 使用 `--internal` 创建，因此其上的容器没有离开主机的路由。
 
-| Container | `asobeast-backend` | `asobeast-frontend` |
+| 容器 | `asobeast-backend` | `asobeast-frontend` |
 | --- | --- | --- |
-| `asobeast-postgres` | Yes | No |
-| `asobeast-redis` | Yes | No |
-| `asobeast-api` | Yes | Yes, attached after creation |
-| `asobeast-web` | No | Yes |
+| `asobeast-postgres` | 是 | 否 |
+| `asobeast-redis` | 是 | 否 |
+| `asobeast-api` | 是 | 是，创建后连接 |
+| `asobeast-web` | 否 | 是 |
 
-The web container therefore reaches the API and nothing else, while PostgreSQL and Redis are reachable only from the API. This mirrors what `docker-compose.yml` does with its `frontend` and `backend` networks.
+因此 Web 容器只能访问 API，不能访问其他服务，而 PostgreSQL 和 Redis 只能由 API 访问。这与 `docker-compose.yml` 通过 `frontend` 和 `backend` 网络实现的结构一致。
 
-## Run the same images from Compose
+## 通过 Compose 运行相同镜像
 
-`docker-compose.pull.yml` is the supported Compose path for published images. It declares the identical stack as `docker-compose.yml`, with the same project name, volumes, memory limits, log limits and health checks, and differs only in running the published images instead of building them. An installation can move between the two without touching its data.
+`docker-compose.pull.yml` 是使用已发布镜像的受支持 Compose 路径。它声明与 `docker-compose.yml` 完全相同的栈，具有相同项目名称、卷、内存限制、日志限制和健康检查，唯一区别是运行已发布镜像而不是构建镜像。安装可在两者之间迁移而无需触碰数据。
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
@@ -103,45 +103,45 @@ chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait
 ```
 
-Downloading from `main` gets the current file, and that file defaults to the release it was published with, so the copy on your disk is pinned even though the download URL is not. Release Please bumps that default on every release and continuous integration fails when it drifts, so the file you fetch today runs today's release and keeps running it until you say otherwise.
+从 `main` 下载会获得当前文件，而该文件默认固定到发布时的版本，因此即使下载 URL 不固定，你磁盘上的副本仍是固定的。Release Please 会在每次发布时更新该默认值，持续集成会在其偏离时失败，因此你今天获取的文件会运行今天的版本，并持续运行该版本，直到你另行指定。
 
-Two variables in the root `.env` change what it pulls. `ASOBEAST_IMAGE_TAG` selects a different release, which is how you pin an older one or roll back. `ASOBEAST_IMAGE_OWNER` selects the registry namespace and exists for forks. Both are read only by this file. `ASOBEAST_PORT` moves the host port from 3001, exactly as in [Self-host with Docker Compose](/zh-Hans/install/docker-compose#customize-the-installation).
+根目录 `.env` 中的两个变量会更改其拉取内容。`ASOBEAST_IMAGE_TAG` 选择不同版本，可用于固定旧版本或回滚。`ASOBEAST_IMAGE_OWNER` 选择镜像仓库命名空间，供分叉使用。这两个变量仅由此文件读取。`ASOBEAST_PORT` 可将主机端口从 3001 移开，与[使用 Docker Compose 自托管](/zh-Hans/install/docker-compose#customize-the-installation)完全相同。
 
-The file declares no pull policy, so Compose fetches an image it does not already have and otherwise starts what is on disk. Changing the tag is therefore enough to upgrade, and a restart with the tag unchanged never needs the registry, which matters on a machine that reboots without network. Only a moving tag such as `latest` needs an explicit fetch:
+该文件不声明拉取策略，因此 Compose 会获取本地尚不存在的镜像，否则启动磁盘上已有镜像。更改标签足以升级，标签不变时重启从不需要访问镜像仓库，这在机器无网络重启时很重要。只有 `latest` 等移动标签需要显式获取：
 
 ```bash
 docker compose -f docker-compose.pull.yml pull
 docker compose -f docker-compose.pull.yml up -d --wait
 ```
 
-The Cloudflare Tunnel overlay composes onto it exactly as it does onto the build from source stack:
+Cloudflare Tunnel 覆盖文件可像应用于源码构建栈一样应用于它：
 
 ```bash
 docker compose -f docker-compose.pull.yml -f docker-compose.tunnel.yml up -d --wait
 ```
 
 <Note>
-  The checked in `docker-compose.yml` builds both images from source and declares no `image`, so `docker compose pull` cannot move it onto a published tag. Use `docker-compose.pull.yml` for pinned images, or the `docker run` sequence above when you want no Compose file at all.
+  签入的 `docker-compose.yml` 从源码构建两个镜像且不声明 `image`，因此 `docker compose pull` 无法将其移动到已发布标签。固定镜像请使用 `docker-compose.pull.yml`；如果完全不希望使用 Compose 文件，请使用上面的 `docker run` 序列。
 </Note>
 
-## Deploy from Portainer
+## 从 Portainer 部署
 
-`portainer-template.json` at the root of this repository is a Portainer app template. In Portainer's **Settings**, set the **App Templates** URL to `https://raw.githubusercontent.com/AsoBeast/asobeast/main/portainer-template.json`, then open **App Templates** in your environment and pick **AsoBeast**. Portainer reads one templates URL at a time, so put your previous URL back once the stack is deployed.
+仓库根目录的 `portainer-template.json` 是 Portainer 应用模板。在 Portainer 的 **Settings** 中，将 **App Templates** URL 设置为 `https://raw.githubusercontent.com/AsoBeast/asobeast/main/portainer-template.json`，然后在你的环境中打开 **App Templates** 并选择 **AsoBeast**。Portainer 一次只读取一个模板 URL，因此栈部署完成后请恢复之前的 URL。
 
-The form asks for `POSTGRES_PASSWORD` and `AUTH_SECRET`. Generate each with `openssl rand -hex 32`; the stack refuses to start without them. Keep the database password to letters and digits, because it goes into the database URL unencoded and a character such as `#`, `@` or `/` breaks the connection. It also asks for the host port number, `ASOBEAST_PORT`, which defaults to `3001` and takes no address; pick another when a service on the machine already uses it. Then it asks for `WEB_PUBLIC_URL`, which you can leave empty to use `http://localhost` on that port, or set to the address a reverse proxy serves, and for the number of reverse proxies in front of it, which sets `TRUST_PROXY` on the web app.
+表单会要求填写 `POSTGRES_PASSWORD` 和 `AUTH_SECRET`。使用 `openssl rand -hex 32` 分别生成；没有它们，栈会拒绝启动。数据库密码请只使用字母和数字，因为它会未经编码放入数据库 URL，`#`、`@` 或 `/` 等字符会破坏连接。表单还会要求主机端口号 `ASOBEAST_PORT`，默认 `3001`，只接受端口号而不接受地址；如果机器上已有服务使用该端口，请选择其他端口。然后要求填写 `WEB_PUBLIC_URL`，可留空以使用该端口上的 `http://localhost`，或设置为反向代理提供的地址；还要求填写其前方反向代理数量，用于设置 Web 应用的 `TRUST_PROXY`。
 
-The template deploys `docker-compose.portainer.yml`, which extends every service of `docker-compose.pull.yml` and so runs the same images, limits and health checks. It drops the `apps/api/keys` bind mount, which would resolve inside Portainer's own data folder, where Docker Desktop refuses it outright. A key file such as the Apple Ads or DKIM key therefore needs the Compose path above. In place of `apps/api/.env`, the API reads the `stack.env` file Portainer writes from the stack's environment variables, so add any further API setting, such as SMTP or OpenAI, as a variable on the stack. The values the stack pins, such as the API's `TRUST_PROXY`, still win. The PostgreSQL sizing variables in [Sizing PostgreSQL](/zh-Hans/operations/capacity#sizing-postgresql) are stack variables too.
+模板部署 `docker-compose.portainer.yml`，它扩展 `docker-compose.pull.yml` 的每个服务，因此运行相同镜像、限制和健康检查。它移除了 `apps/api/keys` 绑定挂载，因为该挂载会解析到 Portainer 自己的数据目录中，Docker Desktop 会直接拒绝。因此 Apple Ads 或 DKIM 密钥文件需要使用上述 Compose 路径。API 不读取 `apps/api/.env`，而是读取 Portainer 根据栈环境变量写入的 `stack.env`，因此如需 SMTP 或 OpenAI 等其他 API 设置，请将其作为变量添加到栈中。栈固定的值，例如 API 的 `TRUST_PROXY`，仍然优先。[调整 PostgreSQL 规格](/zh-Hans/operations/capacity#sizing-postgresql)中的 PostgreSQL 规格变量也是栈变量。
 
-The session cookie is always secure, so sign in over HTTPS through a reverse proxy, or through `http://localhost:3001`, or the port you chose, in Chrome or Firefox. To update, take a backup and then use **Pull and redeploy** on the stack. The file on `main` pins the current release, so a redeploy moves the stack to it and the API applies any pending migration on boot.
+会话 Cookie 始终安全，因此请通过反向代理使用 HTTPS 登录，或在 Chrome 或 Firefox 中通过 `http://localhost:3001` 或你选择的端口登录。更新时先备份，然后在栈上使用 **Pull and redeploy**。`main` 上的文件固定当前版本，因此重新部署会将栈移动到该版本，API 会在启动时应用所有待执行迁移。
 
-## Next steps
+## 下一步
 
 <CardGroup cols={2}>
-  <Card title="Self-host with Docker Compose" icon="container" href="/zh-Hans/install/docker-compose">
-    The build from source path, with health checks and volumes handled for you.
+  <Card title="使用 Docker Compose 自托管" icon="container" href="/zh-Hans/install/docker-compose">
+    从源码构建的路径，健康检查和卷均已为你处理。
   </Card>
 
-  <Card title="Upgrade and roll back" icon="circle-arrow-up" href="/zh-Hans/install/upgrade">
-    Moving a pinned tag forward, and what to do when it goes wrong.
+  <Card title="升级和回滚" icon="circle-arrow-up" href="/zh-Hans/install/upgrade">
+    向前移动固定标签，以及出现问题时该怎么做。
   </Card>
 </CardGroup>

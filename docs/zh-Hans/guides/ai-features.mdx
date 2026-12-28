@@ -1,79 +1,79 @@
 ---
-title: Enable the optional AI features
-sidebarTitle: AI features
-description: "Set OPENAI_API_KEY to enable the AI creative analysis, metadata drafts, action explanations, review reply drafts and review translations, on OpenAI or any OpenAI compatible provider. Every other feature works with the key left unset."
+title: 启用可选 AI 功能
+sidebarTitle: AI 功能
+description: "设置 OPENAI_API_KEY 后，可启用 AI 创意分析、元数据草稿、行动说明、评价回复草稿和评价翻译，支持 OpenAI 或任何兼容 OpenAI 的服务商。不设置密钥时，其他每项功能仍可正常使用。"
 icon: sparkles
 keywords: ["OpenAI","OPENAI_API_KEY","OPENAI_BASE_URL","AI_MODEL","OpenAI compatible","OpenRouter","Ollama","local model","metadata drafts","creative analysis","review replies","review translation","optional"]
 ---
 
-AI in AsoBeast is garnish, not foundation. Every score, rule and recommendation is deterministic and works with no key configured, which is the default.
+AI 在 AsoBeast 中是点缀，不是基础。每项评分、规则和建议都是确定性的，默认情况下无需配置密钥即可运行。
 
-## What does the key enable?
+## 密钥可以启用哪些功能？
 
-Five features, all bring your own key.
+共有五项功能，均使用你自己的密钥。
 
-| Feature | Where | What it does |
+| 功能 | 位置 | 作用 |
 | --- | --- | --- |
-| AI creative analysis | Audit tab | Reads the icon, up to six screenshots and up to five competitor icons, and reports captions, caption language, message type, text in the icon, element count, contrast and similarity to a competitor icon. The audit rules score what it reports |
-| Metadata drafts | Metadata workbench | Proposes field values grounded in your tracked keywords, coverage gaps and competitor titles, for the primary listing or for an additional language one of your storefronts reads |
-| Action explanations | Action sheet, under **Explain** | Turns typed evidence into two to four plain sentences |
-| Review reply drafts | Reviews page | Drafts the developer reply to one review in its language, in the tone you pick and within the store's limit, following the app's reply guidelines |
-| Review translations | Reviews page | Translates the title and text of one review into your browser's language and keeps the translation on the review |
+| AI 创意分析 | 诊断标签页 | 读取图标、最多六张截图和最多五个竞品图标，报告截图文案、文案语言、信息类型、图标中的文字、元素数量、对比度以及与竞品图标的相似度。诊断规则会对其报告的内容评分 |
+| 元数据草稿 | 元数据工作台 | 根据你跟踪的关键词、覆盖缺口和竞品标题，为主要商店页面或你的某个商店地区读取的其他语言版本提出字段值建议 |
+| 行动说明 | 行动面板，位于**说明**下方 | 将结构化证据改写为两到四句平实文字 |
+| 评价回复草稿 | 评论页面 | 按照应用的回复准则，以你选择的语气和商店字数限制，用评价所用语言起草开发者回复 |
+| 评价翻译 | 评论页面 | 将单条评价的标题和正文翻译成浏览器所用语言，并将翻译保存在该评价上 |
 
-Each feature is a single completion per run. The creative analysis runs in the background after you start it, so leaving the page does not cancel it. It is reused while the icon, the screenshots, the competitor icons and `AI_MODEL` are unchanged, so analyzing an unchanged listing again costs nothing, and a finished analysis records today's audit score. The nightly score snapshot reads the stored observations and never calls the model.
+每项功能每次运行只完成一次补全。创意分析在你启动后于后台运行，因此离开页面不会取消。只要图标、截图、竞品图标和 `AI_MODEL` 未变，就会复用分析结果，因此再次分析未更改的商店页面不会产生费用；完成的分析会记录当天的诊断分数。夜间分数快照读取已存储的观察结果，绝不会调用模型。
 
-The other four features answer while you wait. A short text takes seconds and a full Google Play description can take more than a minute. The model has 90 seconds in total, retries included. After that the app says the model did not answer in time, and the call is not charged. Stay on the page until metadata drafts arrive: they are not stored, so leaving the page loses them while the call still counts. An explanation, a reply draft and a translation are stored and show when you come back.
+其他四项功能会在你等待时响应。短文本需要几秒钟，完整的 Google Play 描述可能需要一分多钟。模型总共有 90 秒，包括重试。超时后，应用会提示模型未及时回答，且该次调用不计费。请留在页面等待元数据草稿：草稿不会存储，离开页面会丢失，但调用仍计入额度。说明、回复草稿和翻译会被存储，你回来后仍可查看。
 
-## How many AI calls can a workspace make? {#how-many-ai-calls-can-a-workspace-make}
+## 一个工作区可以进行多少次 AI 调用？ {#how-many-ai-calls-can-a-workspace-make}
 
-Every AI call spends one call from a monthly allowance that the whole workspace shares. The allowance of each plan is listed on [Pricing](/zh-Hans/legal/pricing#rate-limits). It renews at 00:00 UTC on the 1st of every month, and unused calls do not carry over. The app shows that moment in your time zone, so west of UTC it reads as the evening of the last day of the month.
+每次 AI 调用都会消耗一次月度额度，整个工作区共享该额度。各套餐的额度列于[定价](/zh-Hans/legal/pricing#rate-limits)页面。额度在每月 1 日 00:00 UTC 重置，未使用次数不结转到下月。应用会以你的时区显示该时刻，因此在 UTC 以西，它可能显示为当月最后一天的晚上。
 
-| Counts as one call | Costs nothing |
+| 计为一次调用 | 不产生费用 |
 | --- | --- |
-| Explaining an action, including Regenerate | A creative analysis of a listing that has not changed since the last one |
-| One set of metadata drafts | Starting an analysis while one is already queued or running |
-| One creative analysis | A request refused before it reaches the model, such as an unsupported field |
-| One review reply draft, including Draft again | A reply you write by hand, copy or mark |
-| One review translation | Showing a translation already kept for the same language |
-| An answer the model gave that could not be used, such as a refusal or an incomplete set of drafts | A call the provider never answered: a timeout, an outage, a rejected key |
+| 说明一条行动，包括重新生成 | 自上次分析以来商店页面未更改的创意分析 |
+| 一组元数据草稿 | 已有分析排队或运行时再次启动分析 |
+| 一次创意分析 | 请求在到达模型前被拒绝，例如不支持的字段 |
+| 一条评价回复草稿，包括重新起草 | 你手动撰写、复制或标记回复 |
+| 一条评价翻译 | 显示已为同一语言保存的翻译 |
+| 模型给出了无法使用的回答，例如拒绝或草稿不完整 | 服务商未应答的调用：超时、故障、密钥被拒绝 |
 
-Two clicks on the same button while the first is still working spend one call. A creative analysis that retries in the background is still one call.
+第一次点击仍在处理时再次点击同一按钮，只消耗一次调用。创意分析在后台重试仍只算一次调用。
 
-The settings page shows the calls used this month and the renewal date, and every AI button shows how many are left. When none are left the buttons are disabled until the 1st, and the API answers `429` with an `aiAllowance` object; see [Errors](/zh-Hans/api-reference/errors#a-spent-ai-allowance).
+设置页面显示本月已用调用次数和续期日期，每个 AI 按钮都会显示剩余次数。额度用完后，按钮会禁用至次月 1 日，API 返回 `429` 和 `aiAllowance` 对象；请参阅[错误](/zh-Hans/api-reference/errors#a-spent-ai-allowance)。
 
-Upgrading applies the larger allowance at once and keeps what was already used. Moving to a smaller plan keeps the usage too, so a workspace already past the smaller allowance waits for the 1st.
+升级后会立即应用更高额度，已使用次数保留。改用较小套餐也会保留用量，因此已超过较小额度的工作区需等到次月 1 日。
 
-### Self-hosted
+### 自托管
 
-A self-hosted instance has no allowance unless you set `AI_CALLS_PER_MONTH`, which applies to every workspace on the instance. Set it if registration is open, because each account that registers gets a workspace of its own and spends your provider key. See [Configuration](/zh-Hans/configuration/reference).
+自托管实例没有额度限制，除非你设置 `AI_CALLS_PER_MONTH`；该设置适用于实例上的每个工作区。如果开放注册，请设置它，因为每个注册账号都会获得自己的工作区，并消耗你的服务商密钥。请参阅[配置](/zh-Hans/configuration/reference)。
 
-## What happens without a key?
+## 没有密钥会怎样？
 
-The product is fully usable. Precisely four things differ.
+产品仍可完整使用。确切地说只有四处不同。
 
-| Surface | With no key |
+| 界面 | 无密钥时 |
 | --- | --- |
-| AI endpoints | Answer `409` |
-| Metadata drafts card | Hidden |
-| Audit tab | Shows a one line setup hint instead of the analyze button |
-| Reply composer | Works without AI. The Draft with AI button and the reply guidelines are hidden |
+| AI 端点 | 返回 `409` |
+| 元数据草稿卡片 | 隐藏 |
+| 诊断标签页 | 显示一行设置提示，而不是分析按钮 |
+| 回复撰写框 | 无需 AI 即可使用。“使用 AI 起草”按钮和回复准则隐藏 |
 
-Every other audit check still scores. The creative checks are listed as unanswered rather than guessed, and the audit weights each factor by how much of it was measured, so they neither raise nor lower the score. See [Run an ASO audit](/zh-Hans/guides/aso-audit).
+其他每项诊断检查仍会评分。创意检查列为未回答，而不是猜测；诊断会按每个因素的已衡量部分为其加权，因此它们既不会提高也不会降低分数。请参阅[运行 ASO 诊断](/zh-Hans/guides/aso-audit)。
 
-## Configure it
+## 配置
 
-| Variable | Default | Notes |
+| 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | Empty | Empty disables all four features |
-| `OPENAI_BASE_URL` | Empty | Address of an OpenAI compatible API to call instead of OpenAI. Empty uses `https://api.openai.com/v1`. See [Use an OpenAI compatible provider](#use-an-openai-compatible-provider) |
-| `AI_MODEL` | `gpt-5.6-luna` | The model name as your provider spells it. Must accept image input and structured outputs, because the creative analysis reads images and answers in a fixed schema. `gpt-4o` also qualifies |
-| `AI_CALLS_PER_MONTH` | Empty | Calls each workspace may make per month on a self-hosted instance. Empty is unlimited |
+| `OPENAI_API_KEY` | 空 | 留空会禁用全部四项功能 |
+| `OPENAI_BASE_URL` | 空 | 要替代 OpenAI 调用的兼容 OpenAI API 地址。留空使用 `https://api.openai.com/v1`。请参阅[使用兼容 OpenAI 的服务商](#use-an-openai-compatible-provider) |
+| `AI_MODEL` | `gpt-5.6-luna` | 按服务商拼写的模型名称。必须支持图像输入和结构化输出，因为创意分析需要读取图像并按固定 schema 回答。`gpt-4o` 也符合要求 |
+| `AI_CALLS_PER_MONTH` | 空 | 自托管实例上每个工作区每月可进行的调用次数。留空表示不限制 |
 
-All four live in `apps/api/.env`. Restart the API after changing them.
+这四个变量都位于 `apps/api/.env`。更改后重启 API。
 
-## Use an OpenAI compatible provider {#use-an-openai-compatible-provider}
+## 使用兼容 OpenAI 的服务商 {#use-an-openai-compatible-provider}
 
-Set `OPENAI_BASE_URL` to the address of any API that speaks OpenAI's chat completions protocol, such as OpenRouter, a gateway like LiteLLM, or a model server on your own machine. Everything else stays the same: the key goes in `OPENAI_API_KEY`, the model in `AI_MODEL` exactly as the provider names it, and every call spends the same allowance. Restart the API after changing them.
+将 `OPENAI_BASE_URL` 设置为任何支持 OpenAI chat completions 协议的 API 地址，例如 OpenRouter、LiteLLM 等网关，或你自己机器上的模型服务器。其他设置保持不变：密钥放入 `OPENAI_API_KEY`，模型按服务商原文填入 `AI_MODEL`，每次调用消耗相同额度。更改后重启 API。
 
 ```bash
 OPENAI_BASE_URL=https://openrouter.ai/api/v1
@@ -81,38 +81,38 @@ OPENAI_API_KEY=sk-or-v1-your-key
 AI_MODEL=openai/gpt-5.6-luna
 ```
 
-The address must start with `http://` or `https://` and must not contain a user name, a password or a `#` fragment. The API refuses to start otherwise and names the variable. Use `https` for any provider outside your own machine, because the key and every prompt travel in the request.
+地址必须以 `http://` 或 `https://` 开头，且不得包含用户名、密码或 `#` 片段。否则 API 会拒绝启动并指出该变量。在自己的机器之外使用任何服务商时，请使用 `https`，因为密钥和每个提示词都会随请求传输。
 
-The same variable reaches OpenAI's own regional hosts. `https://eu.api.openai.com/v1` keeps processing in the European Union for a key from an EU project, and AsoBeast still treats it as OpenAI.
+同一变量也适用于 OpenAI 自己的区域主机。对于来自欧盟项目的密钥，`https://eu.api.openai.com/v1` 会让处理保持在欧盟境内，AsoBeast 仍将其视为 OpenAI。
 
-### What the provider has to support
+### 服务商必须支持的功能
 
-| Requirement | Needed by | When it is missing |
+| 要求 | 需要它的功能 | 不支持时 |
 | --- | --- | --- |
-| `POST /chat/completions` with a `system` and a `user` message and a bearer key | every feature | the call fails with the provider's own error |
-| `response_format` of type `json_schema` with `strict: true`, answered as JSON that matches the schema | every feature | an answer that does not match is reported as unusable and still counts as one call, as it does on OpenAI |
-| `image_url` parts that embed the image as a base64 data URL | the creative analysis only | the creative analysis fails. Drafts, explanations, replies and translations still work |
-| `max_completion_tokens`, 16,384 unless `AI_MAX_OUTPUT_TOKENS` says otherwise, which counts reasoning tokens as well as the answer | every feature | a provider that ignores it uses its own output limit, and a cut answer reads "The model ran out of output tokens." A model or server whose limit is lower refuses every request until `AI_MAX_OUTPUT_TOKENS` is lowered to fit it |
+| `POST /chat/completions`，包含 `system` 和 `user` 消息以及 bearer 密钥 | 每项功能 | 调用失败并显示服务商自己的错误 |
+| `response_format` 类型为 `json_schema`，`strict: true`，并返回符合 schema 的 JSON | 每项功能 | 不符合 schema 的回答会报告为无法使用，并仍计为一次调用，与在 OpenAI 上相同 |
+| `image_url` 部分以 base64 data URL 内嵌图像 | 仅创意分析 | 创意分析失败。草稿、说明、回复和翻译仍可使用 |
+| `max_completion_tokens`，除非 `AI_MAX_OUTPUT_TOKENS` 另行指定，否则为 16,384；推理令牌和回答都计入其中 | 每项功能 | 忽略该参数的服务商使用自己的输出限制；回答被截断时会显示“模型输出令牌已用尽。”如果模型或服务器的限制更低，它会拒绝每个请求，直到降低 `AI_MAX_OUTPUT_TOKENS` 以适配 |
 
-### How common providers fit
+### 常见服务商的适配方式
 
-These notes follow each provider's own documentation. Check it for the model you pick, because support often varies by model rather than by provider.
+以下说明依据各服务商自己的文档。请针对你选择的模型查看文档，因为支持情况往往因模型而异，而不仅因服务商而异。
 
-| Provider | `OPENAI_BASE_URL` | Notes |
+| 服务商 | `OPENAI_BASE_URL` | 说明 |
 | --- | --- | --- |
-| OpenRouter | `https://openrouter.ai/api/v1` | Models are named `vendor/model`. Pick a model that lists structured outputs and image input |
-| Ollama | `http://host.docker.internal:11434/v1` from the Compose stacks, `http://localhost:11434/v1` from `pnpm dev` | Any non empty `OPENAI_API_KEY`, such as `ollama`. The creative analysis needs a model with image input. Small models often fail the schema |
-| LM Studio | `http://host.docker.internal:1234/v1` from the Compose stacks | Any non empty `OPENAI_API_KEY`. Structured outputs are enforced by its grammar |
-| vLLM | `http://your-host:8000/v1` | `--max-model-len` must hold the prompt plus `AI_MAX_OUTPUT_TOKENS`, or lower `AI_MAX_OUTPUT_TOKENS`. The creative analysis needs a model with image input |
-| LiteLLM proxy | `http://your-host:4000` | Set `drop_params: true` if a backend refuses a parameter LiteLLM forwards |
-| Groq | `https://api.groq.com/openai/v1` | Strict structured outputs are enforced on a few models only |
-| Azure OpenAI | `https://your-resource.openai.azure.com/openai/v1/` | `AI_MODEL` is the deployment name |
+| OpenRouter | `https://openrouter.ai/api/v1` | 模型命名为 `vendor/model`。请选择支持结构化输出和图像输入的模型 |
+| Ollama | Compose 栈中为 `http://host.docker.internal:11434/v1`，`pnpm dev` 中为 `http://localhost:11434/v1` | `OPENAI_API_KEY` 可填任意非空值，例如 `ollama`。创意分析需要支持图像输入的模型。小模型通常无法满足 schema |
+| LM Studio | Compose 栈中为 `http://host.docker.internal:1234/v1` | `OPENAI_API_KEY` 可填任意非空值。结构化输出由其语法约束强制执行 |
+| vLLM | `http://your-host:8000/v1` | `--max-model-len` 必须能容纳提示词加 `AI_MAX_OUTPUT_TOKENS`，或降低 `AI_MAX_OUTPUT_TOKENS`。创意分析需要支持图像输入的模型 |
+| LiteLLM proxy | `http://your-host:4000` | 如果后端拒绝 LiteLLM 转发的参数，请设置 `drop_params: true` |
+| Groq | `https://api.groq.com/openai/v1` | 只有少数模型支持严格结构化输出 |
+| Azure OpenAI | `https://your-resource.openai.azure.com/openai/v1/` | `AI_MODEL` 为部署名称 |
 
-Anthropic's OpenAI compatibility endpoint for Claude (`https://api.anthropic.com/v1/`) ignores `response_format`, so Claude never sees the schema and its answers often fail the check. Anthropic also describes that endpoint as a way to test models, not a production path. DeepSeek's API offers JSON mode but not a JSON schema, so its answers often fail the schema check. The Gemini OpenAI compatibility layer documents images only as embedded data, so the creative analysis does not run there.
+Anthropic 面向 Claude 的 OpenAI 兼容端点（`https://api.anthropic.com/v1/`）会忽略 `response_format`，因此 Claude 看不到 schema，其回答往往无法通过检查。Anthropic 还将该端点描述为测试模型的方式，而非生产路径。DeepSeek 的 API 提供 JSON 模式但不提供 JSON schema，因此其回答往往无法通过 schema 检查。Gemini 的 OpenAI 兼容层仅支持以内嵌数据形式提供图像，因此创意分析无法在那里运行。
 
-### Reaching a model on the Docker host {#reaching-a-model-on-the-docker-host}
+### 访问 Docker 主机上的模型 {#reaching-a-model-on-the-docker-host}
 
-Inside the Compose stacks `localhost` is the API container itself, not your machine. Docker Desktop on macOS and Windows resolves `host.docker.internal` to the host. On Linux, add the name in a `docker-compose.override.yml` next to `docker-compose.yml`:
+在 Compose 栈内部，`localhost` 指 API 容器自身，而不是你的机器。macOS 和 Windows 上的 Docker Desktop 会将 `host.docker.internal` 解析到主机。在 Linux 上，请在 `docker-compose.yml` 旁的 `docker-compose.override.yml` 中添加该名称：
 
 ```yaml
 services:
@@ -121,92 +121,92 @@ services:
       - "host.docker.internal:host-gateway"
 ```
 
-Make the model server listen on an address the container can reach. For Ollama that is `OLLAMA_HOST=0.0.0.0`.
+让模型服务器监听容器可访问的地址。对于 Ollama，可设置 `OLLAMA_HOST=0.0.0.0`。
 
-### What the interface says
+### 界面显示的内容
 
-The audit's note beside **Analyze creative**, **Analyze again** and **Try again** says the icon and screenshots go to OpenAI when the address is OpenAI's, and to "the AI provider this instance is configured with" otherwise, so nobody reading it learns your provider's address. Error messages follow the same rule.
+诊断中位于**分析创意**、**再次分析**和**重试**旁的说明会写明：地址属于 OpenAI 时，图标和截图会发送至 OpenAI；否则发送至“此实例配置的 AI 服务商”，因此看到说明的人不会得知你的服务商地址。错误消息也遵循同一规则。
 
-## What is AI never allowed to do?
+## AI 绝不能做什么？
 
-It may only summarize an action that already exists. It can never create, rank, re order or suppress one, and the explanation prompt is told it may not change the recommendation. The explanation is always written in English, whatever language the keyword or the market is in, and quotes keywords as they are.
+它只能总结已存在的行动。它绝不能创建、排序、重新排序或压制行动，说明提示词也明确要求不得更改建议。无论关键词或市场使用何种语言，说明始终以英文撰写，并原样引用关键词。
 
-The stored summary is labelled as an AI summary of deterministic evidence, so a reader can always tell which part of the card is computed and which part is prose. See [Work the Action Center](/zh-Hans/guides/action-center).
+存储的摘要会标记为确定性证据的 AI 摘要，因此读者始终可以区分卡片中哪些部分由计算得出，哪些部分是文字。请参阅[使用行动中心](/zh-Hans/guides/action-center)。
 
-A review reply draft is a suggestion the composer holds until you copy it, and the kept reply records that it came from the model.
+评价回复草稿只是撰写框中的建议，由你复制；保存的回复会记录它来自模型。
 
-Metadata drafts are constrained the same way. Every draft is linted again on the server and clamped to the store field limit, and AsoBeast has no write path to the stores, so a draft ends at a copy button rather than being published.
+元数据草稿受到同样约束。每份草稿都会在服务器上再次接受 lint 检查，并按商店字段限制截断；AsoBeast 没有写入商店的路径，因此草稿最终只能通过复制按钮复制，不会直接发布。
 
-## What data leaves your deployment?
+## 哪些数据会离开你的部署？
 
 <Warning>
-  Setting `OPENAI_API_KEY` sends data to OpenAI, or to the provider `OPENAI_BASE_URL` names. Only the app being worked on is sent, plus the public icons of its competitors for the creative analysis. Never other workspaces' data, never review text in the action explanation prompt, and never secrets. With the key unset, no request leaves your deployment for any AI feature.
+  设置 `OPENAI_API_KEY` 后，数据会发送至 OpenAI，或 `OPENAI_BASE_URL` 指定的服务商。只会发送当前正在处理的应用，以及创意分析所需的竞品公开图标。绝不会发送其他工作区的数据，行动说明提示词中绝不会包含评价文本，也绝不会发送密钥。未设置密钥时，任何 AI 功能都不会向你的部署之外发出请求。
 </Warning>
 
-The creative analysis sends the least data that answers its checks.
+创意分析只发送回答检查所需的最少数据。
 
-| Sent | Not sent |
+| 发送 | 不发送 |
 | --- | --- |
-| Store name, market code and title | Description, subtitle, short description and release notes |
-| The app icon and up to six screenshots | Ratings, reviews, keywords and rankings |
-| Up to five competitor icons | Anything about other workspaces |
-|  | The provider key, in any message or log |
+| 商店名称、市场代码和标题 | 描述、副标题、简短描述和版本说明 |
+| 应用图标和最多六张截图 | 评分、评价、关键词和排名 |
+| 最多五个竞品图标 | 任何关于其他工作区的信息 |
+|  | 服务商密钥，不会出现在任何消息或日志中 |
 
-AsoBeast downloads each image from the App Store or Google Play image host as the listing shows it, up to 3 MB each, and embeds it in the request, so the provider never has to reach a store CDN. An image on any other host is sent by its address and the provider downloads it. Every image is a public store asset.
+AsoBeast 按商店页面显示的内容，从 App Store 或 Google Play 图像主机下载每张图像，最大 3 MB，并将其嵌入请求，因此服务商无需访问商店 CDN。其他主机上的图像会按地址发送，由服务商下载。每张图像都是公开的商店素材。
 
-The action explanation prompt receives the app's store, country and title, the rule, the priority, the impact and the evidence object, and nothing else. The evidence goes in a block marked as untrusted reference data, because it can carry the titles and names of other developers, and the prompt tells the model never to follow an instruction inside it.
+行动说明提示词只接收应用的商店、国家或地区和标题、规则、优先级、影响以及证据对象，不接收其他内容。证据会放在标记为不可信参考数据的块中，因为其中可能包含其他开发者的标题和名称；提示词要求模型绝不遵循其中的指令。
 
-The metadata draft prompt receives the store, the listing's current metadata, up to 25 tracked keywords of the home market with their scores and coverage, competitor titles and your instructions. A draft for an additional language also sends the language and the codes of your markets that read it.
+元数据草稿提示词接收商店、商店页面当前元数据、默认市场最多 25 个已跟踪关键词及其分数和覆盖情况、竞品标题和你的指示。其他语言版本的草稿还会发送语言以及读取该语言的市场代码。
 
-The review translation prompt receives the target language and the title and text of the one review being translated, and nothing else.
+评价翻译提示词只接收目标语言以及正在翻译的单条评价的标题和正文，不接收其他内容。
 
-The review reply prompt receives the store, the app name, the one review being answered (its score, title, text, version, date, author and the developer reply the store shows), the listing's current version and release notes, the app's reply guidelines, up to three of the app's most recent replies the store shows as examples of your voice, the tone and your instruction line. Never another review and never other workspaces' data.
+评价回复提示词接收商店、应用名称、正在回复的单条评价（其分数、标题、正文、版本、日期、作者以及商店显示的开发者回复）、商店页面当前版本和版本说明、应用的回复准则、商店显示的该应用最近最多三条回复（作为你的语气示例）、语气和你的指示行。绝不会发送另一条评价，也不会发送其他工作区的数据。
 
-## Troubleshooting {#troubleshooting}
+## 故障排查 {#troubleshooting}
 
-- **The AI endpoints answer 409.** No key is configured, or the API was not restarted after setting it.
-- **The audit button is missing but the key is set.** Confirm the key reached the API container. `docker compose config` shows the resolved environment.
-- **The model rejects the request.** `AI_MODEL` must accept images and structured outputs. A text only model fails the creative analysis while drafts still work.
-- **The API refuses to start and names OPENAI_BASE_URL.** The address is not an http or https URL, or it contains a user name, a password or a `#` fragment. Put the key in `OPENAI_API_KEY` instead.
-- **Every call reports that the provider does not offer the model.** `AI_MODEL` still holds an OpenAI model name, or `OPENAI_BASE_URL` is missing the API path, such as the `/v1` at its end. Set the model to the name your provider uses and the address to the one its documentation gives.
-- **A call reports that the provider does not offer the model for this request.** The provider's own reason is in the parentheses.
-- **Could not reach the AI provider.** The API container cannot open the address. From the Compose stacks, `localhost` is the container; see [Reaching a model on the Docker host](#reaching-a-model-on-the-docker-host).
+- **AI 端点返回 409。** 未配置密钥，或设置后未重启 API。
+- **密钥已设置但诊断按钮缺失。** 请确认密钥已传入 API 容器。`docker compose config` 会显示解析后的环境变量。
+- **模型拒绝请求。** `AI_MODEL` 必须接受图像和结构化输出。纯文本模型无法进行创意分析，但草稿仍可使用。
+- **API 拒绝启动并指出 OPENAI_BASE_URL。** 地址不是 http 或 https URL，或包含用户名、密码或 `#` 片段。请将密钥放入 `OPENAI_API_KEY`。
+- **每次调用都报告服务商不提供该模型。** `AI_MODEL` 仍保留 OpenAI 模型名称，或 `OPENAI_BASE_URL` 缺少 API 路径，例如末尾的 `/v1`。请将模型设置为服务商使用的名称，并将地址设置为其文档给出的地址。
+- **调用报告服务商不为此请求提供该模型。** 括号中会给出服务商自己的原因。
+- **无法连接 AI 服务商。** API 容器无法打开该地址。在 Compose 栈中，`localhost` 指容器自身；请参阅[访问 Docker 主机上的模型](#reaching-a-model-on-the-docker-host)。
 
-A failed creative analysis shows one of these messages. With `OPENAI_BASE_URL` naming a provider other than OpenAI, each message says "the AI provider" where it says "OpenAI" here, and "The OpenAI key" reads "The API key". When such a provider does not offer the model, the message asks to check both `AI_MODEL` and `OPENAI_BASE_URL`, and carries the provider's reason in parentheses when it gives one. Only transient failures are retried, once.
+创意分析失败时会显示以下消息之一。当 `OPENAI_BASE_URL` 指定 OpenAI 以外的服务商时，此处的“OpenAI”会显示为“AI 服务商”，“OpenAI 密钥”会显示为“API 密钥”。当此类服务商不提供该模型时，消息会要求同时检查 `AI_MODEL` 和 `OPENAI_BASE_URL`，并在服务商给出原因时附在括号中。仅暂时性故障会重试一次。
 
-| Message | Fix |
+| 消息 | 修正方法 |
 | --- | --- |
-| OpenAI rejected the API key. Check OPENAI_API_KEY. | Set a valid key and restart the API |
-| The OpenAI key cannot use the model | Give the key's project access to `AI_MODEL`, or pick another model |
-| OpenAI does not offer the model. Check AI_MODEL. | Correct the model name and restart the API |
-| OpenAI refused the request, followed by OpenAI's reason | Usually a model without image input or structured outputs; pick one that has both |
-| The OpenAI account has no remaining quota. | Add credit to the OpenAI account |
-| OpenAI is rate limiting requests. | Retried automatically; try again later if it persists |
-| OpenAI had an internal error. | Retried automatically; try again later |
-| OpenAI did not answer in time. | Retried automatically; try again. For metadata drafts, select fewer fields or ask for a shorter text |
-| Could not reach OpenAI. | Check the API container's outbound network |
-| OpenAI request failed. | Retried automatically when OpenAI reports a timeout, a conflict or a server error; otherwise check the API logs |
-| OpenAI answered with an error, followed by the reason it gave | The provider or a gateway in front of it answered an error where a completion belongs. Retried automatically; the reason says what failed |
-| OpenAI answered with something other than a chat completion. Check OPENAI_BASE_URL. | Retried automatically. Usually a gateway page or an address that names another service, so check `OPENAI_BASE_URL` |
-| OpenAI refused to analyze this listing. | The model declined the images; try again or another model |
-| The model ran out of output tokens. | Raise `AI_MAX_OUTPUT_TOKENS` if the model allows more, or try again |
-| OpenAI filtered the response. | The images tripped OpenAI's content filter |
-| OpenAI returned no choices. | Retried automatically; try again |
-| OpenAI returned an unreadable response. | Retried automatically; try again |
-| The model returned observations that do not match the schema. | Retried automatically; a model with structured outputs avoids it |
-| A listing image could not be downloaded from the store. Refresh the app, then try again. | The store no longer serves an image the stored listing names, or its image host did not answer on either attempt. Refresh the app, then analyze again |
-| The analysis did not finish. Try again. | The run took more than 10 minutes, usually because the API restarted; start it again |
-| The analysis could not be queued. Try again. | Redis did not accept the job; check the Redis container, then start it again |
-| This listing has no icon or screenshots to analyze yet. Refresh the app, then try again. | Wait for the daily pipeline or refresh the app |
+| OpenAI 拒绝了 API 密钥。请检查 OPENAI_API_KEY。 | 设置有效密钥并重启 API |
+| OpenAI 密钥无法使用该模型 | 为密钥所属项目授予 `AI_MODEL` 访问权限，或选择其他模型 |
+| OpenAI 不提供该模型。请检查 AI_MODEL。 | 更正模型名称并重启 API |
+| OpenAI 拒绝请求，后附 OpenAI 的原因 | 通常是模型不支持图像输入或结构化输出；请选择同时支持两者的模型 |
+| OpenAI 账号没有剩余额度。 | 为 OpenAI 账号充值 |
+| OpenAI 正在对请求进行限流。 | 会自动重试；如果持续出现，请稍后再试 |
+| OpenAI 发生内部错误。 | 会自动重试；请稍后再试 |
+| OpenAI 未及时回答。 | 会自动重试；请再试一次。对于元数据草稿，请减少字段或要求更短文本 |
+| 无法连接 OpenAI。 | 检查 API 容器的出站网络 |
+| OpenAI 请求失败。 | OpenAI 报告超时、冲突或服务器错误时会自动重试；否则请检查 API 日志 |
+| OpenAI 返回错误，后附其给出的原因 | 服务商或其前方网关在应返回补全内容时返回了错误。会自动重试；原因会说明失败内容 |
+| OpenAI 返回的内容不是 chat completion。请检查 OPENAI_BASE_URL。 | 会自动重试。通常是网关页面或地址指向了其他服务，请检查 `OPENAI_BASE_URL` |
+| OpenAI 拒绝分析此商店页面。 | 模型拒绝了图像；请重试或换用其他模型 |
+| 模型输出令牌已用尽。 | 如果模型允许，请提高 `AI_MAX_OUTPUT_TOKENS`，或重试 |
+| OpenAI 过滤了响应。 | 图像触发了 OpenAI 内容过滤器 |
+| OpenAI 未返回任何选项。 | 会自动重试；请再试一次 |
+| OpenAI 返回无法读取的响应。 | 会自动重试；请再试一次 |
+| 模型返回的观察结果不符合 schema。 | 会自动重试；使用支持结构化输出的模型可避免此问题 |
+| 无法从商店下载商店页面图像。请刷新应用，然后重试。 | 商店不再提供已存储商店页面点名的图像，或其图像主机两次尝试均未应答。请刷新应用，然后重新分析 |
+| 分析未完成。请重试。 | 运行超过 10 分钟，通常因为 API 重启；请重新启动 |
+| 分析无法加入队列。请重试。 | Redis 未接受任务；请检查 Redis 容器，然后重新启动 |
+| 此商店页面尚无可分析的图标或截图。请刷新应用，然后重试。 | 等待每日采集或刷新应用 |
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Run an ASO audit" icon="clipboard-check" href="/zh-Hans/guides/aso-audit">
-    What the AI pass adds and what it leaves alone.
+  <Card title="运行 ASO 诊断" icon="clipboard-check" href="/zh-Hans/guides/aso-audit">
+    AI 检查会添加什么，以及不会处理什么。
   </Card>
 
-  <Card title="Optimize listing metadata" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
-    Where drafts appear.
+  <Card title="优化商店页面元数据" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
+    草稿出现的位置。
   </Card>
 </CardGroup>

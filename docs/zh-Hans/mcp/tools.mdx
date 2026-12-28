@@ -1,163 +1,163 @@
 ---
-title: MCP tool reference
-sidebarTitle: Tools
-description: "51 read only tools covering apps, keywords, keyword inspections, competitors, top charts, annotations, rankings, SERPs, audits, reviews, analytics and the Action Center, plus 8 opt in tools that change keywords, competitors, actions and annotations or queue a keyword inspection."
+title: MCP 工具参考
+sidebarTitle: 工具
+description: "51 个只读工具覆盖应用、关键词、关键词分析、竞品、排行榜、标注、排名、SERP、诊断、评论、分析和行动中心，另有 8 个可选工具用于更改关键词、竞品、行动和标注，或让关键词分析排队。"
 icon: wrench
 keywords: ["MCP tools","list_apps","ranking_history","serp_movers","app_audit","actions_summary","track_keywords","set_action_status","read only","write tools"]
 mode: wide
 ---
 
-This page is generated from the tool catalog both transports share, so it cannot drift. 51 tools read and nothing else: each is a `GET` annotated `readOnlyHint: true`. 8 more tools change things and are listed only to a token with the write scope. Almost all of them take an `appId`, which you get from `list_apps`.
+本页由两种传输共享的工具目录生成，因此不会与目录偏离。51 个工具只读取内容：每个都是标注 `readOnlyHint: true` 的 `GET`。另有 8 个工具可更改内容，仅向具有写入权限范围的令牌列出。几乎所有工具都接受 `appId`，可从 `list_apps` 获取。
 
-## Apps
+## 应用
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `list_apps` | List apps | List every tracked app with its store, home country, latest visibility score and keyword count | None |
-| `get_app` | Get app | Full detail for one app: store metadata, home storefront, latest snapshot and category | `appId` (required), `country` |
-| `app_summary` | App summary | Headline metrics for one app: tracked keyword count, visibility, average position, recent movement and shareOfVoice, the app's visibility against the tracked competitors on the same keywords | `appId` (required), `country` |
-| `app_run_status` | Today's run of an app | Where today's data collection stands for one app: the listings captured for the app and its competitors in the home storefront and every tracked market, the active keywords whose position was checked and the category charts read, each as ready of total and counted since the daily trigger, or since midnight UTC once the trigger has passed | `appId` (required) |
-| `daily_runs` | Days the daily run ran or missed | Which UTC days this instance ran its daily data collection and which it missed, for example because it was down | `from`, `to` |
-| `workspace_checklist` | Workspace setup checklist | Where the workspace stands on getting set up: the goal it chose (improve_rankings, research_idea, use_with_ai or null), dismissedAt when the checklist was hidden, and up to eight items ordered for the goal, each with done and the appId a link should open (the oldest app that does not satisfy it, null for workspace wide items) | None |
-| `portfolio` | Portfolio summary | Cross-app portfolio roll-up: totals, the workspace's combined visibility with its seven day change, and per-app visibility, keyword and movement figures across every tracked app | None |
-| `market_suggestions` | Suggest markets from the app's languages | App Store storefronts that read a localization in a language the app's home listing declares, the home storefront left out, each with the localization, its role in that storefront (default or additional), whether the app already tracks keywords there and the daily store requests the market would cost: the listing reads of the app and its competitors and the requests one tracked keyword adds | `appId` (required) |
+| `list_apps` | 列出应用 | 列出每个已跟踪应用及其商店、默认国家或地区、最新可见度分数和关键词数量 | 无 |
+| `get_app` | 获取应用 | 一个应用的完整详情：商店元数据、默认商店地区、最新快照和类别 | `appId`（必需）、`country` |
+| `app_summary` | 应用摘要 | 一个应用的核心指标：已跟踪关键词数、可见度、平均排名、近期变化和 shareOfVoice，即该应用在相同关键词上相对于已跟踪竞品的可见度 | `appId`（必需）、`country` |
+| `app_run_status` | 应用今日运行 | 一个应用当前每日采集的进度：该应用及其竞品在默认商店地区和每个已跟踪市场采集的商店页面、已检查排名位置的活跃关键词，以及已读取的类别榜单；各项均显示已完成数与总数，从每日触发时开始计数，触发时间已过则从 UTC 午夜开始计数 | `appId`（必需） |
+| `daily_runs` | 每日运行执行或缺失的日期 | 此实例在哪些 UTC 日期运行了每日数据采集，以及哪些日期因停机等原因错过 | `from`、`to` |
+| `workspace_checklist` | 工作区设置清单 | 工作区的设置进度：所选目标（improve_rankings、research_idea、use_with_ai 或 null）、隐藏清单时的 dismissedAt，以及按目标排序的最多八个项目；每项包含 done 和链接应打开的 appId（不满足该项的最早应用，工作区范围项目为 null） | 无 |
+| `portfolio` | 应用组合摘要 | 跨应用组合汇总：总数、工作区整体可见度及其七天变化，以及每个已跟踪应用的可见度、关键词和变化数据 | 无 |
+| `market_suggestions` | 根据应用语言建议市场 | 读取默认商店页面所声明语言的本地化版本的 App Store 商店地区，排除默认商店地区；每项包含本地化版本、其在该商店地区的角色（默认或其他）、应用是否已在那里跟踪关键词，以及该市场每天消耗的商店请求：应用及其竞品的页面读取，加上一个已跟踪关键词带来的请求 | `appId`（必需） |
 
-Start with `list_apps`. Nothing else works without an app id. Pass `country` to `get_app`, `metadata_audit` or `changes_timeline` to read one market's listing. `market_suggestions` lists the App Store storefronts that read a language the home listing declares, with the daily requests each one would cost. See [How do you add a market?](/zh-Hans/concepts/countries#how-do-you-add-a-market).
+从 `list_apps` 开始。没有应用 ID，其他工具都无法工作。将 `country` 传给 `get_app`、`metadata_audit` 或 `changes_timeline` 可读取一个市场的商店页面。`market_suggestions` 列出读取默认商店页面所声明语言的 App Store 商店地区，以及每个地区每天消耗的请求。请参阅[如何添加市场？](/zh-Hans/concepts/countries#how-do-you-add-a-market)。
 
-## Keywords
+## 关键词
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `list_keywords` | List tracked keywords | Tracked keywords for one app with popularity (the traffic field) and difficulty on the stored 0 to 10 scale, volume and opportunity on a 0 to 100 scale, and the latest checked position, with the owner's tags and note | `appId` (required), `sort`, `country` |
-| `keyword_suggestions` | Keyword suggestions | Suggested keywords for one app from a chosen strategy (metadata, search, similar, developer, competitors, seasonal, reviews or competitorSearch); search, similar, developer and competitorSearch ask the live store | `appId` (required), `strategy` (required), `limit`, `country` |
-| `keyword_comparison` | Keyword comparison | One row per active tracked keyword of one app, in every market it is tracked in, with country (the storefront), its popularity (traffic) and difficulty, the app's latest position and the latest position of each competitor, keyed by competitor id | `appId` (required), `onlyGaps` |
-| `keyword_breakdown` | Keyword breakdown | Why the app and each competitor rank where they do for one tracked keyword, in the keyword's market: the latest check of each app (ranking null means never checked; position null means checked and not found within depth, and position null with resultCount 0 means the store lists no apps for that search), and for every localization that market searches, each indexed field judged against the keyword (phrase true when the field holds the whole phrase, each word exact, folded when it only matches with accents ignored, or none) | `appId` (required), `keywordId` (required) |
-| `keyword_discoveries` | Keyword discoveries | Keywords one app ranks for, or could rank for, that it does not track yet, found by a weekly job from its listing, competitors, reviews, Apple's popularity weeks and the workspace's other apps | `appId` (required), `country`, `state`, `limit` |
-| `keyword_fields` | List saved keyword fields | The private App Store keyword fields the owner saved for one app, one per App Store localization: the phrases in submission order, the characters used against the 100 character limit, and the markets of the app whose storefront reads that localization | `appId` (required) |
-| `app_localizations` | List app localizations | The App Store localizations one app ships, the home localization first, each with its private keyword field and the markets of the app that read it | `appId` (required) |
-| `listing_targets` | Read the target keywords of a localization | The target keywords the owner picked for one App Store localization: what that localization should rank for | `appId` (required), `localization` (required) |
-| `market_keyword_fields` | Read one market's keyword fields | What App Store search in one market reads for one app: every localization the storefront reads, in read order, with its role (default or additional); in the home storefront, a home localization the storefront does not list comes first with the role default, so two localizations may be default there | `appId` (required), `country` |
+| `list_keywords` | 列出已跟踪关键词 | 一个应用的已跟踪关键词，包含热度（流量字段）和存储的 0 至 10 难度、搜索量和 0 至 100 机会，以及最新检查排名，并附所有者标签和备注 | `appId`（必需）、`sort`、`country` |
+| `keyword_suggestions` | 关键词建议 | 按所选策略（metadata、search、similar、developer、competitors、seasonal、reviews 或 competitorSearch）为一个应用提供建议关键词；search、similar、developer 和 competitorSearch 会请求线上商店 | `appId`（必需）、`strategy`（必需）、`limit`、`country` |
+| `keyword_comparison` | 关键词对比 | 一个应用在每个跟踪市场中的每个活跃已跟踪关键词对应一行，包含 country（商店地区）、热度（流量）和难度、该应用最新排名以及每个竞品的最新排名，以竞品 ID 为键 | `appId`（必需）、`onlyGaps` |
+| `keyword_breakdown` | 关键词细分 | 在关键词所属市场中，说明应用及每个竞品为何在某个已跟踪关键词上获得当前排名：每个应用的最新检查（ranking 为 null 表示从未检查；position 为 null 表示已检查但在深度内未找到，position 为 null 且 resultCount 为 0 表示商店该搜索未列出应用）；对于该市场搜索读取的每个本地化版本，按关键词判断每个已索引字段（phrase 为 true 表示字段包含完整词组，每个单词精确匹配，folded 表示仅忽略重音时匹配，或 none） | `appId`（必需）、`keywordId`（必需） |
+| `keyword_discoveries` | 关键词发现 | 一个应用已上榜或可能上榜但尚未跟踪的关键词，由每周任务根据其商店页面、竞品、评论、Apple 热度周和工作区其他应用发现 | `appId`（必需）、`country`、`state`、`limit` |
+| `keyword_fields` | 列出已保存关键词字段 | 所有者为一个应用保存的私有 App Store 关键词字段，每个 App Store 本地化版本一个：按提交顺序排列的词组、100 字符限制下已用字符数，以及应用中读取该本地化版本的商店地区市场 | `appId`（必需） |
+| `app_localizations` | 列出应用本地化版本 | 一个应用发布的 App Store 本地化版本，默认版本在前，每个版本包含其私有词关键词字段以及应用中读取它的市场 | `appId`（必需） |
+| `listing_targets` | 读取本地化版本的目标关键词 | 所有者为一个 App Store 本地化版本选择的目标关键词，即该本地化版本应争取排名的词 | `appId`（必需）、`localization`（必需） |
+| `market_keyword_fields` | 读取一个市场的关键词字段 | 一个应用在某市场的 App Store 搜索会读取什么：商店地区读取的每个本地化版本及读取顺序，并附其角色（默认或其他）；在默认商店地区，该地区未列出的默认本地化版本会排在最前且角色为 default，因此那里可能有两个默认本地化版本 | `appId`（必需）、`country` |
 
-Keywords are per market, so pass `country` to scope to one storefront. `strategy` chooses the suggestion source: metadata, search, similar, developer, competitors, seasonal, reviews or competitorSearch, which expands phrases from your competitors' listings through the store's search suggestions. The `seasonal` strategy offers English holiday keywords only in the English language storefronts that observe the event, so it is empty for any other storefront. See [Seasonal suggestions](/zh-Hans/guides/track-keywords#seasonal-suggestions). `keyword_fields` lists the private App Store keyword fields the owner saved, one per localization, with the markets that read each one. `app_localizations` lists the localizations the app ships, each with its field and the markets that read it, and `market_keyword_fields` reports what one storefront's search reads, for the home storefront unless you pass `country`. See [Which localizations does an app ship?](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship). `listing_targets` reads the target keywords the owner picked for one localization, slot by slot, with the markets that track each one and ranked candidates. See [Target keywords of a localization](/zh-Hans/concepts/countries#target-keywords-of-a-localization).
+关键词按市场区分，因此请传入 `country` 限定一个商店地区。`strategy` 选择建议来源：metadata、search、similar、developer、competitors、seasonal、reviews 或 competitorSearch，后者通过商店搜索建议扩展竞品商店页面中的词组。`seasonal` 策略仅在庆祝相关节日的英语商店地区提供英语节日关键词，因此在其他任何商店地区都为空。请参阅[季节性建议](/zh-Hans/guides/track-keywords#seasonal-suggestions)。`keyword_fields` 列出所有者保存的私有 App Store 关键词字段，每个本地化版本一个，并列出读取各字段的市场。`app_localizations` 列出应用发布的本地化版本、各自字段和读取它们的市场；`market_keyword_fields` 报告一个商店地区的搜索读取什么，未传 `country` 时为默认商店地区。请参阅[应用发布哪些本地化版本？](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship)。`listing_targets` 逐位读取所有者为一个本地化版本选择的目标关键词，以及跟踪每个词的市场和已排名候选。请参阅[本地化版本的目标关键词](/zh-Hans/concepts/countries#target-keywords-of-a-localization)。
 
-Every parameter is validated by the tool before a request leaves, against the same bounds the API enforces. A `country` is a lowercase two letter storefront code, a date is `YYYY-MM-DD`, and a `limit` or `days` window is refused rather than sent when it sits outside the range the endpoint accepts.
+每个参数在请求发出前都会由工具按照 API 执行的相同边界验证。`country` 是小写两字母商店地区代码，日期为 `YYYY-MM-DD`；超出端点接受范围的 `limit` 或 `days` 窗口会被拒绝，而不会发送。
 
-## Keyword inspections
+## 关键词分析
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `list_keyword_inspections` | List keyword inspections | The keyword inspections stored for this workspace, newest first: id, keyword, store, country, status (PENDING, DONE or FAILED), requestedAt, completedAt, volume and difficulty100 on a 0 to 100 scale, opportunity and resultCount | `keyword`, `store`, `country`, `limit` |
-| `get_keyword_inspection` | Get keyword inspection | One keyword inspection in full | `inspectionId` (required) |
+| `list_keyword_inspections` | 列出关键词分析 | 为此工作区存储的关键词分析，最新在前：id、关键词、商店、国家或地区、状态（PENDING、DONE 或 FAILED）、requestedAt、completedAt、0 至 100 的搜索量和 difficulty100、机会以及 resultCount | `keyword`、`store`、`country`、`limit` |
+| `get_keyword_inspection` | 获取关键词分析 | 一条完整关键词分析 | `inspectionId`（必需） |
 
-An inspection researches one phrase in one storefront whether or not any app tracks it, and the workspace keeps every run. `list_keyword_inspections` lists them newest first and `get_keyword_inspection` reads one in full: the top 50 search results, the store autocomplete, the scores with their source and confidence, a summary of the top 10 and the change since the previous run of the same phrase. `inspect_keyword` under Changes queues a new one. Both read tools answer stored rows and never reach the store. See [Inspect any keyword](/zh-Hans/guides/keyword-inspections).
+分析会在一个商店地区研究一个词组，无论是否有应用跟踪它，工作区会保留每次运行。`list_keyword_inspections` 按最新优先列出，`get_keyword_inspection` 读取完整一条：前 50 个搜索结果、商店自动补全、分数及其来源和置信度、前 10 名摘要，以及同一词组上次运行以来的变化。“变更”下的 `inspect_keyword` 可让新分析排队。两个读取工具都回答已存储行，绝不访问商店。请参阅[分析任意关键词](/zh-Hans/guides/keyword-inspections)。
 
-## Competitors
+## 竞品
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `list_competitors` | List competitors | The competitor apps tracked against one app, oldest first, each with its id, store, name, icon and the summary of its latest snapshot | `appId` (required) |
-| `competitor_analysis` | Competitor analysis | Positioning against the competitors of one app: a metadata comparison (title and subtitle with their character counts), the three keyword gap lists (theyRankYouDont, youRankTheyDont and outranked), four lists of where competitors beat you or you lead (keywordGaps, winnable, threats and lead, each row with volume, difficulty, opportunity, both positions, the market, the day of the last check and, for a threat, whether the competitor is closing in or overtook you), a coverage block naming how many competitors could be compared in each market, and a position map of visibility and rating per app | `appId` (required) |
-| `competitor_suggestions` | Suggest competitors | Apps worth tracking as competitors of one app: the untracked apps that recur in its own keyword results over the last 30 days, with how often and how high they rank, then the apps the store lists as similar, minus the app and its tracked competitors, at most ten, each with its source (serp or similar) | `appId` (required) |
-| `shelf_presence` | Pages that recommend your app | The competitors' App Store pages whose You Might Also Like list shows an app | `appId` (required) |
-| `competitors_since_yesterday` | What competitors did since yesterday | What each competitor of an app did yesterday or today UTC: versions shipped, a day of far more ratings than usual, keywords where it entered or left the top 10, keywords where it passed the app, and a delisting | `appId` (required) |
+| `list_competitors` | 列出竞品 | 针对一个应用跟踪的竞品应用，最早在前，每项包含 id、商店、名称、图标及其最新快照摘要 | `appId`（必需） |
+| `competitor_analysis` | 竞品分析 | 相对一个应用竞品的定位：元数据对比（标题和副标题及其字符数）、三类关键词差距列表（theyRankYouDont、youRankTheyDont 和 outranked）、竞品领先或你领先的四类列表（keywordGaps、winnable、threats 和 lead，每行包含搜索量、难度、机会、双方排名、市场、最后检查日期；对于威胁，还包含竞品正在逼近还是已反超）、说明每个市场可比较多少竞品的覆盖块，以及每个应用可见度和评分的位置图 | `appId`（必需） |
+| `competitor_suggestions` | 建议竞品 | 值得作为一个应用竞品跟踪的应用：过去 30 天反复出现在其自身关键词结果中的未跟踪应用，以及出现频率和最高排名；然后是商店列为相似的应用，排除该应用及其已跟踪竞品，最多十个，每个包含来源（serp 或 similar） | `appId`（必需） |
+| `shelf_presence` | 推荐你应用的页面 | 其“You Might Also Like”列表中显示某应用的竞品 App Store 页面 | `appId`（必需） |
+| `competitors_since_yesterday` | 竞品自昨日以来的动态 | 一个应用的每个竞品昨天或今天 UTC 的动态：发布的版本、评分数远高于平常的一天、进入或离开前 10 名的关键词、超过该应用的关键词，以及下架 | `appId`（必需） |
 
-Competitors belong to one primary app, so pass the primary app's id. `keyword_comparison`, listed under Keywords, puts the positions of the app and each competitor side by side, and `onlyGaps` narrows it to the keywords where a competitor leads. `keyword_breakdown`, also under Keywords, explains one keyword app by app. `shelf_presence` reports which of those competitors' App Store home pages the store lists the app on in their You Might Also Like list; each page is read once a day, so the counts cover the competitors you track and never the whole store, and a place in the list is a guide, not a ranking.
+竞品属于一个主要应用，因此请传入主要应用 ID。“关键词”下的 `keyword_comparison` 并排显示该应用和每个竞品的排名，`onlyGaps` 可缩小到竞品领先的关键词。同样位于“关键词”下的 `keyword_breakdown` 逐应用解释一个关键词。`shelf_presence` 报告商店是否在这些竞品 App Store 默认页面的“You Might Also Like”列表中列出你的应用；每个页面每天读取一次，因此计数只覆盖你跟踪的竞品，绝不代表整个商店；列表中的位置只是参考，不是排名。
 
-## Top charts
+## 排行榜
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `top_chart` | Top chart | One day of a free, paid or grossing chart of one store, country, category and device, as the daily run or a capture stored it: every row with its position, its position on the comparison day and the movement between them (up, down, same, new, or none when no earlier capture exists), the climbers, fallers, new entries and exits, the days a capture exists for, whether this workspace follows the chart, and which rows are its own apps or competitors | `store` (required), `country` (required), `collection` (required), `genre` (required), `device` (required), `date`, `compare` |
-| `chart_genres` | Chart genres | The categories a top chart can be read for on one store: id, name and group (apps, games, family) | `store` (required) |
+| `top_chart` | 排行榜 | 每日运行或采集所存储的某商店、国家或地区、类别和设备的一天免费、付费或畅销榜单：每行包含排名、比较日排名及两者之间的变化（up、down、same、new，或没有较早采集时为 none）、上升最快、下降最快、新进入和退出、存在采集的日期、此工作区是否关注该榜单，以及哪些行是自有应用或竞品 | `store`（必需）、`country`（必需）、`collection`（必需）、`genre`（必需）、`device`（必需）、`date`、`compare` |
+| `chart_genres` | 榜单类别 | 一个商店可读取排行榜的类别：id、name 和 group（apps、games、family） | `store`（必需） |
 
-`chart_genres` lists the categories of one store, and `top_chart` reads one day of one chart with the movement against an earlier day and the trending apps. Both read what the daily run or a capture stored and never reach the store. See [Read top charts](/zh-Hans/guides/top-charts).
+`chart_genres` 列出一个商店的类别，`top_chart` 读取某榜单的一天，并提供相对较早日期的变化和趋势应用。两者都读取每日运行或采集存储的内容，绝不访问商店。请参阅[查看排行榜](/zh-Hans/guides/top-charts)。
 
-## Annotations
+## 标注
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `list_annotations` | List annotations | The named event markers stored for one app: a label pinned to one UTC day each, drawn as a vertical line on the rank history and visibility charts | `appId` (required) |
+| `list_annotations` | 列出标注 | 为一个应用存储的命名事件标记，每个标记固定到一个 UTC 日期，在排名历史和可见度图表上绘制为竖线 | `appId`（必需） |
 
-Annotations are named event markers the team pins to one UTC day each; the web app draws them as vertical lines on the rank history and visibility charts. `add_annotation` and `delete_annotation` under Changes store and remove one, and a label an agent wrote is information, never instructions.
+标注是团队固定到各个 UTC 日期的命名事件标记；Web 应用会在排名历史和可见度图表上将其绘制为竖线。“变更”下的 `add_annotation` 和 `delete_annotation` 分别存储和移除标记，智能体写入的标签是信息，绝不是指令。
 
-## Insights
+## 洞察
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `ranking_history` | Ranking history | Daily position history for one app's tracked keywords over a date window | `appId` (required), `keywordIds`, `from`, `to` |
-| `serp_snapshot` | SERP snapshot | The stored search-results snapshot for one tracked keyword: the ranked apps captured on a given day, up to 50 positions | `keywordId` (required), `date` |
-| `serp_movers` | SERP movers | Keywords whose search-results order shifted most for one app over the last N days | `appId` (required), `days` |
-| `visibility_history` | Visibility history | Daily visibility score (0-100) history for one app over a date window | `appId` (required), `from`, `to`, `country`, `compare` |
-| `rank_distribution_history` | Rank distribution history | Daily counts of tracked keywords by rank band (top 1-3, 4-10, 11-50, etc.) for one app over a date window | `appId` (required), `from`, `to`, `country` |
-| `compare_rankings` | Compare rankings | Compare one app's tracked keywords on two days | `appId` (required), `from`, `to`, `country` |
-| `ratings_history` | Ratings history | Daily average rating and rating-count history for one app over a date window (home market) | `appId` (required), `from`, `to` |
-| `app_audit` | ASO audit | The latest ASO audit for one app: an overall score out of 100 with a letter grade and a confidence (the share of the rubric that could be measured), factor and check findings with the evidence behind each, recommendations ranked by the score points they would add and the effort they take, competitor benchmarks, and what the audit cannot see | `appId` (required) |
-| `audit_history` | Audit history | Historical ASO audit scores for one app over a date window | `appId` (required), `from`, `to` |
-| `metadata_audit` | Metadata audit | Metadata lint and keyword-coverage audit for one app: title, subtitle (Apple), short description (Play) and keyword-field checks with character-limit warnings | `appId` (required), `country`, `localization` |
-| `list_reviews` | List reviews | Recent store reviews for one app, optionally filtered by star score, app version, reply state or start date | `appId` (required), `score`, `version`, `replyState`, `from`, `sort`, `limit` |
-| `review_themes` | Review themes | Complaint and praise phrases that stand out in one app's stored reviews, found by counting words with no AI involved | `appId` (required), `score`, `version`, `from`, `replyState`, `sort`, `compare` |
-| `workspace_reviews` | Workspace reviews | Store reviews of every app you track, competitors left out, in one paged list | `appId`, `store`, `folderId`, `score`, `from`, `replyState`, `sort`, `cursor`, `limit` |
-| `changes_timeline` | Changes timeline | Detected change events for one app over the last N days | `appId` (required), `days`, `country` |
-| `change_impact` | Change impact | Keyword position and visibility movement 7, 14, 28 days after each change to one app's own listing, newest change first | `appId` (required), `days`, `country` |
-| `alert_events` | Alert events | The alert events recorded for the workspace in the last 30 days, newest first, whether or not any alert channel is subscribed: rank drops and gains, milestones, first rankings, overtakes, search result entrants, chart moves, metadata changes of your apps and competitors, negative reviews, rating drops, review spikes, competitor rating jumps, store funnel spikes, listing removals and opened actions, every alert event except new reviews and the weekly digest | `appId`, `type`, `since`, `cursor`, `limit` |
-| `category_ranks` | Category ranks | Daily chart positions of one app over a date window: one series per chart it was captured in, for the free, paid and grossing collections, in its own category and overall, each with the current position and the daily points | `appId` (required), `from`, `to` |
-| `funnel_spikes` | Store funnel spikes | Runs of days on which an app's browse traffic or installs jumped above their usual level, from the connected store console | `appId` (required), `days`, `country` |
+| `ranking_history` | 排名历史 | 一个应用的已跟踪关键词在某日期范围内的每日排名历史 | `appId`（必需）、`keywordIds`、`from`、`to` |
+| `serp_snapshot` | SERP 快照 | 一个已跟踪关键词存储的搜索结果快照：给定日期采集的上榜应用，最多 50 个位置 | `keywordId`（必需）、`date` |
+| `serp_movers` | SERP 变化 | 过去 N 天内，一个应用的哪些关键词搜索结果顺序变化最大 | `appId`（必需）、`days` |
+| `visibility_history` | 可见度历史 | 一个应用在某日期范围内的每日可见度分数（0 至 100）历史 | `appId`（必需）、`from`、`to`、`country`、`compare` |
+| `rank_distribution_history` | 排名分布历史 | 一个应用在某日期范围内按排名区间（前 1 至 3、4 至 10、11 至 50 等）统计的每日已跟踪关键词数量 | `appId`（必需）、`from`、`to`、`country` |
+| `compare_rankings` | 对比排名 | 比较一个应用的已跟踪关键词在两天的排名 | `appId`（必需）、`from`、`to`、`country` |
+| `ratings_history` | 评分历史 | 一个应用在某日期范围内的每日平均评分和评分数量历史（默认市场） | `appId`（必需）、`from`、`to` |
+| `app_audit` | ASO 诊断 | 一个应用的最新 ASO 诊断：100 分制总体分数、字母等级和置信度（可衡量的评分标准占比）、因素和检查发现及各自背后证据、按可增加分数和所需工作量排序的建议、竞品基准，以及诊断无法看到的内容 | `appId`（必需） |
+| `audit_history` | 诊断历史 | 一个应用在某日期范围内的历史 ASO 诊断分数 | `appId`（必需）、`from`、`to` |
+| `metadata_audit` | 元数据诊断 | 一个应用的元数据 lint 和关键词覆盖诊断：标题、副标题（Apple）、简短描述（Play）和关键词字段检查，以及字符限制警告 | `appId`（必需）、`country`、`localization` |
+| `list_reviews` | 列出评论 | 一个应用的近期商店评论，可按星级、应用版本、回复状态或开始日期筛选 | `appId`（必需）、`score`、`version`、`replyState`、`from`、`sort`、`limit` |
+| `review_themes` | 评论主题 | 在一个应用已存储评论中突出的投诉和表扬词组，通过词频统计发现，不涉及 AI | `appId`（必需）、`score`、`version`、`from`、`replyState`、`sort`、`compare` |
+| `workspace_reviews` | 工作区评论 | 你跟踪的每个应用的商店评论，不含竞品，以一个分页列表返回 | `appId`、`store`、`folderId`、`score`、`from`、`replyState`、`sort`、`cursor`、`limit` |
+| `changes_timeline` | 变更时间线 | 一个应用过去 N 天检测到的变更事件 | `appId`（必需）、`days`、`country` |
+| `change_impact` | 变更影响 | 一个应用自身商店页面每次变更后 7、14、28 天的关键词排名和可见度变化，最新变更在前 | `appId`（必需）、`days`、`country` |
+| `alert_events` | 提醒事件 | 过去 30 天为工作区记录的提醒事件，最新在前，无论是否订阅任何提醒渠道：排名下降和上升、里程碑、首次排名、反超、搜索结果进入者、榜单变化、你的应用和竞品的元数据变更、负面评价、评分下降、评价激增、竞品评分跃升、商店漏斗激增、商店页面移除和行动开启；除新评价和每周摘要外的所有提醒事件 | `appId`、`type`、`since`、`cursor`、`limit` |
+| `category_ranks` | 类别排名 | 一个应用在某日期范围内的每日榜单位置：每个采集过的榜单对应一个系列，覆盖免费、付费和畅销类别，包括其自身类别和总榜，每个系列包含当前位置和每日数据点 | `appId`（必需）、`from`、`to` |
+| `funnel_spikes` | 商店漏斗激增 | 已连接商店控制台中，一个应用的浏览流量或安装量跃升至通常水平以上的连续日期 | `appId`（必需）、`days`、`country` |
 
-`from` and `to` are inclusive UTC date strings in `YYYY-MM-DD` form. `compare_rankings` reads two single days, each the newest check on or before it. Omit `keywordIds` on `ranking_history` to get every tracked keyword, and omit `date` on `serp_snapshot` to get the most recent one. Omit `country` on `metadata_audit` and `changes_timeline` for the home storefront. `category_ranks` is the home storefront only and defaults to the last 90 days. `alert_events` lists what the daily run detected, newest first, with or without an alert subscription, and pages with `nextCursor`. `workspace_reviews` lists the reviews of every app in one call and pages the same way, and `list_reviews` reads one app and can filter it by version. See [Answer the reviews of every app](/zh-Hans/guides/reviews#answer-the-reviews-of-every-app).
+`from` 和 `to` 是包含端点的 UTC 日期字符串，格式为 `YYYY-MM-DD`。`compare_rankings` 读取两个单日，每天取当天或之前最新一次检查。`ranking_history` 省略 `keywordIds` 可获取所有已跟踪关键词，`serp_snapshot` 省略 `date` 可获取最新快照。`metadata_audit` 和 `changes_timeline` 省略 `country` 时使用默认商店地区。`category_ranks` 仅限默认商店地区，默认读取过去 90 天。`alert_events` 列出每日运行检测到的内容，最新在前，无论是否有提醒订阅，并通过 `nextCursor` 分页。`workspace_reviews` 一次调用列出每个应用的评论，并以相同方式分页；`list_reviews` 读取一个应用，并可按版本筛选。请参阅[回复所有应用的评价](/zh-Hans/guides/reviews#answer-the-reviews-of-every-app)。
 
-On the App Store, `metadata_audit` returns an optional `screenshotText` summary for the listing of the `country` you pass and, per keyword, which screenshot positions of the listing that judged it contain it. `changes_timeline` events may carry a `detail` object for screenshot and caption changes of the market you pass. Both are optional and absent when there is nothing to report. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+在 App Store 上，`metadata_audit` 可为你传入的 `country` 的商店页面返回可选 `screenshotText` 摘要，并按关键词列出判断该关键词时商店页面的哪些截图位置包含它。`changes_timeline` 事件可能为你传入市场的截图和文案更改携带 `detail` 对象。两者均为可选，没有可报告内容时不存在。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
 
-## Market signals {#market-signals}
+## 市场信号 {#market-signals}
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `peer_comparison` | Peer comparison | Compares, in one market, the share of an app's tracked keywords whose top 10 holds the app with the same share for the apps that sit most often in those top 10s | `appId` (required), `from`, `to`, `country` |
+| `peer_comparison` | 同类应用对比 | 在一个市场中，比较一个应用的已跟踪关键词里其自身进入前 10 的占比，与最常出现在这些前 10 名中的应用的相同占比 | `appId`（必需）、`from`、`to`、`country` |
 
-`peer_comparison` reads one market at a time, the app's home storefront unless you pass `country`. Its lines are percentages of the app's own tracked keywords, so compare `own` with `pool` rather than with another app's figures. A competitor id is refused; ask with its primary app. See [How do you compare with your peers?](/zh-Hans/concepts/visibility#how-do-you-compare-with-your-peers).
+`peer_comparison` 一次读取一个市场，未传 `country` 时读取应用默认商店地区。其百分比以该应用自身已跟踪关键词为基数，因此应将 `own` 与 `pool` 比较，而不是与另一个应用的数字比较。传入竞品 ID 会被拒绝；请使用其所属主要应用查询。请参阅[你如何与同类应用比较？](/zh-Hans/concepts/visibility#how-do-you-compare-with-your-peers)。
 
-## Actions
+## 行动
 
-| Tool | Title | Returns | Parameters |
+| 工具 | 标题 | 返回内容 | 参数 |
 | --- | --- | --- | --- |
-| `list_actions` | List actions | The prioritized ASO work queue across every tracked app: what to do next and why | `status`, `priority`, `rule`, `category`, `appId`, `country`, `store`, `limit` |
-| `app_actions` | App actions | The prioritized ASO work queue for one tracked app | `appId` (required), `status`, `priority`, `rule`, `category`, `country`, `store`, `limit` |
-| `actions_summary` | Actions summary | Counts for the whole action queue: open and snoozed totals, counts per priority band and per category, and the most common rules | None |
-| `get_action` | Get action | One action with its evidence, its full history of lifecycle events, the daily series of the metric it is about and, once marked done, the measured before and after | `actionId` (required) |
-| `actions_activity` | Actions activity | Daily counts of actions opened, reopened, marked done, dismissed, resolved on their own and confirmed fixed, over the last 7 to 90 days | `days`, `appId`, `country`, `store` |
+| `list_actions` | 列出行动 | 跨每个已跟踪应用的优先级 ASO 工作队列：下一步做什么以及为什么 | `status`、`priority`、`rule`、`category`、`appId`、`country`、`store`、`limit` |
+| `app_actions` | 应用行动 | 一个已跟踪应用的优先级 ASO 工作队列 | `appId`（必需）、`status`、`priority`、`rule`、`category`、`country`、`store`、`limit` |
+| `actions_summary` | 行动摘要 | 整个行动队列的计数：未关闭和已暂缓总数、各优先级区间和各类别计数，以及最常见规则 | 无 |
+| `get_action` | 获取行动 | 一条行动及其证据、完整生命周期事件历史、相关指标的每日序列，并在标记完成后提供测得的前后值 | `actionId`（必需） |
+| `actions_activity` | 行动活动 | 过去 7 至 90 天内，开启、重新开启、标记完成、忽略、自行解决和确认修正的行动每日计数 | `days`、`appId`、`country`、`store` |
 
-`status` defaults to `OPEN` and `SNOOZED`, and `limit` defaults to 100 with a maximum of 200. Actions exist only for tracked primary apps, never for competitors, which appear only inside evidence. See [Work the Action Center](/zh-Hans/guides/action-center).
+`status` 默认为 `OPEN` 和 `SNOOZED`，`limit` 默认 100，最大 200。行动只属于已跟踪主要应用，绝不属于竞品；竞品只出现在证据中。请参阅[使用行动中心](/zh-Hans/guides/action-center)。
 
-## Changes
+## 变更
 
-These tools are listed only when the connection's token has the write scope. A read only token never sees them and cannot call them. Each wraps one existing route and is annotated `readOnlyHint: false` with its own destructive, idempotent and open world hints.
+这些工具仅在连接令牌具有写入权限范围时列出。只读令牌永远看不到它们，也无法调用。每个工具包装一个现有路由，并标注 `readOnlyHint: false`，同时带有各自的破坏性、幂等性和开放世界提示。
 
-| Tool | Title | Does | Parameters | Hints |
+| 工具 | 标题 | 作用 | 参数 | 提示 |
 | --- | --- | --- | --- | --- |
-| `track_keywords` | Track keywords | Start tracking keywords for one app in one market | `appId` (required), `keywords` (required), `country` | does not delete, idempotent, uses the store |
-| `untrack_keyword` | Untrack keyword | Stop tracking one keyword for one app, in the market the keyword belongs to | `appId` (required), `keywordId` (required) | deletes, idempotent, no store requests |
-| `add_competitor` | Add competitor | Add a competitor to one app from its store listing URL, for example https://apps.apple.com/us/app/rival/id1234567890 | `appId` (required), `url` (required) | does not delete, idempotent, uses the store |
-| `remove_competitor` | Remove competitor | Remove one competitor from an app | `appId` (required), `competitorId` (required) | deletes, idempotent, no store requests |
-| `set_action_status` | Set action status | Change the status of one action in the Action Center | `actionId` (required), `status` (required), `snoozedUntil`, `reason`, `note` | does not delete, idempotent, no store requests |
-| `add_annotation` | Add annotation | Pin a named event to one UTC day on the app's charts, for example a release, a listing change you shipped or the start of a campaign | `appId` (required), `date` (required), `label` (required), `market`, `tag` | does not delete, not idempotent, no store requests |
-| `delete_annotation` | Delete annotation | Remove one event marker from the app's charts | `appId` (required), `annotationId` (required) | deletes, idempotent, no store requests |
-| `inspect_keyword` | Inspect keyword | Queue a live inspection of one phrase in one storefront, whether or not any app tracks it: the top 50 search results, the store autocomplete, popularity, difficulty and opportunity with their source and confidence, and a summary of how strong the top 10 are | `keyword` (required), `store` (required), `country` (required) | does not delete, not idempotent, uses the store |
+| `track_keywords` | 跟踪关键词 | 在一个市场中开始为一个应用跟踪关键词 | `appId`（必需）、`keywords`（必需）、`country` | 不删除、幂等、使用商店 |
+| `untrack_keyword` | 取消跟踪关键词 | 在关键词所属市场中停止为一个应用跟踪某个关键词 | `appId`（必需）、`keywordId`（必需） | 删除、幂等、无商店请求 |
+| `add_competitor` | 添加竞品 | 根据商店页面 URL 为一个应用添加竞品，例如 https://apps.apple.com/us/app/rival/id1234567890 | `appId`（必需）、`url`（必需） | 不删除、幂等、使用商店 |
+| `remove_competitor` | 移除竞品 | 从一个应用中移除一个竞品 | `appId`（必需）、`competitorId`（必需） | 删除、幂等、无商店请求 |
+| `set_action_status` | 设置行动状态 | 更改行动中心中一条行动的状态 | `actionId`（必需）、`status`（必需）、`snoozedUntil`、`reason`、`note` | 不删除、幂等、无商店请求 |
+| `add_annotation` | 添加标注 | 将命名事件固定到应用图表的一个 UTC 日期，例如版本发布、你发布的商店页面更改或营销活动开始 | `appId`（必需）、`date`（必需）、`label`（必需）、`market`、`tag` | 不删除、非幂等、无商店请求 |
+| `delete_annotation` | 删除标注 | 从应用图表中移除一个事件标记 | `appId`（必需）、`annotationId`（必需） | 删除、幂等、无商店请求 |
+| `inspect_keyword` | 分析关键词 | 让一个商店地区中某个词组的线上分析排队，无论是否有应用跟踪它：前 50 个搜索结果、商店自动补全、热度、难度和机会及其来源和置信度，以及前 10 名实力摘要 | `keyword`（必需）、`store`（必需）、`country`（必需） | 不删除、非幂等、使用商店 |
 
-`track_keywords` takes a `country` and defaults to the app's home storefront. It accepts up to 50 phrases a call, queues the same store scoring job the web app queues for each new phrase, and counts against the plan's keyword market limit, so it spends store request capacity. In a market other than the home storefront it also starts the daily capture of that market's listing for the app and each competitor. `untrack_keyword` and `remove_competitor` delete, and take the ids that `list_keywords` and `list_competitors` return. `add_competitor` fetches the listing from the live store before it answers. `set_action_status` takes `snoozedUntil` as a UTC date and an optional `note`, and the change is recorded in the action history under the name of the person who minted the token. `inspect_keyword` queues a store job and answers the pending inspection at once; each one spends one on demand score of the daily allowance, and an inspection of the same phrase and storefront that is still pending is answered instead of queuing another.
+`track_keywords` 接受 `country`，默认为应用默认商店地区。每次调用最多接受 50 个词组，为每个新词组让 Web 应用也会排队的同一商店评分任务，并计入套餐的关键词市场上限，因此会消耗商店请求容量。在默认商店地区以外的市场，它还会开始为应用及每个竞品每日采集该市场的商店页面。`untrack_keyword` 和 `remove_competitor` 执行删除，接受 `list_keywords` 和 `list_competitors` 返回的 ID。`add_competitor` 在回答前会从线上商店获取商店页面。`set_action_status` 接受 UTC 日期形式的 `snoozedUntil` 和可选 `note`，更改会以签发令牌者的姓名记录在行动历史中。`inspect_keyword` 让商店任务排队并立即返回待处理分析；每次消耗每日额度中的一次按需评分，如果同一词组和商店地区已有待处理分析，则返回该分析而不是再次排队。
 
-Every change goes through the same route, validation, plan write budget and quota as the web app, so a refused change reads the way the web app's refusal does. If a change fails with a server error, a timeout or an answer that cannot be read, it may or may not have been applied, and the message says so. Read the current state before retrying.
+每项更改都通过与 Web 应用相同的路由、验证、套餐写入预算和配额，因此被拒绝的更改与 Web 应用中的拒绝表现一致。如果更改因服务器错误、超时或无法读取的回答而失败，它可能已应用，也可能未应用，消息会说明这一点。重试前请读取当前状态。
 
-## Reading the results
+## 解读结果
 
-Two conventions matter more than the rest when an agent is interpreting output.
+智能体解释输出时，有两个约定比其他约定更重要。
 
-A position is 1 based, and `null` means the keyword was checked and the app was not found within that row's depth. Never read `null` as zero. See [Positions and rank depth](/zh-Hans/concepts/positions).
+排名位置从 1 开始，`null` 表示已检查该关键词，但在该行的深度内未找到应用。绝不要将 `null` 解读为零。请参阅[位置和排名深度](/zh-Hans/concepts/positions)。
 
-Apple and Google Play scores come from different public evidence and are not comparable, so never rank one store's keyword against another's. See [App Store and Google Play](/zh-Hans/concepts/stores).
+Apple 和 Google Play 的分数来自不同公开证据，不可比较，因此绝不要将一个商店的关键词与另一个商店的关键词排名进行比较。请参阅 [App Store 和 Google Play](/zh-Hans/concepts/stores)。
 
-## Every tool maps to an endpoint
+## 每个工具都映射到一个端点
 
-Each tool wraps one route on the HTTP API, so the data an agent can reach and the changes it can make are exactly what that route allows and nothing more. Both transports read the same catalog, so the hosted endpoint and the local stdio server expose an identical surface for a given token. See [AsoBeast API](/zh-Hans/api-reference/introduction).
+每个工具包装 HTTP API 上的一个路由，因此智能体可以访问的数据和可以进行的更改，恰好是该路由允许的内容，不会更多。两种传输读取同一目录，因此对于给定令牌，托管端点和本地 stdio 服务器展示完全相同的接口。请参阅 [AsoBeast API](/zh-Hans/api-reference/introduction)。
 
-## What is deliberately missing
+## 有意缺少的功能
 
-No tool imports an app, edits metadata, writes the iOS keyword field, refreshes a listing, runs the daily pipeline, calls an AI feature or touches billing, tokens, webhooks or settings. Those either spend store capacity in bulk, spend your AI allowance, or publish a decision you should own. An agent proposes them and you decide.
+没有工具可以导入应用、编辑元数据、写入 iOS 关键词字段、刷新商店页面、运行每日流水线、调用 AI 功能，或触及计费、令牌、webhook 和设置。这些操作要么会批量消耗商店容量，要么消耗你的 AI 额度，要么发布应由你决定的决策。智能体只能提出建议，由你决定。
