@@ -104,6 +104,7 @@ export function InspectionSource({
 }: {
   inspection: KeywordInspection;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const { provenance, signals } = inspection;
   if (!provenance) return null;
@@ -114,11 +115,17 @@ export function InspectionSource({
   ].join(" ");
   return (
     <span>
-      <span>
-        {`${SCORING_SOURCE_LABELS[provenance.source]} · formula ${provenance.formulaVersion} · `}
-      </span>
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle">
-        <span>{`${SCORING_CONFIDENCE_LABELS[provenance.confidence]} confidence`}</span>
+      <span className="inline-flex items-center gap-1.5 align-middle">
+        <span>
+          {workspaceText(
+            "inspectionProvenanceSourceFormulaVersionConfidenceConfidence",
+            {
+              source: SCORING_SOURCE_LABELS[provenance.source],
+              version: provenance.formulaVersion,
+              confidence: SCORING_CONFIDENCE_LABELS[provenance.confidence],
+            },
+          )}
+        </span>
         <InfoTip
           label={translate("howTheseScoresAreEstimated")}
           title={translate("howTheseScoresAreEstimated")}
@@ -134,6 +141,7 @@ export function InspectionCompetition({
 }: {
   inspection: KeywordInspection;
 }) {
+  const workspaceText = useTranslations("workspace");
   const { competition } = inspection;
   if (!competition) return null;
   const facts = competitionFacts(
@@ -147,7 +155,9 @@ export function InspectionCompetition({
   return (
     <section aria-labelledby="inspection-competition">
       <h3 id="inspection-competition" className={SUB_HEADER}>
-        {`Competition in the top ${competition.topCount}`}
+        {workspaceText("inspectionScoresCompetitionInTheTopCount", {
+          count: String(competition.topCount),
+        })}
       </h3>
       <dl className="grid grid-cols-1 gap-x-6 px-4 pt-1 pb-3 sm:grid-cols-2">
         {facts.map((fact) => (

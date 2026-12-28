@@ -34,6 +34,7 @@ function ResultName({
   isNew: boolean;
   at: string;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const line = [result.developer, sinceUpdate(result.updatedAt, at)]
     .filter((part) => part !== null)
@@ -53,7 +54,9 @@ function ResultName({
           {isNew ? (
             <span className="shrink-0 text-label text-signal-up">
               <span>{translate("new")}</span>
-              <span className="sr-only"> in the top 10</span>
+              <span className="sr-only">
+                {workspaceText("inspectionTopTenInTheTop")}
+              </span>
             </span>
           ) : null}
         </span>
@@ -82,6 +85,7 @@ export function InspectionResultsTable({
   entered: readonly KeywordInspectionApp[];
   at: string;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? results : results.slice(0, COLLAPSED_COUNT);
@@ -90,7 +94,10 @@ export function InspectionResultsTable({
     <div className="flex flex-col">
       <Table scrollLabel={translate("searchResults")} scrollFocus="overflow">
         <TableCaption className="sr-only">
-          {`The top ${shown.length} results for “${keyword}”, in store order`}
+          {workspaceText("inspectionResultsTableTheTopCountResultsForKeyword", {
+            count: String(shown.length),
+            keyword: keyword,
+          })}
         </TableCaption>
         <TableHeader>
           <TableRow>
@@ -140,8 +147,10 @@ export function InspectionResultsTable({
             onClick={() => setExpanded((open) => !open)}
           >
             {expanded
-              ? "Show the top 10"
-              : `Show all ${formatNumber(results.length)} results`}
+              ? workspaceText("inspectionResultsTableShowTheTop")
+              : workspaceText("inspectionResultsTableShowAllCountResults", {
+                  count: formatNumber(results.length),
+                })}
           </Button>
         </div>
       ) : null}

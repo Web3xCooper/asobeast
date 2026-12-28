@@ -32,6 +32,7 @@ function spokenChange(
 }
 
 function InspectionVerdict({ inspection }: { inspection: KeywordInspection }) {
+  const workspaceText = useTranslations("workspace");
   const { thresholds } = useZoneThresholds();
   if (inspection.volume === null || inspection.difficulty100 === null) {
     return null;
@@ -46,8 +47,13 @@ function InspectionVerdict({ inspection }: { inspection: KeywordInspection }) {
   if (zone === null) return null;
   return (
     <p className="text-body text-muted-foreground">
-      <span className="font-medium text-foreground">{ZONE_LABELS[zone]}</span>
-      <span>{` on your thresholds. ${zoneMeaning(zone)}`}</span>
+      {workspaceText.rich("inspectionZoneZoneLabelZoneOnYourThresholds", {
+        label: ZONE_LABELS[zone],
+        meaning: zoneMeaning(zone),
+        zone: (chunks) => (
+          <span className="font-medium text-foreground">{chunks}</span>
+        ),
+      })}
     </p>
   );
 }

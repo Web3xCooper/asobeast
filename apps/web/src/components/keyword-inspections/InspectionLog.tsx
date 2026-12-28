@@ -22,7 +22,6 @@ import {
   formatMoment,
   formatMomentDayMonth,
   formatNumber,
-  pluralize,
   storeLabel,
 } from "@/lib/format";
 import { useClockFormat, useViewerZone } from "@/lib/use-viewer-zone";
@@ -154,6 +153,7 @@ export function InspectionLog({
   onSelect: (id: string) => void;
   onDeleted: (id: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const { thresholds } = useZoneThresholds();
   return (
@@ -168,7 +168,10 @@ export function InspectionLog({
         </CardTitle>
         {items.length > 0 ? (
           <CardAction className="numeric self-center text-label text-faint-foreground">
-            {`${formatNumber(items.length)} · latest ${formatNumber(KEYWORD_INSPECTION_LIST_LIMIT)}`}
+            {workspaceText("inspectionListLimitCountLatestLimit", {
+              count: formatNumber(items.length),
+              limit: formatNumber(KEYWORD_INSPECTION_LIST_LIMIT),
+            })}
           </CardAction>
         ) : null}
       </CardHeader>
@@ -176,7 +179,7 @@ export function InspectionLog({
         {items.length === 0 ? (
           <EmptyState
             title={translate("noInspectionsYet")}
-            body="Every keyword you inspect is kept here, across every store and country, so you can compare it later."
+            body={workspaceText("inspectionLogEveryKeywordYouInspectIsKept")}
             className="py-8"
           />
         ) : (
@@ -214,7 +217,16 @@ export function InspectionLog({
       {items.length > 0 ? (
         <CardFooter>
           <span>
-            {`${pluralize(items.length, "inspection")} across ${pluralize(storefrontCount(items), "storefront")} · the newest ${formatNumber(KEYWORD_INSPECTION_LIST_LIMIT)} are kept`}
+            {workspaceText(
+              "inspectionListCountPluralOneFormattedcountInspectionOther",
+              {
+                count: items.length,
+                formattedCount: formatNumber(items.length),
+                markets: storefrontCount(items),
+                formattedMarkets: formatNumber(storefrontCount(items)),
+                limit: formatNumber(KEYWORD_INSPECTION_LIST_LIMIT),
+              },
+            )}
           </span>
         </CardFooter>
       ) : null}

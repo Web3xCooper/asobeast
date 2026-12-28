@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import {
   CartesianGrid,
@@ -143,6 +144,7 @@ export function RankingChart({
   missedDays?: ReadonlySet<string>;
   partialDays?: ReadonlySet<string>;
 }) {
+  const workspaceText = useTranslations("workspace");
   const {
     today,
     plotted,
@@ -157,7 +159,7 @@ export function RankingChart({
         config={data.config}
         className={`${CHART_HEIGHT.hero} w-full`}
         role="region"
-        aria-label="Keyword rank positions"
+        aria-label={workspaceText("rankingChartKeywordRankPositions")}
       >
         <LineChart
           accessibilityLayer
@@ -186,7 +188,7 @@ export function RankingChart({
               stroke="var(--muted-foreground)"
               strokeDasharray="2 4"
               label={{
-                value: "Today",
+                value: workspaceText("rankingChartToday"),
                 position: "insideBottomRight",
                 fill: "var(--muted-foreground)",
                 fontSize: 10,
@@ -248,7 +250,10 @@ export function RankingChart({
         </LineChart>
       </ChartContainer>
       {ownKey ? null : (
-        <ChartKey label="Chart marks" items={markKeyItems(drawn)} />
+        <ChartKey
+          label={workspaceText("rankingChartChartMarks")}
+          items={markKeyItems(drawn)}
+        />
       )}
     </div>
   );

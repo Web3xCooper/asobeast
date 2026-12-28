@@ -15,6 +15,7 @@ function GroupSelect({
   group: QueueGroup;
   selection: QueueSelection;
 }) {
+  const actionsText = useTranslations("actions");
   const ids = group.items
     .map((item) => item.id)
     .filter((id) => selection.selectable.includes(id));
@@ -26,7 +27,9 @@ function GroupSelect({
   return (
     <label className="flex size-11 items-center justify-center @2xl/queue:size-6">
       <Checkbox
-        aria-label={`Select all in ${group.label}`}
+        aria-label={actionsText("actionQueueSelectAllInGroup", {
+          group: group.label,
+        })}
         checked={
           chosen === ids.length ? true : chosen > 0 ? "indeterminate" : false
         }

@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatCountry, formatNumber, pluralize } from "@/lib/format";
+import { formatCountry, formatNumber } from "@/lib/format";
 import { keywordMoves, movesSentence } from "@/lib/keyword-day-change";
 import {
   keywordCountriesOptions,
@@ -32,6 +32,7 @@ const COUNT = "numeric text-faint-foreground";
 const FIGURE = "numeric font-medium text-foreground";
 
 function MarketSelect({ id }: { id: string }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   const [country, setCountry] = useQueryState("country", countryParser);
   const { data: markets } = useQuery(keywordCountriesOptions(id));
@@ -60,7 +61,9 @@ function MarketSelect({ id }: { id: string }) {
       >
         <SelectValue>
           <span className="font-medium">
-            {country ? formatCountry(country) : "All markets"}
+            {country
+              ? formatCountry(country)
+              : workspaceText("rankingsHeaderAllMarkets")}
           </span>
           {markets ? (
             <span className={COUNT}>
@@ -88,6 +91,7 @@ function MarketSelect({ id }: { id: string }) {
 }
 
 function EntrantsSentence({ id }: { id: string }) {
+  const workspaceText = useTranslations("workspace");
   const [days] = useQueryState("movers", moverDaysParser);
   const [country] = useQueryState("country", countryParser);
   const { data } = useSuspenseQuery(serpMoversOptions(id, days, country));
@@ -99,14 +103,18 @@ function EntrantsSentence({ id }: { id: string }) {
   if (apps === 0) return null;
   return (
     <span>
-      {" "}
-      <span className={FIGURE}>{pluralize(apps, "app")}</span>
-      <span>{` entered your top 10 in the last ${days} days.`}</span>
+      {workspaceText.rich("rankEntrantsCountPluralOneFigureFormattedcountApp", {
+        count: apps,
+        formattedCount: formatNumber(apps),
+        days: String(days),
+        figure: (chunks) => <span className={FIGURE}>{chunks}</span>,
+      })}
     </span>
   );
 }
 
 function RankingsLede({ id }: { id: string }) {
+  const workspaceText = useTranslations("workspace");
   const [country] = useQueryState("country", countryParser);
   const { data: tracked, dataUpdatedAt } = useSuspenseQuery(
     keywordsOptions(id),
@@ -119,8 +127,16 @@ function RankingsLede({ id }: { id: string }) {
 
   return (
     <>
-      <span className={FIGURE}>{pluralize(scoped.length, "keyword")}</span>
-      <span>{` in ${country ? formatCountry(country) : "all markets"}.`}</span>
+      {workspaceText.rich(
+        "trackedRankKeywordsScopeSelectMarketCountPluralOne",
+        {
+          scope: country ? "market" : "all",
+          country: country ? formatCountry(country) : "",
+          count: scoped.length,
+          formattedCount: formatNumber(scoped.length),
+          figure: (chunks) => <span className={FIGURE}>{chunks}</span>,
+        },
+      )}
       {moved === null ? null : <span>{` ${moved}`}</span>}
       <Suspense fallback={null}>
         <EntrantsSentence id={id} />

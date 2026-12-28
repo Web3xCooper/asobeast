@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 import type { TooltipValueType } from "recharts";
@@ -292,6 +293,7 @@ function ChartLegendContent({
   hideIcon?: boolean;
   nameKey?: string;
 } & RechartsPrimitive.DefaultLegendContentProps) {
+  const navigationText = useTranslations("navigation");
   const { config } = useChart();
 
   if (!payload?.length) {
@@ -300,7 +302,7 @@ function ChartLegendContent({
 
   return (
     <ul
-      aria-label="Charted series"
+      aria-label={navigationText("chartChartedSeries")}
       className={cn(
         "flex items-center justify-center gap-4",
         verticalAlign === "top" ? "pb-3" : "pt-3",

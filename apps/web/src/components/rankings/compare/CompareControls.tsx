@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { History } from "lucide-react";
@@ -62,6 +63,7 @@ function BeforeLastUpdate({
   country: string | undefined;
   onPick: (from: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const hintId = useId();
   const { data, status } = useQuery(
     changesOptions(id, PRESET_WINDOW_DAYS, country, { owner: "yours" }),
@@ -79,7 +81,7 @@ function BeforeLastUpdate({
         }}
       >
         <History aria-hidden />
-        Before my last update
+        {workspaceText("compareControlsBeforeMyLastUpdate")}
       </Button>
       {from === null ? (
         <span id={hintId} className="sr-only">
@@ -97,6 +99,7 @@ export function CompareControls({
   id: string;
   country: string | undefined;
 }) {
+  const workspaceText = useTranslations("workspace");
   const { days, setDays } = useCompareDays();
   const { data, isPlaceholderData } = useQuery({
     ...rankingsCompareOptions(id, days, country),
@@ -114,13 +117,13 @@ export function CompareControls({
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <DayGroup
-        label="From"
+        label={workspaceText("compareControlsFrom")}
         dates={data?.checkDays}
         value={chosen.from ?? read.from}
         onSelect={(day) => write(pickFrom(day, chosen))}
       />
       <DayGroup
-        label="To"
+        label={workspaceText("compareControlsTo")}
         dates={data?.checkDays}
         value={chosen.to ?? read.to}
         onSelect={(day) => write(pickTo(day, chosen))}

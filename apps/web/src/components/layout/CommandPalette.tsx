@@ -116,7 +116,7 @@ export function CommandPalette() {
             <Search />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Search — ⌘ K</TooltipContent>
+        <TooltipContent>{t("commandPaletteSearchK")}</TooltipContent>
       </Tooltip>
 
       <CommandDialog

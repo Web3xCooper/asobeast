@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { roundAsShown } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -166,13 +167,18 @@ export function TrendChip({
   form?: DeltaForm;
   labelled?: boolean;
 }) {
+  const navigationText = useTranslations("navigation");
   if (value === null) {
     return labelled ? (
-      <span className="text-label text-muted-foreground">{`no ${label} data`}</span>
+      <span className="text-label text-muted-foreground">
+        {navigationText("delta-chipNoLabelData", { label: label })}
+      </span>
     ) : (
       <span className="text-muted-foreground">
         <span aria-hidden>—</span>
-        <span className="sr-only">{`no ${label} data`}</span>
+        <span className="sr-only">
+          {navigationText("delta-chipNoLabelData", { label: label })}
+        </span>
       </span>
     );
   }

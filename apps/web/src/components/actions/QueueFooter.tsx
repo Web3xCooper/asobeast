@@ -52,8 +52,14 @@ export function QueueFooter({
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
             {total > loaded
-              ? `Only the ${formatNumber(loaded)} highest impact of ${formatNumber(total)} actions are loaded`
-              : `${formatNumber(loaded)} of ${formatNumber(total)} loaded`}
+              ? translate("queueFooterOnlyTheLoadedHighestImpactOf", {
+                  loaded: formatNumber(loaded),
+                  total: formatNumber(total),
+                })
+              : translate("queueFooterLoadedOfTotalLoaded", {
+                  loaded: formatNumber(loaded),
+                  total: formatNumber(total),
+                })}
           </span>
           <KeyHints />
         </span>

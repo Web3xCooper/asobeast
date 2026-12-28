@@ -29,7 +29,9 @@ export function ActionNote({ item }: { item: ActionItem }) {
     onSuccess: () => toast.success(translate("noteSaved")),
     onError: (error) =>
       toast.error(
-        error instanceof ApiError ? error.message : "Could not save the note",
+        error instanceof ApiError
+          ? error.message
+          : translate("actionNoteCouldNotSaveTheNote"),
       ),
     onSettled: () => invalidateActionMutation(queryClient, item.scope.appId),
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   Bar,
@@ -127,9 +128,10 @@ export function DivergingKey({
   trend: DivergingTrend;
   subject: DivergingSubject;
 }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <ChartKey
-      label={subject.keyLabel ?? "Chart bars"}
+      label={subject.keyLabel ?? workspaceText("divergingBarsChartBars")}
       items={
         trend.checked === 0
           ? []
@@ -153,6 +155,7 @@ export function DivergingBars({
   details?: DivergingDetails;
   notes?: DivergingNotes;
 }) {
+  const workspaceText = useTranslations("workspace");
   const height = CHART_HEIGHT.tall;
   const state = trendState(trend.checked);
   if (state !== "ready") {
@@ -161,8 +164,9 @@ export function DivergingBars({
         height={height}
         title={
           state === "empty"
-            ? (subject.emptyTitle ?? "Nothing recorded yet")
-            : (subject.insufficientTitle ?? "Not enough history yet")
+            ? (subject.emptyTitle ?? workspaceText("alerts.nothingRecordedYet"))
+            : (subject.insufficientTitle ??
+              workspaceText("divergingBarsNotEnoughHistoryYet"))
         }
         body={subject.waiting}
       />
@@ -181,7 +185,10 @@ export function DivergingBars({
       role="region"
       aria-label={
         subject.accessibilityLabel ??
-        `${subject.region} over the last ${trend.days} days`
+        workspaceText("divergingBarsRegionOverTheLastDaysDays", {
+          region: subject.region,
+          days: String(trend.days),
+        })
       }
     >
       <BarChart

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   NoChecksYet,
@@ -50,6 +51,7 @@ export function CompareBody({
   days: CompareDays;
   country: string | undefined;
 }) {
+  const workspaceText = useTranslations("workspace");
   const { data: tracked } = useSuspenseQuery(keywordsOptions(id));
   const { data } = useSuspenseQuery(rankingsCompareOptions(id, days, country));
   const lastCheck = data.checkDays[0] ?? null;
@@ -89,7 +91,12 @@ export function CompareBody({
         </div>
       </CardContent>
       <CardFooter className="flex-wrap justify-between gap-y-2">
-        <span>{lastCheck && `Last check ${formatDay(lastCheck)}`}</span>
+        <span>
+          {lastCheck &&
+            workspaceText("compareBodyLastCheckDay", {
+              day: formatDay(lastCheck),
+            })}
+        </span>
         <ExportCsvButton
           subject="the rankings comparison"
           className="print:hidden"

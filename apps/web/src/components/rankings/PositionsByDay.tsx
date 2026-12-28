@@ -63,6 +63,7 @@ export function PositionsByDay({
   chart: RankingChartData;
   rows: readonly SeriesStats[];
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("storeAnalysis.rankings");
   const days = chart.rows
     .map((row, index) => ({
@@ -77,11 +78,11 @@ export function PositionsByDay({
     <Table
       density="compact"
       containerClassName="print:overflow-visible"
-      scrollLabel="Positions by day"
+      scrollLabel={workspaceText("positionsByDayPositionsByDay")}
       scrollFocus="overflow"
     >
       <TableCaption className="sr-only">
-        The position of each charted keyword on every checked day, newest first
+        {workspaceText("positionsByDayThePositionOfEachChartedKeyword")}
       </TableCaption>
       <TableHeader>
         <TableRow className="hover:bg-card">

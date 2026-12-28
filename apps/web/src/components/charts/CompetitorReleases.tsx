@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Diamond } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -10,6 +11,7 @@ import { competitorReleasesParser } from "@/lib/search-params";
 import type { CompetitorReleases } from "./use-competitor-releases";
 
 export function CompetitorReleasesToggle({ id }: { id: string }) {
+  const workspaceText = useTranslations("workspace");
   const { data: app } = useQuery(appDetailOptions(id));
   const [shown, setShown] = useQueryState(
     "competitorReleases",
@@ -24,7 +26,9 @@ export function CompetitorReleasesToggle({ id }: { id: string }) {
       onClick={() => void setShown(!shown)}
     >
       <Diamond aria-hidden />
-      <span className="max-sm:sr-only">Competitor releases</span>
+      <span className="max-sm:sr-only">
+        {workspaceText("competitorReleasesCompetitorReleases")}
+      </span>
     </Button>
   );
 }
@@ -34,10 +38,13 @@ export function CompetitorReleasesError({
 }: {
   releases: CompetitorReleases;
 }) {
+  const workspaceText = useTranslations("workspace");
   if (!releases.failed) return null;
   return (
     <InlineQueryError
-      message="The competitor releases could not be loaded."
+      message={workspaceText(
+        "competitorReleasesTheCompetitorReleasesCouldNotBe",
+      )}
       read={releases.read}
     />
   );

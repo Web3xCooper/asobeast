@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export function FacetFilter<T extends string>({
   counts?: ReadonlyMap<unknown, number>;
   onChange: (next: T[]) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const toggle = (value: T) =>
     onChange(
       selected.includes(value)
@@ -62,8 +64,14 @@ export function FacetFilter<T extends string>({
           aria-label={
             selected.length > 0
               ? (labels?.selected ??
-                `Filter by ${title.toLowerCase()}, ${selected.length} selected`)
-              : (labels?.filter ?? `Filter by ${title.toLowerCase()}`)
+                workspaceText("alerts.filterSelected", {
+                  title: title.toLowerCase(),
+                  count: String(selected.length),
+                }))
+              : (labels?.filter ??
+                workspaceText("alerts.filterBy", {
+                  title: title.toLowerCase(),
+                }))
           }
         >
           {title}
@@ -76,16 +84,26 @@ export function FacetFilter<T extends string>({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label={labels?.filter ?? `Filter by ${title.toLowerCase()}`}
+        aria-label={
+          labels?.filter ??
+          workspaceText("alerts.filterBy", { title: title.toLowerCase() })
+        }
         className="w-60 p-0"
       >
         <Command>
           <CommandInput
             placeholder={title}
-            aria-label={labels?.search ?? `Search ${title.toLowerCase()}`}
+            aria-label={
+              labels?.search ??
+              workspaceText("alerts.filterSearch", {
+                title: title.toLowerCase(),
+              })
+            }
           />
           <CommandList>
-            <CommandEmpty>{labels?.empty ?? "No matches"}</CommandEmpty>
+            <CommandEmpty>
+              {labels?.empty ?? workspaceText("alerts.filterNoMatches")}
+            </CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const checked = selected.includes(option.value);
@@ -130,7 +148,9 @@ export function FacetFilter<T extends string>({
                     onSelect={() => onChange([])}
                     className="justify-center"
                   >
-                    <span>{labels?.clear ?? "Clear"}</span>
+                    <span>
+                      {labels?.clear ?? workspaceText("facetFilterClear")}
+                    </span>
                   </CommandItem>
                 </CommandGroup>
               </>

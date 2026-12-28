@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ export function FilterChips({
   onClearAll: () => void;
   labels?: { active: string; clear: string; remove: (label: string) => string };
 }) {
+  const workspaceText = useTranslations("workspace");
   const list = useRef<HTMLUListElement>(null);
   const focusAfterCommit = useFocusAfterCommit();
 
@@ -63,7 +65,7 @@ export function FilterChips({
   return (
     <ul
       ref={list}
-      aria-label={labels?.active ?? "Active filters"}
+      aria-label={labels?.active ?? workspaceText("alerts.activeFilters")}
       className="flex flex-wrap items-center gap-2"
     >
       {chips.map((chip) => (
@@ -77,7 +79,10 @@ export function FilterChips({
               type="button"
               data-chip-remove
               data-chip-key={chip.key}
-              aria-label={labels?.remove(chip.label) ?? `Remove ${chip.label}`}
+              aria-label={
+                labels?.remove(chip.label) ??
+                workspaceText("alerts.removeFilter", { label: chip.label })
+              }
               onClick={(event) => remove(chip, event.currentTarget)}
               className="inline-flex size-5 shrink-0 items-center justify-center rounded-full opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -93,7 +98,7 @@ export function FilterChips({
             size="xs"
             onClick={(event) => clearAll(event.currentTarget)}
           >
-            <span>{labels?.clear ?? "Clear all"}</span>
+            <span>{labels?.clear ?? workspaceText("alerts.clearAll")}</span>
           </Button>
         </li>
       ) : null}

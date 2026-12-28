@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -30,6 +31,7 @@ import { FieldErrorMessage } from "./FieldErrorMessage";
 import { useSingleFlight } from "@/lib/single-flight";
 
 export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
+  const workspaceText = useTranslations("workspace");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
@@ -50,7 +52,9 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
     onSuccess: () => {
       invalidatePasswordChange(queryClient);
       toast.success(
-        "Password changed. Other sessions were signed out and API tokens revoked.",
+        workspaceText(
+          "changePasswordDialogPasswordChangedOtherSessionsWereSigned",
+        ),
       );
       reset(false);
     },
@@ -76,15 +80,20 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
       <DialogContent>
         <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Change password</DialogTitle>
+            <DialogTitle>
+              {workspaceText("changePasswordDialogChangePassword")}
+            </DialogTitle>
             <DialogDescription>
-              Changing your password signs out every other session and revokes
-              every API token.
+              {workspaceText(
+                "changePasswordDialogChangingYourPasswordSignsOutEvery",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="current-password">Current password</Label>
+              <Label htmlFor="current-password">
+                {workspaceText("changePasswordDialogCurrentPassword")}
+              </Label>
               <Input
                 id="current-password"
                 type="password"
@@ -101,7 +110,9 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="next-password">New password</Label>
+              <Label htmlFor="next-password">
+                {workspaceText("changePasswordDialogNewPassword")}
+              </Label>
               <Input
                 id="next-password"
                 type="password"
@@ -137,7 +148,7 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
           <DialogFooter>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
-              Change password
+              {workspaceText("changePasswordDialogChangePassword")}
             </Button>
           </DialogFooter>
         </form>

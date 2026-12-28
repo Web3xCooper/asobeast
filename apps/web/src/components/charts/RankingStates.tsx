@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { formatCheckedPosition } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
@@ -31,13 +32,16 @@ function Frame({
 }
 
 export function NoKeywordsTracked({ id }: { id: string }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Frame
-      title="No keywords tracked yet"
-      body="Ranking history is drawn from the keywords you track for this app."
+      title={workspaceText("rankingStatesNoKeywordsTrackedYet")}
+      body={workspaceText("rankingStatesRankingHistoryIsDrawnFromThe")}
       action={
         <Button asChild size="sm" className="print:hidden">
-          <Link href={`/apps/${id}/keywords`}>Go to keywords</Link>
+          <Link href={`/apps/${id}/keywords`}>
+            {workspaceText("rankingStatesGoToKeywords")}
+          </Link>
         </Button>
       }
     />
@@ -53,15 +57,18 @@ export function NoKeywordsInMarket({
   country: string;
   action?: React.ReactNode;
 }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Frame
-      title={`No keywords tracked in ${formatCountry(country)} yet`}
-      body="Track keywords for this market to follow their positions here."
+      title={workspaceText("rankingStatesNoKeywordsTrackedInCountryYet", {
+        country: formatCountry(country),
+      })}
+      body={workspaceText("rankingStatesTrackKeywordsForThisMarketTo")}
       action={
         action === undefined ? (
           <Button asChild size="sm" className="print:hidden">
             <Link href={`/apps/${id}/keywords?country=${country}`}>
-              Go to keywords
+              {workspaceText("rankingStatesGoToKeywords")}
             </Link>
           </Button>
         ) : (
@@ -76,27 +83,43 @@ const FIRST_CHECK =
   "The daily pipeline checks each tracked keyword and the first points appear within 24 hours of import.";
 
 export function NoPositionsYet() {
-  return <Frame title="No positions captured yet" body={FIRST_CHECK} />;
+  const workspaceText = useTranslations("workspace");
+  return (
+    <Frame
+      title={workspaceText("rankingStatesNoPositionsCapturedYet")}
+      body={FIRST_CHECK}
+    />
+  );
 }
 
 export function NoChecksYet() {
-  return <Frame title="No checks yet" body={FIRST_CHECK} />;
+  const workspaceText = useTranslations("workspace");
+  return (
+    <Frame
+      title={workspaceText("rankingStatesNoChecksYet")}
+      body={FIRST_CHECK}
+    />
+  );
 }
 
 export function NoCheckUntil({ day }: { day: string }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Frame
-      title={`No check on or before ${formatDay(day)}`}
-      body="Choose a later day to compare."
+      title={workspaceText("rankingStatesNoCheckOnOrBeforeDay", {
+        day: formatDay(day),
+      })}
+      body={workspaceText("rankingStatesChooseALaterDayToCompare")}
     />
   );
 }
 
 export function NoDataInRange({ onWiden }: { onWiden?: () => void }) {
+  const workspaceText = useTranslations("workspace");
   return (
     <Frame
-      title="Nothing captured in this range"
-      body="These keywords have history outside the selected window."
+      title={workspaceText("rankingStatesNothingCapturedInThisRange")}
+      body={workspaceText("rankingStatesTheseKeywordsHaveHistoryOutsideThe")}
       action={
         onWiden ? (
           <Button
@@ -105,7 +128,7 @@ export function NoDataInRange({ onWiden }: { onWiden?: () => void }) {
             className="print:hidden"
             onClick={onWiden}
           >
-            Widen to 90 days
+            {workspaceText("rankingStatesWidenToDays")}
           </Button>
         ) : null
       }
@@ -114,6 +137,7 @@ export function NoDataInRange({ onWiden }: { onWiden?: () => void }) {
 }
 
 export function InsufficientHistory({ data }: { data: RankingChartData }) {
+  const workspaceText = useTranslations("workspace");
   const lastIndex = lastCheckedIndex(data);
   const row = data.rows[lastIndex];
   const depths = data.depths[lastIndex];
@@ -121,8 +145,8 @@ export function InsufficientHistory({ data }: { data: RankingChartData }) {
 
   return (
     <Frame
-      title="Not enough history for a trend"
-      body="A line needs at least four daily checks. These are the latest captured positions."
+      title={workspaceText("rankingStatesNotEnoughHistoryForATrend")}
+      body={workspaceText("rankingStatesALineNeedsAtLeastFour")}
     >
       <dl className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {data.keywordIds.map((keywordId) => {

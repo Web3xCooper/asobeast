@@ -62,7 +62,11 @@ export function ActionEmptyState({
       title={translate("nothingToDoRightNow")}
       body={
         <PhraseText
-          phrase={["Last generated ", momentPart(generatedAt), "."]}
+          phrase={[
+            translate("actionEmptyStateLastGenerated"),
+            momentPart(generatedAt),
+            ".",
+          ]}
         />
       }
       action={<GenerateNowButton generatedAt={generatedAt} />}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { DeltaChip } from "@/components/ui/delta-chip";
 import { movementText, type Moved } from "./movement-text";
 
@@ -12,10 +13,11 @@ function Shown({
   compact: boolean;
   labels?: MovementLabels;
 }) {
+  const workspaceText = useTranslations("workspace");
   if (entry.movement === "new") {
     return (
       <span className="font-medium text-signal-up">
-        {labels?.newEntry ?? "New"}
+        {labels?.newEntry ?? workspaceText("alerts.new")}
       </span>
     );
   }
@@ -27,7 +29,10 @@ function Shown({
       <DeltaChip value={entry.delta} period={period} />
       {compact ? null : (
         <span className="text-caption text-muted-foreground">
-          {labels?.previous ?? `from #${entry.previous}`}
+          {labels?.previous ??
+            workspaceText("topCharts.movementFrom", {
+              rank: `#${entry.previous}`,
+            })}
         </span>
       )}
     </span>

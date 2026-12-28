@@ -23,7 +23,10 @@ export function ImpactFigure({
       ) : null}
       <span className="numeric block text-right text-dense font-medium">
         <span>{impact}</span>
-        <span className="sr-only"> of 100 estimated impact</span>
+        <span className="sr-only">
+          {" "}
+          {translate("impactFigureOfEstimatedImpact")}
+        </span>
       </span>
     </span>
   );

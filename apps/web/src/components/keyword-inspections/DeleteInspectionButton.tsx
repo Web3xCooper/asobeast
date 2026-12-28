@@ -40,6 +40,7 @@ export function DeleteInspectionButton({
   subject: string;
   onDeleted: (id: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -68,22 +69,30 @@ export function DeleteInspectionButton({
           ref={trigger}
           variant="ghost"
           size="icon-sm"
-          aria-label={`Delete the inspection of ${subject}`}
+          aria-label={workspaceText(
+            "deleteInspectionButtonDeleteTheInspectionOfSubject",
+            { subject: subject },
+          )}
         >
           <Trash2 />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this inspection?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {workspaceText("deleteInspectionButtonDeleteThisInspection")}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {`The saved results for “${keyword}” are removed, and later inspections of the keyword compare with the run before this one.`}
+            {workspaceText(
+              "deleteInspectionButtonTheSavedResultsForKeywordAre",
+              { keyword: keyword },
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={remove.isPending}
           label={translate("delete")}
-          pendingLabel="Deleting…"
+          pendingLabel={workspaceText("deleteInspectionButtonDeleting")}
           onConfirm={() => removeOnce(undefined)}
         />
       </AlertDialogContent>

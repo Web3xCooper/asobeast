@@ -43,12 +43,20 @@ function HopChip({
   onInspect: (term: string) => void;
   onSelect: (id: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   if (state.kind === "done") {
     return (
       <button
         type="button"
         onClick={() => onSelect(state.id)}
-        aria-label={`${term}, inspected: popularity ${state.popularity}, difficulty ${state.difficulty}`}
+        aria-label={workspaceText(
+          "nextHopsTermInspectedPopularityPopularityDifficultyDifficulty",
+          {
+            term: term,
+            popularity: String(state.popularity),
+            difficulty: String(state.difficulty),
+          },
+        )}
         className={CHIP}
       >
         <span>{term}</span>
@@ -63,7 +71,7 @@ function HopChip({
       <button
         type="button"
         aria-disabled
-        aria-label={`Inspecting ${term}`}
+        aria-label={workspaceText("nextHopsInspectingTerm", { term: term })}
         className={CHIP}
       >
         <Loader2
@@ -78,7 +86,7 @@ function HopChip({
     <button
       type="button"
       onClick={() => onInspect(term)}
-      aria-label={`Inspect ${term}`}
+      aria-label={workspaceText("nextHopsInspectTerm", { term: term })}
       className={CHIP}
     >
       <Plus aria-hidden className="size-3.5 text-muted-foreground" />
@@ -98,6 +106,7 @@ export function NextHops({
   onSelect: (id: string) => void;
   onPreview: (term: string | null) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const translate = useTranslations("keywords.research");
   const queryClient = useQueryClient();
   const storefront = { store: inspection.store, country: inspection.country };
@@ -131,7 +140,9 @@ export function NextHops({
       className="flex min-w-0 flex-col gap-2 border-t px-4 py-3"
     >
       <h3 id="inspection-next" className="text-label font-medium">
-        {`Next from “${inspection.keyword}”`}
+        {workspaceText("nextHopsNextFromKeyword", {
+          keyword: inspection.keyword,
+        })}
       </h3>
       {terms.length === 0 ? (
         <p className="text-caption text-faint-foreground">

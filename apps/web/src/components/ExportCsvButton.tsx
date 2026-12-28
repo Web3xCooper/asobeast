@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { Download } from "lucide-react";
 import { SubjectButton } from "@/components/SubjectButton";
@@ -8,10 +9,11 @@ type ExportCsvButtonProps = Omit<
 >;
 
 export function ExportCsvButton(props: ExportCsvButtonProps) {
+  const workspaceText = useTranslations("workspace");
   return (
     <SubjectButton
       icon={<Download aria-hidden />}
-      label="Export CSV"
+      label={workspaceText("exportCsvButtonExportCsv")}
       {...props}
     />
   );

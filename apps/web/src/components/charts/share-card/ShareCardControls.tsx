@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -95,12 +96,16 @@ function SizeChoices({
   value: CardSizeName;
   onChange: (size: CardSizeName) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const name = useId();
   const { width, height } = CARD_SIZES[value];
   return (
     <Choices
-      label="Size"
-      hint={`${width} × ${height} px`}
+      label={workspaceText("shareCardControlsSize")}
+      hint={workspaceText("shareCardControlsWidthHeightPx", {
+        width: String(width),
+        height: String(height),
+      })}
       className="grid grid-cols-3 gap-2"
     >
       {CARD_SIZE_NAMES.map((size) => (
@@ -141,9 +146,13 @@ function ThemeChoices({
   value: CardThemeName;
   onChange: (theme: CardThemeName) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const name = useId();
   return (
-    <Choices label="Theme" className="grid grid-cols-4 gap-2 sm:flex sm:gap-3">
+    <Choices
+      label={workspaceText("shareCardControlsTheme")}
+      className="grid grid-cols-4 gap-2 sm:flex sm:gap-3"
+    >
       {CARD_THEME_NAMES.map((theme) => (
         <Choice
           key={theme}

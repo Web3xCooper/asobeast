@@ -76,6 +76,7 @@ const WORKSPACE = [
 const DISPLAY_MAX = 99;
 
 function OpenActionBadge() {
+  const navigationText = useTranslations("navigation");
   const { status } = useAuth();
   const { data } = useQuery({
     ...actionSummaryOptions,
@@ -87,7 +88,10 @@ function OpenActionBadge() {
   return (
     <>
       <span className="sr-only">
-        {`, ${open} open action${open === 1 ? "" : "s"}`}
+        {navigationText("sidebarOpenActionsCountPluralOneCountOpenAction", {
+          count: open,
+          formattedCount: String(open),
+        })}
       </span>
       <SidebarMenuBadge aria-hidden className="numeric">
         {open > DISPLAY_MAX ? `${DISPLAY_MAX}+` : open}

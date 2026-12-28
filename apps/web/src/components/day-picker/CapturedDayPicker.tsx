@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useMemo,
@@ -76,6 +77,7 @@ function DayGrid({
   value: string;
   onSelect: (date: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const start = nearestCaptured(dates, value);
   const [month, setMonth] = useState(() => monthOf(start));
   const [focused, setFocused] = useState(start);
@@ -114,7 +116,7 @@ function DayGrid({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Previous month"
+          aria-label={workspaceText("capturedDayPickerPreviousMonth")}
           onClick={() => showMonth(shiftMonth(month, -1))}
         >
           <ChevronLeft aria-hidden />
@@ -125,7 +127,7 @@ function DayGrid({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Next month"
+          aria-label={workspaceText("capturedDayPickerNextMonth")}
           onClick={() => showMonth(shiftMonth(month, 1))}
         >
           <ChevronRight aria-hidden />
@@ -193,6 +195,7 @@ export function CapturedDayPicker({
   value: string | null;
   onSelect: (date: string) => void;
 }) {
+  const workspaceText = useTranslations("workspace");
   const [open, setOpen] = useState(false);
   const anchor = value ?? dates[0] ?? null;
   const previous = value ? stepDate(dates, value, -1) : null;
@@ -209,18 +212,24 @@ export function CapturedDayPicker({
           <Button
             variant="outline"
             aria-label={
-              value ? `Captured day, ${formatDay(value)}` : "Captured day"
+              value
+                ? workspaceText("capturedDayPickerCapturedDayDay", {
+                    day: formatDay(value),
+                  })
+                : workspaceText("capturedDayPickerCapturedDay")
             }
             disabled={anchor === null}
             className="min-w-36 justify-start"
           >
             <CalendarDays aria-hidden />
-            {value ? formatDay(value) : "No capture yet"}
+            {value
+              ? formatDay(value)
+              : workspaceText("capturedDayPickerNoCaptureYet")}
           </Button>
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          aria-label="Choose captured day"
+          aria-label={workspaceText("capturedDayPickerChooseCapturedDay")}
           className="w-auto"
         >
           {anchor ? (
@@ -231,7 +240,7 @@ export function CapturedDayPicker({
       <Button
         variant="outline"
         size="icon"
-        aria-label="Previous captured day"
+        aria-label={workspaceText("capturedDayPickerPreviousCapturedDay")}
         aria-disabled={previous === null || undefined}
         onClick={() => {
           if (previous) onSelect(previous);
@@ -242,7 +251,7 @@ export function CapturedDayPicker({
       <Button
         variant="outline"
         size="icon"
-        aria-label="Next captured day"
+        aria-label={workspaceText("capturedDayPickerNextCapturedDay")}
         aria-disabled={next === null || undefined}
         onClick={() => {
           if (next) onSelect(next);

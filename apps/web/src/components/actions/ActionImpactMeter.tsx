@@ -21,7 +21,9 @@ export function ActionImpactMeter({
         aria-valuenow={impact}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuetext={`${impact} of 100 estimated impact`}
+        aria-valuetext={translate("actionImpactMeterImpactOfEstimatedImpact", {
+          impact: String(impact),
+        })}
         title={ACTION_IMPACT_CAPTION}
         className={className}
       >
@@ -29,8 +31,11 @@ export function ActionImpactMeter({
       </div>
       <span className="numeric text-caption text-muted-foreground">
         {impact}
-        <span className="sr-only"> of 100</span>
-        <span className={cn(compact && "sr-only")}> estimated impact</span>
+        <span className="sr-only">{translate("impactOf")}</span>
+        <span className={cn(compact && "sr-only")}>
+          {" "}
+          {translate("actionImpactMeterEstimatedImpact")}
+        </span>
       </span>
     </div>
   );

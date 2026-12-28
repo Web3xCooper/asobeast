@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type {
@@ -35,6 +36,7 @@ function skippedNote(result: ActionBulkUpdateResult): string | undefined {
 }
 
 export function useBulkUpdate(appId?: string) {
+  const actionsText = useTranslations("actions");
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -61,7 +63,7 @@ export function useBulkUpdate(appId?: string) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "Could not update the actions",
+          : actionsText("use-bulk-updateCouldNotUpdateTheActions"),
       );
     },
     onSuccess: (result, body) => {

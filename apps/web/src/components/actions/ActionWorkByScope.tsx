@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
 import { queueFilters } from "@/lib/action-filters";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { actionsOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { opensInPlace } from "./opens-in-place";
@@ -80,6 +80,7 @@ function ScopeLine({
   iconUrl: string | null | undefined;
   onFilter: () => void;
 }) {
+  const actionsText = useTranslations("actions");
   return (
     <a
       href={href}
@@ -108,12 +109,16 @@ function ScopeLine({
       <span className="numeric relative flex items-center gap-2 whitespace-nowrap">
         {row.counts.critical > 0 ? (
           <span className={cn(PRIORITY_COUNT, "text-priority-critical")}>
-            {`${formatNumber(row.counts.critical)} critical`}
+            {actionsText("actionWorkByScopeCountCritical", {
+              count: formatNumber(row.counts.critical),
+            })}
           </span>
         ) : null}
         {row.counts.high > 0 ? (
           <span className={cn(PRIORITY_COUNT, "text-priority-high")}>
-            {`${formatNumber(row.counts.high)} high`}
+            {actionsText("actionWorkByScopeCountHigh", {
+              count: formatNumber(row.counts.high),
+            })}
           </span>
         ) : null}
       </span>
@@ -139,7 +144,10 @@ function ScopeRows({
   if (read.data === undefined) {
     return (
       <div className="px-2 py-2">
-        <InlineQueryError message="Could not load the open work." read={read} />
+        <InlineQueryError
+          message={translate("actionWorkByScopeCouldNotLoadTheOpenWork")}
+          read={read}
+        />
       </div>
     );
   }
@@ -237,12 +245,17 @@ export function ActionWorkByScope({
           />
           {hidden > 0 ? (
             <p className="px-2 text-caption text-muted-foreground">
-              {`and ${formatNumber(hidden)} more`}
+              {translate("actionWorkByScopeAndCountMore", {
+                count: formatNumber(hidden),
+              })}
             </p>
           ) : null}
           {data && data.total > data.items.length ? (
             <p className="px-2 text-caption text-muted-foreground">
-              {`Counts cover the ${pluralize(data.items.length, "highest impact action")}.`}
+              {translate("scopeCountsCoverTheCountPluralOne", {
+                count: data.items.length,
+                formattedCount: formatNumber(data.items.length),
+              })}
             </p>
           ) : null}
         </CardContent>
