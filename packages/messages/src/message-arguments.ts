@@ -74,6 +74,8 @@ export const MESSAGE_ARGUMENTS = {
     }
   },
   "apptweak": {
+    "INVALID_CSV": {},
+    "CSV_PREVIEW_CHANGED": {},
     "INVALID_TARGET": {},
     "CONFIRMATION_REQUIRED": {},
     "FORCE_REFRESH_CONFIRMATION_REQUIRED": {},

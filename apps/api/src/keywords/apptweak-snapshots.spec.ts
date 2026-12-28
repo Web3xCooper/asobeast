@@ -17,18 +17,15 @@ function reader() {
     ['second', { connection: 'active-second', status: 'connected' }],
     ['disconnected', { connection: 'old', status: 'disconnected' }],
   ]);
-  const findBudget = jest.fn(
-    ({ where }: { where: Prisma.ExternalDataBudgetWhereInput }) => {
-      const account = accounts.get(context.require('budget'));
-      if (
-        !account ||
-        where.activeConnection === undefined ||
-        account.status === 'disconnected'
-      )
-        return null;
-      return { activeConnectionId: account.connection };
-    },
-  );
+  const findBudget = jest.fn(() => {
+    const account = accounts.get(context.require('budget'));
+    return account
+      ? {
+          activeConnectionId: account.connection,
+          activeConnection: { status: account.status },
+        }
+      : null;
+  });
   const findSnapshots = jest.fn(
     ({ where }: { where: Prisma.ExternalDataSnapshotWhereInput }) => {
       const workspace = context.require('snapshots');
@@ -61,11 +58,7 @@ it('reads through the workspace transaction and only gets snapshots from the cur
     [{ id: 'active-first' }],
     [{ id: 'active-second' }],
   ]);
-  expect(findBudget.mock.calls.map(([query]) => query.where)).toEqual(
-    Array(2).fill({
-      activeConnection: { status: { not: 'disconnected' } },
-    }),
-  );
+  expect(findBudget).toHaveBeenCalledTimes(2);
   for (const id of ['active-first', 'active-second']) {
     expect(findSnapshots).toHaveBeenCalledWith(
       expect.objectContaining({

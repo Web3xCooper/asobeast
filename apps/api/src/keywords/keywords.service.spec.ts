@@ -612,9 +612,10 @@ describe('KeywordsService.compare', () => {
     const date = new Date('2026-12-28');
     const tx = {
       externalDataBudget: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({ activeConnectionId: 'active' }),
+        findFirst: jest.fn().mockResolvedValue({
+          activeConnectionId: 'active',
+          activeConnection: { status: 'active' },
+        }),
       },
       externalDataSnapshot: {
         findMany: jest

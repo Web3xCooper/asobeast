@@ -1,3 +1,5 @@
+import { CsvImportService } from './csv-import.service';
+import { CsvFiles, CsvLengthGuard, type CsvUpload } from './csv-upload';
 import {
   applyDecorators,
   Body,
@@ -11,21 +13,26 @@ import {
   Put,
   Query,
   UseFilters,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { APPTWEAK_ROUTES, type AppTweakRouteContracts } from '@asobeast/shared';
 import type { AccountUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { SessionOnly } from '../auth/decorators/session-only.decorator';
+import { ReadOnlyEndpoint } from '../auth/read-access';
 import { SpendsStoreCapacity } from '../auth/decorators/spends-store-capacity.decorator';
 import { OwnerGuard } from '../auth/guards/owner.guard';
+import { RateLimitClass } from '../auth/rate-limit/rate-class';
 import { StoreDeadlineInterceptor } from '../store-providers/store-deadline.interceptor';
 import {
   AdoptDto,
   BudgetDto,
   ConnectDto,
+  CsvImportDto,
+  CsvPreviewDto,
   DisconnectDto,
   EstimateDto,
   FetchDto,
@@ -68,6 +75,34 @@ function RouteFor(name: Route): MethodDecorator {
   );
 }
 
+function CsvForm(confirm = false) {
+  return applyDecorators(
+    UseGuards(CsvLengthGuard),
+    UseInterceptors(CsvFiles),
+    ApiConsumes('multipart/form-data'),
+    ApiBody({
+      schema: {
+        type: 'object',
+        required: [
+          'appId',
+          'files',
+          ...(confirm ? ['previewId', 'trackKeywords'] : []),
+        ],
+        properties: {
+          appId: { type: 'string' },
+          files: { type: 'array', items: { type: 'string', format: 'binary' } },
+          ...(confirm
+            ? {
+                previewId: { type: 'string' as const },
+                trackKeywords: { type: 'boolean' as const },
+              }
+            : {}),
+        },
+      },
+    }),
+  );
+}
+
 @ApiTags('apptweak')
 @Controller(ROOT)
 @UseFilters(AppTweakErrorFilter)
@@ -76,6 +111,7 @@ export class AppTweakController {
     private readonly connections: AppTweakConnectionService,
     private readonly budgets: BudgetStore,
     private readonly fetches: AppTweakFetchService,
+    private readonly csv: CsvImportService,
     private readonly imports: AppTweakImportService,
     private readonly data: AppTweakSavedDataService,
     private readonly usages: AppTweakUsageService,
@@ -120,6 +156,27 @@ export class AppTweakController {
     const { result, cancelledIds } = await this.budgets.update(body);
     await this.queue.remove(cancelledIds);
     return result;
+  }
+
+  @RouteFor('csvPreview')
+  @ReadOnlyEndpoint()
+  @RateLimitClass('read')
+  @CsvForm()
+  csvPreview(
+    @Body() body: CsvPreviewDto,
+    @UploadedFiles() files: CsvUpload[],
+  ): Reply<'csvPreview'> {
+    return this.csv.preview(body.appId, files);
+  }
+
+  @RouteFor('csvImport')
+  @SpendsStoreCapacity()
+  @CsvForm(true)
+  csvImport(
+    @Body() body: CsvImportDto,
+    @UploadedFiles() files: CsvUpload[],
+  ): Reply<'csvImport'> {
+    return this.csv.import(body, files);
   }
 
   @RouteFor('importWorkspaces')

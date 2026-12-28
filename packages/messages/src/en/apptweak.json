@@ -1,4 +1,6 @@
 {
+  "INVALID_CSV": "Choose valid UTF-8 CSV files or an AppTweak ZIP within the upload limits.",
+  "CSV_PREVIEW_CHANGED": "The files, tracking list or quota changed. Select the files again to review the import.",
   "INVALID_TARGET": "Check the selected apps, markets and keywords.",
   "CONFIRMATION_REQUIRED": "Review and confirm the latest estimate.",
   "FORCE_REFRESH_CONFIRMATION_REQUIRED": "Confirm the extra cost for a forced refresh.",

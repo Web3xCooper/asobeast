@@ -1,4 +1,6 @@
 {
+  "INVALID_CSV": "请选择符合大小限制的 UTF-8 CSV 文件或 AppTweak ZIP 压缩包。",
+  "CSV_PREVIEW_CHANGED": "文件、追踪列表或配额已变化，请重新选择文件并预览。",
   "INVALID_TARGET": "请检查所选应用、市场和关键词。",
   "CONFIRMATION_REQUIRED": "请重新核对并确认最新预估。",
   "FORCE_REFRESH_CONFIRMATION_REQUIRED": "请确认强制刷新的额外费用。",

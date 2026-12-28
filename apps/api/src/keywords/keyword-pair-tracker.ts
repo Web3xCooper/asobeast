@@ -67,6 +67,7 @@ export class KeywordPairTracker {
     app: KeywordApp,
     additions: readonly Addition[],
     within?: WithinAdmission,
+    spend?: () => Promise<void>,
   ): Promise<number> {
     if (additions.length === 0) {
       if (within) {
@@ -92,31 +93,37 @@ export class KeywordPairTracker {
     const resumed = located.filter(
       ({ addition }) => addition.status === 'resume',
     );
-    let written = 0;
-    await this.quota.admitKeywordMarkets(async (tx) => {
-      const added = await tx.trackedKeyword.createMany({
-        data: created.map(({ addition, keywordId }) => ({
-          appId: app.id,
-          keywordId,
-          source: 'MANUAL' as const,
-          active: true,
-          tags: addition.candidate.tags,
-          note: addition.candidate.note,
-        })),
-        skipDuplicates: true,
-      });
-      const reactivated = await tx.trackedKeyword.updateMany({
-        where: {
-          appId: app.id,
-          active: false,
-          keywordId: { in: resumed.map(({ keywordId }) => keywordId) },
-        },
-        data: { active: true },
-      });
-      await this.tracker.claimForManual(tx, app.id, keywordIds);
-      await within?.(tx);
-      written = added.count + reactivated.count;
-    });
+    const written = await this.quota.admitKeywordMarkets(
+      async (tx) => {
+        const added = await tx.trackedKeyword.createMany({
+          data: created.map(({ addition, keywordId }) => ({
+            appId: app.id,
+            keywordId,
+            source: 'MANUAL' as const,
+            active: true,
+            tags: addition.candidate.tags,
+            note: addition.candidate.note,
+          })),
+          skipDuplicates: true,
+        });
+        const reactivated = await tx.trackedKeyword.updateMany({
+          where: {
+            appId: app.id,
+            active: false,
+            keywordId: { in: resumed.map(({ keywordId }) => keywordId) },
+          },
+          data: { active: true },
+        });
+        await this.tracker.claimForManual(tx, app.id, keywordIds);
+        await within?.(tx);
+        return added.count + reactivated.count;
+      },
+      spend &&
+        (async (count) => {
+          if (count > 0) await spend();
+        }),
+    );
+    if (spend && written === 0) return 0;
     await this.checks.schedule(app.id, keywordIds);
     await this.tracker.enqueueFirstScores(keywordIds, app);
     const markets = new Set(

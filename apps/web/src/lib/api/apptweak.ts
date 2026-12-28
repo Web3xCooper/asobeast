@@ -29,7 +29,24 @@ function call<K extends Route>(
   });
 }
 
+function upload<K extends "csvPreview" | "csvImport">(
+  key: K,
+  body: Routes[K]["body"],
+  files: readonly File[],
+) {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(body))
+    data.set(name, String(value));
+  for (const file of files) data.append("files", file);
+  const { path, method } = APPTWEAK_ROUTES[key];
+  return apiFetch<Routes[K]["response"]>(path, { method, body: data });
+}
+
 export const appTweakApi = {
+  csvPreview: (body: Routes["csvPreview"]["body"], files: readonly File[]) =>
+    upload("csvPreview", body, files),
+  csvImport: (body: Routes["csvImport"]["body"], files: readonly File[]) =>
+    upload("csvImport", body, files),
   connection: () => call("connection"),
   connect: (body: Field<"connect", "body">) => call("connect", { body }),
   verify: () => call("verify"),

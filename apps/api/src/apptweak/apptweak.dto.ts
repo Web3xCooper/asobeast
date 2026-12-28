@@ -24,6 +24,8 @@ import {
   type AppTweakBudgetUpdateRequest,
   type AppTweakConnectRequest,
   type AppTweakCredits,
+  type AppTweakCsvRequest,
+  type AppTweakCsvConfirmation,
   type AppTweakDisconnectQuery,
   type AppTweakEndpoint,
   type AppTweakFetchMode,
@@ -290,4 +292,21 @@ export class SavedDataDto extends PageDto implements AppTweakSavedDataQuery {
   @WhenProvided()
   @IsIn(APPTWEAK_METRICS)
   metric?: AppTweakMetric;
+}
+
+export class CsvPreviewDto implements AppTweakCsvRequest {
+  @Matches(ID)
+  appId!: string;
+}
+
+export class CsvImportDto
+  extends CsvPreviewDto
+  implements AppTweakCsvConfirmation
+{
+  @Matches(/^[a-f0-9]{64}$/)
+  previewId!: string;
+
+  @BooleanQuery()
+  @IsBoolean()
+  trackKeywords!: boolean;
 }

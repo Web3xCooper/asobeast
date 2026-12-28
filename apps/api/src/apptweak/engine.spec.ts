@@ -575,7 +575,15 @@ it('lists only workspace request entries, including zero-cost cache hits, with i
   const connection = await e.connect();
   const row = await e.inWorkspace(() => e.enqueue());
   await e.work();
-  await e.inWorkspace(() => e.enqueue());
+  const cached = await e.inWorkspace(() => e.enqueue());
+  const paidEntry = e.usage.find(
+    ({ kind, refreshId }) => kind === 'request' && refreshId === row.refreshId,
+  )!;
+  const cacheEntry = e.usage.find(
+    ({ kind, refreshId }) =>
+      kind === 'request' && refreshId === cached.refreshId,
+  )!;
+  cacheEntry.createdAt = new Date(+paidEntry.createdAt + 1);
   await e.connect('workspace-b');
   await e.inWorkspace(async () => {
     const filter = {

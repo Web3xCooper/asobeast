@@ -34,6 +34,16 @@ export const EXCLUDED_ROUTES: Record<string, string> = {
   '/apps/{id}/competitors/suggestions': STORE_WORK,
   '/admin/ai': 'session-only operator settings read of a single row',
   '/billing/catalog': 'reads Stripe; billing is off in the benchmark',
+  '/integrations/apptweak/connection':
+    'the benchmark seeds no AppTweak connection',
+  '/integrations/apptweak/balance': 'reads AppTweak with a connected API key',
+  '/integrations/apptweak/budget': 'the benchmark seeds no AppTweak budget',
+  '/integrations/apptweak/import-workspaces':
+    'reads AppTweak with a connected API key',
+  '/integrations/apptweak/fetch/{refreshId}':
+    'the benchmark seeds no AppTweak refreshes',
+  '/integrations/apptweak/usage': 'the benchmark seeds no AppTweak usage',
+  '/integrations/apptweak/data': 'the benchmark seeds no AppTweak snapshots',
   '/metadata/assistant': 'calls the AI gateway',
   '/health': 'no database read worth a budget',
   '/account/export':

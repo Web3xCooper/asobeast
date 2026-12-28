@@ -137,9 +137,16 @@ export function SavedData({
   const [cursor, setCursor] = useState<string>();
   const data = useQuery({
     ...appTweakDataOptions({ appId, country, limit: 15, cursor }, current?.id),
-    enabled: Boolean(current && current.status !== "disconnected"),
+    enabled: Boolean(
+      connection.data?.hasCsvData ||
+      (current && current.status !== "disconnected"),
+    ),
   });
-  if (!current || current.status === "disconnected") return null;
+  if (
+    !connection.data?.hasCsvData &&
+    (!current || current.status === "disconnected")
+  )
+    return null;
   if (failedRead(data))
     return <InlineQueryError message={t(errorKey(data.error))} read={data} />;
   if (!data.data?.items.length && !cursor) return null;

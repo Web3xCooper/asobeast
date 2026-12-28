@@ -41,6 +41,7 @@ function budgetOf(workspaceId: string): ExternalDataBudget {
   return {
     workspaceId,
     activeConnectionId: null,
+    csvConnectionId: null,
     paidCallsPaused: false,
     volumeEnabled: false,
     difficultyEnabled: false,

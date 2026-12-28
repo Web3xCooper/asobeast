@@ -15,7 +15,10 @@ export function DiscoveredSavedData({
   const current = connection.data?.connection;
   const keywords = useQuery({
     ...keywordsOptions(id, market),
-    enabled: Boolean(current && current.status !== "disconnected"),
+    enabled: Boolean(
+      connection.data?.hasCsvData ||
+      (current && current.status !== "disconnected"),
+    ),
     refetchInterval: false,
   });
   return (

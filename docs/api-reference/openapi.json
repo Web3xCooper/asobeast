@@ -229,7 +229,7 @@
             }
           }
         },
-        "summary": "Change your time zone and clock format",
+        "summary": "Change your interface language, time zone or clock format",
         "tags": [
           "auth"
         ]
@@ -3039,6 +3039,15 @@
           },
           {
             "name": "onlyGaps",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeAppTweak",
             "required": false,
             "in": "query",
             "schema": {
@@ -7381,6 +7390,743 @@
         ]
       }
     },
+    "/integrations/apptweak/connection": {
+      "get": {
+        "operationId": "AppTweakController_connection",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      },
+      "put": {
+        "operationId": "AppTweakController_connect",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      },
+      "delete": {
+        "operationId": "AppTweakController_disconnect",
+        "parameters": [
+          {
+            "name": "deleteData",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/connection/verify": {
+      "post": {
+        "operationId": "AppTweakController_verify",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/balance": {
+      "get": {
+        "operationId": "AppTweakController_balance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/budget": {
+      "get": {
+        "operationId": "AppTweakController_budget",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      },
+      "patch": {
+        "operationId": "AppTweakController_updateBudget",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/csv/preview": {
+      "post": {
+        "operationId": "AppTweakController_csvPreview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "appId",
+                  "files"
+                ],
+                "properties": {
+                  "appId": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/csv/import": {
+      "post": {
+        "operationId": "AppTweakController_csvImport",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "appId",
+                  "files",
+                  "previewId",
+                  "trackKeywords"
+                ],
+                "properties": {
+                  "appId": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "previewId": {
+                    "type": "string"
+                  },
+                  "trackKeywords": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/import-workspaces": {
+      "get": {
+        "operationId": "AppTweakController_importWorkspaces",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/import-preview": {
+      "post": {
+        "operationId": "AppTweakController_importPreview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPreviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/import": {
+      "post": {
+        "operationId": "AppTweakController_import",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/fetch/estimate": {
+      "post": {
+        "operationId": "AppTweakController_estimate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/fetch": {
+      "post": {
+        "operationId": "AppTweakController_fetch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FetchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/fetch/{refreshId}": {
+      "get": {
+        "operationId": "AppTweakController_refresh",
+        "parameters": [
+          {
+            "name": "refreshId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/usage": {
+      "get": {
+        "operationId": "AppTweakController_usage",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endpoint",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "balance",
+                "workspaces",
+                "followed_apps_and_competitors",
+                "keyword_lists",
+                "keyword_metrics",
+                "keyword_rankings",
+                "keyword_suggestions"
+              ]
+            }
+          },
+          {
+            "name": "cacheHit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "estimatedMinCredits",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estimatedMaxCredits",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actualMinCredits",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actualMaxCredits",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/data": {
+      "get": {
+        "operationId": "AppTweakController_savedData",
+        "parameters": [
+          {
+            "name": "appId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "device",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iphone",
+                "ipad",
+                "android"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 256,
+              "type": "string"
+            }
+          },
+          {
+            "name": "metric",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "volume",
+                "difficulty",
+                "rank",
+                "suggested_keywords"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/overrides": {
+      "post": {
+        "operationId": "AppTweakController_adoptOverride",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdoptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
+    "/integrations/apptweak/overrides/{overrideId}": {
+      "delete": {
+        "operationId": "AppTweakController_restoreNative",
+        "parameters": [
+          {
+            "name": "overrideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "apptweak"
+        ]
+      }
+    },
     "/actions": {
       "get": {
         "operationId": "ActionsController_list",
@@ -7965,6 +8711,15 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "includeAppTweak",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
             }
           }
         ],
@@ -8825,6 +9580,14 @@
       "UpdatePreferencesDto": {
         "type": "object",
         "properties": {
+          "locale": {
+            "nullable": true,
+            "enum": [
+              "en",
+              "zh-CN"
+            ],
+            "type": "string"
+          },
           "timeZone": {
             "type": "string",
             "nullable": true,
@@ -10336,6 +11099,243 @@
             "example": true
           }
         }
+      },
+      "ConnectDto": {
+        "type": "object",
+        "properties": {
+          "apiToken": {
+            "type": "string",
+            "pattern": "^[!-~]{1,1024}$"
+          }
+        },
+        "required": [
+          "apiToken"
+        ]
+      },
+      "BudgetDto": {
+        "type": "object",
+        "properties": {
+          "paidCallsPaused": {
+            "type": "boolean"
+          },
+          "volumeEnabled": {
+            "type": "boolean"
+          },
+          "difficultyEnabled": {
+            "type": "boolean"
+          },
+          "keywordRankingsEnabled": {
+            "type": "boolean"
+          },
+          "keywordSuggestionsEnabled": {
+            "type": "boolean"
+          },
+          "perRequestCredits": {
+            "type": "string"
+          },
+          "dailyCredits": {
+            "type": "string"
+          },
+          "monthlyCredits": {
+            "type": "string"
+          },
+          "minimumBalanceCredits": {
+            "type": "string",
+            "nullable": true
+          },
+          "dailyWarningPercent": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "keywordMetricsTtlSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "keywordRankingsTtlSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "keywordSuggestionsTtlSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "emptyResultTtlSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 31536000
+          }
+        }
+      },
+      "ImportPreviewDto": {
+        "type": "object",
+        "properties": {
+          "appTweakWorkspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appTweakWorkspaceId"
+        ]
+      },
+      "ImportDto": {
+        "type": "object",
+        "properties": {
+          "appTweakWorkspaceId": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string"
+          },
+          "itemIds": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "required": [
+          "appTweakWorkspaceId",
+          "connectionId",
+          "itemIds"
+        ]
+      },
+      "MarketDto": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "string",
+            "enum": [
+              "APP_STORE",
+              "GOOGLE_PLAY"
+            ]
+          },
+          "country": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "iphone",
+              "ipad",
+              "android"
+            ]
+          }
+        },
+        "required": [
+          "store",
+          "country",
+          "language",
+          "device"
+        ]
+      },
+      "TargetDto": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string"
+          },
+          "market": {
+            "$ref": "#/components/schemas/MarketDto"
+          },
+          "keywords": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        },
+        "required": [
+          "appId",
+          "market"
+        ]
+      },
+      "EstimateDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "missing_only",
+              "all",
+              "selected",
+              "verify"
+            ]
+          },
+          "targets": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetDto"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "volume",
+                "difficulty",
+                "rank",
+                "suggested_keywords"
+              ]
+            }
+          },
+          "forceRefresh": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "targets"
+        ]
+      },
+      "FetchDto": {
+        "type": "object",
+        "properties": {
+          "estimateId": {
+            "type": "string"
+          },
+          "confirmCredits": {
+            "type": "boolean"
+          },
+          "confirmedCredits": {
+            "type": "string"
+          },
+          "confirmForceRefresh": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "estimateId"
+        ]
+      },
+      "AdoptDto": {
+        "type": "object",
+        "properties": {
+          "snapshotId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshotId"
+        ]
       },
       "BulkUpdateActionsDto": {
         "type": "object",

@@ -57,11 +57,12 @@ export class AppTweakConnectionService {
   }
 
   async state(): Promise<AppTweakConnectionState> {
-    if (!this.available) return { available: false, connection: null };
-    const { connection } = await this.prisma.withTransaction(stateOf);
+    const { connection, budget } = await this.prisma.withTransaction(stateOf);
     return {
-      available: true,
-      connection: connection ? connectionView(connection) : null,
+      available: this.available,
+      ...(budget?.csvConnectionId && { hasCsvData: true }),
+      connection:
+        this.available && connection ? connectionView(connection) : null,
     };
   }
 
@@ -166,7 +167,12 @@ export class AppTweakConnectionService {
         });
       else await tx.externalDataBudget.create({ data: { workspaceId } });
       if (connection) await retire(tx, connection.id);
-      if (deleteData) await tx.externalDataSnapshot.deleteMany();
+      if (deleteData)
+        await tx.externalDataSnapshot.deleteMany({
+          where: budget?.csvConnectionId
+            ? { connectionId: { not: budget.csvConnectionId } }
+            : {},
+        });
       return ids;
     });
     await this.queue.remove(cancelledIds);

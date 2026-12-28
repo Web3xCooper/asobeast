@@ -121,7 +121,7 @@ function suggestionsValue(cell: Cell, node: unknown): SnapshotValue {
   };
 }
 
-function ttlOf(
+export function ttlOf(
   snapshot: SnapshotValue,
   settings: AppTweakBudgetSettings,
 ): number {

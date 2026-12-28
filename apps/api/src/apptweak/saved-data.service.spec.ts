@@ -42,9 +42,12 @@ function fixture() {
   const budget = jest.fn(
     async (): Promise<{
       activeConnection: { id: string; status: string } | null;
+      activeConnectionId?: string;
+      csvConnectionId?: string;
     }> =>
       Promise.resolve({
         activeConnection: { id: 'connection-a', status: 'active' },
+        activeConnectionId: 'connection-a',
       }),
   );
   const findSnapshot = jest.fn((): Promise<ExternalDataSnapshot | null> =>

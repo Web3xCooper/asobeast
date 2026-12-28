@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import type { ApiErrorEnvelope } from "@asobeast/shared";
+import {
+  APPTWEAK_CSV_BODY_BYTES,
+  APPTWEAK_ROUTES,
+  type ApiErrorEnvelope,
+} from "@asobeast/shared";
 import { AI_ANSWER_WAIT_MS, waitsForAiAnswer } from "./ai-answer-routes";
 import { FORWARDED_FOR_HEADER, trustedClientAddress } from "./client-address";
 import { localeHeader } from "./locale-header";
@@ -202,7 +206,19 @@ export async function proxyToApi(
   let body: Uint8Array<ArrayBuffer> | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {
     try {
-      body = await readBoundedBody(request);
+      const csv =
+        request.method === "POST" &&
+        request.headers
+          .get("content-type")
+          ?.toLowerCase()
+          .startsWith("multipart/form-data;") &&
+        [APPTWEAK_ROUTES.csvPreview, APPTWEAK_ROUTES.csvImport].some(
+          (route) => route.path === "/" + path,
+        );
+      body = await readBoundedBody(
+        request,
+        csv ? APPTWEAK_CSV_BODY_BYTES : undefined,
+      );
     } catch (error) {
       if (error instanceof RequestBodyTooLargeError) {
         return payloadTooLarge(request, error);
