@@ -1,223 +1,223 @@
 ---
-title: The queue dashboard and the OpenAPI surface
-sidebarTitle: Admin surfaces
-description: "The queue dashboard, the OpenAPI routes, the metrics scrape and the operator endpoints answer 404 to anyone who is not the platform operator, and the admin pages show the app's not found view."
+title: 队列控制台和 OpenAPI 界面
+sidebarTitle: 管理后台界面
+description: "对于非平台运营者，队列控制台、OpenAPI 路由、指标抓取和运营者端点都会返回 404，管理页面则显示应用的找不到页面视图。"
 icon: shield
 keywords: ["admin","admin area","queue dashboard","Bull Board","API_DOCS","Swagger","404","platform operator"]
 ---
 
-Five administrative surfaces ship with AsoBeast: the admin area of the web app at `/admin`, the queue dashboard at `/admin/queues`, the OpenAPI surface at `/docs`, the metrics scrape at `/metrics` and the support tooling at `/admin/support`. Two more operator endpoints sit beside the support tooling: `/admin/capacity` and `/admin/proxy-pool`. Anyone who is not the platform operator is refused all of them, and what the caller sees depends on the kind of address.
+AsoBeast 提供五个管理界面：位于 `/admin` 的 Web 应用管理后台、位于 `/admin/queues` 的队列控制台、位于 `/docs` 的 OpenAPI 界面、位于 `/metrics` 的指标抓取，以及位于 `/admin/support` 的支持工具。支持工具旁还有两个运营者端点：`/admin/capacity` 和 `/admin/proxy-pool`。非平台运营者会被拒绝访问所有这些界面，调用者看到的内容取决于地址类型。
 
-| Address | What a caller who is not the operator gets |
+| 地址 | 非运营者调用者得到的结果 |
 | --- | --- |
-| The admin pages of the web app: `/admin`, `/admin/capacity`, `/admin/workspaces`, `/admin/users` and `/admin/apps` | The not found view inside the app shell, with HTTP status `200` and a `noindex` robots tag. Nothing from the admin area loads |
-| `/admin/queues` and `/metrics` on the web origin | A real `404` with the not found envelope |
-| `/docs`, `/docs-json` and `/docs-yaml` on the web origin | A real `404` with the not found envelope under `API_DOCS=owner`, the default, and under `API_DOCS=off`. Under `API_DOCS=public` they are served to anyone |
-| The API endpoints below `/admin`: the support tooling, `/admin/capacity` and `/admin/proxy-pool`, reached through `/api/backend` on the web origin | A real `404` with the same envelope |
-| Any other address, an unknown one below `/admin` such as `/admin/whatever` included | The not found page of the framework, with HTTP status `404`, for every signed in visitor. An anonymous visitor is sent to the sign in page first |
+| Web 应用管理页面：`/admin`、`/admin/capacity`、`/admin/workspaces`、`/admin/users` 和 `/admin/apps` | 应用外壳内的找不到页面视图，HTTP 状态为 `200`，并带 `noindex` robots 标签。不会加载管理后台的任何内容 |
+| Web 源站上的 `/admin/queues` 和 `/metrics` | 真正的 `404`，以及找不到资源的响应封装 |
+| Web 源站上的 `/docs`、`/docs-json` 和 `/docs-yaml` | 在默认 `API_DOCS=owner` 和 `API_DOCS=off` 下均为真正的 `404`，并带找不到资源的响应封装。`API_DOCS=public` 时向任何人提供 |
+| `/admin` 下的 API 端点：支持工具、`/admin/capacity` 和 `/admin/proxy-pool`，通过 Web 源站的 `/api/backend` 访问 | 真正的 `404`，响应封装相同 |
+| 任何其他地址，包括 `/admin/whatever` 等 `/admin` 下的未知地址 | 框架的找不到页面，HTTP 状态为 `404`，面向所有已登录访问者。匿名访问者会先被送到登录页 |
 
-The second, third and fourth rows are literal: an anonymous caller, a caller with a refused credential, a customer and a read scoped token all get the identical `404` envelope, for every HTTP method but the `OPTIONS` preflight that every `/api/backend` path answers with `204`, from a gate that runs before any other check, so no `401`, `402`, `403`, `405` or `429` can tell a scanner that the route exists. An anonymous visitor to an admin page is sent to the sign in page, like every other page of the app.
+第二、第三和第四行的行为是严格的：匿名调用者、凭据被拒绝的调用者、客户和只读令牌都会得到完全相同的 `404` 响应封装，适用于除 `OPTIONS` 预检之外的所有 HTTP 方法；每个 `/api/backend` 路径都会对预检回答 `204`。该门禁在任何其他检查之前运行，因此不会让 `401`、`402`、`403`、`405` 或 `429` 向扫描器暴露路由存在。匿名访问管理页面会被送到登录页，与应用的其他页面一样。
 
-The admin pages answer `200` because the not found view is chosen by the admin layout, which runs inside the app shell after the response has started streaming, and a streamed response cannot change its status. The robots tag keeps search engines from indexing it. A signed in customer can therefore tell `/admin/users` from `/admin/whatever` by the status alone. That is accepted: the admin area is described on this page, the view carries no instance data and the page never requests any.
+管理页面返回 `200`，是因为找不到页面视图由管理布局选择，而管理布局在响应开始流式传输后才于应用外壳内运行，流式响应无法再更改状态。robots 标签可防止搜索引擎将其编入索引。因此，已登录客户仅凭状态码就能区分 `/admin/users` 和 `/admin/whatever`。这是可接受的：本页已经说明管理后台，该视图不携带任何实例数据，页面也不会请求任何实例数据。
 
-The last two matter to a hosted operator rather than a self-hoster, and [Observability for a hosted instance](/zh-Hans/operations/hosted-observability) describes what they serve.
+最后两项主要与托管实例运营者有关，而非自托管者；[托管实例的可观测性](/zh-Hans/operations/hosted-observability)说明了它们提供的内容。
 
-## Who the platform operator is {#who-the-platform-operator-is}
+## 谁是平台运营者 {#who-the-platform-operator-is}
 
-The platform operator is the owner of the bootstrap workspace, the first account the instance ever created. It is a different principal from a workspace owner.
+平台运营者是引导工作区的所有者，引导工作区是实例创建的第一个账号。它与工作区所有者是不同的主体。
 
-That distinction matters because registration decides who becomes an `owner`. By default every account after the first gets a workspace of its own and owns it, on a self-hosted instance as much as on a hosted one, so `owner` alone cannot authorize an instance wide surface. A one person instance has a single account, which is both the owner of the bootstrap workspace and the operator. A customer who owns their own workspace is not an operator and receives `404` from every surface on this page, and neither is a member who joined the bootstrap workspace because the instance opted into `AUTH_REGISTRATION_WORKSPACE=shared`. See [Where a self registration lands](/zh-Hans/security/authentication#where-a-self-registration-lands).
+这一区别很重要，因为注册决定谁成为 `owner`。默认情况下，第一个账号之后的每个账号都会获得并拥有自己的工作区，自托管实例和托管实例都是如此，因此仅凭 `owner` 无法授权访问实例级界面。单人实例只有一个账号，它同时是引导工作区所有者和运营者。拥有自己工作区的客户不是运营者，访问本页的每个界面都会得到 `404`；因实例选择 `AUTH_REGISTRATION_WORKSPACE=shared` 而加入引导工作区的成员也不是运营者。请参阅[自助注册会落到哪里](/zh-Hans/security/authentication#where-a-self-registration-lands)。
 
-Owning your own workspace still authorizes everything inside it, including managing its team and scheduling its deletion. Only the cross tenant surfaces require the operator.
+拥有自己的工作区仍可授权该工作区内的一切操作，包括管理团队和安排删除工作区。只有跨租户界面需要运营者。
 
-## Deleting the operator workspace {#deleting-the-operator-workspace}
+## 删除运营者工作区 {#deleting-the-operator-workspace}
 
-The operator's own workspace is the one exception to scheduling a deletion. While any account exists outside it, `POST /account/deletion` answers `409 Conflict`, because erasing the bootstrap workspace would leave an instance with accounts and no operator. Registration only hands out the role to the first account the instance ever creates, so a later sign up would never take it over.
+运营者自己的工作区是安排删除的唯一例外。只要其中之外还存在任何账号，`POST /account/deletion` 就会返回 `409 Conflict`，因为清除引导工作区会让实例有账号却没有运营者。注册只会将该角色交给实例创建的第一个账号，因此后来注册的用户永远不会接管它。
 
-The instance is allowed to reset itself. When the operator's account is the only one, deletion works as for any workspace, and the next registration becomes the operator, because an instance with no accounts bootstraps again. The web app explains the restriction in **Settings**, under **Workspace**.
+实例允许重置自身。当运营者账号是唯一账号时，删除会像其他工作区一样执行；下一次注册将成为运营者，因为没有账号的实例会重新引导。Web 应用会在 **Settings** 的 **Workspace** 下说明这一限制。
 
-The retention run checks again when the grace period ends. A deletion scheduled while the operator was alone is cancelled, not erased, if an account has registered since, and the log records `its scheduled deletion was cancelled instead of erased`. AsoBeast has no way to hand the operator role to another account, so to clear your own data delete its apps and keywords. If an instance has already lost its operator, see [Every admin surface answers 404 and no account is the operator](/zh-Hans/operations/troubleshooting#every-admin-surface-answers-404-and-no-account-is-the-operator).
+宽限期结束时，保留任务会再次检查。如果安排删除运营者时它是唯一账号，但此后已有账号注册，则删除会被取消而不是清除，日志会记录 `its scheduled deletion was cancelled instead of erased`。AsoBeast 无法将运营者角色移交给其他账号，因此若要清除自己的数据，请删除其中的应用和关键词。如果实例已经失去运营者，请参阅[所有管理界面都返回 404 且没有账号是运营者](/zh-Hans/operations/troubleshooting#every-admin-surface-answers-404-and-no-account-is-the-operator)。
 
-## Views only the operator sees {#views-only-the-operator-sees}
+## 只有运营者可见的视图 {#views-only-the-operator-sees}
 
-The web app keeps the views that describe the whole instance for the operator too. Capacity, the request budget and the API status are facts about the machine collecting for every workspace, not about one customer's account, so only the operator sees the **Capacity** section of the settings page, the request budget share on the dashboard status line and its 85 percent warning, the capacity step of app setup and the API status badge in the header. Every other account sets up an app in four steps and reads its own usage on the plan card. A one person self-hosted instance looks the same as before, because its only account is the operator. The public `/health` endpoint is unchanged, so probes keep working without credentials. See [Health checks](/zh-Hans/operations/health-checks).
+Web 应用也会将描述整个实例的视图保留给运营者。容量、请求预算和 API 状态反映的是为每个工作区采集数据的机器，而不是某个客户账号的情况，因此只有运营者能看到设置页的 **Capacity** 部分、仪表盘状态行上的请求预算占比及其 85% 警告、应用设置中的容量步骤，以及页头的 API 状态徽章。其他所有账号都通过四个步骤设置应用，并在套餐卡片上读取自己的用量。单人自托管实例看起来与以前相同，因为其唯一账号就是运营者。公开的 `/health` 端点保持不变，因此探针无需凭据即可继续工作。请参阅[健康检查](/zh-Hans/operations/health-checks)。
 
-These views hide the figures rather than restrict them. `GET /jobs/budget` still answers any signed in account and any personal token with the same estimate, so a script can read it. The MCP surface does not offer it as a tool.
+这些视图只是隐藏数字，并非限制读取。`GET /jobs/budget` 仍会向任何已登录账号和任何个人令牌返回相同估算，因此脚本可以读取。MCP 界面不将其作为工具提供。
 
-## The admin area {#the-admin-area}
+## 管理后台 {#the-admin-area}
 
-The web app has an **Admin** area at `/admin` for the platform operator. It appears in the sidebar, the command palette and the account menu only for the operator, and any other account that opens the address sees the not found view of the app, with the status described above.
+Web 应用在 `/admin` 为平台运营者提供 **Admin** 区域。它只对运营者显示在侧边栏、命令面板和账号菜单中；其他任何账号打开该地址都会看到应用的找不到页面视图，状态码如上所述。
 
-| Tab | What it shows | Endpoint |
+| 标签 | 显示内容 | 端点 |
 | --- | --- | --- |
-| Overview | paying, on trial, trial to paid and sign ups; the [funnel](#conversion) over 30 or 90 days; what needs a look; workspaces by [stage](#workspace-stages); paying workspaces by plan and billing interval; who left and why; accounts per day over 30 days; the instance totals and activation | `GET /admin/support/overview`, `GET /admin/support/conversion` |
-| Conversion | eight weekly cohorts of sign ups and every departure record | `GET /admin/support/conversion`, `GET /admin/support/departures` |
-| Capacity | daily demand against capacity, per store, the top consumers by name, and the proxy pool when one is configured, with why the proxy provider refuses the endpoints that still rest | `GET /admin/capacity`, `GET /admin/proxy-pool`, `GET /admin/support/workspaces` |
-| Workspaces | every workspace with its stage and plan, a trial's end, a renewal that stops, a failed payment, a suspension and a pending deletion with who asked, members, apps and keyword markets; filtered by stage and by what needs a look through `?stage=` and `?flag=`; a workspace's name opens [its details and support actions](#workspace-details) | `GET /admin/support/workspaces`, `GET /admin/support/workspaces/{id}` and the four `POST` actions under it |
-| Users | every account, newest first, with its workspace, the workspace's stage and whether its email is confirmed | `GET /admin/support/users` |
-| Apps | every tracked app with its workspace, store, home market, competitors and keyword markets | `GET /admin/support/apps` |
+| Overview | 付费、试用中、试用转付费和注册；30 或 90 天的[转化漏斗](#conversion)；需要关注的事项；按[阶段](#workspace-stages)划分的工作区；按套餐和计费间隔划分的付费工作区；离开者及原因；30 天内每日账号数；实例总计和激活情况 | `GET /admin/support/overview`、`GET /admin/support/conversion` |
+| Conversion | 八个注册周队列及每条离开记录 | `GET /admin/support/conversion`、`GET /admin/support/departures` |
+| Capacity | 按商店统计的每日需求与容量、按名称列出的最大消耗者，以及配置代理池时的代理池状态，包括代理提供方为何仍拒绝其余端点 | `GET /admin/capacity`、`GET /admin/proxy-pool`、`GET /admin/support/workspaces` |
+| Workspaces | 每个工作区及其阶段和套餐、试用结束时间、即将停止的续费、失败付款、暂停状态和待删除状态及申请人、成员、应用和关键词市场；可通过 `?stage=` 和 `?flag=` 按阶段及需要关注的事项筛选；点击工作区名称可打开[其详情和支持操作](#workspace-details) | `GET /admin/support/workspaces`、`GET /admin/support/workspaces/{id}` 及其下四个 `POST` 操作 |
+| Users | 每个账号，最新在前，并显示其工作区、工作区阶段和电子邮件是否已确认 | `GET /admin/support/users` |
+| Apps | 每个已跟踪应用及其工作区、商店、默认市场、竞品和关键词市场 | `GET /admin/support/apps` |
 
-Keyword markets count one phrase once per workspace, however many of its apps track it, which is the number the workspace's own plan card shows. The Overview and Workspaces tabs follow that rule, and the Overview total adds the workspaces together, so a phrase two workspaces track counts once in each. The Apps tab counts what each app tracks, so its rows can add up to more than the workspace figure.
+关键词市场按每个工作区中的每个词组计数一次，无论其多少个应用跟踪该词组，这也是工作区自身套餐卡片显示的数字。Overview 和 Workspaces 标签遵循该规则，Overview 总计将各工作区相加，因此两个工作区跟踪同一词组时各计一次。Apps 标签按每个应用跟踪的内容计数，因此其各行相加可能高于工作区数字。
 
-Users and Apps accept `?workspaceId=` and return the newest 1,000 rows with the total. Reading either list is written to the support audit trail, the same trail the workspace list writes, because both return personal data. The overview returns counts only and is not written to the trail. The capacity report names its top consumers by workspace id only, because a self registered workspace is named after its owner's email; the Capacity tab takes the names from the workspace list, so reading them is written to the trail too. Every response from these endpoints carries `Cache-Control: no-store`.
+Users 和 Apps 接受 `?workspaceId=`，返回最新 1,000 行及总数。读取任一列表都会写入支持审计记录，与工作区列表相同，因为两者都返回个人数据。概览只返回计数，不写入审计记录。容量报告仅按工作区 ID 标出最大消耗者，因为自助注册的工作区以其所有者电子邮件命名；Capacity 标签从工作区列表获取名称，因此读取这些名称也会写入审计记录。这些端点的每个响应都带有 `Cache-Control: no-store`。
 
-The admin area never opens a workspace's own pages: an app name is not a link, and the operator's session cannot read another workspace's keywords, rankings or reviews. It can open a workspace's support details and act on it, as the next section describes.
+管理后台绝不会打开工作区自己的页面：应用名称不是链接，运营者会话也无法读取其他工作区的关键词、排名或评论。它可以打开工作区的支持详情并执行操作，如下一节所述。
 
-### Workspace details {#workspace-details}
+### 工作区详情 {#workspace-details}
 
-The name of a workspace on the Workspaces tab opens its details in a sheet, and `?workspace=` keeps it open in the address, so a link opens it and Back closes it. The sheet shows the stage, the plan held and its dates, a suspension with its reason, a pending deletion with who asked, usage against the limits in force, every rate limit and on demand allowance, the keyword checks of the last seven days, the newest failed store jobs that name the workspace, or a note that the job queue did not answer, and the last 20 entries of its support access log.
+Workspaces 标签中的工作区名称会在面板中打开其详情，`?workspace=` 会让面板在地址中保持打开，因此链接可以直接打开，浏览器返回可关闭面板。面板显示阶段、当前套餐及其日期、暂停状态及原因、待删除状态及申请人、用量与现行限制的对照、每项速率限制和按需配额、过去七天的关键词检查、最新提到该工作区且失败的商店任务，或队列未响应的说明，以及支持访问日志的最后 20 条记录。
 
-Every opening reads `GET /admin/support/workspaces/{id}`, which writes a `view` entry to the access log before it answers, so the newest entry is always the read that showed it, marked In progress. The sheet reads once per opening, never retries a failed read by itself and reuses a read for a minute, so the log holds the reads a person caused.
+每次打开都会读取 `GET /admin/support/workspaces/{id}`，该请求会在响应前向访问日志写入 `view` 条目，因此最新条目始终是促成此次显示的读取，并标记为 In progress。面板每次打开只读取一次，不会自行重试失败的读取，并会在一分钟内复用读取结果，因此日志记录的是用户实际触发的读取。
 
-Four support actions sit at the end of the sheet, each behind a confirmation that asks for a reason of 8 to 200 characters, counted and sent without the spaces at its ends.
+面板末尾有四个支持操作，每个操作都需要确认，并要求输入 8 至 200 个字符的原因；输入时会计数，发送时去掉首尾空格。
 
-| Action | Shown | Does |
+| 操作 | 显示条件 | 作用 |
 | --- | --- | --- |
-| Run daily | unless the workspace is suspended | queues today's app refreshes, keyword checks, reviews and category ranks, skipping a job of today the queue still holds and queueing a failed one again |
-| Reconcile billing | with billing on | checks the workspace against Stripe and corrects what differs; a workspace Stripe has no subscription for moves to Free, and a trial Stripe should not have started is cancelled |
-| Suspend | when the workspace is active and is not the operator's own | refuses every write and on demand action; every member sees the reason |
-| Restore | while the workspace is suspended | lifts the suspension |
+| Run daily | 工作区未暂停时 | 将今天的应用刷新、关键词检查、评论和类别排名排队；跳过队列中今天仍保留的任务，并将失败任务重新排队 |
+| Reconcile billing | 启用计费时 | 根据 Stripe 检查工作区并纠正差异；Stripe 没有订阅的工作区转为 Free，Stripe 不应开始的试用会被取消 |
+| Suspend | 工作区处于活动状态且不是运营者自己的工作区时 | 拒绝所有写入和按需操作；所有成员都会看到原因 |
+| Restore | 工作区暂停期间 | 解除暂停 |
 
-Run daily stays hidden while a workspace is suspended, and the API refuses it too. An action that finds the workspace changed meanwhile, suspended or restored from another tab or by another operator, answers `409`: the confirmation closes with that message and the sheet reads the workspace again, so it shows the action that now applies. After an action the sheet, the workspace list and the overview read again, and each of those reads is recorded like any other. The rules every action follows, a written reason, an access log entry and the operator workspace that cannot be suspended, are in [Support tooling](/zh-Hans/operations/hosted-observability#support-tooling).
+工作区暂停时，Run daily 保持隐藏，API 也会拒绝。如果操作发现工作区在此期间已被其他标签页或其他运营者暂停或恢复，则返回 `409`：确认框会关闭并显示该消息，面板会重新读取工作区，以显示当前适用的操作。操作完成后，面板、工作区列表和概览会重新读取，这些读取都会像其他读取一样记录。每个操作遵循的规则、书面原因、访问日志条目以及运营者工作区不可暂停的限制，见[支持工具](/zh-Hans/operations/hosted-observability#support-tooling)。
 
-### Activation {#activation}
+### 激活 {#activation}
 
-The Activation tile counts the apps imported in the last 30 days, across every workspace, that had a position for one of their keywords within 24 hours of the import, as **9 of 12**. That is the time to value the guided setup is built for. Its note adds how many of those apps completed the guided setup. Competitors are left out, and the count reads the positions and setup rows the instance already keeps, so it needs no configuration.
+Activation 磁贴统计过去 30 天内所有工作区导入的应用中，有多少在导入后 24 小时内至少有一个关键词获得位置，显示为 **9 of 12**。这正是设置向导旨在缩短的价值实现时间。其说明还会补充这些应用中有多少完成了设置向导。竞品不计入，计数读取实例已保留的位置和设置记录，因此无需额外配置。
 
-### Workspace stages {#workspace-stages}
+### 工作区阶段 {#workspace-stages}
 
-With billing on, each workspace is in one stage, read from its plan and subscription. The first row that matches wins.
+启用计费时，每个工作区都处于一个阶段，由其套餐和订阅读取。第一条匹配的规则生效。
 
-| Stage | When |
+| 阶段 | 条件 |
 | --- | --- |
-| Payment failed | a charge failed and Stripe is retrying it, or the subscription is unpaid or paused |
-| On trial | a card trial in Stripe, including the minutes between the trial's end and its first paid invoice, or a trial from before card trials |
-| Paying | a paid plan with at least one paid invoice |
-| Comped | a paid plan without a subscription, set by hand |
-| Trial ended | no plan now, a trial started and nothing was ever paid |
-| Churned | no plan now, paid before |
-| No plan | never started a trial or paid |
+| Payment failed | 扣款失败且 Stripe 正在重试，或订阅未付款或已暂停 |
+| On trial | Stripe 中的银行卡试用，包括试用结束与首张付费发票之间的几分钟，或银行卡试用出现之前的试用 |
+| Paying | 付费套餐且至少有一张已支付发票 |
+| Comped | 无订阅的付费套餐，由手动设置 |
+| Trial ended | 当前无套餐，曾开始试用且从未付款 |
+| Churned | 当前无套餐，此前曾付费 |
+| No plan | 从未开始试用或付款 |
 
-A card trial holds the paid plan it will renew into, so the plan column of the Workspaces and Users tabs still names that plan while the stage says the workspace is on trial. The Overview splits the Paying stage by the plan each workspace holds and whether it renews monthly or yearly; a paying workspace whose interval was never recorded gets a row of its own. On a self-hosted instance every workspace is **Self-hosted**.
+银行卡试用会保留其将续订的付费套餐，因此 Workspaces 和 Users 标签的套餐列仍显示该套餐，而阶段显示工作区处于试用中。Overview 按每个工作区持有的套餐以及按月或按年续订拆分 Paying 阶段；从未记录计费间隔的付费工作区会单独占一行。自托管实例上每个工作区均为 **Self-hosted**。
 
-### Conversion and departures {#conversion}
+### 转化和离开 {#conversion}
 
-`GET /admin/support/conversion?days=30` (or `90`) answers where sign ups stop on the way to paying. The window counts the workspaces created in it and leaves out the operator workspace and every **Comped** one, so a plan set by hand never flatters a rate.
+`GET /admin/support/conversion?days=30`（或 `90`）会回答注册用户在通往付费的哪一步流失。时间范围统计期间创建的工作区，排除运营者工作区和所有 **Comped** 工作区，因此手动设置的套餐不会美化转化率。
 
-| Figure | What it counts |
+| 指标 | 统计内容 |
 | --- | --- |
-| Funnel | workspaces signed up in the window, then those whose owner confirmed the email, that imported a first app of their own, that had a position for one of its keywords within a day of the import, that started a trial and that paid |
-| Trial to paid | trials that ended in the window and how many of them paid, beside the same figure for the window before |
-| Trials | workspaces on trial now, and those whose trial ends within three days |
-| Median days | from sign up to the first app, from sign up to the trial, and from the trial to the first payment |
-| Cohorts | eight weeks of sign ups, Monday to Sunday in UTC, each followed to confirmed, first app, trial, paid and still paying |
-| Departures | erased workspaces in the window, by their stage when they asked to leave and by the reason they chose |
+| Funnel | 期间注册的工作区，随后依次统计所有者已确认电子邮件、导入首个自有应用、导入后一天内至少一个关键词获得位置、开始试用并付款的工作区 |
+| Trial to paid | 期间结束的试用及其中付费数量，并与前一时期的相同数字并列 |
+| Trials | 当前试用中的工作区，以及试用将在三天内结束的工作区 |
+| Median days | 从注册到首个应用、从注册到试用，以及从试用到首次付款的中位天数 |
+| Cohorts | 八个注册周队列，按 UTC 周一至周日划分，持续跟踪至确认、首个应用、试用、付费和仍在付费 |
+| Departures | 期间清除的工作区，按其申请离开时的阶段和所选原因分类 |
 
-With billing off the trial and payment steps, the rates and the trial figures are left out. An erased workspace leaves every count, so the answer also says the day departures were first recorded (`departuresRecordedSince`): before it, a workspace that left is missing from the funnel and the departures alike.
+关闭计费时，会省略试用和付款步骤、费率及试用数字。被清除的工作区会离开所有计数，因此响应还会说明离开记录首次开始记录的日期（`departuresRecordedSince`）：在此之前离开的工作区会同时从漏斗和离开统计中缺失。
 
-`GET /admin/support/departures` lists the departure records, newest first, up to 1,000 with the total. A record holds nothing that names a workspace or a person, as [What erasure does not remove](/zh-Hans/legal/data-retention#what-erasure-does-not-remove) lists, so neither read is written to the support audit trail. The workspace list (`GET /admin/support/workspaces`) also says who scheduled a pending deletion, when, and when it erases.
+`GET /admin/support/departures` 按最新优先列出离开记录，最多 1,000 条并附总数。记录不包含任何可识别工作区或个人的信息，具体见[清除不会删除什么](/zh-Hans/legal/data-retention#what-erasure-does-not-remove)，因此这两个读取都不会写入支持审计记录。工作区列表（`GET /admin/support/workspaces`）还会说明谁安排了待删除、安排时间以及何时清除。
 
-## When the operator's workspace has no plan {#when-the-operators-workspace-has-no-plan}
+## 当运营者工作区没有套餐时 {#when-the-operators-workspace-has-no-plan}
 
-With billing on, the support tooling, the queue dashboard, the metrics scrape and the OpenAPI surface under the default `owner` setting need an entitled operator. An operator whose own workspace has no plan in force receives `404` from every one of them, exactly as a customer does, although `GET /auth/me` still reports `platformOperator: true` next to `entitled: false`. A plan is in force while a paid plan has not expired or a trial is running. The state is a natural one on a hosted instance: the bootstrap account starts its trial at checkout like everyone else, and a trial that ends without a plan closes the area again.
+启用计费时，支持工具、队列控制台、指标抓取以及默认 `owner` 设置下的 OpenAPI 界面都要求运营者拥有有效使用权限。如果运营者自己的工作区没有有效套餐，访问上述每个界面都会收到 `404`，与客户完全相同，尽管 `GET /auth/me` 仍会在 `entitled: false` 旁报告 `platformOperator: true`。付费套餐未过期或试用正在进行时，套餐视为有效。这种状态在托管实例上很自然：引导账号与其他人一样在结账时开始试用；试用结束且没有套餐时，管理区域会再次关闭。
 
-The admin area reads `platformOperator`, `entitled` and `trialAwaitsCheckout` from `GET /auth/me` and follows the same rule, so it says why instead of showing six tabs that cannot load.
+管理后台从 `GET /auth/me` 读取 `platformOperator`、`entitled` 和 `trialAwaitsCheckout`，并遵循相同规则，因此会说明原因，而不是显示六个无法加载的标签。
 
-| Operator state | What the admin area shows |
+| 运营者状态 | 管理后台显示 |
 | --- | --- |
-| A plan is in force | The six tabs |
-| No plan, and the trial is offered at checkout | A notice that the admin area opens with the trial, with a link to start it and to this page |
-| No plan, any other reason: the trial ended, the plan expired or none was ever set | A notice that the workspace needs a plan, with a link to the plans and to this page |
+| 套餐有效 | 六个标签 |
+| 无套餐，且可在结账时开始试用 | 提示管理后台需先开始试用，并提供开始试用及查看本页的链接 |
+| 无套餐，其他任何原因：试用结束、套餐过期或从未设置 | 提示工作区需要套餐，并提供套餐页面和本页链接 |
 
-The **Admin** entry stays in the sidebar, the command palette and the account menu, so the explanation is always one click away. To open the area again, choose a plan on the upgrade page, or set `plan` on the bootstrap workspace to `indie` or `ultimate` in the database, as described in [Authentication and accounts](/zh-Hans/security/authentication#entitlements-and-the-paid-plan-seam).
+**Admin** 入口仍保留在侧边栏、命令面板和账号菜单中，因此始终只需一次点击即可查看说明。若要重新打开该区域，请在升级页面选择套餐，或按[认证与账号](/zh-Hans/security/authentication#entitlements-and-the-paid-plan-seam)所述，在数据库中将引导工作区的 `plan` 设为 `indie` 或 `ultimate`。
 
-The final gate on `/admin/capacity` and `/admin/proxy-pool` checks only that the caller is the operator, so they keep answering `200` to an operator session without a plan, and `402` to an operator token, exactly as before. Anyone who is not the operator gets `404`, plan or no plan. The web app closes the whole area in that state so it never half loads.
+`/admin/capacity` 和 `/admin/proxy-pool` 的最终门禁只检查调用者是否为运营者，因此它们仍会向无套餐的运营者会话返回 `200`，并像以前一样向运营者令牌返回 `402`。非运营者无论有无套餐都会得到 `404`。Web 应用在这种状态下会关闭整个区域，避免出现半加载页面。
 
-An admin request can also be refused while the operator's workspace has a plan, for example on an instance an earlier release left with that workspace suspended. The tab then says that the admin endpoints answer not found unless the workspace has a plan in force and is not suspended, rather than saying a record was deleted.
+即使运营者工作区有套餐，管理请求也可能被拒绝，例如早期版本导致该工作区在某实例上处于暂停状态。此时标签会说明，除非工作区有有效套餐且未暂停，否则管理端点返回找不到资源，而不是声称记录已被删除。
 
-## Why 404 and not 403?
+## 为什么使用 404 而不是 403？
 
-A `403` confirms that the thing you asked for exists. A `404` does not.
+`403` 会确认你请求的东西存在，`404` 则不会。
 
-Anonymous callers therefore get the same answer whether the surface is present, disabled or was never built. There is no login prompt to attack, and a scanner learns nothing from the response. This holds for the queue dashboard, the OpenAPI routes, the metrics scrape and the API endpoints. The admin pages are the exception described above, because they load nothing for a caller who is not the operator.
+因此，无论某个界面存在、被禁用还是从未构建，匿名调用者都会得到相同响应。没有可供攻击的登录提示，扫描器也无法从响应中获知任何信息。队列控制台、OpenAPI 路由、指标抓取和 API 端点都是如此。管理页面是上述例外，因为它们不会为非运营者调用者加载任何内容。
 
-If you expected a sign in page on `/admin/queues` and got a not found page, nothing is broken. Sign in as the operator in the same browser and reload.
+如果你本以为 `/admin/queues` 会出现登录页，却看到找不到页面，这并不是故障。请在同一浏览器中以运营者身份登录并重新加载。
 
-## The queue dashboard
+## 队列控制台
 
-`/admin/queues` serves Bull Board, which shows every queue, its waiting, active, completed and failed jobs, and lets the operator retry a failed job.
+`/admin/queues` 提供 Bull Board，可显示每个队列及其等待中、活动中、已完成和失败的任务，并允许运营者重试失败任务。
 
-| Setting | Default | Effect |
+| 设置 | 默认值 | 作用 |
 | --- | --- | --- |
-| `BULL_BOARD_ENABLED` | `true` | `false` removes the dashboard entirely |
+| `BULL_BOARD_ENABLED` | `true` | 设为 `false` 会完全移除控制台 |
 
-The operator gate is unconditional. There is no configuration that opens the queue dashboard to anonymous callers.
+运营者门禁是无条件的，没有任何配置会向匿名调用者开放队列控制台。
 
-## The OpenAPI surface
+## OpenAPI 界面
 
-`API_DOCS` controls who may read `/docs`, `/docs-json` and `/docs-yaml`.
+`API_DOCS` 控制谁可以读取 `/docs`、`/docs-json` 和 `/docs-yaml`。
 
-| Value | Behaviour |
+| 值 | 行为 |
 | --- | --- |
-| `owner` | Default. Requires an operator session or an operator personal API token, and answers `404` otherwise |
-| `public` | Serves the documentation and the OpenAPI document to anyone |
-| `off` | Never registers the routes at all |
+| `owner` | 默认值。要求运营者会话或运营者个人 API 令牌，否则返回 `404` |
+| `public` | 向任何人提供文档和 OpenAPI 文档 |
+| `off` | 完全不注册这些路由 |
 
-`public` is reasonable when the API surface is meant to be read by people you have not given accounts to.
+当 API 界面面向尚未获得账号的人阅读时，使用 `public` 是合理的。
 
-## Both are reached through the web origin
+## 两者都通过 Web 源站访问
 
-You never reach either surface on the API port. The web app serves route handlers at the identical paths and proxies them through.
+你绝不能通过 API 端口访问这两个界面。Web 应用会在完全相同的路径提供路由处理器并代理请求。
 
-Identical paths matter: both surfaces are single page applications that build their asset URLs from the path they are mounted on, so serving `/admin/queues` at any other path breaks its own assets.
+路径相同很重要：两个界面都是单页应用，会根据其挂载路径构建资源 URL，因此将 `/admin/queues` 放在其他路径提供会破坏其自身资源。
 
-The gate itself runs before the application framework's guards, because both surfaces register their own routing outside them. It resolves the session cookie or the `asob_` token itself, and the queue dashboard re asserts the grant afterwards, so a deployment that forgot the wiring fails closed rather than open.
+门禁本身在应用框架守卫之前运行，因为两个界面都在守卫之外注册自己的路由。它自行解析会话 Cookie 或 `asob_` 令牌，队列控制台随后还会再次确认授权，因此部署时即使忘记接线，也会失败关闭而不是失败开放。
 
-The gate covers the whole `/admin` prefix on the API, not a list of routes. `/admin/queues` and `/admin/support` are checked first with their own rules; every other path below `/admin`, `/admin/capacity` and `/admin/proxy-pool` among them, is checked by a final gate that asks only whether the caller is the operator, so an operator endpoint added later is hidden from the moment it is mounted. The web app's `/docs`, `/docs-json`, `/docs-yaml` and `/metrics` handlers answer any method other than `GET` with the same `404` themselves, and so does `OPTIONS` on `/admin/queues`, so the web origin never answers `405` or an `Allow` header that confirms a route.
+门禁覆盖 API 上的整个 `/admin` 前缀，而不是路由列表。`/admin/queues` 和 `/admin/support` 会先按各自规则检查；`/admin` 下的其他所有路径，包括 `/admin/capacity` 和 `/admin/proxy-pool`，都由最终门禁检查调用者是否仅为运营者，因此以后新增的运营者端点从挂载那一刻起就会隐藏。Web 应用的 `/docs`、`/docs-json`、`/docs-yaml` 和 `/metrics` 处理器自身会对 `GET` 以外的任何方法返回相同的 `404`，`/admin/queues` 的 `OPTIONS` 也是如此，因此 Web 源站绝不会返回 `405` 或确认路由存在的 `Allow` 头。
 
-A refused credential costs the same here as anywhere else in the API: it is counted against the per address budget described in [Rate limits](/zh-Hans/api-reference/rate-limits), under the same rule about which credentials count, and an accepted credential that does not belong to the operator is never counted. Once an address has spent that budget these surfaces still answer `404` rather than `429`. Every other route answers that address with `429`, so a caller who spends the budget here can tell that a gate counted the refusals. That reveals nothing about the queue dashboard, the metrics scrape or the support tooling, which every instance mounts, and for the OpenAPI routes only whether `API_DOCS` is `owner` rather than `off`.
+被拒绝的凭据在此处的计费方式与 API 其他位置相同：会计入[速率限制](/zh-Hans/api-reference/rate-limits)中所述的按地址预算，并遵循相同的凭据计数规则；不属于运营者的已接受凭据绝不计数。某个地址用完该预算后，这些界面仍返回 `404` 而不是 `429`。其他所有路由都会对该地址返回 `429`，因此在此处消耗预算的调用者可以判断有门禁统计拒绝次数。这不会泄露每个实例都挂载的队列控制台、指标抓取或支持工具的信息；对于 OpenAPI 路由，也只能判断 `API_DOCS` 是 `owner` 而不是 `off`。
 
-The web app hides the links to both surfaces from anyone who is not the platform operator, using a capability the API computes and returns with the signed in user. That is presentation only. Authorization is the gate above, and a customer who follows a link anyway still gets `404`.
+Web 应用会使用 API 计算并随已登录用户返回的能力，向非平台运营者隐藏这两个界面的链接。这只是展示层。授权由上述门禁完成，客户即使跟随链接仍会得到 `404`。
 
-## A read scoped token cannot change queue state
+## 只读令牌不能更改队列状态
 
-The queue dashboard is the one admin surface that writes. Pausing, resuming, retrying, promoting, cleaning and obliterating a queue all arrive as `PUT`, `POST` or `DELETE`, so the gate applies the token scope the rest of the API applies, and a read scoped token gets `404` on any of them.
+队列控制台是唯一会写入的管理界面。暂停、恢复、重试、提升、清理和清除队列都会使用 `PUT`、`POST` 或 `DELETE`，因此门禁会应用 API 其他部分相同的令牌权限范围，只读令牌执行其中任何操作都会得到 `404`。
 
-| Credential | Read the dashboard | Change queue state |
+| 凭据 | 读取控制台 | 更改队列状态 |
 | --- | --- | --- |
-| Operator session | Served | Served |
-| Operator token, write scope | Served | Served |
-| Operator token, read scope | Served | `404` |
+| 运营者会话 | 允许 | 允许 |
+| 运营者令牌，写入权限 | 允许 | 允许 |
+| 运营者令牌，只读权限 | 允许 | `404` |
 
-A reporting or MCP integration therefore only needs a read scoped token, and a leaked one cannot stop the daily run. See [Personal API tokens](/zh-Hans/security/api-tokens).
+因此，报告或 MCP 集成只需要只读令牌，泄露后也无法停止每日采集。请参阅[个人 API 令牌](/zh-Hans/security/api-tokens)。
 
-## A suspended workspace loses the queue dashboard
+## 工作区暂停后无法使用队列控制台
 
-The gate applies the same suspension rules the rest of the API applies, because running outside the guards would otherwise mean running outside the policy.
+门禁应用与 API 其他部分相同的暂停规则，因为在守卫之外运行不能意味着在策略之外运行。
 
-| Credential | `/admin/queues` | `/docs` |
+| 凭据 | `/admin/queues` | `/docs` |
 | --- | --- | --- |
-| Operator session, workspace suspended | `404`, because the dashboard is an operational surface rather than a read | Served, because reading stays open |
-| Operator token, workspace suspended | `404` | `404` |
+| 运营者会话，工作区已暂停 | `404`，因为控制台是操作界面而非读取界面 | 允许，因为读取保持开放 |
+| 运营者令牌，工作区已暂停 | `404` | `404` |
 
-A suspended account keeps reading and exporting its data, and keeps billing, so the account can always pay and always leave. See [Rate limits and quotas](/zh-Hans/api-reference/rate-limits).
+暂停的账号仍可读取和导出数据，也会继续计费，因此账号始终可以付款并始终可以离开。请参阅[速率限制与配额](/zh-Hans/api-reference/rate-limits)。
 
-The operator workspace is the one workspace that cannot be suspended. The support surface answers `409` and the command line refuses too, because a suspended operator workspace takes the support surface and the queue dashboard away from the operator, and with them the way to lift the suspension. An instance that an earlier release left with its operator workspace suspended restores it from [the command line](/zh-Hans/operations/hosted-observability#suspending-and-restoring-from-the-command-line).
+运营者工作区是唯一不能暂停的工作区。支持界面会返回 `409`，命令行也会拒绝，因为暂停运营者工作区会使运营者失去支持界面和队列控制台，也就无法解除暂停。如果早期版本导致某实例的运营者工作区处于暂停状态，请通过[命令行](/zh-Hans/operations/hosted-observability#suspending-and-restoring-from-the-command-line)恢复。
 
-## Retired variables
+## 已废弃变量
 
-`BULL_BOARD_USER` and `BULL_BOARD_PASSWORD` are ignored. The dashboard used to use basic authentication and now requires an operator session or a personal API token instead.
+`BULL_BOARD_USER` 和 `BULL_BOARD_PASSWORD` 会被忽略。控制台过去使用基本认证，现在要求运营者会话或个人 API 令牌。
 
-The API logs a warning at boot if either is still set. Remove them from your environment.
+如果仍设置其中任一变量，API 启动时会记录警告。请从环境中移除它们。
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Personal API tokens" icon="key-round" href="/zh-Hans/security/api-tokens">
-    An operator token reaches both surfaces.
+  <Card title="个人 API 令牌" icon="key-round" href="/zh-Hans/security/api-tokens">
+    运营者令牌可访问这两个界面。
   </Card>
 
-  <Card title="Health checks and monitoring" icon="activity" href="/zh-Hans/operations/health-checks">
-    Queue health without opening the dashboard.
+  <Card title="健康检查和监控" icon="activity" href="/zh-Hans/operations/health-checks">
+    无需打开控制台即可检查队列健康状况。
   </Card>
 </CardGroup>

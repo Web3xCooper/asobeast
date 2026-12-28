@@ -1,63 +1,63 @@
 ---
-title: Follow category ranks
-description: "AsoBeast captures free, paid and grossing chart positions daily for the home storefront, so a chart move reads alongside keyword positions."
+title: 关注类别排名
+description: "AsoBeast 每天采集默认商店地区的免费榜、付费榜和畅销榜排名，让榜单变化与关键词排名可以放在一起解读。"
 icon: trophy
 keywords: ["category ranks","charts","free","paid","grossing","genre"]
 ---
 
-Category ranks are your position in a store chart rather than in a search result. They move for reasons keywords do not, which makes them a useful control when reading a ranking change.
+类别排名是应用在商店排行榜中的位置，而不是搜索结果中的位置。榜单变动的原因与关键词不同，因此在解读排名变化时，它是有用的参照。
 
-## What is captured?
+## 会采集哪些数据？
 
-The daily run captures the free, paid and grossing charts of the app's category and of the overall chart. The app's position is recorded in its own free or paid chart, depending on its price, and in the grossing chart, which is why a paid app shows no free series. Each observation records the app, the date, the collection and the genre.
+每日采集会获取应用所属类别以及总榜的免费榜、付费榜和畅销榜。系统会根据应用价格，在其所属的免费榜或付费榜中记录应用位置，同时记录畅销榜位置，因此付费应用不会显示免费榜数据系列。每条观测记录都会保存应用、日期、榜单集合和类别。
 
-| Field | Meaning |
+| 字段 | 含义 |
 | --- | --- |
-| Collection | Free, paid or grossing |
-| Genre | The store category the chart belongs to |
-| Date | The UTC date of the observation |
+| 榜单集合 | 免费榜、付费榜或畅销榜 |
+| 类别 | 排行榜所属的商店类别 |
+| 日期 | 观测对应的 UTC 日期 |
 
-Capture stays on the home market, like reviews. See [Countries and markets](/zh-Hans/concepts/countries).
+与评论一样，采集仅限默认市场。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
 
-The headline on the overview card links to the chart it was read from, so you can read every app in that chart. See [Read top charts](/zh-Hans/guides/top-charts).
+概览卡片上的标题会链接到读取该排名的榜单，让你可以查看该榜单中的所有应用。请参阅[查看排行榜](/zh-Hans/guides/top-charts)。
 
-## Read the chart
+## 查看榜单
 
-Chart positions use the same convention as keyword positions: 1 based, with an absent position meaning the app was not found within the captured chart depth rather than zero. See [Positions and rank depth](/zh-Hans/concepts/positions).
+榜单排名采用与关键词排名相同的规则：从 1 开始；如果排名缺失，表示在已采集的榜单深度内未找到应用，而不是排名为零。请参阅[排名与采集深度](/zh-Hans/concepts/positions)。
 
-The App Store chart feed answers 100 positions and Google Play answers 200, so the captured depth is 100 for an App Store chart and 200 for a Google Play chart. An App Store app outside its chart reads `Not in top 100`.
+App Store 榜单数据源返回 100 个位置，Google Play 返回 200 个位置，因此 App Store 榜单的采集深度为 100，Google Play 榜单为 200。App Store 应用若不在榜单内，会显示 `Not in top 100`。
 
-The overview card headlines the chart the app competes in: the paid chart for an app whose latest snapshot has a price above zero, the free chart otherwise. The headline names the chart it read, as in `#2 in Games · paid chart`. When that chart was captured but the app is outside it, the headline reads the grossing chart if the app ranks there and says so. When the app's own chart has no capture on the latest capture date, for example just after a price change, it reads the grossing chart too. Only series captured on that latest date are read, so an older position on the app's own chart never stands in for the current one. The overall chart is read only when no genre chart exists. The legend and the tooltip keep listing every series the chart captured.
+概览卡片会突出显示应用参与竞争的榜单：如果应用最新快照中的价格高于零，就显示付费榜，否则显示免费榜。标题会标明读取的榜单，例如 `#2 in Games · paid chart`。如果该榜单已采集但应用不在其中，且应用在畅销榜中有排名，卡片会改为读取畅销榜并明确说明。如果应用自己的榜单在最新采集日期没有记录，例如价格刚发生变化，卡片也会读取畅销榜。系统只读取最新日期采集的数据系列，因此不会用应用自身榜单的旧排名代替当前排名。只有在不存在类别榜单时，才会读取总榜。图例和提示框仍会列出该榜单采集到的所有数据系列。
 
-Read a chart movement against your keyword positions on the same dates. A chart fall with stable keyword positions usually points at conversion or at a competitor's promotion rather than at your metadata.
+解读榜单变化时，请对照相同日期的关键词排名。如果榜单下降而关键词排名稳定，通常更可能与转化率或竞品促销有关，而不是元数据问题。
 
-Chart moves can also reach you as alerts. See [Chart moves](/zh-Hans/guides/alerts#chart-moves).
+榜单变化也可以通过提醒发送给你。请参阅[榜单变化](/zh-Hans/guides/alerts#chart-moves)。
 
-## What does it cost?
+## 会产生多少消耗？
 
-Three charts for the app's category and three for the overall chart, each one store request a day, shared by every app and workspace in that chart, because the same capture serves the whole instance. See [Read top charts](/zh-Hans/guides/top-charts) for the whole chart behind a position and [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline) for the budget.
+应用类别需要三个榜单，总榜也需要三个榜单，每个榜单每天产生一次商店请求。同一榜单的所有应用和工作区共享采集结果，因为同一次采集服务于整个实例。若要查看某个排名背后的完整榜单，请参阅[查看排行榜](/zh-Hans/guides/top-charts)；若要了解请求预算，请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
 
-Category jobs remain the smallest slice of the daily budget, and the budget card in settings, shown to the platform operator, reports the real number. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
+类别任务仍是每日预算中最小的一部分，平台运营者可见的设置预算卡片会显示实际数值。请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
 
-## How long are they kept?
+## 数据保留多久？
 
-`RETENTION_CATEGORY_RANKS_DAYS` defaults to 365 days. Set it to `0` to keep chart history forever.
+`RETENTION_CATEGORY_RANKS_DAYS` 默认值为 365 天。将其设为 `0` 可永久保留榜单历史记录。
 
-## Troubleshooting
+## 故障排查
 
-- **No chart position at all.** The app is outside the captured chart depth for that category, which is common outside the top categories.
-- **The app appears on the grossing chart but not the free chart.** A paid app is charted against paid and grossing, not free.
-- **A gap in the history.** The daily job for that date failed and its retries were exhausted, or the instance was down that whole UTC day. Check the queue dashboard at `/admin/queues`, and see [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down).
-- **A free game has no overall free position.** On the App Store the free overall chart holds no games, so the position reads `Not in top 100`. Read the grossing overall chart or the game genre chart. See [Read top charts](/zh-Hans/guides/top-charts#why-does-the-app-store-overall-chart-differ-by-kind).
+- **完全没有榜单排名。** 应用不在该类别的已采集榜单深度内，这在热门类别之外很常见。
+- **应用出现在畅销榜，但没有出现在免费榜。** 付费应用参与付费榜和畅销榜排名，不参与免费榜。
+- **历史记录存在缺口。** 该日期的每日任务失败且重试已用尽，或者实例在整个 UTC 日期都处于停机状态。请查看 `/admin/queues` 的队列控制台，并参阅[实例停机后会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)。
+- **免费游戏没有总免费榜排名。** 在 App Store 中，免费总榜不包含游戏，因此排名显示为 `Not in top 100`。请查看畅销总榜或游戏类别榜。请参阅[查看排行榜](/zh-Hans/guides/top-charts#why-does-the-app-store-overall-chart-differ-by-kind)。
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Read rankings and SERPs" icon="chart-line" href="/zh-Hans/guides/read-rankings">
-    Keyword positions over the same dates.
+  <Card title="查看排名与搜索结果" icon="chart-line" href="/zh-Hans/guides/read-rankings">
+    查看相同日期内的关键词排名。
   </Card>
 
-  <Card title="Compare a portfolio" icon="layers" href="/zh-Hans/guides/portfolio">
-    Roll several apps up into one view.
+  <Card title="对比应用组合" icon="layers" href="/zh-Hans/guides/portfolio">
+    将多个应用汇总到一个视图中。
   </Card>
 </CardGroup>

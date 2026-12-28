@@ -1,148 +1,148 @@
 ---
-title: Watch listing changes
-description: "Every snapshot is compared with the previous one, so a changed title, subtitle or description becomes a dated event for your apps and competitors, and each change to your own listing is measured against your keyword positions."
+title: 关注商店页面变化
+description: "每个快照都会与上一个快照比较，因此标题、副标题或描述的变化会成为你的应用和竞品的带日期事件；你自己商店页面的每项变化还会与关键词排名对照评估。"
 icon: git-compare
 keywords: ["changes","metadata changed","diff","competitor changes","change events","change impact"]
 ---
 
-The changes feed is the answer to "what did they change, and when". It records field level differences between the snapshots AsoBeast captures, for your own apps and for every competitor you track. For your own changes, the **Change impact** panel also shows how your positions moved afterwards.
+变更记录回答的是“他们改了什么，以及何时改的”。它记录 AsoBeast 采集的快照之间的字段级差异，涵盖你的应用以及你跟踪的每个竞品。对于你自己的变化，**Change impact** 面板还会显示此后你的排名如何变化。
 
-## Read the changes feed
+## 查看变更记录
 
-**Visibility and listing changes** draws the market's visibility with a marker on each day you changed your listing. Under it, a lane per app shows when you and each competitor changed text, screenshots or the icon, or shipped a release or a price. Selecting a marker jumps to that day in the list. The chart covers the window of the page, 30, 90 or 365 days, like the impact card. When its visibility line cannot load, the chart says so in place and the list of changes stays.
+**Visibility and listing changes** 会绘制市场可见度，并在你修改商店页面的每一天加上标记。下方每条应用通道会显示你和每个竞品何时更改了文本、截图或图标，何时发布版本或调整价格。选择标记可跳到列表中的对应日期。与影响卡片一样，图表覆盖页面选择的时间范围，即 30、90 或 365 天。如果可见度线无法加载，图表会就地说明，变更列表仍保留。
 
-The **Listing changes** panel lists changes under the UTC day they were detected and says **Days in UTC** beside its heading. Each row names the app, the field, the previous value and the new value. **All**, **Yours** and **Competitors** filter the rows, and **What changed** beside the list counts the changes per field; selecting a field filters the list to it.
+**Listing changes** 面板按检测到变化的 UTC 日期列出变化，并在标题旁显示 **Days in UTC**。每行给出应用、字段、旧值和新值。**All**、**Yours** 和 **Competitors** 可筛选行，列表旁的 **What changed** 会按字段统计变化数量；选择某个字段可将列表筛选为该字段。
 
-Detection is snapshot based, so the date is when AsoBeast noticed rather than when the store published. A refresh you trigger yourself narrows that gap. See [Import an app](/zh-Hans/guides/import-an-app).
+检测基于快照，因此日期是 AsoBeast 注意到变化的时间，而不是商店发布变化的时间。你主动触发刷新可以缩短这一间隔。请参阅[导入应用](/zh-Hans/guides/import-an-app)。
 
-An Apple Arcade game has no price of its own, so no price is shown for it. A price change is recorded only when the store lists a price before and after.
+Apple Arcade 游戏没有自己的价格，因此不会显示价格。只有商店在变化前后都列出价格时，才会记录价格变化。
 
-## Screenshot and caption changes
+## 截图和文案变化
 
-Three kinds of event describe screenshots. All of them are recorded for your apps and for every competitor.
+截图由三类事件描述。所有事件都会为你的应用和每个竞品记录。
 
-| Field | When it appears | What it shows |
+| 字段 | 出现时机 | 显示内容 |
 | --- | --- | --- |
-| Screenshots | The number of screenshots changed | The two counts, exactly as before. When the images are known the event also shows which screenshots were added or removed |
-| Screenshot images | The count is the same but a screenshot was replaced or the order changed | Before and after thumbnails with the changed positions marked |
-| Screenshot captions | A caption was edited, added or removed | The captions that disappeared and the ones that appeared |
+| Screenshots | 截图数量发生变化 | 与之前完全一致的两个数量。已知图片时，事件还会显示添加或移除了哪些截图 |
+| Screenshot images | 数量相同，但某张截图被替换或顺序改变 | 前后缩略图，并标出发生变化的位置 |
+| Screenshot captions | 文案被编辑、添加或移除 | 消失的文案和新出现的文案 |
 
-Each listing is compared only with its own previous snapshot, so a market listing's screenshot and caption changes appear in that market's timeline and never against the home listing. A reordered or replaced screenshot used to leave no trace, because only the count was compared. Caption events need the screenshot text reader and appear after the snapshot has been read, so they trail the image events by a few minutes. They are skipped when a screenshot of either snapshot could not be read. See [Read screenshot captions](/zh-Hans/guides/screenshot-captions).
+每个商店页面只与自己的上一个快照比较，因此某个市场商店页面的截图和文案变化会出现在该市场的时间线中，绝不会与默认商店页面对比。过去，重新排序或替换截图不会留下痕迹，因为系统只比较数量。文案事件需要截图文本读取器，并在快照读取完成后出现，因此会比图片事件晚几分钟。如果任一快照中的某张截图无法读取，这些事件会跳过。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
 
-## In-app events, featuring and Editors' Choice
+## 应用内活动、编辑推荐和 Editors' Choice
 
-Three kinds of event record what the App Store page adds around an app rather than the listing text: the in-app events shown on the page, the featured stories the app appears in and the Editors' Choice badge. They are recorded from the App Store page, for your apps and for every competitor you track.
+有三类事件记录 App Store 页面在应用之外附加的内容，而不是商店页面文本：页面显示的应用内活动、应用出现的精选故事，以及 Editors' Choice 徽章。系统会从 App Store 页面为你的应用和你跟踪的每个竞品记录这些事件。
 
-The row keeps its content inside the change itself. A text change shows the previous and the new value, but a list of events or a badge has no single value to compare, so those columns stay empty and the row shows what appeared and what disappeared.
+事件行将内容保留在变化本身中。文本变化显示旧值和新值，但活动列表或徽章没有单一值可比较，因此这些列保持为空，由该行显示出现和消失的内容。
 
-| Field | When it appears | What the row shows |
+| 字段 | 出现时机 | 事件行显示内容 |
 | --- | --- | --- |
-| In-app events | An in-app event was added to or removed from the page | Every added and removed event with its name, its kind, its badge and its date range. An event the store gives no name shows its kind, and one without either reads In-app event |
-| Featuring | The app entered or left a featured story | The heading and the title of every story the app entered or left. A story with neither reads Featured story |
-| Editors' Choice | The badge appeared on the page or went away | Whether the badge was added or removed, with the editorial notes the store attaches, when there are any |
+| In-app events | 页面中添加或移除了应用内活动 | 每个添加和移除的活动，包括名称、类型、徽章和日期范围。商店未提供名称的活动显示其类型；两者都没有时显示 In-app event |
+| Featuring | 应用进入或离开某个精选故事 | 应用进入或离开的每个故事的栏目标题和标题。两者都没有时显示 Featured story |
+| Editors' Choice | 徽章在页面上出现或消失 | 徽章是添加还是移除，并在商店附带编辑说明时显示这些说明 |
 
-These kinds wait for a page they could read, so a capture whose page read failed in between cannot hide an event that started or ended during the gap: the diff runs against the newest earlier snapshot of the same listing whose page extract was read, not just the previous one. Until one snapshot has read an extract, nothing is recorded.
+这些类型会等待成功读取页面，因此，即使两次采集之间有一次页面读取失败，也不会漏掉缺口期间开始或结束的活动：差异会与同一商店页面最近一个成功读取页面提取内容的较早快照比较，而不只是上一个快照。在某个快照成功读取提取内容之前，不会记录任何内容。
 
-No alert or webhook carries these three kinds.
+没有提醒或 Webhook 会携带这三类事件。
 
-## Measure the impact of a change {#measure-the-impact-of-a-change}
+## 评估变化的影响 {#measure-the-impact-of-a-change}
 
-A change to your own listing is only worth repeating if it worked. The **Change impact** panel answers that for each change: how the positions of your tracked keywords and your visibility moved 7, 14 and 28 days later.
+只有确实有效的自身商店页面变化才值得重复。**Change impact** 面板会针对每项变化回答：你的已跟踪关键词位置和可见度在 7、14 和 28 天后如何变化。
 
-### What counts as one change
+### 什么算一项变化
 
-Every edit AsoBeast detects on your listing on one UTC day is one change, whatever the fields: a new title and a new subtitle found on the same day are measured together, and the card lists both. Version, price, screenshots, screenshot images, screenshot captions, icon, What's New and in-app events count too. Featuring and the Editors' Choice badge are the store's own decisions, so the card leaves them out rather than let them take the credit; in-app events are yours, so they stay. The icon counts only when the picture itself changes: the store can reshuffle the icon's address without changing it, so AsoBeast downloads both versions and compares the pixels before it records one, whether or not `SCREENSHOT_OCR` is on. On the App Store a new keyword field only takes effect with a new version, so a version change is where a keyword field edit lands. The dashboard tile counts every recorded change instead, once per app per UTC day, for your competitors as well.
+AsoBeast 在同一 UTC 日期检测到的你商店页面的每次编辑都算一项变化，无论涉及哪些字段：同一天发现新标题和新副标题会一起评估，卡片也会同时列出两者。版本、价格、截图、截图图片、截图文案、图标、What's New 和应用内活动也计入。精选推荐和 Editors' Choice 徽章是商店自身的决定，因此卡片会排除它们，避免将功劳归于页面编辑；应用内活动由你创建，因此保留。图标仅在图片本身变化时计数：商店可能在图标图片未变的情况下更改其地址，因此无论是否开启 `SCREENSHOT_OCR`，AsoBeast 都会下载两个版本并比较像素，然后才记录变化。在 App Store 上，新关键词字段只有随新版本发布才会生效，因此关键词字段编辑会落在版本变化上。仪表盘磁贴则统计每个已记录变化，每个应用每个 UTC 日期一次，竞品变化也包括在内。
 
-Competitor changes are never measured here. They stay in the feed below the card.
+这里绝不评估竞品变化。它们保留在卡片下方的变更记录中。
 
-### How a window is measured
+### 时间范围如何评估
 
-Each change is compared with a baseline: the most recent rank check before the day of the change, at most 3 days before it. Each window then reads the most recent rank check between 2 days before its target date and the target date itself, where the target is the day of the change plus 7, 14 or 28 days.
+每项变化都与一个基线比较：变化日期之前最近一次排名检查，最多早三天。每个时间范围随后读取目标日期前两天至目标日期本身之间最近一次排名检查，目标日期为变化日期加 7、14 或 28 天。
 
-| The window says | What it means |
+| 时间范围状态 | 含义 |
 | --- | --- |
-| Measured on a date | both rank checks exist and at least one keyword was checked on both days |
-| Measurable on a date | the target date has not arrived yet |
-| No rank check near a date | no usable rank check was recorded in the 3 days up to the target |
+| Measured on a date | 两次排名检查都存在，且至少一个关键词在两天都接受了检查 |
+| Measurable on a date | 目标日期尚未到来 |
+| No rank check near a date | 在截至目标日期的三天内没有可用的排名检查 |
 
-A change with no rank check in the 3 days before it cannot be measured at all, and the card says so instead of showing its windows. That happens to an app imported just before its first change, or after a pause in the daily pipeline.
+如果变化前三天内没有排名检查，则完全无法评估该变化，卡片会明确说明，而不显示其时间范围。刚完成首次变化就被导入的应用，或每日处理流程暂停后的应用，会出现这种情况。
 
-### Which keywords count
+### 哪些关键词计入
 
-A keyword counts in a window when it was checked on both days, whether or not it was found. A keyword you started tracking after the change has no baseline, so it drops out instead of appearing as a new ranking. Paused keywords and keywords of other markets never count.
+只要关键词在两天都接受过检查，无论是否找到，都计入相应时间范围。变化后才开始跟踪的关键词没有基线，因此会排除，而不会表现为新获得的排名。暂停的关键词和其他市场的关键词绝不计入。
 
-### Read the numbers
+### 读懂数字
 
-| Number | Meaning |
+| 数字 | 含义 |
 | --- | --- |
-| Improved, declined | keywords ranked on both days whose position went up or down |
-| Started ranking | not found within the checked depth before, ranked after |
-| Stopped ranking | ranked before, not found after |
-| Checked on both days | every keyword the window measured, including those found on neither day |
-| Median position | the middle position change over keywords ranked on both days; up means the typical keyword climbed |
-| Visibility | before and after, over the measured keywords, each weighted by its popularity on the baseline date for both numbers |
+| Improved、declined | 两天都有排名且位置上升或下降的关键词 |
+| Started ranking | 此前在检查深度内未找到，之后有了排名 |
+| Stopped ranking | 此前有排名，之后未找到 |
+| Checked on both days | 时间范围评估的所有关键词，包括两天都未找到的关键词 |
+| Median position | 两天都有排名的关键词其位置变化的中位数；上升表示典型关键词排名攀升 |
+| Visibility | 评估关键词在变化前后的可见度，两个数值都按每个关键词在基线日期的热度加权 |
 
-Holding the popularity weights at the baseline means a weekly rescore between the two dates cannot move the visibility change; only positions do. It is also why the number can differ slightly from the overview chart, which weights each day by the popularity current on that day and covers every active keyword in every market. The formula itself is explained in [Visibility](/zh-Hans/concepts/visibility).
+将热度权重固定在基线日期，意味着两个日期之间的每周重新评分不会移动可见度变化，只有位置会。这也是该数字可能与概览图表略有差异的原因：概览按每天当时的热度加权，并覆盖每个市场中的所有活动关键词。公式本身见[可见度](/zh-Hans/concepts/visibility)。
 
-### When changes overlap
+### 变化重叠时
 
-A window lists every later change to your listing that falls inside it, up to the day it was measured. Its effect is then mixed with that later change. Nothing is hidden or discounted: read the two changes together, or wait for a change with a clean window.
+时间范围会列出该范围内截至评估日发生的所有后续商店页面变化。因此，其效果会与后续变化混合。系统不会隐藏或折算这些变化：请将两项变化放在一起解读，或等待一个没有干扰的干净时间范围。
 
-### Markets and windows
+### 市场和时间范围
 
-The report measures one market at a time. It opens on your home storefront; pick another market in the card when the app tracks keywords in more than one. The changes timeline shows one market at a time too: pick the market in the card to read what changed on that storefront's listings. Market changes are recorded and shown, and never sent as alerts. Changes to a native localization appear on the market's timeline with the language next to the field, and send no alert either. See [Countries and markets](/zh-Hans/concepts/countries).
+报告一次评估一个市场。打开时显示你的默认商店地区；如果应用在多个市场跟踪关键词，可在卡片中选择其他市场。变化时间线也一次显示一个市场：在卡片中选择市场，即可查看该商店地区商店页面发生的变化。市场变化会被记录和展示，但绝不会作为提醒发送。原生本地化版本的变化会出现在该市场的时间线中，并在字段旁标明语言，同样不发送提醒。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
 
-The card follows the window of the changes page, 30, 90 or 365 days, and measures the 12 most recent changes in it. When there are more, it says how many it measured out of how many. Rank checks older than `RETENTION_RANKINGS_DAYS` (365 days by default) are pruned, so a change older than that cannot be measured.
+卡片遵循变化页面的时间范围，即 30、90 或 365 天，并评估其中最近 12 项变化。变化更多时，会说明在多少项中评估了多少项。早于 `RETENTION_RANKINGS_DAYS`（默认 365 天）的排名检查会被清理，因此超过该期限的变化无法评估。
 
-### Conversion after a change
+### 变化后的转化
 
-With a store console connected, each window also reads the [store funnel](/zh-Hans/guides/store-funnel) of the market the card shows. It adds up impressions, product page views, Get taps and conversion over the same number of complete days before the change and from the day of the change on, so a 7 day window compares the 7 days before with the 7 days that start on the change. The day of the change counts as after. A Google Play app reads the store listing visitors of every market in its home market, because its listing is one listing worldwide and Google files the countries of a small app under Other, which no market can read. A window whose market the console reported nothing for in the days before the change says there is no console data instead of comparing zeros.
+连接商店控制台后，每个时间范围还会读取卡片所示市场的[商店转化漏斗](/zh-Hans/guides/store-funnel)。它会累计变化前相同数量的完整天数以及从变化日起的展示量、产品页浏览量、获取点击次数和转化率，因此 7 天窗口会比较此前 7 天与从变化日开始的 7 天。变化当天计入变化后。Google Play 应用会读取其默认市场中所有市场的商店页面访问者，因为其商店页面全球只有一个，而且 Google 会将小型应用所在国家归入 Other，任何市场都无法读取该分类。如果控制台在变化前几天没有报告该市场的数据，时间范围会显示没有控制台数据，而不是将零相互比较。
 
-| The store funnel says | What it means |
+| 商店漏斗状态 | 含义 |
 | --- | --- |
-| Get taps and conversion, before and after | every day of both periods is complete, so the two are compared |
-| Final in a number of days | some days after the change are not final yet, because Apple finishes a day within three days and Google within seven |
-| No console data before this change | the console reports nothing for the whole period before the change |
+| Get taps and conversion, before and after | 两个时期的每一天都已完整，因此可以比较 |
+| Final in a number of days | 变化后的部分日期尚未最终确定，因为 Apple 在三天内完成一天的数据，Google 需要七天 |
+| No console data before this change | 控制台在变化前整个期间都没有报告数据 |
 
-The changes timeline marks the day of a change whose 7 day window is measured with its conversion change, for the market the card shows. Without a connection, the card and the timeline look exactly as before, and the report carries no store funnel.
+对于已评估 7 天窗口的变化，变化时间线会针对卡片所示市场，在该日期标记其转化率变化。未连接控制台时，卡片和时间线外观与之前完全相同，报告不包含商店漏斗。
 
 <Warning>
-The report shows what moved after a change, not what the change caused. Store algorithm updates, seasonality, competitors' own edits and ordinary movement from one day to the next all shift positions too. Treat a window as evidence to weigh, and compare changes made under similar conditions.
+报告显示的是变化后发生了什么，而不是变化造成了什么。商店算法更新、季节性、竞品自身的编辑以及日复一日的正常波动也都会改变位置。请将时间范围视为需要权衡的证据，并比较在相似条件下进行的变化。
 </Warning>
 
-The same report is available from the API as `GET /apps/{id}/changes/impact` with optional `days` and `country` parameters (see [AsoBeast API](/zh-Hans/api-reference/introduction)), and to an agent as the `change_impact` tool (see [MCP tool reference](/zh-Hans/mcp/tools)).
+同一报告也可通过 API 的 `GET /apps/{id}/changes/impact` 获取，并支持可选的 `days` 和 `country` 参数（见 [AsoBeast API](/zh-Hans/api-reference/introduction)）；智能体可使用 `change_impact` 工具（见 [MCP 工具参考](/zh-Hans/mcp/tools)）。
 
-## Read competitor changes against positions
+## 结合位置查看竞品变化
 
-A competitor rewriting a title usually precedes a position shift on the keywords that title covers.
+竞品重写标题通常先于该标题所覆盖关键词的位置变化。
 
-Pair a competitor change with a position drop on the same keywords and you have the beginning of an explanation. The Action Center formalises this in `rank.investigate_drop`, which looks for a visibility fall that began within 7 days after an indexed field change of your own. See [Work the Action Center](/zh-Hans/guides/action-center).
+将竞品变化与相同关键词上的位置下降配对，你就能得到解释的起点。行动中心通过 `rank.investigate_drop` 将这一过程正式化，该规则会查找在你自身收录字段变化后 7 天内开始的可见度下降。请参阅[使用行动中心](/zh-Hans/guides/action-center)。
 
-## Get notified
+## 获取通知
 
-Subscribe a channel to `metadata.changed`. In the default batched delivery mode, owned app changes and competitor changes arrive as two separate reports, so a channel can subscribe to one scope without the other. See [Send alerts](/zh-Hans/guides/alerts).
+为频道订阅 `metadata.changed`。在默认批量发送模式下，自有应用变化和竞品变化会作为两份独立报告送达，因此频道可以只订阅其中一个范围。请参阅[发送提醒](/zh-Hans/guides/alerts)。
 
-## How long are changes kept?
+## 变化保留多久？
 
-`RETENTION_CHANGE_EVENTS_DAYS` defaults to `0`, which keeps change events forever. See [Configuration reference](/zh-Hans/configuration/reference). That default is deliberate: change history is small, and it is the record you most want years later when explaining a ranking trend.
+`RETENTION_CHANGE_EVENTS_DAYS` 默认值为 `0`，即永久保留变化事件。请参阅[配置参考](/zh-Hans/configuration/reference)。该默认值是有意为之：变化历史占用空间很小，而多年后解释排名趋势时，它正是你最需要的记录。
 
-## Troubleshooting
+## 故障排查
 
-- **A change you made is not listed.** No snapshot has been captured since the store published it. Refresh the listing.
-- **A change appears with no visible difference.** Stores sometimes reformat whitespace or punctuation. The diff shows exactly what differed.
-- **Competitor changes stopped.** Confirm the competitor is still tracked and that its listing has not been removed from the storefront.
-- **Every window says Measurable on a date.** The change is recent. The first window arrives a week after it.
-- **A window says No rank check near a date.** The daily pipeline did not check your keywords around that day. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline).
-- **A change is missing from the impact card.** It is older than the page window, or at least 12 more recent changes came after it.
+- **你进行的修改没有列出。** 商店发布修改后尚未采集新快照。请刷新商店页面。
+- **某条变化看起来没有可见差异。** 商店有时会重新调整空白或标点格式。差异视图会准确显示不同之处。
+- **竞品变化停止。** 请确认该竞品仍处于跟踪状态，且其商店页面未从该商店地区移除。
+- **每个时间范围都显示 Measurable on a date。** 变化发生时间较近，首个时间范围会在一周后出现。
+- **时间范围显示 No rank check near a date。** 每日处理流程在该日期前后没有检查你的关键词。请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
+- **影响卡片缺少某项变化。** 它早于页面时间范围，或者其后至少又发生了 12 项更新的变化。
 
-## Related
+## 相关页面
 
 <CardGroup cols={2}>
-  <Card title="Track competitors" icon="users" href="/zh-Hans/guides/competitors">
-    Add the listings whose changes you want to see.
+  <Card title="跟踪竞品" icon="users" href="/zh-Hans/guides/competitors">
+    添加你想查看变化的商店页面。
   </Card>
 
-  <Card title="Work the Action Center" icon="list-checks" href="/zh-Hans/guides/action-center">
-    Where a change plus a drop becomes an investigation.
+  <Card title="使用行动中心" icon="list-checks" href="/zh-Hans/guides/action-center">
+    了解变化加排名下降何时会转化为调查。
   </Card>
 </CardGroup>
