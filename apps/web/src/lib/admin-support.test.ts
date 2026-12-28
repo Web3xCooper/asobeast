@@ -138,20 +138,20 @@ describe("onDemandRows", () => {
 
 describe("support labels", () => {
   it("names every support action and outcome", () => {
-    expect(SUPPORT_ACTIONS.map(supportActionLabel)).toEqual([
-      "Listed workspaces",
-      "Viewed",
-      "Reconciled billing",
-      "Suspended",
-      "Restored",
-      "Started a daily run",
-      "Replayed a billing event",
-    ]);
-    expect(SUPPORT_OUTCOMES.map(supportOutcomeLabel)).toEqual([
-      "In progress",
-      "Succeeded",
-      "Failed",
-    ]);
+    expect(SUPPORT_ACTIONS.map((action) => supportActionLabel(action))).toEqual(
+      [
+        "Listed workspaces",
+        "Viewed",
+        "Reconciled billing",
+        "Suspended",
+        "Restored",
+        "Started a daily run",
+        "Replayed a billing event",
+      ],
+    );
+    expect(
+      SUPPORT_OUTCOMES.map((outcome) => supportOutcomeLabel(outcome)),
+    ).toEqual(["In progress", "Succeeded", "Failed"]);
   });
 });
 

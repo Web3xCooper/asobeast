@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProxyEndpointHealth } from "@asobeast/shared";
-import { proxyRefusals, refusalReason } from "./proxy-refusals";
+import { proxyRefusals } from "./proxy-refusals";
 
 const endpoint = (
   endpointId: string,
@@ -27,7 +27,9 @@ describe("refusalReason", () => {
     [407, "the provider does not accept the proxy credentials (HTTP 407)"],
     [503, "no reason beyond the status (HTTP 503)"],
   ])("explains a %s from its status alone", (status, reason) => {
-    expect(refusalReason(status)).toBe(reason);
+    expect(proxyRefusals([endpoint("a", status)])[0].sentence).toContain(
+      reason,
+    );
   });
 });
 

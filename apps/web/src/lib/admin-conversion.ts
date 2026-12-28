@@ -1,3 +1,4 @@
+import { englishAdmin } from "./admin-text";
 import type {
   AdminConversion,
   AdminConversionWindow,
@@ -5,18 +6,9 @@ import type {
   AdminMedianDays,
   AdminTrialRate,
 } from "@asobeast/shared";
-import { formatDayMonth, formatNumber, pluralize } from "./format";
+import { formatDayMonth } from "./format";
 
 export const CONVERSION_TAB_WINDOW: AdminConversionWindow = 90;
-
-export const FUNNEL_STEP_LABELS: Record<AdminFunnelStepKey, string> = {
-  "signed-up": "Signed up",
-  "confirmed-email": "Confirmed email",
-  "first-app": "Imported a first app",
-  "ranked-within-a-day": "Ranked within a day",
-  "trial-started": "Started a trial",
-  paid: "Paid",
-};
 
 export interface FunnelRow {
   key: AdminFunnelStepKey;
@@ -43,12 +35,15 @@ const inEntryOrder = (funnel: AdminConversion["funnel"]) =>
     (a, b) => ENTRY_ORDER.indexOf(a.key) - ENTRY_ORDER.indexOf(b.key),
   );
 
-export function funnelRows(funnel: AdminConversion["funnel"]): FunnelRow[] {
+export function funnelRows(
+  funnel: AdminConversion["funnel"],
+  { t } = englishAdmin,
+): FunnelRow[] {
   const steps = inEntryOrder(funnel);
   const first = steps[0]?.count ?? 0;
   return steps.map((step, index) => ({
     key: step.key,
-    label: FUNNEL_STEP_LABELS[step.key],
+    label: t.has(`step.${step.key}`) ? t(`step.${step.key}`) : step.key,
     count: step.count,
     ofPrevious:
       index === 0 ? null : shareOf(step.count, steps[index - 1].count),
@@ -75,36 +70,39 @@ export function rateChange(
     : Math.round((now - before) * 100);
 }
 
-const days = (value: number) =>
-  `${formatNumber(value)} ${value === 1 ? "day" : "days"}`;
-
-export function medianLine(medians: AdminMedianDays): string | null {
+export function medianLine(
+  medians: AdminMedianDays,
+  { t, count } = englishAdmin,
+): string | null {
+  const { signupToFirstApp, signupToTrial, trialToPaid } = medians;
   const parts = [
-    medians.signupToFirstApp != null
-      ? `${days(medians.signupToFirstApp)} to a first app`
+    signupToFirstApp != null
+      ? t("median.first", count(signupToFirstApp))
       : null,
-    medians.signupToTrial != null
-      ? `${days(medians.signupToTrial)} to a trial`
-      : null,
-    medians.trialToPaid != null
-      ? `${days(medians.trialToPaid)} from trial to paid`
-      : null,
+    signupToTrial != null ? t("median.trial", count(signupToTrial)) : null,
+    trialToPaid != null ? t("median.paid", count(trialToPaid)) : null,
   ].filter((part) => part !== null);
-  return parts.length === 0 ? null : `Median ${parts.join(" · ")}`;
+  return parts.length === 0
+    ? null
+    : t("median.title", { values: parts.join(" · ") });
 }
 
 export function unrecordedNote(
   recordedSince: string | null,
   windowDays: number,
   generatedAt: string,
+  { t, locale } = englishAdmin,
 ): string | null {
   if (recordedSince === null) return null;
   const windowStart =
     new Date(generatedAt).getTime() - windowDays * 24 * 60 * 60_000;
   if (new Date(recordedSince).getTime() <= windowStart) return null;
-  return `Workspaces erased before ${formatDayMonth(recordedSince)} are not counted.`;
+  return t("median.note", { day: formatDayMonth(recordedSince, locale) });
 }
 
-export function departuresTitle(windowDays: number): string {
-  return `Left in the last ${pluralize(windowDays, "day")}`;
+export function departuresTitle(
+  windowDays: number,
+  { t, count } = englishAdmin,
+): string {
+  return t("departuresTitle", count(windowDays));
 }

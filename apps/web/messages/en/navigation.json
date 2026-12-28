@@ -71,5 +71,15 @@
   "sidebarDisplaysTheMobileSidebar": "Displays the mobile sidebar.",
   "sidebarToggleSidebar": "Toggle Sidebar",
   "statusPageIfThisKeepsHappeningLinkCheck": "If this keeps happening, <link>check the status page</link>.",
-  "sidebarOpenActionsCountPluralOneCountOpenAction": ", {count, plural, one {{formattedCount} open action} other {{formattedCount} open actions}}"
+  "sidebarOpenActionsCountPluralOneCountOpenAction": ", {count, plural, one {{formattedCount} open action} other {{formattedCount} open actions}}",
+  "adminQueues": "Queue dashboard",
+  "adminApiDocs": "API docs",
+  "accountPlan": "{plan} plan",
+  "freePlan": "Free plan",
+  "trialPlan": "Trial plan",
+  "backToDashboard": "Back to the dashboard",
+  "offline": "You are offline. Pages open again once you reconnect.",
+  "dismissNotification": "Dismiss",
+  "notifications": "Notifications",
+  "checkingSession": "Checking your session"
 }

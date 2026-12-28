@@ -277,5 +277,101 @@
   "timelineComplete": "此应用的数据采集已全部完成。",
   "timelineOneWaiting": "还有 1 个步骤正在完成中。",
   "timelineManyWaiting": "还有 {count} 个步骤正在完成中。",
-  "reviewMarketKeywordsNamed": "查看{market}的关键词"
+  "reviewMarketKeywordsNamed": "查看{market}的关键词",
+  "checklist": {
+    "items": {
+      "import_app": {
+        "title": "导入应用",
+        "description": "按名称搜索商店或粘贴应用链接。几分钟后即可查看商店详情、关键词和首批排名。",
+        "action": "导入应用",
+        "doneText": "已导入应用"
+      },
+      "second_market": {
+        "title": "在第二个市场跟踪关键词",
+        "description": "同一关键词在不同市场的排名可能不同。添加另一个市场，查看应用在当地的排名。",
+        "action": "添加市场",
+        "doneText": "已在两个市场跟踪关键词"
+      },
+      "add_competitor": {
+        "title": "添加竞品",
+        "description": "按跟踪的关键词逐一对比你的应用和竞品的排名。",
+        "action": "添加竞品",
+        "doneText": "已添加竞品"
+      },
+      "connect_console": {
+        "title": "连接商店控制台",
+        "description": "连接 App Store Connect 或 Google Play Console，即可同时查看排名、商店详情页访问量和下载量。",
+        "action": "连接控制台",
+        "doneText": "已连接控制台"
+      },
+      "connect_ai_client": {
+        "title": "连接 AI 客户端",
+        "description": "创建个人 Token，在 Claude、Cursor 或其他 MCP 客户端中使用。",
+        "action": "创建 Token",
+        "doneText": "已连接 AI 客户端"
+      },
+      "turn_on_alert": {
+        "title": "开启提醒",
+        "description": "排名、商店详情或评论发生变化时，通过邮件或 Webhook 接收通知。",
+        "action": "设置提醒",
+        "doneText": "已开启提醒"
+      },
+      "reply_to_review": {
+        "title": "回复评论",
+        "description": "自己撰写回复或让 AI 起草，保存后在评论页发布。",
+        "action": "查看评论",
+        "doneText": "已标记回复"
+      },
+      "fill_keyword_field": {
+        "title": "填写关键词字段",
+        "description": "填写不公开的 iOS 关键词字段（最多 100 个字符），查看它覆盖了哪些跟踪中的关键词。",
+        "action": "查看元数据",
+        "doneText": "已保存关键词字段"
+      }
+    },
+    "tips": {
+      "quotes": "用引号包住关键词即可精确搜索",
+      "paste": "在“添加关键词”中粘贴用逗号或换行分隔的列表",
+      "words": "查看各市场的搜索功能会读取多少个词",
+      "score": "打开评分，查看热度数据来源和可信度",
+      "rating": "在竞品卡片上查看应用评分、评分数和版本",
+      "tokens": "查看各个 Token 的上次使用时间和请求次数",
+      "events": "可从 {count} 种 Webhook 事件中选择，包括排名上升",
+      "retire": "对于持续消耗请求却从未上榜的关键词，行动中心会建议停止跟踪",
+      "draft": "回复草稿使用评论的原文语言",
+      "localization": "添加应用已支持的本地化版本，增加可填写关键词的字符数",
+      "limits": "对照商店的限制和指南检查每个字段",
+      "languages": "可选择 App Store 新增的语言，包括孟加拉语、泰米尔语、泰卢固语和乌尔都语",
+      "split": "中文、日语和泰语关键词会自动分词"
+    },
+    "done": "已完成",
+    "next": "下一步",
+    "first": "请先导入应用",
+    "title": "设置清单",
+    "change": "更改",
+    "progressLabel": "设置进度",
+    "steps": "设置步骤",
+    "expand": "展开进度按钮",
+    "shrink": "收起进度按钮",
+    "hide": "隐藏清单",
+    "newTab": "（在新标签页中打开）",
+    "tipsFor": "{item}的相关提示",
+    "goal": {
+      "improve_rankings": "目标：提升排名",
+      "research_idea": "目标：调研创意",
+      "use_with_ai": "目标：通过 AI 使用 AsoBeast"
+    },
+    "progress": "已完成 {done}/{total} 项",
+    "announce": "设置清单已完成 {done}/{total} 项",
+    "button": "设置清单，已完成 {done}/{total} 项",
+    "hideError": "无法隐藏设置清单",
+    "hidden": "已隐藏设置清单，可在设置中重新显示。",
+    "confirm": "隐藏设置清单？",
+    "explain": "此工作区的所有人都将看不到设置清单。你可以在“设置”的“入门指南”中重新显示清单。",
+    "hiding": "正在隐藏…",
+    "readFailed": "无法获取首批排名。",
+    "checking": "正在查询应用已有的排名",
+    "ready": "已获取首批排名",
+    "view": "查看排名"
+  }
 }

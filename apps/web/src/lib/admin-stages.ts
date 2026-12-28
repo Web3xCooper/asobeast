@@ -1,6 +1,6 @@
+import { englishAdmin, type AdminText } from "./admin-text";
 import {
   PLANS,
-  RENEWAL_CADENCE,
   TRIAL_ENDING_SOON_DAYS,
   paidPlanOf,
   type AdminDepartureReason,
@@ -11,28 +11,36 @@ import {
   type WorkspaceStage,
 } from "@asobeast/shared";
 import { adminHref } from "./admin-sections";
-import { DELETION_REASON_LABELS } from "./deletion-reasons";
 import {
   ADMIN_WORKSPACE_FLAGS,
   type AdminWorkspaceFlag,
 } from "./search-params";
 
-export const WORKSPACE_STAGE_LABELS: Record<WorkspaceStage, string> = {
-  trialing: "On trial",
-  paying: "Paying",
-  "payment-failed": "Payment failed",
-  comped: "Comped",
-  "trial-ended": "Trial ended",
-  churned: "Churned",
-  "no-plan": "No plan",
-  "self-hosted": "Self-hosted",
-};
+export function stageName(stage: WorkspaceStage, { t }: AdminText) {
+  const key = `stage.${stage}` as const;
+  return t.has(key) ? t(key) : stage;
+}
+
+export function planLabel(plan: PlanName, { t }: AdminText) {
+  return plan === "free" || plan === "trial"
+    ? t(`plan.${plan}`)
+    : (PLANS[plan]?.displayName ?? plan);
+}
 
 export function stageLabel(
   stage: WorkspaceStage | undefined,
   plan: PlanName,
+  text = englishAdmin,
 ): string {
-  return stage ? WORKSPACE_STAGE_LABELS[stage] : PLANS[plan].displayName;
+  return stage ? stageName(stage, text) : planLabel(plan, text);
+}
+
+export function departureReason(
+  reason: AdminDepartureReason,
+  { t }: AdminText,
+) {
+  const key = `reason.${reason}` as const;
+  return t.has(key) ? t(key) : reason;
 }
 
 export function heldPlanLabel(plan: PlanName): string | null {
@@ -43,26 +51,24 @@ export function heldPlanLabel(plan: PlanName): string | null {
 export function payingPlanLabel(
   plan: PaidPlanName,
   interval: BillingInterval | null,
+  text = englishAdmin,
 ): string {
-  const renews = interval ? RENEWAL_CADENCE[interval] : "interval not recorded";
-  return `${PLANS[plan].displayName} · ${renews}`;
+  const renews =
+    interval && !text.t.has(`interval.${interval}`)
+      ? interval
+      : text.t(`interval.${interval ?? "unrecorded"}`);
+  return `${planLabel(plan, text)} · ${renews}`;
 }
 
 const DAY_MS = 24 * 60 * 60_000;
 
 export const TRIAL_ENDING_SOON_MS = TRIAL_ENDING_SOON_DAYS * DAY_MS;
 
-export const ADMIN_FLAG_LABELS: Record<AdminWorkspaceFlag, string> = {
-  "ending-soon": `Trial ends within ${TRIAL_ENDING_SOON_DAYS} days`,
-  canceling: "Canceling at period end",
-  deleting: "Pending deletion",
-  suspended: "Suspended",
-};
-
-export const DEPARTURE_REASON_LABELS: Record<AdminDepartureReason, string> = {
-  ...DELETION_REASON_LABELS,
-  unanswered: "No answer",
-};
+export function flagLabel(flag: AdminWorkspaceFlag, { t, n }: AdminText) {
+  return flag === "ending-soon"
+    ? t("flag.ending-soon", { days: n(TRIAL_ENDING_SOON_DAYS) })
+    : t(`flag.${flag}`);
+}
 
 const endsSoon = (moment: string | null, now: number) =>
   moment !== null &&

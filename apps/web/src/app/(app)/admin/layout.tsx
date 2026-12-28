@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
@@ -15,9 +16,10 @@ export default async function AdminLayout({
   const access = await viewerAdminAccess();
   if (access === "denied") notFound();
   if (access !== "granted") {
+    const nav = await getTranslations("navigation");
     return (
       <div className="page-wide flex flex-col gap-6">
-        <PageHeader title="Admin" />
+        <PageHeader title={nav("admin")} />
         <AdminAccessNotice access={access} />
       </div>
     );

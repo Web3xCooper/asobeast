@@ -7,7 +7,17 @@ import {
 } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import { APP_SECTIONS } from "@/lib/app-sections";
-import { GOAL_COPY, ITEM_COPY, ITEM_TIPS } from "./checklist-copy";
+import { GOAL_COPY, checklistCopy } from "./checklist-copy";
+import { SOURCE_LOCALE } from "@asobeast/shared";
+import { createTranslator } from "next-intl";
+import setup from "../../../messages/en/setup.json";
+const { items: ITEM_COPY, tips: ITEM_TIPS } = checklistCopy(
+  createTranslator({
+    locale: SOURCE_LOCALE,
+    messages: { setup },
+    namespace: "setup.checklist",
+  }),
+);
 
 const DASH = /[–—]| - /;
 

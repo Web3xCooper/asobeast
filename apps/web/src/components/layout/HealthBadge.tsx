@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminText, type AdminText } from "@/lib/admin-text";
+
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CircleX, TriangleAlert, type LucideIcon } from "lucide-react";
@@ -21,25 +23,24 @@ function hoursAgo(iso: string): number {
   );
 }
 
-function degradedDetail(data: HealthStatus): string | null {
+function degradedDetail(
+  data: HealthStatus,
+  { t, n, count }: AdminText,
+): string | null {
   const causes: string[] = [];
   if (data.redis === "down") {
-    causes.push("Redis unavailable");
+    causes.push(t("health.redis"));
   }
   const pipeline = data.pipeline;
   if (pipeline?.stale) {
     causes.push(
       pipeline.lastDailyRunAt
-        ? `Last daily run ${hoursAgo(pipeline.lastDailyRunAt)}h ago`
-        : "Daily pipeline stalled",
+        ? t("health.last", { hours: n(hoursAgo(pipeline.lastDailyRunAt)) })
+        : t("health.stalled"),
     );
   }
   if (pipeline && pipeline.failedJobs > 0) {
-    causes.push(
-      `${pipeline.failedJobs} failed job${
-        pipeline.failedJobs === 1 ? "" : "s"
-      } — check /admin/queues`,
-    );
+    causes.push(t("health.failed", count(pipeline.failedJobs)));
   }
   return causes.length > 0 ? causes.join(" · ") : null;
 }
@@ -62,40 +63,42 @@ function resolveState(
   data: HealthStatus | undefined,
   error: unknown,
   isPending: boolean,
+  text: AdminText,
 ): BadgeState {
+  const { t } = text;
   if (isPending) {
     return {
       mark: dotMark("bg-muted-foreground animate-pulse"),
-      label: "api",
-      detail: "Checking API status…",
+      label: t("health.api"),
+      detail: t("health.checking"),
     };
   }
   if (answeredDatabaseDown(error)) {
     return {
       mark: glyphMark(TriangleAlert, "text-warning"),
-      label: "degraded",
-      detail: "API up · database unavailable",
+      label: t("health.degraded"),
+      detail: t("health.database"),
     };
   }
   if (error || data?.status !== "ok") {
     return {
       mark: glyphMark(CircleX, "text-destructive"),
-      label: "unreachable",
-      detail: "API unreachable",
+      label: t("health.unreachable"),
+      detail: t("health.offline"),
     };
   }
-  const detail = degradedDetail(data);
+  const detail = degradedDetail(data, text);
   if (detail) {
     return {
       mark: glyphMark(TriangleAlert, "text-warning"),
-      label: "degraded",
+      label: t("health.degraded"),
       detail,
     };
   }
   return {
     mark: dotMark("bg-success"),
-    label: "api",
-    detail: "API healthy · database up",
+    label: t("health.api"),
+    detail: t("health.healthy"),
   };
 }
 
@@ -106,7 +109,7 @@ export function HealthBadge() {
 
 function ApiStatus() {
   const { data, error, isPending } = useQuery(healthOptions);
-  const state = resolveState(data, error, isPending);
+  const state = resolveState(data, error, isPending, useAdminText());
 
   return (
     <Tooltip>

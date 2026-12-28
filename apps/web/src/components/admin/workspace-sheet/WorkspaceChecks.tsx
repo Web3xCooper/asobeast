@@ -1,3 +1,4 @@
+import { useAdminText } from "@/lib/admin-text";
 import type { SupportRunDay } from "@asobeast/shared";
 import { SheetSection } from "@/components/layout/SheetSection";
 import {
@@ -9,45 +10,45 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDayMonth, formatNumber } from "@/lib/format";
+import { formatDayMonth } from "@/lib/format";
 import { SectionEmpty, SectionNote } from "./SectionNote";
 
 export function WorkspaceChecks({ days }: { days: SupportRunDay[] }) {
+  const { t, n, locale } = useAdminText();
   return (
-    <SheetSection title="Keyword checks, last week">
+    <SheetSection title={t("sheet.checks")}>
       {days.length === 0 ? (
-        <SectionEmpty>No keyword checks in the last 7 days.</SectionEmpty>
+        <SectionEmpty>{t("sheet.noChecks")}</SectionEmpty>
       ) : (
         <Table density="compact">
-          <TableCaption className="sr-only">Keyword checks</TableCaption>
+          <TableCaption className="sr-only">
+            {t("sheet.checksCaption")}
+          </TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead>Day</TableHead>
-              <TableHead numeric>Checked</TableHead>
-              <TableHead numeric>Not found</TableHead>
+              <TableHead>{t("sheet.day")}</TableHead>
+              <TableHead numeric>{t("sheet.checked")}</TableHead>
+              <TableHead numeric>{t("sheet.missing")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {days.map((day) => (
               <TableRow key={day.date}>
                 <TableCell>
-                  <span>{formatDayMonth(day.date)}</span>
+                  <span>{formatDayMonth(day.date, locale)}</span>
                 </TableCell>
                 <TableCell numeric>
-                  <span>{formatNumber(day.captured)}</span>
+                  <span>{n(day.captured)}</span>
                 </TableCell>
                 <TableCell numeric>
-                  <span>{formatNumber(day.unresolved)}</span>
+                  <span>{n(day.unresolved)}</span>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
-      <SectionNote>
-        Positions checked per day, and how many found the app nowhere in the
-        results. A day without checks has no row.
-      </SectionNote>
+      <SectionNote>{t("sheet.checkHelp")}</SectionNote>
     </SheetSection>
   );
 }

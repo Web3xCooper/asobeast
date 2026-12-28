@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { CHART_HEIGHT } from "@/components/charts/theme";
 import { ChartSkeleton } from "@/components/charts/ChartStates";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -31,8 +32,13 @@ export function ListPanelSkeleton({ rows }: { rows: number }) {
 }
 
 export function AdminOverviewSkeleton() {
+  const t = useTranslations("admin");
   return (
-    <div className="@container/admin-overview flex flex-col gap-6">
+    <div
+      role="status"
+      aria-label={t("loading")}
+      className="@container/admin-overview flex flex-col gap-6"
+    >
       <MetricStripSkeleton columns={4} />
       <div className={OVERVIEW_COLUMNS}>
         <div className="flex min-w-0 flex-col gap-6">
@@ -56,8 +62,13 @@ export function AdminOverviewSkeleton() {
 }
 
 export function AdminConversionSkeleton() {
+  const t = useTranslations("admin");
   return (
-    <div className="flex flex-col gap-6">
+    <div
+      role="status"
+      aria-label={t("loading")}
+      className="flex flex-col gap-6"
+    >
       <ListPanelSkeleton rows={8} />
       <ListPanelSkeleton rows={3} />
     </div>
@@ -65,8 +76,13 @@ export function AdminConversionSkeleton() {
 }
 
 export function AdminCapacitySkeleton() {
+  const t = useTranslations("admin");
   return (
-    <div className="flex flex-col gap-6">
+    <div
+      role="status"
+      aria-label={t("loading")}
+      className="flex flex-col gap-6"
+    >
       <Card>
         <CardHeaderSkeleton />
         <CardContent className="flex flex-col gap-4">
@@ -91,8 +107,13 @@ export function AdminCapacitySkeleton() {
 }
 
 export function AdminListSkeleton() {
+  const t = useTranslations("admin");
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      role="status"
+      aria-label={t("loading")}
+      className="flex flex-col gap-3"
+    >
       <div className="flex items-center gap-2">
         <Skeleton className="h-9 w-full sm:w-64" />
         <Skeleton className="h-9 w-24" />

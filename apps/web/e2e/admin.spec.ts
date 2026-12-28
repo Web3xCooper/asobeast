@@ -1,3 +1,4 @@
+import { LOCALE_COOKIE, SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
 import type { Locator, Page } from "@playwright/test";
 import { renderedRgb, renderedTokenRgb } from "./colour.mts";
 import { METRICS_SCRAPE, OPERATOR_TOKEN } from "./fixtures.mts";
@@ -937,4 +938,65 @@ test.describe("the admin area when signed out", () => {
     expect(response.status()).toBe(404);
     expect(response.headers().location).toBeUndefined();
   });
+});
+
+test("keeps the operator pages in Simplified Chinese across client navigation", async ({
+  context,
+  page,
+}) => {
+  await context.addCookies([
+    {
+      name: LOCALE_COOKIE,
+      value: SIMPLIFIED_CHINESE_LOCALE,
+      domain: "localhost",
+      path: "/",
+    },
+  ]);
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("MISSING_MESSAGE")) errors.push(message.text());
+  });
+  await page.goto("/admin");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "管理后台" }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(/概览 · 管理后台/);
+  const tabs = page.getByRole("navigation", { name: "管理后台", exact: true });
+  await expect(tabs.getByRole("link", { name: /队列面板/ })).toHaveAttribute(
+    "href",
+    "/admin/queues",
+  );
+  for (const [section, heading] of [
+    ["概览", "转化漏斗"],
+    ["转化分析", "按注册周分组"],
+    ["容量", "实例请求量与容量"],
+  ]) {
+    await tabs.getByRole("link", { name: section, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
+  }
+  for (const [section, search] of [
+    ["用户", "搜索账号"],
+    ["应用", "搜索应用"],
+    ["工作区", "搜索工作区"],
+  ]) {
+    await tabs.getByRole("link", { name: section, exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: search, exact: true }),
+    ).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Ana Apps", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Ana Apps" });
+  await expect(
+    sheet.getByRole("heading", { name: "限额与用量" }),
+  ).toBeVisible();
+  await sheet.getByRole("button", { name: "停用", exact: true }).click();
+  const confirmation = page.getByRole("alertdialog");
+  await expect(confirmation.getByLabel("原因", { exact: true })).toBeVisible();
+  await confirmation.getByRole("button", { name: "取消" }).click();
+  await expect(
+    sheet.getByRole("button", { name: "停用", exact: true }),
+  ).toBeFocused();
+  expect(errors).toEqual([]);
 });

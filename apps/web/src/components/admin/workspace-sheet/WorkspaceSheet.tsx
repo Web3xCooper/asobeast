@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminText } from "@/lib/admin-text";
 import { useState } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { SupportWorkspaceDetail } from "@asobeast/shared";
@@ -34,8 +35,13 @@ type WorkspaceRead = UseQueryResult<SupportWorkspaceDetail>;
 const SHEET_GUTTER = "px-4 pt-4 pr-12 pb-4";
 
 function SheetSkeleton() {
+  const { t } = useAdminText();
   return (
-    <div className="flex flex-col gap-3 px-4 py-4">
+    <div
+      role="status"
+      aria-label={t("loading")}
+      className="flex flex-col gap-3 px-4 py-4"
+    >
       {Array.from({ length: 4 }).map((_, index) => (
         <Skeleton key={index} className="h-6 w-full" />
       ))}
@@ -44,12 +50,13 @@ function SheetSkeleton() {
 }
 
 function WorkspaceGone({ onClose }: { onClose: () => void }) {
+  const { t } = useAdminText();
   const claimFocus = useFocusClaim(WORKSPACE_GONE_FOCUS_KEY);
   return (
     <div className="flex flex-col items-start gap-3 px-4 py-4 text-dense">
-      <p>This workspace no longer exists.</p>
+      <p>{t("sheet.gone")}</p>
       <Button ref={claimFocus} variant="outline" size="sm" onClick={onClose}>
-        Close
+        {t("sheet.close")}
       </Button>
     </div>
   );
@@ -62,21 +69,19 @@ function PendingBody({
   read: WorkspaceRead;
   onClose: () => void;
 }) {
+  const { t } = useAdminText();
   if (isNotFound(read.error)) return <WorkspaceGone onClose={onClose} />;
   if (failedRead(read)) {
     return (
       <div className="px-4 py-4">
-        <InlineQueryError
-          message="Could not read this workspace."
-          read={read}
-        />
+        <InlineQueryError message={t("sheet.readError")} read={read} />
       </div>
     );
   }
   if (read.fetchStatus === "paused") {
     return (
       <p role="status" className="px-4 py-4 text-dense text-muted-foreground">
-        You are offline. The details load when the connection is back.
+        {t("sheet.offline")}
       </p>
     );
   }
@@ -90,6 +95,7 @@ function WorkspaceDetails({
   workspace: SupportWorkspaceDetail;
   billing: boolean;
 }) {
+  const text = useAdminText();
   return (
     <>
       <SheetHeader className={SHEET_GUTTER}>
@@ -100,7 +106,7 @@ function WorkspaceDetails({
           <span translate="no" className="wrap-anywhere">
             {workspace.workspaceId}
           </span>
-          <span>{`· ${standingOf(workspace)}`}</span>
+          <span>{`· ${standingOf(workspace, text)}`}</span>
         </SheetDescription>
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-6">
@@ -127,6 +133,7 @@ function WorkspaceSheetBody({
   billing: boolean;
   onClose: () => void;
 }) {
+  const { t } = useAdminText();
   const read = useQuery({
     ...adminWorkspaceOptions(workspaceId),
     enabled: workspaceId !== "",
@@ -138,10 +145,8 @@ function WorkspaceSheetBody({
   return (
     <>
       <SheetHeader className={SHEET_GUTTER}>
-        <SheetTitle>Workspace</SheetTitle>
-        <SheetDescription>
-          The support details of one workspace.
-        </SheetDescription>
+        <SheetTitle>{t("sheet.workspace")}</SheetTitle>
+        <SheetDescription>{t("sheet.details")}</SheetDescription>
       </SheetHeader>
       <PendingBody read={read} onClose={onClose} />
     </>
@@ -157,6 +162,7 @@ export function WorkspaceSheet({
   billing: boolean;
   onClose: () => void;
 }) {
+  const { t } = useAdminText();
   const [lastId, setLastId] = useState(shownId);
   if (shownId !== "" && shownId !== lastId) setLastId(shownId);
 
@@ -171,7 +177,11 @@ export function WorkspaceSheet({
         side="right"
         className="w-full gap-0 p-0 sm:max-w-xl"
         onCloseAutoFocus={(event) => {
-          const target = workspaceCloseTarget(document, lastId);
+          const target = workspaceCloseTarget(
+            document,
+            lastId,
+            t("list.workspace.search"),
+          );
           if (!target) return;
           event.preventDefault();
           target.focus();

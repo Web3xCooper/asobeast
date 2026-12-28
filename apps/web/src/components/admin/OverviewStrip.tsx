@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminText } from "@/lib/admin-text";
 import {
   ACTIVATION_WINDOW_DAYS,
   TRIAL_ENDING_SOON_DAYS,
@@ -12,7 +13,6 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { MetricStrip, StatTile } from "@/components/ui/stat-tile";
 import { formatShare, rateChange, trialRate } from "@/lib/admin-conversion";
 import { countOf } from "@/lib/admin-stages";
-import { formatNumber, pluralize } from "@/lib/format";
 
 const ACTIVATION_GUIDE =
   "https://docs.asobeast.com/security/admin-surfaces#activation";
@@ -21,34 +21,43 @@ const signedUp = (conversion: AdminConversion) =>
   countOf(conversion.funnel, "signed-up");
 
 function SignupsTile({ conversion }: { conversion: AdminConversion }) {
+  const { t, n } = useAdminText();
   return (
     <StatTile
-      label="Sign ups"
-      value={formatNumber(signedUp(conversion))}
-      note={`workspaces in the last ${pluralize(conversion.days, "day")}`}
+      label={t("overview.signups")}
+      value={n(signedUp(conversion))}
+      note={t("overview.signupDays", { days: n(conversion.days) })}
     />
   );
 }
 
 function ActivationTile({ activation }: { activation?: AdminActivation }) {
+  const { t, n } = useAdminText();
   return (
     <StatTile
-      label="Activation"
+      label={t("overview.activation")}
       value={
         activation
-          ? `${formatNumber(activation.rankedWithinADay)} of ${formatNumber(activation.importedLast30Days)}`
+          ? t("overview.activated", {
+              ranked: n(activation.rankedWithinADay),
+              total: n(activation.importedLast30Days),
+            })
           : "—"
       }
       note={
         activation
-          ? `ranked within a day of import · ${formatNumber(activation.completedSetup)} completed setup`
+          ? t("overview.activatedNote", {
+              completed: n(activation.completedSetup),
+            })
           : undefined
       }
       info={
         <InfoTip
-          label="What activation means"
-          title="Activation"
-          summary={`Of the apps imported in the last ${ACTIVATION_WINDOW_DAYS} days, how many had a position for one of their keywords within 24 hours of the import, which is the time to value the guided setup is built for.`}
+          label={t("overview.explain")}
+          title={t("overview.activation")}
+          summary={t("overview.activationHelp", {
+            days: n(ACTIVATION_WINDOW_DAYS),
+          })}
         >
           <a
             href={ACTIVATION_GUIDE}
@@ -56,7 +65,7 @@ function ActivationTile({ activation }: { activation?: AdminActivation }) {
             rel="noreferrer"
             className="font-medium text-foreground link-underline"
           >
-            Read how activation is counted
+            {t("overview.guide")}
           </a>
         </InfoTip>
       }
@@ -71,6 +80,7 @@ function BillingTiles({
   overview: AdminOverview;
   conversion: AdminConversion;
 }) {
+  const { t, n, count } = useAdminText();
   const canceling = overview.workspaces.canceling ?? 0;
   const trials = conversion.trials ?? { inProgress: 0, endingSoon: 0 };
   const rates = conversion.trialToPaid;
@@ -80,30 +90,42 @@ function BillingTiles({
   return (
     <>
       <StatTile
-        label="Paying"
-        value={formatNumber(countOf(overview.workspaces.byStage, "paying"))}
+        label={t("overview.paying")}
+        value={n(countOf(overview.workspaces.byStage, "paying"))}
         note={
           canceling > 0
-            ? `${formatNumber(canceling)} canceling at period end`
-            : `of ${pluralize(overview.workspaces.total, "workspace")}`
+            ? t("overview.canceling", { count: n(canceling) })
+            : t("overview.total", count(overview.workspaces.total))
         }
       />
       <StatTile
-        label="On trial"
-        value={formatNumber(trials.inProgress)}
-        note={`${formatNumber(trials.endingSoon)} end within ${TRIAL_ENDING_SOON_DAYS} days`}
+        label={t("overview.trials")}
+        value={n(trials.inProgress)}
+        note={t("overview.ending", {
+          count: n(trials.endingSoon),
+          days: n(TRIAL_ENDING_SOON_DAYS),
+        })}
       />
       <StatTile
-        label="Trial to paid"
+        label={t("overview.trialRate")}
         value={rate === null ? "—" : formatShare(rate)}
         delta={
           change === null ? undefined : (
-            <TrendChip label="pts" value={change} form="pill" />
+            <TrendChip
+              label={t("overview.points")}
+              value={change}
+              form="pill"
+            />
           )
         }
         note={
           rates
-            ? `${formatNumber(rates.current.paid)} of ${pluralize(rates.current.ended, "trial")} ended in ${pluralize(conversion.days, "day")}`
+            ? t("overview.rate", {
+                paid: n(rates.current.paid),
+                trials: rates.current.ended,
+                ended: n(rates.current.ended),
+                days: n(conversion.days),
+              })
             : undefined
         }
       />
@@ -119,18 +141,22 @@ function SelfHostedTiles({
   overview: AdminOverview;
   conversion: AdminConversion;
 }) {
+  const { t, n } = useAdminText();
   const { workspaces, users } = overview;
   return (
     <>
       <StatTile
-        label="Workspaces"
-        value={formatNumber(workspaces.total)}
-        note={`${formatNumber(workspaces.pendingDeletion)} pending deletion`}
+        label={t("overview.workspaces")}
+        value={n(workspaces.total)}
+        note={t("overview.deleting", { count: n(workspaces.pendingDeletion) })}
       />
       <StatTile
-        label="Accounts"
-        value={formatNumber(users.total)}
-        note={`${formatNumber(users.emailVerified)} confirmed · ${formatNumber(users.joinedLast7Days)} joined this week`}
+        label={t("overview.accountsLabel")}
+        value={n(users.total)}
+        note={t("overview.accounts", {
+          confirmed: n(users.emailVerified),
+          joined: n(users.joinedLast7Days),
+        })}
       />
       <SignupsTile conversion={conversion} />
       <ActivationTile activation={overview.activation} />
@@ -145,8 +171,9 @@ export function OverviewStrip({
   overview: AdminOverview;
   conversion: AdminConversion;
 }) {
+  const { t } = useAdminText();
   return (
-    <MetricStrip columns={4} label="The instance at a glance">
+    <MetricStrip columns={4} label={t("overview.summary")}>
       {overview.billing ? (
         <BillingTiles overview={overview} conversion={conversion} />
       ) : (

@@ -1,9 +1,11 @@
-import { createTranslator, type useTranslations } from "next-intl";
+import {
+  englishBilling,
+  trialPriceLabel,
+  type BillingTranslation,
+} from "./billing-text";
 import billing from "../../messages/en/billing.json";
-import { SOURCE_LOCALE } from "@asobeast/shared";
 import {
   PLANS,
-  paidPlanOf,
   planPriceLabel,
   type AccountPlan,
   type BillingCatalog,
@@ -18,8 +20,7 @@ import { formatMomentDate, pluralize } from "@/lib/format";
 export type PlanAction =
   "current" | "checkout" | "trial" | "change" | "resume" | "pending";
 
-export const PAYMENT_CONFIRMING =
-  "Your payment is being confirmed. This usually takes a minute; if it has not completed within a day the attempt expires and you can choose a plan again.";
+export const PAYMENT_CONFIRMING = billing.paymentConfirming;
 
 export const HANDLED_BY_LINK =
   "Payments are handled by Link, a Stripe affiliate and the merchant of record. Prices are in US dollars; checkout adds sales tax or VAT where it applies and can charge in your local currency. Cancel any time from settings.";
@@ -33,18 +34,14 @@ export const CHECKOUT_UNCONFIGURED =
 export const TRIAL_REFUSED =
   "This card or email has already had a free trial. Choose a plan to start today.";
 
-export const COLLECTION_PAUSED =
-  "Collection is paused. Everything AsoBeast has already gathered stays readable and exportable.";
+export const COLLECTION_PAUSED = billing.paused;
 
-const SUSPENDED_SCOPE =
-  "Your data stays readable and exportable and billing stays open, but changes and the daily run are paused. Contact the operator of this instance to lift it.";
-
-export function suspensionNotice(reason: string | null | undefined): string {
+export function suspensionNotice(
+  reason: string | null | undefined,
+  t: BillingTranslation = englishBilling,
+): string {
   const cause = reason?.trim().replace(/[.!?]+$/, "");
-  const subject = cause
-    ? `This workspace is suspended: ${cause}.`
-    : "This workspace is suspended.";
-  return `${subject} ${SUSPENDED_SCOPE}`;
+  return cause ? t("suspendedReason", { reason: cause }) : t("suspended");
 }
 
 export const MEMBER_BILLING_TITLE = "Your workspace owner manages billing";
@@ -61,9 +58,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const STALLED_ON_THE_PAYWALL =
   "Your subscription stopped collecting. Pay the open invoice in the billing portal, or add a payment method if none is open, and it picks up where it left off.";
-
-const TRIAL_CHARGE_DECLINED =
-  "Your trial ended, but the payment did not go through. Pay with another card or confirm it with your bank in the billing portal to start your plan.";
 
 const ACTION_LABEL: Record<Exclude<PlanAction, "checkout">, string> = {
   current: "Current plan",
@@ -98,9 +92,10 @@ export function pausedPlanOf(
 export function pausedNotice(
   plan: AccountPlan | undefined,
   isMember: boolean,
+  t: BillingTranslation = englishBilling,
 ): string {
-  if (isMember) return `${COLLECTION_PAUSED} ${ASK_THE_OWNER}`;
-  return trialChargeDeclined(plan) ? TRIAL_CHARGE_DECLINED : COLLECTION_PAUSED;
+  if (isMember) return t("pausedMember");
+  return t(trialChargeDeclined(plan) ? "trialChargeDeclined" : "paused");
 }
 
 function scheduledSwitch(plan: AccountPlan, zone: string): string | null {
@@ -108,12 +103,7 @@ function scheduledSwitch(plan: AccountPlan, zone: string): string | null {
   return `${PLANS[plan.scheduledPlan].displayName} on ${formatMomentDate(plan.renewsAt, zone)}`;
 }
 
-export function trialPriceLabel(plan: AccountPlan): string | null {
-  const paid = paidPlanOf(plan.plan);
-  return paid && plan.billingInterval
-    ? planPriceLabel(paid, plan.billingInterval)
-    : null;
-}
+export { trialPriceLabel };
 
 function accessContinues(endsAt: string, zone: string): string {
   return `Access continues until ${formatMomentDate(endsAt, zone)}.`;
@@ -132,15 +122,26 @@ export function trialBannerLine(
   daysLeft: number,
   plan: AccountPlan | undefined,
   zone: string,
+  {
+    t = englishBilling,
+    locale,
+    isMember = false,
+  }: { t?: BillingTranslation; locale?: string; isMember?: boolean } = {},
 ): string {
   if (plan?.cancelAtPeriodEnd && plan.trialEndsAt) {
-    return `Trial ends on ${formatMomentDate(plan.trialEndsAt, zone)}. Nothing will be charged.`;
+    return t(isMember ? "trialEndMember" : "trialEnd", {
+      day: formatMomentDate(plan.trialEndsAt, zone, locale),
+    });
   }
-  const remaining = `Trial ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
-  const price = plan ? trialPriceLabel(plan) : null;
-  return price
-    ? `${remaining}, then ${PLANS[plan?.plan ?? "free"].displayName} at ${price}.`
-    : `${remaining}.`;
+  const remaining = { count: daysLeft, days: String(daysLeft) };
+  const price = plan && trialPriceLabel(plan, t);
+  if (!plan || !price)
+    return t(isMember ? "trialDaysMember" : "trialDays", remaining);
+  return t(isMember ? "trialPaidMember" : "trialPaid", {
+    ...remaining,
+    plan: PLANS[plan.plan].displayName,
+    price,
+  });
 }
 
 export function sellingTrial(catalog: BillingCatalog | undefined): boolean {
@@ -354,7 +355,7 @@ function paywallTrialLine(plan: AccountPlan, zone: string): string | null {
       ? nothingCharged(trialEnd, zone)
       : `Your trial runs until ${formatMomentDate(trialEnd, zone)}${thenCharged(plan)}. Change or cancel it in the billing portal.`;
   }
-  if (trialChargeDeclined(plan)) return TRIAL_CHARGE_DECLINED;
+  if (trialChargeDeclined(plan)) return billing.trialChargeDeclined;
   if (plan.plan === "trial" && plan.trialEndsAt) {
     return `Your trial is active until ${formatMomentDate(plan.trialEndsAt, zone)}.`;
   }
@@ -420,15 +421,6 @@ export function paywallStatusLine(
   }
   return CHOOSE_A_PLAN;
 }
-
-type BillingTranslation = ReturnType<typeof useTranslations<"billing">>;
-
-const englishBilling = createTranslator({
-  locale: SOURCE_LOCALE,
-  timeZone: "UTC",
-  messages: { billing },
-  namespace: "billing",
-});
 
 export function planStatusLine(
   plan: AccountPlan,

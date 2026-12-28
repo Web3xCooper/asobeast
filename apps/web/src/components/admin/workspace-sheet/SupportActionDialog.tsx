@@ -1,5 +1,7 @@
 "use client";
 
+import { supportDetail } from "@/lib/admin-detail";
+import { useAdminText } from "@/lib/admin-text";
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -26,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  ACTION_COPY,
+  dailyRunDone,
   focusAfter,
   focusAfterConflict,
   nextSupportReason,
@@ -66,8 +68,6 @@ const SEND: Record<
   restore: restoreSupportWorkspace,
 };
 
-const REASON_HINT = `At least ${SUPPORT_REASON_MIN_LENGTH} characters. Kept in the support access log.`;
-
 export function SupportActionDialog({
   workspace,
   billing,
@@ -77,8 +77,10 @@ export function SupportActionDialog({
   billing: boolean;
   action: WorkspaceAction;
 }) {
+  const text = useAdminText();
+  const { t, n } = text;
   const { workspaceId, name } = workspace;
-  const copy = ACTION_COPY[action];
+  const variant = action === "suspend" ? "destructive" : "default";
   const survivor = focusAfter(action, workspace, { billing });
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -97,13 +99,20 @@ export function SupportActionDialog({
     mutationFn: () => SEND[action](workspaceId, supportActionRequest(reason)),
     onSuccess: (result) => {
       if (survivor) renewFocusHandoff(focusKeyOf(survivor));
-      toast.success(copy.done(name, result.detail), {
-        description: result.detail,
-      });
+      toast.success(
+        action === "run-daily"
+          ? dailyRunDone(name, result.detail, text)
+          : t(`actions.${action}.done`, { name }),
+        {
+          description: supportDetail(result.detail, text),
+        },
+      );
       settle();
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, "Could not finish. Try again."));
+      toast.error(
+        supportDetail(apiErrorMessage(error, t("actions.failed")), text),
+      );
       if (isConflict(error)) {
         const current = focusAfterConflict(action, workspace, { billing });
         if (current) armFocusHandoff(focusKeyOf(current));
@@ -131,24 +140,22 @@ export function SupportActionDialog({
           ref={claimFocus}
           variant="outline"
           size="sm"
-          className={
-            copy.variant === "destructive" ? "text-destructive" : undefined
-          }
+          className={variant === "destructive" ? "text-destructive" : undefined}
         >
-          {copy.open}
+          {t(`actions.${action}.open`)}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="wrap-anywhere">
-            {copy.title(name)}
+            {t(`actions.${action}.title`, { name })}
           </AlertDialogTitle>
           <AlertDialogDescription className="wrap-anywhere">
-            {copy.body(name)}
+            {t(`actions.${action}.body`, { name })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={fieldId}>Reason</Label>
+          <Label htmlFor={fieldId}>{t("table.reason")}</Label>
           <Textarea
             id={fieldId}
             dir="auto"
@@ -162,17 +169,22 @@ export function SupportActionDialog({
             id={hintId}
             className="flex justify-between gap-3 text-caption text-muted-foreground"
           >
-            <span>{REASON_HINT}</span>
+            <span>
+              {t("actions.hint", { min: n(SUPPORT_REASON_MIN_LENGTH) })}
+            </span>
             <span className="numeric shrink-0">
-              {`${supportReasonLength(reason)} of ${SUPPORT_REASON_MAX_LENGTH}`}
+              {t("actions.length", {
+                used: n(supportReasonLength(reason)),
+                max: n(SUPPORT_REASON_MAX_LENGTH),
+              })}
             </span>
           </div>
         </div>
         <ConfirmActionFooter
           pending={pending}
-          label={copy.confirm}
-          pendingLabel={copy.pending}
-          variant={copy.variant}
+          label={t(`actions.${action}.confirm`)}
+          pendingLabel={t(`actions.${action}.pending`)}
+          variant={variant}
           blocked={!supportReasonReady(reason)}
           onConfirm={() => {
             if (survivor) armFocusHandoff(focusKeyOf(survivor));

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,6 +25,8 @@ const EDGE_FADE: Record<ScrollEdges, string | undefined> = {
 };
 
 export function AdminNav() {
+  const nav = useTranslations("navigation");
+  const t = useTranslations("admin");
   const current = adminSectionFrom(usePathname());
   const row = useRef<HTMLElement>(null);
   const edges = useScrollEdges(row);
@@ -31,7 +34,7 @@ export function AdminNav() {
   return (
     <nav
       ref={row}
-      aria-label="Admin"
+      aria-label={nav("admin")}
       data-edges={edges}
       className={cn(
         "flex min-w-0 items-end gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)]",
@@ -45,7 +48,7 @@ export function AdminNav() {
           aria-current={current?.segment === segment ? "page" : undefined}
           className={TAB_CLASS}
         >
-          {label}
+          {t(`sections.${label}`)}
         </Link>
       ))}
       <span aria-hidden className="mx-2 mb-2 h-4 w-px shrink-0 bg-border" />
@@ -57,9 +60,9 @@ export function AdminNav() {
           rel="noreferrer"
           className={`${TAB_CLASS} inline-flex items-center gap-1`}
         >
-          {label}
+          <span>{nav(label)}</span>
           <ExternalLink aria-hidden className="size-3.5" />
-          <span className="sr-only">(opens in a new tab)</span>
+          <span className="sr-only">{t("newTab")}</span>
         </a>
       ))}
     </nav>

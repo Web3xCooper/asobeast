@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -29,6 +31,7 @@ import { MAIN_CONTENT_ID } from "@/lib/main-content";
 export const CHECKLIST_COLLAPSED = "asobeast.checklist.collapsed";
 
 function useProgressAnnouncement(progress: ChecklistProgress | null): string {
+  const t = useTranslations("setup.checklist");
   const [seen, setSeen] = useState<ChecklistProgress | null>(null);
   const [announcement, setAnnouncement] = useState("");
   if (
@@ -36,7 +39,7 @@ function useProgressAnnouncement(progress: ChecklistProgress | null): string {
     (seen?.done !== progress.done || seen.total !== progress.total)
   ) {
     setSeen(progress);
-    const sentence = progressAnnouncement(seen, progress);
+    const sentence = progressAnnouncement(seen, progress, t);
     if (sentence !== null) setAnnouncement(sentence);
   }
   return announcement;
@@ -65,6 +68,7 @@ export function ChecklistPill() {
 }
 
 function EntitledPill() {
+  const t = useTranslations("setup.checklist");
   const { data: checklist } = useQuery(workspaceChecklistOptions);
   const [collapsedValue, saveCollapsed] =
     useStoredPreference(CHECKLIST_COLLAPSED);
@@ -86,7 +90,7 @@ function EntitledPill() {
   if (!visible || !checklist) return null;
 
   const collapsed = collapsedValue === "1";
-  const label = pillLabel(checklist.done, checklist.total);
+  const label = pillLabel(checklist.done, checklist.total, t);
 
   const startHiding = () => {
     setOpen(false);
@@ -97,11 +101,11 @@ function EntitledPill() {
     save(
       { dismissed: true },
       {
-        failure: "Could not hide the setup checklist",
+        failure: t("hideError"),
         onSaved: () => {
           focusAfterCommit(document.getElementById(MAIN_CONTENT_ID));
           setHiding(false);
-          toast.success("Setup checklist hidden. Show it again in Settings.");
+          toast.success(t("hidden"));
         },
       },
     );
@@ -120,6 +124,10 @@ function EntitledPill() {
           <PopoverTrigger asChild>
             <Button
               ref={trigger}
+              aria-label={t("button", {
+                done: String(checklist.done),
+                total: String(checklist.total),
+              })}
               variant="outline"
               className={cn(
                 "h-10 rounded-full bg-popover text-label shadow-overlay",
@@ -128,7 +136,6 @@ function EntitledPill() {
             >
               <ProgressRing done={checklist.done} total={checklist.total} />
               <span className={collapsed ? "sr-only" : undefined}>{label}</span>
-              <span className="sr-only"> in the setup checklist</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent

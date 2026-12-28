@@ -71,5 +71,15 @@
   "sidebarDisplaysTheMobileSidebar": "显示移动端侧边栏。",
   "sidebarToggleSidebar": "切换侧边栏",
   "statusPageIfThisKeepsHappeningLinkCheck": "如果问题持续发生，请<link>查看状态页面</link>。",
-  "sidebarOpenActionsCountPluralOneCountOpenAction": "，{count, plural, other {{formattedCount} 项待处理事项}}"
+  "sidebarOpenActionsCountPluralOneCountOpenAction": "，{count, plural, other {{formattedCount} 项待处理事项}}",
+  "adminQueues": "队列面板",
+  "adminApiDocs": "API 文档",
+  "accountPlan": "{plan}套餐",
+  "freePlan": "免费套餐",
+  "trialPlan": "试用套餐",
+  "backToDashboard": "返回仪表盘",
+  "offline": "网络已断开，重新连接后即可打开页面。",
+  "dismissNotification": "关闭通知",
+  "notifications": "通知",
+  "checkingSession": "正在检查登录状态"
 }

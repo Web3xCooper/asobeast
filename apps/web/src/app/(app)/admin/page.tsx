@@ -1,3 +1,4 @@
+import { adminMetadata } from "./metadata";
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { AdminOverview } from "@/components/admin/AdminOverview";
@@ -26,3 +27,5 @@ export default async function AdminOverviewPage({
     </HydrationBoundary>
   );
 }
+
+export const generateMetadata = () => adminMetadata("Overview");

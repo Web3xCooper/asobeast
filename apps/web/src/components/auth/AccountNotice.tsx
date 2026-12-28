@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { CirclePause, Clock, OctagonX, type LucideIcon } from "lucide-react";
@@ -9,7 +11,6 @@ import {
   type NoticeTone,
 } from "@/components/layout/notice-line";
 import {
-  ASK_THE_OWNER,
   pausedNotice,
   pausedPlanOf,
   suspensionNotice,
@@ -32,10 +33,6 @@ function daysLeft(iso: string): number {
 const TRIAL_ENDING_DAYS = 3;
 
 const UPGRADE = "/upgrade";
-
-const MANAGE_BILLING = { href: "/settings#plan", label: "Manage billing" };
-
-const CHOOSE_A_PLAN = { href: UPGRADE, label: "Choose a plan" };
 
 function AccountBar({
   icon,
@@ -70,12 +67,8 @@ function AccountBar({
   );
 }
 
-function pausedAction(isMember: boolean, declined: boolean) {
-  if (isMember) return undefined;
-  return declined ? MANAGE_BILLING : CHOOSE_A_PLAN;
-}
-
 function PausedBanner({ isMember }: { isMember: boolean }) {
+  const t = useTranslations("billing");
   const { data, isFetching } = useQuery({
     ...accountPlanOptions,
     enabled: !isMember,
@@ -91,15 +84,16 @@ function PausedBanner({ isMember }: { isMember: boolean }) {
     <AccountBar
       icon={CirclePause}
       tone="warning"
-      sentence={pausedNotice(plan, isMember)}
-      action={pausedAction(isMember, trialChargeDeclined(plan))}
+      sentence={pausedNotice(plan, isMember, t)}
+      action={
+        isMember
+          ? undefined
+          : trialChargeDeclined(plan)
+            ? { href: "/settings#plan", label: t("manageBilling") }
+            : { href: UPGRADE, label: t("choosePlan") }
+      }
     />
   );
-}
-
-function trialAction(isMember: boolean, card: boolean) {
-  if (isMember) return undefined;
-  return card ? MANAGE_BILLING : { href: UPGRADE, label: "Upgrade" };
 }
 
 function TrialBanner({
@@ -111,27 +105,40 @@ function TrialBanner({
   isMember: boolean;
   card: boolean;
 }) {
+  const t = useTranslations("billing");
   const { data: plan } = useQuery({ ...accountPlanOptions, enabled: card });
+  const locale = useLocale();
   const zone = useViewerZone();
   const days = daysLeft(endsAt);
-  const line = trialBannerLine(days, card ? plan : undefined, zone);
+  const line = trialBannerLine(days, card ? plan : undefined, zone, {
+    t,
+    locale,
+    isMember,
+  });
 
   return (
     <AccountBar
       icon={Clock}
       tone={days <= TRIAL_ENDING_DAYS ? "warning" : "neutral"}
-      sentence={isMember ? `${line} ${ASK_THE_OWNER}` : line}
-      action={trialAction(isMember, card)}
+      sentence={line}
+      action={
+        isMember
+          ? undefined
+          : card
+            ? { href: "/settings#plan", label: t("manageBilling") }
+            : { href: UPGRADE, label: t("upgrade") }
+      }
     />
   );
 }
 
 function SuspendedBanner({ reason }: { reason: string | null }) {
+  const t = useTranslations("billing");
   return (
     <AccountBar
       icon={OctagonX}
       tone="critical"
-      sentence={suspensionNotice(reason)}
+      sentence={suspensionNotice(reason, t)}
     />
   );
 }

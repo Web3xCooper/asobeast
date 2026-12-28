@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminText } from "@/lib/admin-text";
 import { Suspense, useMemo } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTable } from "@tanstack/react-table";
@@ -8,7 +9,7 @@ import { dataTableFeatures } from "@/components/data-table/table-features";
 import { PANEL_BLEED } from "@/components/layout/panel-classes";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CONVERSION_TAB_WINDOW } from "@/lib/admin-conversion";
-import { formatDay, formatNumber, pluralize } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { adminConversionOptions, adminDeparturesOptions } from "@/lib/queries";
 import { AdminPanel } from "./AdminPanel";
 import { AdminTable } from "./AdminTable";
@@ -16,12 +17,14 @@ import { cohortColumns, departureColumns } from "./conversion-columns";
 import { ListPanelSkeleton } from "./skeletons";
 
 function CohortsPanel() {
+  const text = useAdminText();
+  const { t, n, count } = text;
   const { data: conversion } = useSuspenseQuery(
     adminConversionOptions(CONVERSION_TAB_WINDOW),
   );
   const columns = useMemo(
-    () => cohortColumns(conversion.billing),
-    [conversion.billing],
+    () => cohortColumns(conversion.billing, text),
+    [conversion.billing, text],
   );
   const table = useTable({
     features: dataTableFeatures,
@@ -36,19 +39,22 @@ function CohortsPanel() {
 
   return (
     <AdminPanel
-      title="Weekly cohorts"
+      title={t("table.cohorts")}
       contentClassName={PANEL_BLEED}
-      footer={`${pluralize(signups, "sign up")} over ${ADMIN_COHORT_WEEKS} weeks, Monday to Sunday in UTC, each followed to today.`}
+      footer={t("table.weeks", {
+        ...count(signups),
+        weeks: n(ADMIN_COHORT_WEEKS),
+      })}
     >
       {signups > 0 ? (
         <AdminTable
           table={table}
-          caption="Sign ups by week and how far each week got"
-          scrollLabel="Weekly cohorts"
+          caption={t("table.progress")}
+          scrollLabel={t("table.cohorts")}
         />
       ) : (
         <EmptyState
-          title={`No workspace signed up in the last ${ADMIN_COHORT_WEEKS} weeks.`}
+          title={t("table.noWeeks", { weeks: n(ADMIN_COHORT_WEEKS) })}
         />
       )}
     </AdminPanel>
@@ -56,13 +62,15 @@ function CohortsPanel() {
 }
 
 function DeparturesListPanel() {
+  const text = useAdminText();
+  const { t, n, count, locale } = text;
   const { data: conversion } = useSuspenseQuery(
     adminConversionOptions(CONVERSION_TAB_WINDOW),
   );
   const { data: departures } = useSuspenseQuery(adminDeparturesOptions);
   const columns = useMemo(
-    () => departureColumns(conversion.billing),
-    [conversion.billing],
+    () => departureColumns(conversion.billing, text),
+    [conversion.billing, text],
   );
   const table = useTable({
     features: dataTableFeatures,
@@ -74,15 +82,16 @@ function DeparturesListPanel() {
 
   return (
     <AdminPanel
-      title="Departures"
+      title={t("table.departures")}
       contentClassName={PANEL_BLEED}
       footer={[
         departures.total > departures.items.length
-          ? `The newest ${formatNumber(departures.items.length)} of ${formatNumber(departures.total)} erased workspaces.`
-          : `${pluralize(departures.total, "erased workspace")}, newest first, with nothing that names them.`,
-        since
-          ? `Workspaces erased before ${formatDay(since)} are not in this list.`
-          : null,
+          ? t("table.newestOf", {
+              shown: n(departures.items.length),
+              total: n(departures.total),
+            })
+          : t("table.erasedCount", count(departures.total)),
+        since ? t("table.since", { day: formatDay(since, locale) }) : null,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -90,15 +99,15 @@ function DeparturesListPanel() {
       {departures.items.length > 0 ? (
         <AdminTable
           table={table}
-          caption="Erased workspaces, newest first"
-          scrollLabel="Departures"
+          caption={t("table.newest")}
+          scrollLabel={t("table.departures")}
         />
       ) : (
         <EmptyState
           title={
             since
-              ? `No workspace has been erased since ${formatDay(since)}.`
-              : "No workspace has been erased yet."
+              ? t("table.noSince", { day: formatDay(since, locale) })
+              : t("table.noErased")
           }
         />
       )}

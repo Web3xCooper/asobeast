@@ -7,7 +7,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { changePassword } from "@/lib/api";
-import { PASSWORD_HINT, passwordError } from "@/lib/password";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@asobeast/shared";
+import {
+  PASSWORD_MOSTLY_SPACES,
+  PASSWORD_TOO_LONG,
+  passwordError,
+} from "@/lib/password";
+
 import { invalidatePasswordChange } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +37,7 @@ import { FieldErrorMessage } from "./FieldErrorMessage";
 import { useSingleFlight } from "@/lib/single-flight";
 
 export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
+  const t = useTranslations("common");
   const workspaceText = useTranslations("workspace");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -58,8 +65,15 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
       );
       reset(false);
     },
-    onError: (err) =>
-      setError(authFieldError(err, "Could not change the password.")),
+    onError: (err) => {
+      const failure = authFieldError(err, t("changePasswordFailed"));
+      setError(
+        failure.field === "current" &&
+          failure.message === "Invalid current password"
+          ? { ...failure, message: t("invalidCurrentPassword") }
+          : failure,
+      );
+    },
   });
   const submitOnce = useSingleFlight(mutation);
 
@@ -68,7 +82,14 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
     setError(null);
     const problem = passwordError(next);
     if (problem) {
-      setError({ field: "password", message: problem });
+      const message =
+        problem === PASSWORD_MOSTLY_SPACES
+          ? t("passwordSpaces", { min: String(PASSWORD_MIN_LENGTH) })
+          : problem === PASSWORD_TOO_LONG
+            ? t("passwordLong", { max: String(PASSWORD_MAX_LENGTH) })
+            : t("passwordShort", { min: String(PASSWORD_MIN_LENGTH) });
+      setError({ field: "password", message });
+
       return;
     }
     submitOnce();
@@ -131,7 +152,7 @@ export function ChangePasswordDialog({ trigger }: { trigger: ReactNode }) {
                 id="next-password-rule"
                 className="text-caption text-muted-foreground"
               >
-                {PASSWORD_HINT}
+                {t("passwordHint", { min: String(PASSWORD_MIN_LENGTH) })}
               </p>
               <FieldErrorMessage
                 error={error}

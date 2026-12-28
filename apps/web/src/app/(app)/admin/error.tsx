@@ -1,20 +1,10 @@
 "use client";
 
-import { ErrorState } from "@/components/layout/ErrorState";
+import {
+  AdminError,
+  type AdminErrorProps,
+} from "@/components/admin/AdminError";
 
-export default function AdminOverviewError({
-  error,
-  retry,
-}: {
-  error: Error & { digest?: string };
-  retry: () => void;
-}) {
-  return (
-    <ErrorState
-      error={error}
-      retry={retry}
-      scope="admin"
-      title="Admin overview could not be loaded"
-    />
-  );
+export default function AdminOverviewError(props: AdminErrorProps) {
+  return <AdminError {...props} section="Overview" />;
 }

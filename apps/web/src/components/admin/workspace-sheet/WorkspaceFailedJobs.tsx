@@ -1,20 +1,9 @@
+import { useAdminText } from "@/lib/admin-text";
 import type { SupportFailedJob } from "@asobeast/shared";
 import { SheetSection } from "@/components/layout/SheetSection";
 import { queueLabel } from "@/lib/admin-support";
-import { formatUtcDateTime, pluralize, TWELVE_HOUR } from "@/lib/format";
+import { jobLabel, supportDetail } from "@/lib/admin-detail";
 import { SectionEmpty, SectionNote } from "./SectionNote";
-
-function failedWhen(job: SupportFailedJob): string {
-  return job.failedAt
-    ? formatUtcDateTime(job.failedAt, TWELVE_HOUR)
-    : "Time not recorded";
-}
-
-function emptyNote(unavailable: boolean): string {
-  return unavailable
-    ? "The job queue did not answer, so failed jobs are not shown."
-    : "No failed store jobs.";
-}
 
 export function WorkspaceFailedJobs({
   jobs,
@@ -23,13 +12,17 @@ export function WorkspaceFailedJobs({
   jobs: SupportFailedJob[];
   unavailable: boolean;
 }) {
+  const text = useAdminText();
+  const { t, count, instant } = text;
   return (
-    <SheetSection title="Failed store jobs">
+    <SheetSection title={t("sheet.failed")}>
       {jobs.length === 0 ? (
-        <SectionEmpty>{emptyNote(unavailable)}</SectionEmpty>
+        <SectionEmpty>
+          {unavailable ? t("sheet.unavailable") : t("sheet.noFailures")}
+        </SectionEmpty>
       ) : (
         <ul
-          aria-label="Failed store jobs"
+          aria-label={t("sheet.failed")}
           className="flex flex-col divide-y divide-border-subtle"
         >
           {jobs.map((job) => (
@@ -38,24 +31,21 @@ export function WorkspaceFailedJobs({
               className="flex flex-col gap-1 py-2 text-dense"
             >
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span translate="no" className="font-mono text-caption">
-                  {job.name}
+                <span title={job.name} className="text-caption">
+                  {jobLabel(job.name, text)}
                 </span>
                 <span className="text-muted-foreground">
-                  {`${queueLabel(job.queue)} · ${pluralize(job.attempts, "attempt")} · ${failedWhen(job)}`}
+                  {`${queueLabel(job.queue)} · ${t("sheet.attempts", count(job.attempts))} · ${job.failedAt ? instant(job.failedAt) : t("sheet.noTime")}`}
                 </span>
               </div>
               <p className="text-caption wrap-anywhere text-muted-foreground">
-                {job.reason}
+                {supportDetail(job.reason, text)}
               </p>
             </li>
           ))}
         </ul>
       )}
-      <SectionNote>
-        The newest 20 failed App Store and Google Play jobs that name this
-        workspace.
-      </SectionNote>
+      <SectionNote>{t("sheet.jobHelp")}</SectionNote>
     </SheetSection>
   );
 }

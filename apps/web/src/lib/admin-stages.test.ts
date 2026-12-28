@@ -4,7 +4,6 @@ import {
   type SupportWorkspaceSummary,
 } from "@asobeast/shared";
 import {
-  WORKSPACE_STAGE_LABELS,
   flagHref,
   heldPlanLabel,
   matchesStanding,
@@ -17,9 +16,7 @@ import {
 describe("stageLabel", () => {
   it("names every stage in plain words", () => {
     for (const stage of WORKSPACE_STAGES) {
-      expect(WORKSPACE_STAGE_LABELS[stage]).toMatch(
-        /^[A-Z][a-z]+(?:[ -][a-z]+)*$/,
-      );
+      expect(stageLabel(stage, "free")).toMatch(/^[A-Z][a-z]+(?:[ -][a-z]+)*$/);
     }
   });
 

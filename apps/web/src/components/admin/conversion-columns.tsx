@@ -1,106 +1,109 @@
 "use client";
 
+import type { AdminText } from "@/lib/admin-text";
 import { createColumnHelper } from "@tanstack/react-table";
-import {
-  PLANS,
-  type AdminCohortWeek,
-  type AdminDeparture,
-} from "@asobeast/shared";
+import { type AdminCohortWeek, type AdminDeparture } from "@asobeast/shared";
 import type { DataTableFeatures } from "@/components/data-table/table-features";
-import {
-  DEPARTURE_REASON_LABELS,
-  WORKSPACE_STAGE_LABELS,
-} from "@/lib/admin-stages";
-import { formatDay, formatDayMonth, formatNumber } from "@/lib/format";
+import { departureReason, stageName, planLabel } from "@/lib/admin-stages";
+import { formatDay, formatDayMonth } from "@/lib/format";
 
 const cohortHelper = createColumnHelper<DataTableFeatures, AdminCohortWeek>();
 
-const count = (id: keyof Omit<AdminCohortWeek, "weekStart">, label: string) =>
-  cohortHelper.accessor((week) => week[id] ?? 0, {
-    id,
-    meta: { label, numeric: true },
-    header: () => label,
-    cell: ({ getValue }) => (
-      <span className="numeric">{formatNumber(getValue())}</span>
-    ),
-  });
+export function cohortColumns(billing: boolean, text: AdminText) {
+  const { t, n, locale } = text;
+  const count = (id: keyof Omit<AdminCohortWeek, "weekStart">, label: string) =>
+    cohortHelper.accessor((week) => week[id] ?? 0, {
+      id,
+      meta: { label, numeric: true },
+      header: () => label,
+      cell: ({ getValue }) => <span className="numeric">{n(getValue())}</span>,
+    });
 
-export const cohortColumns = (billing: boolean) =>
-  cohortHelper.columns([
+  return cohortHelper.columns([
     cohortHelper.accessor("weekStart", {
       id: "week",
-      meta: { label: "Week of" },
-      header: () => "Week of",
+      meta: { label: t("table.week") },
+      header: () => t("table.week"),
       cell: ({ getValue }) => (
-        <span className="whitespace-nowrap">{formatDayMonth(getValue())}</span>
+        <span className="whitespace-nowrap">
+          {formatDayMonth(getValue(), locale)}
+        </span>
       ),
     }),
-    count("signedUp", "Signed up"),
-    count("confirmedEmail", "Confirmed"),
-    ...(billing ? [count("trialStarted", "Trial")] : []),
-    count("firstApp", "First app"),
+    count("signedUp", t("table.registered")),
+    count("confirmedEmail", t("table.confirmed")),
+    ...(billing ? [count("trialStarted", t("table.trial"))] : []),
+    count("firstApp", t("table.first")),
     ...(billing
-      ? [count("paid", "Paid"), count("stillPaying", "Still paying")]
+      ? [
+          count("paid", t("table.paid")),
+          count("stillPaying", t("table.stillPaying")),
+        ]
       : []),
   ]);
+}
 
 const departureHelper = createColumnHelper<DataTableFeatures, AdminDeparture>();
 
-const day = (id: "erasedOn" | "createdOn" | "requestedOn", label: string) =>
-  departureHelper.accessor(id, {
-    id,
-    meta: { label },
-    header: () => label,
-    cell: ({ getValue }) => (
-      <span className="whitespace-nowrap">{formatDay(getValue())}</span>
-    ),
-  });
+export function departureColumns(billing: boolean, text: AdminText) {
+  const { t, n, locale } = text;
+  const day = (id: "erasedOn" | "createdOn" | "requestedOn", label: string) =>
+    departureHelper.accessor(id, {
+      id,
+      meta: { label },
+      header: () => label,
+      cell: ({ getValue }) => (
+        <span className="whitespace-nowrap">
+          {formatDay(getValue(), locale)}
+        </span>
+      ),
+    });
 
-const size = (id: "apps" | "keywordMarkets" | "members", label: string) =>
-  departureHelper.accessor(id, {
-    id,
-    meta: { label, numeric: true },
-    header: () => label,
-    cell: ({ getValue }) => (
-      <span className="numeric">{formatNumber(getValue())}</span>
-    ),
-  });
+  const size = (id: "apps" | "keywordMarkets" | "members", label: string) =>
+    departureHelper.accessor(id, {
+      id,
+      meta: { label, numeric: true },
+      header: () => label,
+      cell: ({ getValue }) => <span className="numeric">{n(getValue())}</span>,
+    });
 
-export const departureColumns = (billing: boolean) =>
-  departureHelper.columns([
-    day("erasedOn", "Erased"),
-    day("requestedOn", "Asked to leave"),
-    day("createdOn", "Created"),
+  return departureHelper.columns([
+    day("erasedOn", t("table.erased")),
+    day("requestedOn", t("table.asked")),
+    day("createdOn", t("table.created")),
     ...(billing
       ? [
           departureHelper.accessor("stage", {
             id: "stage",
-            meta: { label: "Stage" },
-            header: () => "Stage",
+            meta: { label: t("table.stage") },
+            header: () => t("table.stage"),
             cell: ({ row }) => (
               <div className="flex flex-col">
-                <span>{WORKSPACE_STAGE_LABELS[row.original.stage]}</span>
+                <span>{stageName(row.original.stage, text)}</span>
                 <span className="text-caption text-muted-foreground">
                   {row.original.everPaid
-                    ? `${PLANS[row.original.plan].displayName} · paid before`
-                    : PLANS[row.original.plan].displayName}
+                    ? t("table.everPaid", {
+                        plan: planLabel(row.original.plan, text),
+                      })
+                    : planLabel(row.original.plan, text)}
                 </span>
               </div>
             ),
           }),
         ]
       : []),
-    size("apps", "Apps"),
-    size("keywordMarkets", "Keyword markets"),
-    size("members", "Members"),
+    size("apps", t("table.apps")),
+    size("keywordMarkets", t("table.markets")),
+    size("members", t("table.members")),
     departureHelper.accessor("reason", {
       id: "reason",
-      meta: { label: "Reason" },
-      header: () => "Reason",
+      meta: { label: t("table.reason") },
+      header: () => t("table.reason"),
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">
-          {DEPARTURE_REASON_LABELS[getValue() ?? "unanswered"]}
+          {departureReason(getValue() ?? "unanswered", text)}
         </span>
       ),
     }),
   ]);
+}

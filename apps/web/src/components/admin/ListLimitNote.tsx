@@ -1,6 +1,7 @@
+import { useAdminText } from "@/lib/admin-text";
 import Link from "next/link";
 import { adminHref } from "@/lib/admin-sections";
-import { formatNumber } from "@/lib/format";
+import type { AdminNoun } from "./admin-search";
 
 export function ListLimitNote({
   shown,
@@ -9,20 +10,25 @@ export function ListLimitNote({
 }: {
   shown: number;
   total: number;
-  noun: string;
+  noun: AdminNoun;
 }) {
+  const { t, n } = useAdminText();
   if (total <= shown) return null;
 
   return (
     <p className="text-dense text-muted-foreground">
-      {`Showing the newest ${formatNumber(shown)} of ${formatNumber(total)} ${noun}s.`}{" "}
-      <Link
-        href={adminHref("workspaces")}
-        className="font-medium text-foreground link-underline"
-      >
-        Open a workspace
-      </Link>{" "}
-      to list all of its {noun}s.
+      {t.rich(`list.${noun}.limit`, {
+        shown: n(shown),
+        total: n(total),
+        link: (chunks) => (
+          <Link
+            href={adminHref("workspaces")}
+            className="font-medium text-foreground link-underline"
+          >
+            {chunks}
+          </Link>
+        ),
+      })}
     </p>
   );
 }

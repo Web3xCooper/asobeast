@@ -1,3 +1,4 @@
+import { useAdminText } from "@/lib/admin-text";
 import type { SupportWorkspaceSummary } from "@asobeast/shared";
 import { SheetSection } from "@/components/layout/SheetSection";
 import { availableActions } from "@/lib/admin-support";
@@ -11,9 +12,10 @@ export function WorkspaceActions({
   workspace: SupportWorkspaceSummary;
   billing: boolean;
 }) {
+  const { t } = useAdminText();
   const actions = availableActions(workspace, { billing });
   return (
-    <SheetSection title="Support actions">
+    <SheetSection title={t("sheet.actions")}>
       {actions.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {actions.map((action) => (
@@ -27,7 +29,7 @@ export function WorkspaceActions({
         </div>
       ) : null}
       {workspace.operatorWorkspace ? (
-        <SectionNote>Your own workspace cannot be suspended.</SectionNote>
+        <SectionNote>{t("sheet.own")}</SectionNote>
       ) : null}
     </SheetSection>
   );

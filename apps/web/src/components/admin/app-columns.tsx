@@ -1,28 +1,25 @@
 "use client";
 
+import { useAdminText, type AdminText } from "@/lib/admin-text";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { AdminApp } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
 import { SortableHeader } from "@/components/data-table/SortableHeader";
 import type { DataTableFeatures } from "@/components/data-table/table-features";
 import { workspaceListHref } from "@/lib/admin-sections";
-import {
-  formatCountry,
-  formatNumber,
-  formatUtcMomentDate,
-  storeLabel,
-} from "@/lib/format";
+import { formatCountryForLocale, storeLabel } from "@/lib/format";
 import { NUMBER_SORT, WorkspaceName } from "./cells";
 
 const columnHelper = createColumnHelper<DataTableFeatures, AdminApp>();
 
 function AppName({ app }: { app: AdminApp }) {
+  const { t } = useAdminText();
   return (
     <div className="flex max-w-64 min-w-0 items-center gap-3">
       <AppIcon src={app.iconUrl} size={32} />
       <div className="flex min-w-0 flex-col">
         <span className="truncate font-medium">
-          {app.name ?? "Untitled app"}
+          {app.name ?? t("table.untitled")}
         </span>
         <span
           className="truncate text-caption text-muted-foreground"
@@ -35,86 +32,92 @@ function AppName({ app }: { app: AdminApp }) {
   );
 }
 
-const countCell = (value: number) => (
-  <span className="numeric">{formatNumber(value)}</span>
-);
-
-export const appColumns = columnHelper.columns([
-  columnHelper.accessor((app) => app.name ?? "", {
-    id: "name",
-    sortFn: "text",
-    sortDescFirst: false,
-    enableHiding: false,
-    header: ({ column }) => <SortableHeader column={column} label="App" />,
-    cell: ({ row }) => <AppName app={row.original} />,
-  }),
-  columnHelper.accessor((app) => storeLabel(app.store), {
-    id: "store",
-    sortFn: "text",
-    sortDescFirst: false,
-    meta: { label: "Store", phone: true },
-    header: ({ column }) => <SortableHeader column={column} label="Store" />,
-    cell: ({ getValue }) => (
-      <span className="whitespace-nowrap">{getValue()}</span>
+export const appColumns = (text: AdminText) => {
+  const { t, n, date, locale } = text;
+  return columnHelper.columns([
+    columnHelper.accessor((app) => app.name ?? "", {
+      id: "name",
+      sortFn: "text",
+      sortDescFirst: false,
+      enableHiding: false,
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("table.app")} />
+      ),
+      cell: ({ row }) => <AppName app={row.original} />,
+    }),
+    columnHelper.accessor((app) => storeLabel(app.store), {
+      id: "store",
+      sortFn: "text",
+      sortDescFirst: false,
+      meta: { label: t("table.store"), phone: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("table.store")} />
+      ),
+      cell: ({ getValue }) => (
+        <span className="whitespace-nowrap">{getValue()}</span>
+      ),
+    }),
+    columnHelper.accessor(
+      (app) => formatCountryForLocale(app.country, locale),
+      {
+        id: "market",
+        sortFn: "text",
+        sortDescFirst: false,
+        meta: { label: t("table.home") },
+        header: ({ column }) => (
+          <SortableHeader column={column} label={t("table.home")} />
+        ),
+        cell: ({ getValue }) => (
+          <span className="whitespace-nowrap">{getValue()}</span>
+        ),
+      },
     ),
-  }),
-  columnHelper.accessor((app) => formatCountry(app.country), {
-    id: "market",
-    sortFn: "text",
-    sortDescFirst: false,
-    meta: { label: "Home market" },
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Home market" />
-    ),
-    cell: ({ getValue }) => (
-      <span className="whitespace-nowrap">{getValue()}</span>
-    ),
-  }),
-  columnHelper.accessor("workspaceName", {
-    id: "workspace",
-    sortFn: "text",
-    sortDescFirst: false,
-    meta: { label: "Workspace" },
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Workspace" />
-    ),
-    cell: ({ row }) => (
-      <WorkspaceName
-        name={row.original.workspaceName}
-        workspaceId={row.original.workspaceId}
-        href={workspaceListHref("users", row.original.workspaceId)}
-        title={`Accounts in ${row.original.workspaceName}`}
-      />
-    ),
-  }),
-  columnHelper.accessor("competitors", {
-    id: "competitors",
-    ...NUMBER_SORT,
-    meta: { label: "Competitors", numeric: true },
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Competitors" />
-    ),
-    cell: ({ getValue }) => countCell(getValue()),
-  }),
-  columnHelper.accessor("keywordMarkets", {
-    id: "keywordMarkets",
-    ...NUMBER_SORT,
-    meta: { label: "Keyword markets", numeric: true },
-    header: ({ column }) => (
-      <SortableHeader column={column} label="Keyword markets" />
-    ),
-    cell: ({ getValue }) => countCell(getValue()),
-  }),
-  columnHelper.accessor("createdAt", {
-    id: "added",
-    sortFn: "text",
-    sortDescFirst: true,
-    meta: { label: "Added" },
-    header: ({ column }) => <SortableHeader column={column} label="Added" />,
-    cell: ({ getValue }) => (
-      <span className="whitespace-nowrap">
-        {formatUtcMomentDate(getValue())}
-      </span>
-    ),
-  }),
-]);
+    columnHelper.accessor("workspaceName", {
+      id: "workspace",
+      sortFn: "text",
+      sortDescFirst: false,
+      meta: { label: t("table.workspace") },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("table.workspace")} />
+      ),
+      cell: ({ row }) => (
+        <WorkspaceName
+          name={row.original.workspaceName}
+          workspaceId={row.original.workspaceId}
+          href={workspaceListHref("users", row.original.workspaceId)}
+          title={t("table.accountsIn", { name: row.original.workspaceName })}
+        />
+      ),
+    }),
+    columnHelper.accessor("competitors", {
+      id: "competitors",
+      ...NUMBER_SORT,
+      meta: { label: t("table.competitors"), numeric: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("table.competitors")} />
+      ),
+      cell: ({ getValue }) => <span className="numeric">{n(getValue())}</span>,
+    }),
+    columnHelper.accessor("keywordMarkets", {
+      id: "keywordMarkets",
+      ...NUMBER_SORT,
+      meta: { label: t("table.markets"), numeric: true },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("table.markets")} />
+      ),
+      cell: ({ getValue }) => <span className="numeric">{n(getValue())}</span>,
+    }),
+    columnHelper.accessor("createdAt", {
+      id: "added",
+      sortFn: "text",
+      sortDescFirst: true,
+      meta: { label: t("table.added") },
+      header: ({ column }) => (
+        <SortableHeader column={column} label={t("table.added")} />
+      ),
+      cell: ({ getValue }) => (
+        <span className="whitespace-nowrap">{date(getValue())}</span>
+      ),
+    }),
+  ]);
+};

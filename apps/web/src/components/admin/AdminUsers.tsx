@@ -1,6 +1,7 @@
 "use client";
 
-import { useDeferredValue, useTransition } from "react";
+import { useAdminText } from "@/lib/admin-text";
+import { useMemo, useDeferredValue, useTransition } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryStates } from "nuqs";
 import { userMatches } from "@/lib/admin-search";
@@ -12,6 +13,10 @@ import { userColumns } from "./user-columns";
 import { workspaceChip } from "./workspace-chip";
 
 export function AdminUsers() {
+  const text = useAdminText();
+  const { t } = text;
+  const columns = useMemo(() => userColumns(text), [text]);
+
   const [, startTransition] = useTransition();
   const [{ q, workspace, sort, dir }, setList] = useQueryStates(
     adminUserListParsers,
@@ -28,7 +33,7 @@ export function AdminUsers() {
   const table = useAdminTable({
     name: "admin-users",
     data: users.items.filter((user) => userMatches(user, query)),
-    columns: userColumns,
+    columns,
     getRowId: (user) => user.id,
     sort: { sort, dir },
     onSort: (next) =>
@@ -42,7 +47,7 @@ export function AdminUsers() {
   return (
     <AdminList
       table={table}
-      caption="Accounts on this instance"
+      caption={t("table.accountTable")}
       noun="account"
       loaded={users.items.length}
       total={users.total}
@@ -50,12 +55,13 @@ export function AdminUsers() {
       search={q}
       onSearch={(next, options) => void setList({ q: next }, options)}
       chips={workspaceChip(
+        text,
         workspace,
         users.items,
         () => void setList({ workspace: null }),
       )}
       onClearFilters={() => void setList({ q: null, workspace: null })}
-      reads="Each read is written to the support audit trail."
+      reads={t("table.reads")}
     />
   );
 }

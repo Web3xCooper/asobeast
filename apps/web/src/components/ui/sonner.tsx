@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
@@ -36,6 +38,7 @@ const ACTION_BUTTON =
   "h-7! rounded-md! border! border-solid! border-border! bg-card! px-2.5! text-label! font-medium! text-foreground! hover:bg-muted!";
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const t = useTranslations("navigation");
   const { theme = "system" } = useTheme();
 
   return (
@@ -43,6 +46,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={resolveToasterTheme(theme)}
       className={`toaster group ${ABOVE_CHECKLIST_PILL} ${ABOVE_BULK_BAR}`}
       closeButton
+      containerAriaLabel={t("notifications")}
       icons={{
         success: <CircleCheckIcon className="size-4 text-success" />,
         info: <InfoIcon className="size-4 text-muted-foreground" />,
@@ -54,7 +58,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={toasterStyle}
       toastOptions={{
-        closeButtonAriaLabel: "Dismiss",
+        closeButtonAriaLabel: t("dismissNotification"),
         classNames: {
           toast: TOAST,
           title: "font-medium! text-popover-foreground!",

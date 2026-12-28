@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect } from "react";
 import { WifiOff } from "lucide-react";
 import { StatusPill } from "@/components/layout/StatusPill";
 import { heldWhileOffline, useOffline } from "@/lib/offline";
 import { opensPageHere } from "@/lib/page-link";
-
-const OFFLINE_NOTE = "You are offline. Pages open again once you reconnect.";
 
 function holdPageLink(event: MouseEvent): void {
   const link =
@@ -25,6 +25,7 @@ function holdPageLink(event: MouseEvent): void {
 }
 
 export function OfflineNotice() {
+  const t = useTranslations("navigation");
   const offline = useOffline();
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function OfflineNotice() {
 
   return (
     <StatusPill
-      text={offline ? OFFLINE_NOTE : null}
+      text={offline ? t("offline") : null}
       icon={<WifiOff className="size-4 shrink-0" aria-hidden />}
     />
   );

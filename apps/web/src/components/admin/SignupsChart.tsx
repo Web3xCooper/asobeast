@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDayMonth } from "@/lib/format";
+import { useAdminText } from "@/lib/admin-text";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import type { AdminSignupDay } from "@asobeast/shared";
 import { ChartNotice } from "@/components/charts/ChartStates";
@@ -10,7 +12,6 @@ import {
   GRID_PROPS,
   seriesColor,
   TIME_AXIS_PROPS,
-  TIME_TOOLTIP_PROPS,
   VALUE_AXIS_PROPS,
 } from "@/components/charts/theme";
 import {
@@ -20,19 +21,21 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-const chartConfig = {
-  users: { label: "Accounts", color: seriesColor(0) },
-} satisfies ChartConfig;
-
 const activeDays = (days: AdminSignupDay[]) =>
   days.filter((day) => day.users > 0).length;
 
 export function SignupsChart({ signups }: { signups: AdminSignupDay[] }) {
+  const { t, locale, n } = useAdminText();
+  const day = (value: unknown) => formatDayMonth(String(value), locale);
+  const chartConfig = {
+    users: { label: t("overview.accountsLabel"), color: seriesColor(0) },
+  } satisfies ChartConfig;
+
   if (activeDays(signups) < MIN_TREND_POINTS) {
     return (
       <ChartNotice
         height={CHART_HEIGHT.compact}
-        title="Too few sign ups in the last 30 days to chart."
+        title={t("overview.insufficient")}
       />
     );
   }
@@ -42,14 +45,14 @@ export function SignupsChart({ signups }: { signups: AdminSignupDay[] }) {
       config={chartConfig}
       className={`${CHART_HEIGHT.compact} w-full`}
       role="region"
-      aria-label="Accounts created per day"
+      aria-label={t("overview.daily")}
     >
       <BarChart accessibilityLayer data={signups} margin={CHART_MARGIN}>
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis {...TIME_AXIS_PROPS} />
-        <YAxis {...VALUE_AXIS_PROPS} allowDecimals={false} />
+        <XAxis {...TIME_AXIS_PROPS} tickFormatter={day} />
+        <YAxis {...VALUE_AXIS_PROPS} allowDecimals={false} tickFormatter={n} />
         <ChartTooltip
-          content={<ChartTooltipContent {...TIME_TOOLTIP_PROPS} />}
+          content={<ChartTooltipContent labelFormatter={day} formatValue={n} />}
         />
         <Bar
           dataKey="users"

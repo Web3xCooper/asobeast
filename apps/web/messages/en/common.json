@@ -100,5 +100,8 @@
     "chartFollowMissing": "Chart follow {id} not found",
     "coverageLimit": "{field} must be at most {limit} characters",
     "assistantDraftMissing": "The assistant did not return drafts for: {fields}; please try again."
-  }
+  },
+  "changePasswordFailed": "Could not change the password.",
+  "invalidCurrentPassword": "Invalid current password",
+  "signOutFailed": "Could not sign out."
 }

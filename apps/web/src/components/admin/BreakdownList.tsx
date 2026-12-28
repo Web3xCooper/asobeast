@@ -1,6 +1,6 @@
+import { useAdminText } from "@/lib/admin-text";
 import Link from "next/link";
 import { LIST_HEAD, LIST_ROW } from "@/components/layout/panel-classes";
-import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export interface BreakdownRow {
@@ -18,6 +18,7 @@ const COLUMNS =
 const BAR_MAX = 0.6;
 
 function RowBody({ row }: { row: BreakdownRow }) {
+  const { n } = useAdminText();
   return (
     <>
       {row.share !== undefined ? (
@@ -34,14 +35,11 @@ function RowBody({ row }: { row: BreakdownRow }) {
         {row.detail ?? ""}
       </span>
       <span className="numeric relative text-right font-medium">
-        {formatNumber(row.count)}
+        {n(row.count)}
       </span>
     </>
   );
 }
-
-const nameOf = (row: BreakdownRow) =>
-  [row.label, formatNumber(row.count), row.detail].filter(Boolean).join(", ");
 
 export function BreakdownList({
   rows,
@@ -52,6 +50,7 @@ export function BreakdownList({
   label: string;
   heads?: { label: string; detail?: string; count: string };
 }) {
+  const { n } = useAdminText();
   return (
     <div className="flex flex-col gap-1">
       {heads ? (
@@ -67,7 +66,9 @@ export function BreakdownList({
             {row.href ? (
               <Link
                 href={row.href}
-                aria-label={nameOf(row)}
+                aria-label={[row.label, n(row.count), row.detail]
+                  .filter(Boolean)
+                  .join(", ")}
                 className={cn(COLUMNS, LIST_ROW)}
               >
                 <RowBody row={row} />

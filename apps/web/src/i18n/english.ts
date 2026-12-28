@@ -1,3 +1,4 @@
+import admin from "../../messages/en/admin.json";
 import apptweak from "../../messages/en/apptweak.json";
 import billing from "../../messages/en/billing.json";
 import workspace from "../../messages/en/workspace.json";
@@ -15,6 +16,7 @@ import dashboard from "../../messages/en/dashboard.json";
 import setup from "../../messages/en/setup.json";
 
 export const ENGLISH = {
+  admin,
   apptweak,
   actions,
   appManagement,

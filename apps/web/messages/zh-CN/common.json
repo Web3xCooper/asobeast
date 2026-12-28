@@ -100,5 +100,8 @@
     "chartFollowMissing": "找不到榜单关注记录 {id}",
     "coverageLimit": "{field}最多可包含 {limit} 个字符",
     "assistantDraftMissing": "助手未能为以下字段生成草稿，请重试：{fields}。"
-  }
+  },
+  "changePasswordFailed": "无法更改密码。",
+  "invalidCurrentPassword": "当前密码不正确。",
+  "signOutFailed": "无法退出登录。"
 }

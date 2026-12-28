@@ -1,17 +1,14 @@
-import {
-  RENEWAL_CADENCE,
-  type SupportWorkspaceSummary,
-} from "@asobeast/shared";
+import type { WebMessages } from "@/i18n/english";
+import type { SupportWorkspaceSummary } from "@asobeast/shared";
+import { englishAdmin, type AdminText } from "@/lib/admin-text";
 import { heldPlanLabel, stageLabel } from "@/lib/admin-stages";
 import type { LabelledValue } from "@/lib/admin-support";
-import {
-  formatUtcDateTime,
-  formatUtcMomentDate,
-  TWELVE_HOUR,
-} from "@/lib/format";
 
-export function standingOf(workspace: SupportWorkspaceSummary): string {
-  const stage = stageLabel(workspace.stage, workspace.plan);
+export function standingOf(
+  workspace: SupportWorkspaceSummary,
+  text = englishAdmin,
+): string {
+  const stage = stageLabel(workspace.stage, workspace.plan, text);
   const held = workspace.stage ? heldPlanLabel(workspace.plan) : null;
   return held ? `${stage} · ${held}` : stage;
 }
@@ -19,22 +16,16 @@ export function standingOf(workspace: SupportWorkspaceSummary): string {
 function subscriptionLine(
   status: string,
   workspace: SupportWorkspaceSummary,
-): string {
-  const words = status.replaceAll("_", " ");
-  if (!workspace.billingInterval) return words;
-  const cadence = RENEWAL_CADENCE[workspace.billingInterval];
+  { t }: AdminText,
+) {
+  const key =
+    `status.${status}` as `status.${keyof WebMessages["admin"]["status"]}`;
+  const words = t.has(key) ? t(key) : status.replaceAll("_", " ");
+  const interval = workspace.billingInterval;
+  if (interval !== "month" && interval !== "year") return words;
   return workspace.cancelAtPeriodEnd
-    ? `${words}, billed ${cadence}`
-    : `${words}, renews ${cadence}`;
-}
-
-function deletionAskedBy(
-  by: string,
-  workspace: SupportWorkspaceSummary,
-): string {
-  return workspace.deletionRequestedAt
-    ? `${by} on ${formatUtcMomentDate(workspace.deletionRequestedAt)}`
-    : by;
+    ? t(`sheet.${interval}Bill`, { status: words })
+    : t(`sheet.${interval}Renew`, { status: words });
 }
 
 const fact = (label: string, value: string | null | undefined) =>
@@ -42,45 +33,57 @@ const fact = (label: string, value: string | null | undefined) =>
 
 export function workspaceFacts(
   workspace: SupportWorkspaceSummary,
+  text = englishAdmin,
 ): LabelledValue[] {
+  const { t, date, instant } = text;
+  const stored =
+    `stored.${workspace.storedPlan}` as `stored.${keyof WebMessages["admin"]["stored"]}`;
   const { storedPlan, plan, subscriptionStatus, planExpiresAt } = workspace;
   return [
-    { label: "Stage", value: standingOf(workspace) },
-    ...fact("Plan stored", storedPlan !== plan ? storedPlan : null),
-    { label: "Created", value: formatUtcMomentDate(workspace.createdAt) },
+    { label: t("sheet.stage"), value: standingOf(workspace, text) },
     ...fact(
-      "Trial started",
-      workspace.trialStartedAt && formatUtcMomentDate(workspace.trialStartedAt),
+      t("sheet.stored"),
+      storedPlan !== plan ? (t.has(stored) ? t(stored) : storedPlan) : null,
+    ),
+    { label: t("sheet.created"), value: date(workspace.createdAt) },
+    ...fact(
+      t("sheet.started"),
+      workspace.trialStartedAt && date(workspace.trialStartedAt),
     ),
     ...fact(
-      "Trial end",
-      workspace.trialEndsAt && formatUtcMomentDate(workspace.trialEndsAt),
+      t("sheet.end"),
+      workspace.trialEndsAt && date(workspace.trialEndsAt),
     ),
     ...fact(
-      "First paid",
-      workspace.firstPaidAt && formatUtcMomentDate(workspace.firstPaidAt),
+      t("sheet.paid"),
+      workspace.firstPaidAt && date(workspace.firstPaidAt),
     ),
     ...fact(
-      "Subscription",
-      subscriptionStatus && subscriptionLine(subscriptionStatus, workspace),
+      t("sheet.subscription"),
+      subscriptionStatus &&
+        subscriptionLine(subscriptionStatus, workspace, text),
     ),
     ...fact(
-      workspace.cancelAtPeriodEnd ? "Cancels on" : "Period ends",
-      planExpiresAt && formatUtcMomentDate(planExpiresAt),
+      workspace.cancelAtPeriodEnd ? t("sheet.cancel") : t("sheet.period"),
+      planExpiresAt && date(planExpiresAt),
     ),
     ...fact(
-      "Suspended since",
-      workspace.suspendedAt &&
-        formatUtcDateTime(workspace.suspendedAt, TWELVE_HOUR),
+      t("sheet.suspended"),
+      workspace.suspendedAt && instant(workspace.suspendedAt),
     ),
     ...fact(
-      "Deletes on",
-      workspace.deletionDueAt && formatUtcMomentDate(workspace.deletionDueAt),
+      t("sheet.deletes"),
+      workspace.deletionDueAt && date(workspace.deletionDueAt),
     ),
     ...fact(
-      "Deletion asked by",
+      t("sheet.requested"),
       workspace.deletionRequestedBy &&
-        deletionAskedBy(workspace.deletionRequestedBy, workspace),
+        (workspace.deletionRequestedAt
+          ? t("sheet.request", {
+              by: workspace.deletionRequestedBy,
+              day: date(workspace.deletionRequestedAt),
+            })
+          : workspace.deletionRequestedBy),
     ),
   ];
 }

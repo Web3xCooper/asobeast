@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { RefObject } from "react";
 import {
   ConfirmActionFooter,
@@ -27,6 +29,7 @@ export function HideChecklistDialog({
   pending: boolean;
   returnFocus: RefObject<HTMLElement | null>;
 }) {
+  const t = useTranslations("setup.checklist");
   return (
     <AlertDialog
       open={open}
@@ -34,17 +37,14 @@ export function HideChecklistDialog({
     >
       <AlertDialogContent onCloseAutoFocus={returnFocusTo(returnFocus)}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Hide the setup checklist?</AlertDialogTitle>
-          <AlertDialogDescription>
-            It stays hidden for everyone in this workspace. You can show it
-            again under Settings, Getting started.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("confirm")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("explain")}</AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           variant="default"
           pending={pending}
-          label="Hide checklist"
-          pendingLabel="Hiding…"
+          label={t("hide")}
+          pendingLabel={t("hiding")}
           onConfirm={onConfirm}
         />
       </AlertDialogContent>

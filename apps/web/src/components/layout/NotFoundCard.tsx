@@ -3,11 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LEDE } from "./panel-classes";
 
-export function NotFoundCard({
-  backLabel = "Back to the dashboard",
-}: {
-  backLabel?: string;
-}) {
+export function NotFoundCard({ backLabel }: { backLabel?: string }) {
   const navigationText = useTranslations("navigation");
   return (
     <div className="page-reading flex flex-col items-center gap-4 py-16 text-center">
@@ -20,7 +16,7 @@ export function NotFoundCard({
         </p>
       </div>
       <Button asChild>
-        <Link href="/">{backLabel}</Link>
+        <Link href="/">{backLabel ?? navigationText("backToDashboard")}</Link>
       </Button>
     </div>
   );

@@ -3,9 +3,11 @@ import type { WebMessages } from "./english";
 export function clientMessagesOf(messages: WebMessages) {
   const {
     actions,
+    admin,
     appManagement,
     apptweak,
     audit,
+    billing,
     common,
     dashboard,
     keywords,
@@ -17,9 +19,11 @@ export function clientMessagesOf(messages: WebMessages) {
   } = messages;
   return {
     actions,
+    admin,
     appManagement,
     apptweak,
     audit,
+    billing,
     common,
     dashboard,
     keywords,

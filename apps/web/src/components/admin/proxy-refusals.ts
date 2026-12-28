@@ -1,5 +1,5 @@
 import type { ProxyEndpointHealth } from "@asobeast/shared";
-import { pluralize } from "@/lib/format";
+import { englishAdmin } from "@/lib/admin-text";
 
 export interface ProxyRefusal {
   status: number;
@@ -7,18 +7,17 @@ export interface ProxyRefusal {
   sentence: string;
 }
 
-const KNOWN_REASONS: Record<number, string> = {
-  402: "the plan or its quota is used up",
-  407: "the provider does not accept the proxy credentials",
-};
-
-export function refusalReason(status: number): string {
-  const known = KNOWN_REASONS[status];
-  return `${known ?? "no reason beyond the status"} (HTTP ${status})`;
+function refusalKey(status: number) {
+  return status === 402
+    ? "refusal.quota"
+    : status === 407
+      ? "refusal.credentials"
+      : "refusal.other";
 }
 
 export function proxyRefusals(
   endpoints: readonly ProxyEndpointHealth[],
+  { t, count } = englishAdmin,
 ): ProxyRefusal[] {
   const refused = new Map<number, Set<string>>();
   for (const { endpointId, lastRefusalStatus } of endpoints) {
@@ -31,7 +30,10 @@ export function proxyRefusals(
     .map(([status, ids]) => ({
       status,
       endpoints: ids.size,
-      sentence: `${pluralize(ids.size, "endpoint")} refused by the proxy provider: ${refusalReason(status)}.`,
+      sentence: t(refusalKey(status), {
+        ...count(ids.size),
+        status: String(status),
+      }),
     }))
     .sort((a, b) => b.endpoints - a.endpoints || a.status - b.status);
 }

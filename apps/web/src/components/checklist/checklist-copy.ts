@@ -1,3 +1,4 @@
+import type { useTranslations } from "next-intl";
 import {
   INTEGRATIONS_PATH,
   WEBHOOK_EVENTS,
@@ -39,65 +40,6 @@ const REVIEWS_NEEDING_REPLY = appPage(
 const SETTINGS_ALERTS = "/settings#alerts";
 const API_AND_MCP = `${INTEGRATIONS_PATH}#api-and-mcp`;
 
-export const ITEM_COPY: Record<WorkspaceChecklistItemId, ChecklistItemCopy> = {
-  import_app: {
-    description:
-      "Search the store by name or paste its URL. The listing, the keywords and the first positions arrive within minutes.",
-    action: "Import an app",
-    doneText: "App imported",
-    href: fixed("/"),
-  },
-  second_market: {
-    description:
-      "Rankings differ by storefront. Track your keywords in another market to see where you stand there.",
-    action: "Add a market",
-    doneText: "Tracking in two markets",
-    href: KEYWORDS,
-  },
-  add_competitor: {
-    description:
-      "See your positions next to an app you compete with, on every keyword you track.",
-    action: "Add a competitor",
-    doneText: "Competitor added",
-    href: appPage("competitors"),
-  },
-  connect_console: {
-    description:
-      "Connect App Store Connect or the Google Play Console to see listing visits and downloads beside your rankings.",
-    action: "Connect a console",
-    doneText: "Console connected",
-    href: fixed(`${INTEGRATIONS_PATH}#${STORE_CONNECTIONS_SECTION_ID}`),
-  },
-  connect_ai_client: {
-    description:
-      "Create a personal token and use it from Claude, Cursor or another MCP client.",
-    action: "Create a token",
-    doneText: "AI client connected",
-    href: fixed(API_AND_MCP),
-  },
-  turn_on_alert: {
-    description:
-      "Get an email or a webhook when something changes in your rankings, your listing or your reviews.",
-    action: "Set up an alert",
-    doneText: "Alerts are on",
-    href: fixed(SETTINGS_ALERTS),
-  },
-  reply_to_review: {
-    description:
-      "Write a reply or let AI draft one, keep it and post it from the reviews page.",
-    action: "Open reviews",
-    doneText: "Reply marked",
-    href: REVIEWS_NEEDING_REPLY,
-  },
-  fill_keyword_field: {
-    description:
-      "Write the private 100 character iOS keyword field and see which tracked keywords it covers.",
-    action: "Open metadata",
-    doneText: "Keyword field saved",
-    href: METADATA,
-  },
-};
-
 export const GOAL_COPY: Record<WorkspaceGoal, GoalCopy> = {
   improve_rankings: {
     label: "Improve my rankings",
@@ -115,82 +57,131 @@ export const GOAL_COPY: Record<WorkspaceGoal, GoalCopy> = {
   },
 };
 
-export const ITEM_TIPS: Record<
-  WorkspaceChecklistItemId,
-  readonly ChecklistTip[]
-> = {
-  import_app: [],
-  second_market: [
-    {
-      label: "Search a keyword exactly by putting it in quotes",
+export function checklistCopy(
+  t: ReturnType<typeof useTranslations<"setup.checklist">>,
+) {
+  const items: Record<WorkspaceChecklistItemId, ChecklistItemCopy> = {
+    import_app: {
+      description: t("items.import_app.description"),
+      action: t("items.import_app.action"),
+      doneText: t("items.import_app.doneText"),
+      href: fixed("/"),
+    },
+    second_market: {
+      description: t("items.second_market.description"),
+      action: t("items.second_market.action"),
+      doneText: t("items.second_market.doneText"),
       href: KEYWORDS,
     },
-    {
-      label: "Paste a comma or newline list into Add keywords",
-      href: KEYWORDS,
-    },
-    {
-      label: "See how many words each market's search reads",
-      href: KEYWORDS,
-    },
-    {
-      label:
-        "Open a score to see where its popularity came from and how sure it is",
-      href: KEYWORDS,
-    },
-  ],
-  add_competitor: [
-    {
-      label:
-        "Competitor cards show each app's rating, rating count and version",
+    add_competitor: {
+      description: t("items.add_competitor.description"),
+      action: t("items.add_competitor.action"),
+      doneText: t("items.add_competitor.doneText"),
       href: appPage("competitors"),
     },
-  ],
-  connect_console: [],
-  connect_ai_client: [
-    {
-      label: "See when each token was last used and how many requests it made",
+    connect_console: {
+      description: t("items.connect_console.description"),
+      action: t("items.connect_console.action"),
+      doneText: t("items.connect_console.doneText"),
+      href: fixed(`${INTEGRATIONS_PATH}#${STORE_CONNECTIONS_SECTION_ID}`),
+    },
+    connect_ai_client: {
+      description: t("items.connect_ai_client.description"),
+      action: t("items.connect_ai_client.action"),
+      doneText: t("items.connect_ai_client.doneText"),
       href: fixed(API_AND_MCP),
     },
-  ],
-  turn_on_alert: [
-    {
-      label: `Choose from ${WEBHOOK_EVENTS.length} typed webhook events, rank gains included`,
+    turn_on_alert: {
+      description: t("items.turn_on_alert.description"),
+      action: t("items.turn_on_alert.action"),
+      doneText: t("items.turn_on_alert.doneText"),
       href: fixed(SETTINGS_ALERTS),
     },
-    {
-      label:
-        "Keywords that cost requests and never rank come back as actions to retire them",
-      href: appPage("actions"),
-    },
-  ],
-  reply_to_review: [
-    {
-      label: "Drafts are written in the language of the review",
+    reply_to_review: {
+      description: t("items.reply_to_review.description"),
+      action: t("items.reply_to_review.action"),
+      doneText: t("items.reply_to_review.doneText"),
       href: REVIEWS_NEEDING_REPLY,
     },
-  ],
-  fill_keyword_field: [
-    {
-      label:
-        "Add a localization your app ships to get more keyword field characters",
+    fill_keyword_field: {
+      description: t("items.fill_keyword_field.description"),
+      action: t("items.fill_keyword_field.action"),
+      doneText: t("items.fill_keyword_field.doneText"),
       href: METADATA,
     },
-    {
-      label: "Check every field against the store's limits and guidelines",
-      href: METADATA,
-    },
-    {
-      label:
-        "Pick from the newest App Store localizations, including Bangla, Tamil, Telugu and Urdu",
-      href: METADATA,
-    },
-    {
-      label: "Chinese, Japanese and Thai keywords are split into words",
-      href: fixed(
-        "https://docs.asobeast.com/concepts/stores#how-are-auto-tracked-keywords-chosen",
-      ),
-      external: true,
-    },
-  ],
-};
+  };
+
+  const tips: Record<WorkspaceChecklistItemId, readonly ChecklistTip[]> = {
+    import_app: [],
+    second_market: [
+      {
+        label: t("tips.quotes"),
+        href: KEYWORDS,
+      },
+      {
+        label: t("tips.paste"),
+        href: KEYWORDS,
+      },
+      {
+        label: t("tips.words"),
+        href: KEYWORDS,
+      },
+      {
+        label: t("tips.score"),
+        href: KEYWORDS,
+      },
+    ],
+    add_competitor: [
+      {
+        label: t("tips.rating"),
+        href: appPage("competitors"),
+      },
+    ],
+    connect_console: [],
+    connect_ai_client: [
+      {
+        label: t("tips.tokens"),
+        href: fixed(API_AND_MCP),
+      },
+    ],
+    turn_on_alert: [
+      {
+        label: t("tips.events", { count: String(WEBHOOK_EVENTS.length) }),
+        href: fixed(SETTINGS_ALERTS),
+      },
+      {
+        label: t("tips.retire"),
+        href: appPage("actions"),
+      },
+    ],
+    reply_to_review: [
+      {
+        label: t("tips.draft"),
+        href: REVIEWS_NEEDING_REPLY,
+      },
+    ],
+    fill_keyword_field: [
+      {
+        label: t("tips.localization"),
+        href: METADATA,
+      },
+      {
+        label: t("tips.limits"),
+        href: METADATA,
+      },
+      {
+        label: t("tips.languages"),
+        href: METADATA,
+      },
+      {
+        label: t("tips.split"),
+        href: fixed(
+          "https://docs.asobeast.com/concepts/stores#how-are-auto-tracked-keywords-chosen",
+        ),
+        external: true,
+      },
+    ],
+  };
+
+  return { items, tips };
+}

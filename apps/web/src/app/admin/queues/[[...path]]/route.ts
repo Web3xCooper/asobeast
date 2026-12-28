@@ -1,3 +1,4 @@
+import { queuePageResponse } from "@/lib/admin-queue-page";
 import { NextRequest } from "next/server";
 import { proxyToApi } from "@/lib/api/proxy";
 
@@ -6,7 +7,12 @@ async function forward(
   context: { params: Promise<{ path?: string[] }> },
 ): Promise<Response> {
   const { path } = await context.params;
-  return proxyToApi(request, ["admin", "queues", ...(path ?? [])]);
+  const response = await proxyToApi(request, [
+    "admin",
+    "queues",
+    ...(path ?? []),
+  ]);
+  return queuePageResponse(request, response, path);
 }
 
 export {

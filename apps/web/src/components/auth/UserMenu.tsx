@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { LogOut, Settings, User } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { AuthUser } from "@asobeast/shared";
-import { planInForceLabel } from "@/lib/plan-in-force";
+import { PLANS, type AuthUser } from "@asobeast/shared";
+import { planInForce } from "@/lib/plan-in-force";
 import { ADMIN_ENTRY, ADMIN_TOOLS } from "@/components/admin/admin-links";
 import { InterfaceLanguageMenuItem } from "@/components/layout/InterfaceLanguageSelect";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,15 @@ import { useAuth } from "./use-auth";
 import { useSignOut } from "./use-sign-out";
 
 function PlanInForce({ user }: { user: AuthUser }) {
+  const nav = useTranslations("navigation");
+  const plan = planInForce(user, new Date());
   return (
     <span data-slot="account-plan" className="text-caption font-normal">
-      {`${planInForceLabel(user, new Date())} plan`}
+      {plan === "free"
+        ? nav("freePlan")
+        : plan === "trial"
+          ? nav("trialPlan")
+          : nav("accountPlan", { plan: PLANS[plan].displayName })}
     </span>
   );
 }
@@ -84,7 +90,7 @@ export function UserMenu() {
               <DropdownMenuItem key={href} asChild>
                 <a href={href} target="_blank" rel="noreferrer">
                   <Icon />
-                  {label}
+                  <span>{nav(label)}</span>
                 </a>
               </DropdownMenuItem>
             ))}

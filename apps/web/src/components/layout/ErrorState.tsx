@@ -61,6 +61,7 @@ export function ErrorState({
   retryLabel = "Try again",
   statusPageNotice,
   scope,
+  recovery: providedRecovery,
   layout = "panel",
   className,
 }: {
@@ -70,13 +71,14 @@ export function ErrorState({
   retryLabel?: string;
   statusPageNotice?: (link: (text: ReactNode) => ReactNode) => ReactNode;
   scope?: RecoveryScope;
+  recovery?: ReturnType<typeof recoveryFor>;
   layout?: ErrorLayout;
   className?: string;
 }) {
   const navigationText = useTranslations("navigation");
   const classes = LAYOUT[layout];
   const Title = layout === "page" ? "h1" : "p";
-  const recovery = recoveryFor(error, scope);
+  const recovery = providedRecovery ?? recoveryFor(error, scope);
   const statusPage = useQuery(webHealthOptions).data?.statusPageUrl ?? null;
   const queryClient = useQueryClient();
   const queryErrors = useQueryErrorResetBoundary();

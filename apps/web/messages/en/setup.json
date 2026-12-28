@@ -277,5 +277,101 @@
   "timelineComplete": "This app is fully collected.",
   "timelineOneWaiting": "One step is still finishing.",
   "timelineManyWaiting": "{count} steps are still finishing.",
-  "reviewMarketKeywordsNamed": "Review keywords in {market}"
+  "reviewMarketKeywordsNamed": "Review keywords in {market}",
+  "checklist": {
+    "items": {
+      "import_app": {
+        "title": "Import an app",
+        "description": "Search the store by name or paste its URL. The listing, the keywords and the first positions arrive within minutes.",
+        "action": "Import an app",
+        "doneText": "App imported"
+      },
+      "second_market": {
+        "title": "Track keywords in a second market",
+        "description": "Rankings differ by storefront. Track your keywords in another market to see where you stand there.",
+        "action": "Add a market",
+        "doneText": "Tracking in two markets"
+      },
+      "add_competitor": {
+        "title": "Add a competitor",
+        "description": "See your positions next to an app you compete with, on every keyword you track.",
+        "action": "Add a competitor",
+        "doneText": "Competitor added"
+      },
+      "connect_console": {
+        "title": "Connect a store console",
+        "description": "Connect App Store Connect or the Google Play Console to see listing visits and downloads beside your rankings.",
+        "action": "Connect a console",
+        "doneText": "Console connected"
+      },
+      "connect_ai_client": {
+        "title": "Connect your AI client",
+        "description": "Create a personal token and use it from Claude, Cursor or another MCP client.",
+        "action": "Create a token",
+        "doneText": "AI client connected"
+      },
+      "turn_on_alert": {
+        "title": "Turn on an alert",
+        "description": "Get an email or a webhook when something changes in your rankings, your listing or your reviews.",
+        "action": "Set up an alert",
+        "doneText": "Alerts are on"
+      },
+      "reply_to_review": {
+        "title": "Reply to a review",
+        "description": "Write a reply or let AI draft one, keep it and post it from the reviews page.",
+        "action": "Open reviews",
+        "doneText": "Reply marked"
+      },
+      "fill_keyword_field": {
+        "title": "Fill your keyword field",
+        "description": "Write the private 100 character iOS keyword field and see which tracked keywords it covers.",
+        "action": "Open metadata",
+        "doneText": "Keyword field saved"
+      }
+    },
+    "tips": {
+      "quotes": "Search a keyword exactly by putting it in quotes",
+      "paste": "Paste a comma or newline list into Add keywords",
+      "words": "See how many words each market's search reads",
+      "score": "Open a score to see where its popularity came from and how sure it is",
+      "rating": "Competitor cards show each app's rating, rating count and version",
+      "tokens": "See when each token was last used and how many requests it made",
+      "events": "Choose from {count} typed webhook events, rank gains included",
+      "retire": "Keywords that cost requests and never rank come back as actions to retire them",
+      "draft": "Drafts are written in the language of the review",
+      "localization": "Add a localization your app ships to get more keyword field characters",
+      "limits": "Check every field against the store's limits and guidelines",
+      "languages": "Pick from the newest App Store localizations, including Bangla, Tamil, Telugu and Urdu",
+      "split": "Chinese, Japanese and Thai keywords are split into words"
+    },
+    "done": "Done",
+    "next": "Next",
+    "first": "Import an app first",
+    "title": "Setup checklist",
+    "change": "Change",
+    "progressLabel": "Setup progress",
+    "steps": "Checklist steps",
+    "expand": "Expand the pill",
+    "shrink": "Shrink the pill",
+    "hide": "Hide checklist",
+    "newTab": " (opens in a new tab)",
+    "tipsFor": "Worth knowing about {item}",
+    "goal": {
+      "improve_rankings": "Goal: Improve my rankings",
+      "research_idea": "Goal: Research an idea",
+      "use_with_ai": "Goal: Use AsoBeast from my AI"
+    },
+    "progress": "{done} of {total} done",
+    "announce": "Setup checklist: {done} of {total} done",
+    "button": "{done} of {total} done in the setup checklist",
+    "hideError": "Could not hide the setup checklist",
+    "hidden": "Setup checklist hidden. Show it again in Settings.",
+    "confirm": "Hide the setup checklist?",
+    "explain": "It stays hidden for everyone in this workspace. You can show it again under Settings, Getting started.",
+    "hiding": "Hiding…",
+    "readFailed": "Could not check your first positions.",
+    "checking": "Checking where your app already ranks",
+    "ready": "Your first positions are in",
+    "view": "See where it ranks"
+  }
 }

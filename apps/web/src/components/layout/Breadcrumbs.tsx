@@ -102,13 +102,14 @@ export function Breadcrumbs() {
   const app = appRouteFrom(pathname);
   const { isOperator } = useAuth();
   const admin = adminSectionFrom(pathname);
+  const section = useTranslations("admin.sections");
 
   return (
     <Breadcrumb className="min-w-0 flex-1">
       <BreadcrumbList className="flex-nowrap">
         {admin ? (
           isOperator ? (
-            <AdminCrumbs label={admin.label} />
+            <AdminCrumbs label={section(admin.label)} />
           ) : null
         ) : (
           <>
