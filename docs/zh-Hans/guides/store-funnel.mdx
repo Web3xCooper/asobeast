@@ -1,96 +1,96 @@
 ---
-title: Read impressions and conversion from your console
-sidebarTitle: Store funnel
-description: "Connect an App Store Connect key or a Google Play service account once and see the store's own funnel by market beside your rankings: impressions, page views, Get taps and conversion on the App Store, store listing visitors, acquisitions and installs per search term on Google Play."
+title: "通过控制台读取曝光量和转化率"
+sidebarTitle: "商店转化漏斗"
+description: "只需连接一次 App Store Connect 密钥或 Google Play 服务账号，即可在排名旁查看商店按市场提供的转化漏斗：App Store 的曝光量、产品页浏览量、获取点击量和转化率，以及 Google Play 按搜索词统计的商店页面访问者、获客量和安装量。"
 icon: funnel
 keywords: ["App Store Connect","Google Play Console","impressions","conversion","product page views","store listing visitors","acquisitions","search terms","funnel","analytics reports"]
 ---
 
-Rankings say where your listing shows. The store funnel says whether people take it. Connect an App Store Connect key in Integrations and every App Store app the key covers gains a **Store funnel** card on its overview with four numbers Apple reports for it. The key can also import an app's private keyword fields once you turn the import on for that app, which makes them read only on the metadata page. See [When App Store Connect imports the field](/zh-Hans/guides/metadata-workbench#when-app-store-connect-imports-the-field). Connect the Google Play Console and every Google Play app it can read gains the same card with three numbers Google reports. See [Google Play](#google-play), and [Connect a store console](#connect-a-store-console) for the setup.
+排名显示你的商店页面出现在哪里，商店转化漏斗则显示用户是否因此采取行动。在集成中连接 App Store Connect 密钥后，该密钥有权访问的每个 App Store 应用都会在概览中获得 **商店转化漏斗** 卡片，显示 Apple 报告的四项数字。为某个应用开启导入后，该密钥还可以导入应用的私有关键词字段，这些字段在元数据页面将变为只读。参见 [App Store Connect 何时导入字段](/zh-Hans/guides/metadata-workbench#when-app-store-connect-imports-the-field)。连接 Google Play Console 后，它可以读取的每个 Google Play 应用都会获得同样的卡片，显示 Google 报告的三项数字。参见 [Google Play](#google-play)，设置方法参见 [连接商店控制台](#connect-a-store-console)。
 
-## What you get
+## 你会看到什么
 
-| Number | What it counts |
+| 数字 | 统计内容 |
 | --- | --- |
-| Impressions | Times the app appeared in the App Store, on every page type |
-| Product page views | Times someone opened the product page |
-| Get taps | Taps on Get, the closest daily figure to a download Apple publishes in this report |
-| Conversion | Get taps divided by unique impressions |
+| 曝光量 | 应用在 App Store 所有页面类型中出现的次数 |
+| 产品页浏览量 | 用户打开产品页的次数 |
+| 获取点击量 | 点击“获取”的次数，这是 Apple 在此报告中发布的最接近每日下载量的数字 |
+| 转化率 | 获取点击量除以唯一曝光用户数 |
 
-The card shows the last 28 complete days, with the change against the 28 days before and the change of the last 7 complete days against the 7 before, the same windows the [change impact](/zh-Hans/guides/listing-changes) uses. Each figure carries a small line of its last 28 complete days. The card also says what share of the impressions came from App Store search and what share from browsing. The card follows the market switcher like every other overview card, so **All markets** adds every storefront and a market reads that storefront alone.
+卡片显示最近 28 个完整天，并与之前 28 天比较变化；同时显示最近 7 个完整天与之前 7 天相比的变化，采用与 [变更影响](/zh-Hans/guides/listing-changes) 相同的时间范围。每个数字都有一条显示其最近 28 个完整天走势的迷你折线。卡片还会说明曝光量中有多少来自 App Store 搜索、多少来自浏览。与其他概览卡片一样，该卡片跟随市场切换器，因此 **所有市场** 会汇总每个商店地区，而单个市场只读取该商店地区的数据。
 
-An app the connection does not cover and a competitor show no numbers. A member sees the card and the connection, and only the owner connects, verifies or disconnects.
+连接未覆盖的应用和竞品不显示数字。成员可以查看卡片和连接，只有所有者可以连接、验证或断开连接。
 
-## Spike days {#spike-days}
+## 激增日 {#spike-days}
 
-A featuring usually shows up in your console before anyone tells you about it. AsoBeast compares each day with the 28 days before it and calls it a spike when browse traffic or Get taps (acquisitions on Google Play) jump far above their usual level: at least twice the usual number, and at least 50 browse impressions (store listing visitors on Google Play) or 20 Get taps. With one market chosen, the first activity there after 90 quiet days counts too. That day reads only as a new country, and a jump there waits until the country has 28 days of its own to compare with. Spiking days close together read as one spike.
+商店推荐通常会在有人告诉你之前就出现在控制台中。AsoBeast 会将每一天与之前 28 天比较，当浏览流量或获取点击量（Google Play 为获客量）远超通常水平时，将其称为激增：至少达到通常数字的两倍，并且至少有 50 次浏览曝光（Google Play 为商店页面访问者）或 20 次获取点击。选择一个市场后，该市场在连续 90 天平静后的首次此类活动也会计入。那一天只会显示为新国家或地区，当地的激增判断要等到该国家或地区积累了可供比较的 28 天数据后才会进行。时间相近的多个激增日会合并为一次激增。
 
-The **Store funnel** card names the newest spikes of its 28 days with their highest day and the usual level, and puts a dot on the line of the figure that jumped. The [rankings chart](/zh-Hans/guides/read-rankings#mark-events-on-the-charts) draws a star on the first day of each spike, so a rank that moved during a featuring explains itself. Agents read the same answer with the `funnel_spikes` tool.
+**商店转化漏斗** 卡片会列出其 28 天内最新的几次激增，显示峰值日期和通常水平，并在发生跃升的数字折线上标记圆点。[排名图表](/zh-Hans/guides/read-rankings#mark-events-on-the-charts) 会在每次激增的第一天绘制星形标记，因此商店推荐期间发生的排名变化就有了解释。智能体可通过 `funnel_spikes` 工具读取相同结果。
 
-Only final days are judged: three days old on the App Store and seven on Google Play. A spike says that the numbers jumped, not why. A browse spike often means the store featured the app, but an ad campaign or a mention elsewhere can look the same. A day needs at least 21 reported days before it, so a new connection finds spikes once its history has arrived.
+只判断已最终确定的日期：App Store 数据满三天，Google Play 数据满七天。激增只说明数字突然上升，不说明原因。浏览量激增通常表示商店推荐了应用，但广告活动或其他地方的提及也可能呈现相同现象。某一天之前必须至少有 21 个已报告日期，因此新连接需要等历史数据到达后才能发现激增。
 
-## Connect a store console {#connect-a-store-console}
+## 连接商店控制台 {#connect-a-store-console}
 
-The owner connects a console once on the **Integrations** page. Each guide walks through every step, from an empty console to a working connection, and lists what to do about every message the connection can show.
+由所有者在 **集成** 页面连接一次控制台。每篇指南都会逐步介绍从空控制台到成功连接的完整过程，并列出针对连接可能显示的每条消息应采取的处理方法。
 
 <CardGroup cols={2}>
-  <Card title="Connect App Store Connect" icon="tablet-smartphone" href="/zh-Hans/integrations/app-store-connect">
-    Create an Admin team key and connect it.
+  <Card title="连接 App Store Connect" icon="tablet-smartphone" href="/zh-Hans/integrations/app-store-connect">
+    创建具有管理员权限的团队密钥并完成连接。
   </Card>
 
-  <Card title="Connect Google Play" icon="play" href="/zh-Hans/integrations/google-play">
-    Sign in with Google or invite a service account.
+  <Card title="连接 Google Play" icon="play" href="/zh-Hans/integrations/google-play">
+    使用 Google 登录或邀请服务账号。
   </Card>
 </CardGroup>
 
-What AsoBeast stores and how is on [Store console credentials](/zh-Hans/security/store-credentials).
+AsoBeast 存储哪些内容以及如何存储，请参见 [商店控制台凭据](/zh-Hans/security/store-credentials)。
 
-## How the numbers are read
+## 数字的读取方式
 
-AsoBeast asks Apple for the **App Store Discovery and Engagement** report of each app twice: once as a one time snapshot of the history Apple keeps, back to 1 January 2024, and once as an ongoing request for every new day. Apple produces the first files a day or two after the request, so the card waits for them before it shows numbers.
+AsoBeast 会向 Apple 请求每个应用的 **App Store Discovery and Engagement** 报告两次：一次作为 Apple 所保留历史的一次性快照，最早可追溯至 2024 年 1 月 1 日；另一次则持续请求每个新日期。Apple 会在请求后一两天生成首批文件，因此卡片要等这些文件到达后才显示数字。
 
-Every day at 05:30 UTC, after the daily run has started, AsoBeast downloads the files Apple published since the last sync and adds their rows to the funnel. Apple finishes a day within three days and sometimes sends a corrected file for an earlier day; the newest file always wins, and the card counts a day as complete once it is three days old and Apple has delivered it, so a sync that falls behind never shows missing days as zeros.
+每天 05:30 UTC，在每日采集开始后，AsoBeast 会下载自上次同步以来 Apple 发布的文件，并将其中的数据行加入转化漏斗。Apple 会在三天内完成某一天的数据，有时还会发送较早日期的更正文件；始终以最新文件为准。只有某一天已满三天且 Apple 已交付数据时，卡片才会将其视为完整，因此落后的同步不会把缺失日期显示为零。
 
-Apple drops rows under five users and adds a small amount of noise, so a number is close rather than exact. The card adds unique counts across markets and sources, which reads slightly high for the same person seen in two places.
+Apple 会隐去少于五名用户的数据行并加入少量噪声，因此数字是近似值而非精确值。卡片会跨市场和来源累加唯一用户数，同一个人出现在两个地方时，总数可能略高。
 
-## Product pages
+## 产品页
 
-When the key may read it, the sync also downloads the detailed version of the report, which names the custom product page behind each page view and Get tap. Apple files every impression under no page, so a page has no impressions of its own and its conversion is its Get taps divided by its product page views. The funnel endpoint then lists each page of the last 28 complete days with its counts, the default product page first and the others by page views, and its conversion against the default page as a ratio. A ratio under 1 converts below the default. The [Action Center](/zh-Hans/guides/action-center) opens `listing.cpp_underperforms` for a page with at least 100 product page views that converts under 0.8 of the default.
+如果密钥有权读取，同步还会下载报告的详细版本，其中会标明每次产品页浏览和获取点击对应的自定产品页。Apple 将所有曝光归入“无页面”，因此某个页面没有自己的曝光量，其转化率等于获取点击量除以产品页浏览量。随后，转化漏斗端点会列出最近 28 个完整天内每个页面的数字，默认产品页排在最前，其他页面按产品页浏览量排序，并以比率显示其相对于默认页面的转化率。比率低于 1 表示转化低于默认页面。对于产品页浏览量至少为 100 且转化率低于默认页面 0.8 倍的页面，[行动中心](/zh-Hans/guides/action-center) 会创建 `listing.cpp_underperforms`。
 
-## Markets
+## 市场
 
-Apple names a market by its territory. AsoBeast matches each territory to an App Store storefront, so a market on the switcher reads the rows of that storefront. A territory it cannot match still counts in **All markets** and is named in the API log of the sync, so the list can grow.
+Apple 按地区名称标识市场。AsoBeast 会将每个地区匹配到 App Store 商店地区，因此切换器中的某个市场会读取该商店地区的数据行。无法匹配的地区仍会计入 **所有市场**，并在同步的 API 日志中列出，因此市场列表以后可以扩展。
 
 ## Google Play {#google-play}
 
-Google publishes no daily analytics API for store listings. Play Console writes monthly report files to a Cloud Storage bucket instead, and AsoBeast reads them either with your own Google account or with a service account you invite, as [Connect Google Play](/zh-Hans/integrations/google-play) describes.
+Google 不提供商店页面的每日分析 API。Play Console 会改为将月度报告文件写入 Cloud Storage 存储桶，AsoBeast 可使用你自己的 Google 账号或你邀请的服务账号读取这些文件，具体方式参见 [连接 Google Play](/zh-Hans/integrations/google-play)。
 
-| Number | What it counts |
+| 数字 | 统计内容 |
 | --- | --- |
-| Store listing visitors | People without the app who opened the store listing |
-| Acquisitions | People who installed the app after opening the store listing |
-| Conversion | Acquisitions divided by store listing visitors |
+| 商店页面访问者 | 尚未安装该应用但打开了商店页面的用户 |
+| 获客量 | 打开商店页面后安装应用的用户 |
+| 转化率 | 获客量除以商店页面访问者 |
 
-Google reports no impressions, so the card has three tiles.
+Google 不报告曝光量，因此卡片有三个指标块。
 
-### How the Play numbers are read
+### Play 数字的读取方式
 
-The daily sync lists the files of every Google Play app of the workspace in the bucket and reads two files of the current and the previous month: the country file and the traffic source file under `stats/store_performance/`. A file is downloaded only when Google wrote a new version of it since the last sync, so a sync without news downloads nothing. A file over 20 MB is skipped and named in the section, since a real monthly file is a few kilobytes. An app with no file in the bucket is shown as **No files in this bucket**, and one whose files Google refuses to the service account as **No access to this app**. A file that cannot be read is tried again a few minutes later without holding back the others, and the section says so when it still cannot be read.
+每日同步会列出存储桶中工作区每个 Google Play 应用的文件，并读取当前月和上个月的两个文件：国家或地区文件，以及 `stats/store_performance/` 下的流量来源文件。只有 Google 自上次同步以来写入了新版本的文件才会下载，因此没有新内容的同步不会下载任何文件。超过 20 MB 的文件会被跳过并在该部分中注明，因为真实的月度文件只有几千字节。如果应用在存储桶中没有文件，会显示 **此存储桶中没有文件**；如果 Google 拒绝服务账号访问其文件，则显示 **无权访问此应用**。无法读取的文件会在几分钟后重试，且不会阻塞其他文件；如果仍然无法读取，该部分会作出说明。
 
-A market on the switcher reads the country file. **All markets** reads the traffic source file, which splits the visitors by Google Play search, explore and third party referrers, so the card states the search and browse shares there only. The two views never add rows of both files together.
+切换器中的某个市场会读取国家或地区文件。**所有市场** 读取流量来源文件，该文件按 Google Play 搜索、浏览和第三方来源对访问者分类，因此卡片只会在该视图中说明搜索和浏览占比。两种视图绝不会将两个文件的数据行相加。
 
-Google posts a day three to seven days after it ends, later than Apple, so the newest days of the card fill in over the following week. Google also changed how it counts store listing visitors and acquisitions on 10 July 2026, so compare periods that fall on the same side of that date.
+Google 会在一天结束后三至七天发布数据，比 Apple 更晚，因此卡片中最近的日期会在随后一周逐步补齐。Google 还在 2026 年 7 月 10 日更改了商店页面访问者和获客量的统计方式，因此比较时间段时应确保它们位于该日期的同一侧。
 
-### Installs per search term {#installs-per-search-term}
+### 按搜索词统计的安装量 {#installs-per-search-term}
 
-The traffic source file also names the Google Play search terms that brought visitors. Rows of Google Play search and Google Play explore count, and the placeholder Google writes when it names no term is left out. The keywords page of a Google Play app gains a **Play installs** column that shows, for each tracked keyword, the acquisitions and visitors of the newest complete month in which Google reported that term (the month in progress only when it is the only one), with the month in its tooltip. A term matches a keyword when both read the same after AsoBeast normalizes them, so case, spacing and punctuation do not matter. Google reports the terms for all markets together, so the column is the same in every market, and a dash means Google reported no visitors for that term. When the newest month Google has delivered names no term on any source, the column says so and names that month instead. See [Track keywords](/zh-Hans/guides/track-keywords#see-play-installs-per-search-term).
+流量来源文件还会列出带来访问者的 Google Play 搜索词。Google Play 搜索和 Google Play 浏览的数据行会计入，Google 在未标明搜索词时写入的占位符则会排除。Google Play 应用的关键词页面会增加 **Play 安装量** 列，针对每个已跟踪关键词，显示 Google 报告该搜索词的最新完整月份的获客量和访问者数（只有当前进行中的月份是唯一月份时才使用该月），并在工具提示中显示月份。当 AsoBeast 规范化后，某个搜索词与关键词读法相同，即视为匹配，因此大小写、空格和标点不影响匹配。Google 合并报告所有市场的搜索词，因此该列在每个市场中都相同；短横线表示 Google 未报告该搜索词的访问者。当 Google 已交付的最新月份在任何来源中都没有列出搜索词时，该列会说明这一点并改为显示该月份。参见 [跟踪关键词](/zh-Hans/guides/track-keywords#see-play-installs-per-search-term)。
 
-## Limits
+## 限制
 
-- One App Store Connect key and one Google Play connection, a service account key or a Google sign in, per workspace.
-- Apple allows each key 3,500 requests an hour. A sync downloads at most 200 daily files on each try and leaves the rest for the next day, so a long history arrives over a few days.
-- When Apple answers an error for one app, or sends a report AsoBeast cannot read, the other apps and reports still sync and the sync tries the ones that failed again a few minutes later. The section says that some were left for the next sync only when they still fail on the last try, so a passing error at Apple shows no warning. A request Apple stopped for inactivity, or one Apple no longer has, for example because another analytics tool on the team deleted it, is asked for again on the next sync.
-- When Apple refuses the key during a sync, the connection is marked rejected and nothing is downloaded until you verify it or connect a new one. The numbers already stored are kept and the card shows them again once the key is accepted. A refused service account, a revoked Google sign in or a bucket that disappeared is handled the same way.
-- The downloaded files are kept for `RETENTION_STORE_REPORTS_DAYS` so a parser change can read them again. The funnel rows built from them are kept.
+- 每个工作区只能有一个 App Store Connect 密钥和一个 Google Play 连接，可以是服务账号密钥或 Google 登录。
+- Apple 允许每个密钥每小时发出 3,500 个请求。每次同步最多下载 200 个每日文件，并将其余文件留到第二天，因此较长的历史记录需要几天才能到齐。
+- 当 Apple 对某个应用返回错误，或发送 AsoBeast 无法读取的报告时，其他应用和报告仍会同步，同步过程会在几分钟后重试失败项。只有在最后一次尝试仍失败时，该部分才会说明部分内容留待下次同步，因此 Apple 端一次暂时通过的错误不会显示警告。Apple 因活动状态停止的请求，或已不再保留的请求，例如团队中的其他分析工具删除了报告，会在下次同步时重新发起。
+- 如果 Apple 在同步期间拒绝密钥，连接会标记为已拒绝，在你验证密钥或连接新密钥之前不会下载任何内容。已存储的数字会保留，密钥重新被接受后卡片会再次显示这些数字。服务账号被拒绝、Google 登录被撤销或存储桶消失时，也按同样方式处理。
+- 下载的文件会保留 `RETENTION_STORE_REPORTS_DAYS` 所规定的时间，以便解析器更改后重新读取。由这些文件生成的转化漏斗数据行会保留。
 
-The variables are on the [configuration reference](/zh-Hans/configuration/reference#store-consoles).
+相关变量请参见 [配置参考](/zh-Hans/configuration/reference#store-consoles)。

@@ -1,12 +1,12 @@
 ---
-title: Authenticate API requests
-sidebarTitle: Authentication
-description: "Send a personal API token as a bearer header on every request. Create the token in Integrations, where it is shown once and prefixed with asob_."
+title: "验证 API 请求"
+sidebarTitle: "身份验证"
+description: "在每个请求中以 Bearer 请求头发送个人 API 令牌。在集成中创建令牌，令牌只显示一次，并带有 asob_ 前缀。"
 icon: key
 keywords: ["authentication","bearer token","asob_","session cookie","401","402"]
 ---
 
-Send your personal API token as a bearer header on every request. There is no public endpoint and no anonymous mode. Send the token in the `Authorization` header only. A token in a query string is ignored, answers `401`, and is never repeated in the error body.
+在每个请求中以 Bearer 请求头发送你的个人 API 令牌。不存在公开端点，也没有匿名模式。只能在 `Authorization` 请求头中发送令牌。查询字符串中的令牌会被忽略，请求返回 `401`，且错误正文绝不会重复该令牌。
 
 <CodeGroup>
 
@@ -34,43 +34,43 @@ health = response.json()
 
 </CodeGroup>
 
-## Two credential types
+## 两种凭据类型
 
-| Credential | Used by | Obtained from |
+| 凭据 | 使用者 | 获取位置 |
 | --- | --- | --- |
-| Session cookie | The dashboard in a browser | Signing in. The proxy forwards it for you |
-| Personal API token | Scripts, the MCP server, continuous integration | The API tokens card in Integrations |
+| 会话 Cookie | 浏览器中的仪表板 | 登录。代理会替你转发它 |
+| 个人 API 令牌 | 脚本、MCP 服务器、持续集成 | 集成中的 API 令牌卡片 |
 
-Both carry the same entitlement checks. A token can be narrower than a session: it carries a scope and an optional expiry, and a read only token is refused with `403` the moment it tries to change anything. Give each consumer its own token and revoke individually. A token cannot create or revoke tokens, change the password, schedule workspace deletion or manage the team; those routes need a session. See [Personal API tokens](/zh-Hans/security/api-tokens).
+两者都执行相同的权限检查。令牌的范围可以比会话更窄：它具有权限范围和可选到期时间，只读令牌一旦尝试更改任何内容，就会收到 `403`。为每个使用方提供独立令牌，以便分别撤销。令牌不能创建或撤销令牌、修改密码、安排工作区删除或管理团队；这些路由需要会话。参见 [个人 API 令牌](/zh-Hans/security/api-tokens)。
 
-## Scope and expiry
+## 权限范围和到期时间
 
-| Setting | Values | Default |
+| 设置 | 值 | 默认值 |
 | --- | --- | --- |
-| Scope | `read` or `write` | `read` |
-| Expiry | Up to 365 days, or never | Never |
+| 权限范围 | `read` 或 `write` | `read` |
+| 到期时间 | 最长 365 天，或永不过期 | 永不过期 |
 
-Read only is the right default for anything agentic. The MCP server lists the tools that change things only to a token with the write scope, so give an agent a read token unless it has to change something. An expired token fails authentication with `401` exactly like a revoked one.
+对于任何智能体场景，只读都是合适的默认选择。MCP 服务器只会向具有写入权限范围的令牌列出会更改数据的工具，因此除非智能体必须更改内容，否则请为其提供只读令牌。过期令牌的身份验证失败与已撤销令牌完全一样，返回 `401`。
 
-Called with a token, `GET /auth/me` also reports the token's scope as `tokenScope`. A browser session has no scope, so the field is absent.
+使用令牌调用时，`GET /auth/me` 还会在 `tokenScope` 中报告令牌的权限范围。浏览器会话没有权限范围，因此该字段不存在。
 
-Rate limits count per workspace rather than per token, so minting a second token buys no extra capacity. See [Rate limits and quotas](/zh-Hans/api-reference/rate-limits).
+速率限制按工作区而非令牌计算，因此签发第二个令牌不会带来额外容量。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits)。
 
-## Status codes you will see
+## 你会看到的状态码
 
-| Status | Meaning |
+| 状态 | 含义 |
 | --- | --- |
-| `401` | The credential is missing, malformed, revoked or signed with a rotated secret |
-| `402` | The account is not entitled, which only happens when `BILLING_ENABLED` is `true` |
-| `403` | The token is read only and the request would change something, the route needs a signed in session and not a token, or the workspace is suspended |
-| `429` | A plan rate limit is spent. `Retry-After` says when it reopens |
-| `404` on `/docs` or `/admin/queues` | You are not the platform operator. These surfaces answer `404` rather than confirming they exist |
+| `401` | 凭据缺失、格式错误、已撤销，或使用轮换后的密钥签名 |
+| `402` | 账号没有使用权限，仅当 `BILLING_ENABLED` 为 `true` 时发生 |
+| `403` | 令牌为只读而请求会更改内容、路由需要已登录会话而非令牌，或工作区已暂停 |
+| `429` | 套餐速率限制额度已用完。`Retry-After` 说明何时恢复 |
+| `/docs` 或 `/admin/queues` 上的 `404` | 你不是平台操作员。这些界面返回 `404`，而不是确认其存在 |
 
-A `401` after a deployment usually means `AUTH_SECRET` was rotated, which invalidates sessions. Personal API tokens survive a rotation, because they are stored as hashes rather than signed. See [Rotate secrets](/zh-Hans/operations/rotate-secrets).
+部署后出现 `401` 通常意味着 `AUTH_SECRET` 已轮换，导致会话失效。个人 API 令牌以哈希而非签名形式存储，因此不受轮换影响。参见 [轮换密钥](/zh-Hans/operations/rotate-secrets)。
 
-## Keep the token out of your history
+## 不要让令牌进入命令历史
 
-Read it from an environment variable rather than typing it into a shell.
+从环境变量读取令牌，而不是将其输入 shell。
 
 ```bash
 export ASOBEAST_API_TOKEN=asob_…
@@ -78,14 +78,14 @@ curl -H "Authorization: Bearer $ASOBEAST_API_TOKEN" \
   https://your-host/api/backend/apps
 ```
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Error responses" icon="triangle-alert" href="/zh-Hans/api-reference/errors">
-    The envelope every failure returns.
+  <Card title="错误响应" icon="triangle-alert" href="/zh-Hans/api-reference/errors">
+    每次失败返回的统一结构。
   </Card>
 
-  <Card title="Authentication and accounts" icon="lock" href="/zh-Hans/security/authentication">
-    Sessions, guards and entitlements.
+  <Card title="身份验证和账号" icon="lock" href="/zh-Hans/security/authentication">
+    会话、守卫和权限。
   </Card>
 </CardGroup>

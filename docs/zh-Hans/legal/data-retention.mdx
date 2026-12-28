@@ -1,16 +1,16 @@
 ---
-title: "Data export, deletion and retention"
-sidebarTitle: Export and deletion
-description: "Export every row your workspace owns, delete the workspace with a reversible grace period, and read the two honest limits on what deletion can reach."
+title: "数据导出、删除和保留"
+sidebarTitle: "导出和删除"
+description: "导出工作区拥有的每一行数据，在可撤销的宽限期内删除工作区，并了解删除可触及范围的两个真实限制。"
 icon: database
 keywords: ["export","deletion","gdpr","retention","backups","ndjson"]
 ---
 
-Your data is yours. This page says exactly how to take it out, how to erase it, and where erasure stops.
+你的数据属于你。本页准确说明如何取出数据、如何擦除数据，以及擦除的边界在哪里。
 
-## Export everything
+## 导出全部内容
 
-`GET /account/export` streams every row your workspace owns as newline delimited JSON. No support ticket, no waiting, no partial archive.
+`GET /account/export` 以换行分隔 JSON 流式传输工作区拥有的每一行数据。无需支持工单、无需等待，也不会得到不完整的归档。
 
 ```bash
 curl --silent --location \
@@ -19,87 +19,87 @@ curl --silent --location \
   https://app.asobeast.com/api/backend/account/export
 ```
 
-The first line is a manifest naming every table and its row count. Every line after it is one row:
+第一行是清单，列出每个表及其行数。之后每行都是一条数据行：
 
 ```json
 {"manifest":{"workspaceId":"ws_...","exportedAt":"2026-08-15T09:00:00.000Z","format":"ndjson","tables":[{"table":"app","rows":5}]}}
 {"table":"app","row":{"id":"...","store":"APP_STORE","name":"Focus Timer"}}
 ```
 
-What the archive contains:
+归档包含：
 
-| Included | Excluded |
+| 包含 | 排除 |
 | --- | --- |
-| Workspace, users, personal API tokens, invites | Password hashes |
-| Apps, groups, snapshots, tracked keywords with their phrases | Personal API token hashes |
-| Rankings, category ranks, followed top charts, reviews, listing changes | Webhook signing secrets |
-| Audits, audit scores, action items | Password recovery and email confirmation state of every member |
-| Webhooks, email alerts, delivery log, alert events | Session versions and billing checkout identifiers |
-|  | Anything owned by another workspace |
+| 工作区、用户、个人 API 令牌、邀请 | 密码哈希 |
+| 应用、分组、快照、带词组的已跟踪关键词 | 个人 API 令牌哈希 |
+| 排名、类别排名、已关注排行榜、评价、商店页面变更 | Webhook 签名密钥 |
+| 诊断、诊断分数、行动项 | 每个成员的密码恢复和电子邮件确认状态 |
+| Webhook、电子邮件提醒、发送日志、提醒事件 | 会话版本和账单结账标识符 |
+|  | 其他工作区拥有的任何内容 |
 
-Credential material and the state that goes with it stays in the database. A member's pending recovery link, its expiry, the counter that signs their sessions out, and the identifiers of an open billing checkout are never written to the archive, whoever asks for it and whichever credential they use. The archive is the workspace's data; a parser should not expect those columns on the `user` and `workspace` rows.
+凭据材料及其相关状态仍保留在数据库中。成员的待处理恢复链接、其到期时间、使其会话退出的计数器，以及未完成账单结账的标识符，都不会写入归档，无论谁请求导出或使用哪种凭据。归档属于工作区数据；解析器不应期望 `user` 和 `workspace` 行上有这些列。
 
-Export stays available while a workspace is suspended, unentitled or scheduled for deletion. Losing access to capacity never means losing access to your data.
+工作区被暂停、没有使用权限或已安排删除时，导出仍可用。失去容量访问权绝不意味着失去数据访问权。
 
-The response is sent in chunks as the rows are read. The manifest counts each table when the download starts, and the rows are then read in pages. A complete download ends normally and holds every row that existed for the whole download, each exactly once. A row written or deleted while it runs, for example by the daily run or the retention job, can add or remove a line, so the line count of a table matches the manifest exactly when nothing wrote to the workspace during the download. If the server cannot finish, for example because the client stops reading for a minute, it closes the connection instead of ending the response, so a client reports a broken transfer rather than a short file that looks whole. When a script depends on a complete archive, check that the download ended normally, compare the line counts with the manifest, and download again at a quiet time if they differ.
+响应会在读取数据行时分块发送。清单在下载开始时统计每个表，随后分页读取数据行。完整下载正常结束，并且包含整个下载期间存在的每一行，每行恰好一次。下载运行期间写入或删除的行，例如每日采集或保留任务造成的变更，可能增加或移除一行，因此只有在下载期间没有任何内容写入工作区时，表的行数才与清单完全一致。如果服务器无法完成，例如客户端停止读取一分钟，它会关闭连接而不是正常结束响应，因此客户端会报告传输中断，而不是得到看似完整的短文件。当脚本依赖完整归档时，请检查下载是否正常结束，将行数与清单比较；如果不一致，请在空闲时段重新下载。
 
 <Note>
-  A large workspace produces a large stream. Call the API directly with a personal API token rather than through the web origin proxy, which applies a per request timeout.
+  大型工作区会产生大型数据流。请使用个人 API 令牌直接调用 API，而不是通过有每请求超时限制的 Web 源站代理。
 </Note>
 
-Per resource CSV and JSON export is still available in the application. See [Export your data](/zh-Hans/guides/export-data).
+应用中仍提供按资源导出 CSV 和 JSON 的功能。参见 [导出你的数据](/zh-Hans/guides/export-data)。
 
-## Delete the workspace
+## 删除工作区
 
-Deletion is confirmed, delayed and reversible. An immediate irreversible delete behind one click is a support incident waiting to happen.
+删除需要确认、会延迟执行且可以撤销。一次点击后立即不可逆删除，迟早会引发支持事故。
 
 <Steps>
-  <Step title="Request it">
-    As the workspace owner, open **Settings**, go to **Workspace** and press **Delete workspace**. The dialog asks, optionally, why you are leaving (Prefer not to say is the default) and enables its action only once you type `DELETE`. From the API, send `POST /account/deletion` with `{"confirm":"DELETE"}`. Anything other than the literal `DELETE` is refused. An optional `reason` takes one value from a fixed list (`too-expensive`, `missing-feature`, `not-using`, `switched-tool` or `other`) and never free text, so it cannot carry personal data past the erasure. The workspace of the platform operator answers `409 Conflict` while other accounts exist, as [Deleting the operator workspace](/zh-Hans/security/admin-surfaces#deleting-the-operator-workspace) explains.
+  <Step title="提出请求">
+    作为工作区所有者，打开 **设置**，进入 **工作区**，然后点击 **删除工作区**。对话框会可选地询问你离开的原因（默认选择“不愿说明”），并且只有输入 `DELETE` 后才会启用操作。通过 API 发送 `POST /account/deletion` 和 `{"confirm":"DELETE"}`。除字面量 `DELETE` 外的任何内容都会被拒绝。可选 `reason` 只能取固定列表中的一个值（`too-expensive`、`missing-feature`、`not-using`、`switched-tool` 或 `other`），绝不接受自由文本，因此不会将个人数据带入擦除流程。存在其他账号时，平台操作员的工作区会返回 `409 Conflict`，如 [删除操作员工作区](/zh-Hans/security/admin-surfaces#deleting-the-operator-workspace) 所述。
   </Step>
-  <Step title="Nothing happens yet">
-    The workspace keeps running for the grace period, seven days by default and set by `ACCOUNT_DELETION_GRACE_DAYS`. The subscription is set to end with its period, so no further charge lands during the wait. Every member sees a banner on every page naming the earliest erasure date, and **Settings** shows who asked and when. `GET /account/deletion` reports the same.
+  <Step title="暂时不会发生任何事情">
+    工作区在宽限期内继续运行，默认七天，由 `ACCOUNT_DELETION_GRACE_DAYS` 设置。订阅会设置为在当前周期结束时终止，因此等待期间不会再次扣款。每个成员都会在每个页面看到横幅，显示最早擦除日期；**设置** 会显示谁在何时提出请求。`GET /account/deletion` 报告相同信息。
   </Step>
-  <Step title="Change your mind">
-    The owner presses **Cancel deletion** in **Settings**, or sends `DELETE /account/deletion`. Nothing was removed, so nothing needs restoring, and a subscription the deletion stopped renews again. A member sees the status but cannot cancel it. Once the retention run has started releasing the workspace at Stripe, cancelling answers `409 Conflict`: the subscription may already be gone, so erasure finishes. If Stripe could not be reached, the run lets go and cancelling works again.
+  <Step title="改变主意">
+    所有者可在 **设置** 中点击 **取消删除**，或发送 `DELETE /account/deletion`。此前没有移除任何内容，因此无需恢复，因删除而停止续订的订阅也会恢复。成员可以看到状态，但不能取消。保留任务开始在 Stripe 释放工作区后，取消会返回 `409 Conflict`：订阅可能已不存在，因此擦除会继续完成。如果无法连接 Stripe，任务会放弃释放，取消再次可用。
   </Step>
-  <Step title="Erasure">
-    On the first retention run after the grace period ends, the workspace row is deleted and every tenant owned table cascades with it. The due date is therefore the earliest erasure, not an exact time. A workspace that pays is released at Stripe first: its Stripe customer is deleted, which cancels every subscription so nothing is charged again. If Stripe cannot be reached, the workspace waits for the next run rather than being erased while its subscription still bills.
+  <Step title="擦除">
+    宽限期结束后的第一次保留任务会删除工作区行，每个租户拥有的表都会通过级联删除。因此到期日是最早擦除时间，而不是准确时刻。付费工作区会先在 Stripe 释放：其 Stripe 客户会被删除，从而取消所有订阅，避免再次收费。如果无法连接 Stripe，工作区会等待下次任务，而不是在订阅仍可能计费时被擦除。
   </Step>
 </Steps>
 
-### What erasure removes
+### 擦除会移除什么
 
-Everything the workspace owns: the workspace, its users, personal API tokens and invites, apps and groups, snapshots, tracked keywords, rankings, category ranks, followed top charts, reviews, listing changes, audits, audit scores, action items, webhooks, email alerts, the delivery log and alert events.
+工作区拥有的一切：工作区、其用户、个人 API 令牌和邀请、应用和分组、快照、已跟踪关键词、排名、类别排名、已关注排行榜、评价、商店页面变更、诊断、诊断分数、行动项、Webhook、电子邮件提醒、发送日志和提醒事件。
 
-An end to end test seeds a row in **every** tenant owned table, deletes the workspace, and asserts each one is gone. The same test fails if a future table is added without being covered, which is what keeps this list true rather than aspirational.
+端到端测试会在**每个**租户拥有的表中植入一行，删除工作区，然后断言每一行都已消失。如果未来新增表未被覆盖，同一测试会失败，正是这一点让此列表保持真实，而不只是愿望。
 
-### What erasure does not remove {#what-erasure-does-not-remove}
+### 擦除不会移除什么 {#what-erasure-does-not-remove}
 
-Seven things survive a deletion.
+删除后仍会保留七类内容。
 
-| Survives | Why | For how long |
+| 保留内容 | 原因 | 保留多久 |
 | --- | --- | --- |
-| Stored billing events | The link to your workspace is removed, but the payment provider's event record is kept for accounting and idempotency | 90 days, then pruned |
-| Support access records | An audit trail of operator access that expired with the account would not be an audit trail | Indefinitely. It holds an operator email, an action and a reason, never your data |
-| Keyword rows | One search serves every workspace tracking that phrase and market. The row is shared and carries no owner | While anyone tracks it |
-| Top chart captures | One capture of a public store chart serves every workspace reading it. The rows are shared and carry no owner | `RETENTION_CHARTS_DAYS`, 365 days by default |
-| You Might Also Like rows | One App Store product page's list serves every workspace that tracks the app. The rows are shared and carry no owner | `RETENTION_SHELF_DAYS`, 365 days by default |
-| Trial claims | One free trial per mailbox and per card is only enforceable if the record outlives the workspace that took it. The row is a keyed hash of the mailbox or of the card fingerprint (an HMAC under the instance secret), not the address or any card data, and it holds no workspace or account reference | Until the instance secret is rotated. Hosted retention is stated in the privacy policy |
-| A departure record | So the operator can see how many workspaces leave, at which stage and why. The row has a random id and holds the days the workspace was created, asked to leave and was erased, its stage and plan when it asked, whether it ever paid, how many apps, keyword markets and members it had, and the optional reason. It holds no workspace id, name, email or anything else that names a person, and the dates are days, not times, so it cannot be matched to a log line. The operator workspace is never recorded | Indefinitely |
+| 已存储的账单事件 | 与工作区的链接会移除，但支付提供方的事件记录会出于会计和幂等目的保留 | 90 天，然后清理 |
+| 支持访问记录 | 随账号到期的操作员访问审计轨迹就不再是审计轨迹 | 无限期。其中包含操作员电子邮件、操作和原因，绝不包含你的数据 |
+| 关键词行 | 一次搜索会服务于跟踪该词组和市场的每个工作区。该行是共享的，没有所有者 | 只要还有任何人跟踪它 |
+| 排行榜采集 | 公共商店榜单的一次采集会服务于读取它的每个工作区。数据行是共享的，没有所有者 | `RETENTION_CHARTS_DAYS`，默认 365 天 |
+| “你可能也喜欢”数据行 | 一个 App Store 产品页的列表会服务于跟踪该应用的每个工作区。数据行是共享的，没有所有者 | `RETENTION_SHELF_DAYS`，默认 365 天 |
+| 试用领取记录 | 只有记录比领取试用的工作区存在更久，才能对每个邮箱和每张银行卡限用一次免费试用。该行是邮箱或银行卡指纹的键控哈希（使用实例密钥的 HMAC），不是地址或任何银行卡数据，也不包含工作区或账号引用 | 直到实例密钥轮换。托管服务的保留期限在隐私政策中说明 |
+| 离开记录 | 让操作员了解有多少工作区离开、处于哪个阶段以及原因。该行有随机 ID，保存工作区创建、请求离开和被擦除的日期天数、请求时所处阶段和套餐、是否曾付款、应用数、关键词市场数和成员数，以及可选原因。它不含工作区 ID、名称、电子邮件或任何其他可识别个人的信息，而且日期只有天数而非具体时间，因此无法与日志行匹配。绝不记录操作员工作区 | 无限期 |
 
-Beyond the application:
+应用之外还有：
 
-- **Your payment provider keeps its own records.** Stripe retains payment and invoice data under its own legal obligations, and we cannot delete what a subprocessor is required to keep. When a plan was paid through Link, Link keeps the receipt and invoice as the merchant of record. Ask them directly.
-- **Backups contain deleted data until they rotate.** This is the real deletion horizon. Erasure removes your data from the live database immediately, and from backups after the backup retention window passes. The shipped schedule keeps 14 daily and 8 weekly archives, and the offsite copies default to the same window, so that window is 56 days. See [Backups](/zh-Hans/operations/backups), which is where a deployment records its own window if it changed it.
-- **Server logs** carry workspace identifiers, never your keywords or listings, and rotate with the hosting platform.
+- **你的支付提供方会保留自己的记录。** Stripe 会根据其自身法律义务保留付款和发票数据，我们无法删除子处理方必须保留的内容。如果套餐通过 Link 支付，Link 作为记录商户会保留收据和发票。请直接联系他们。
+- **备份在轮换前仍包含已删除数据。** 这才是实际的删除时间范围。擦除会立即从实时数据库移除你的数据，并在备份保留期过后从备份中移除。随附计划保留 14 个每日归档和 8 个每周归档，异地副本默认采用相同窗口，因此该窗口为 56 天。参见 [备份](/zh-Hans/operations/backups)；如果部署更改了窗口，可在该页面记录自己的设置。
+- **服务器日志** 携带工作区标识符，但绝不包含你的关键词或商店页面内容，并随托管平台轮换。
 
-## Retention while the workspace is alive
+## 工作区存续期间的保留策略
 
-Every retention window is listed in the [privacy policy](https://asobeast.com/privacy#how-long-we-keep-it) and configured by the `RETENTION_*` variables in the [configuration reference](/zh-Hans/configuration/reference). A daily job prunes rows past their window.
+每个保留窗口都列在[隐私政策](https://asobeast.com/privacy#how-long-we-keep-it)中，并由[配置参考](/zh-Hans/configuration/reference)中的 `RETENTION_*` 变量配置。每日任务会清理超过窗口的数据行。
 
-Retention prunes by age. Deletion removes everything at once. They are separate paths, and neither one rewrites history: a pruned day is gone, never replaced by an estimate.
+保留按存在时间清理，删除则一次移除全部。它们是不同路径，两者都不会重写历史：被清理的一天会彻底消失，绝不会用估算值替代。
 
-## Self-hosted
+## 自托管
 
-Everything above describes the code, so it applies to your own installation too. The endpoints are the same, the grace period is your `ACCOUNT_DELETION_GRACE_DAYS`, and the backup horizon is whatever your own backup schedule makes it. Nobody else holds a copy, because a self-hosted deployment reports to nobody.
+以上内容描述的是代码，因此也适用于你自己的安装。端点相同，宽限期由你的 `ACCOUNT_DELETION_GRACE_DAYS` 决定，备份时间范围取决于你自己的备份计划。没有其他方持有副本，因为自托管部署不会向任何地方报告。

@@ -1,112 +1,112 @@
 ---
-title: Read screenshot captions
-sidebarTitle: Screenshot captions
-description: "AsoBeast reads the large caption text printed on App Store screenshots on your own machine, shows it per screenshot, reports it beside keyword coverage and records screenshot and caption edits as change events."
+title: "读取截图文案"
+sidebarTitle: "截图文案"
+description: "AsoBeast 会在你自己的机器上读取 App Store 截图中印刷的大号文案文字，按截图展示，并将其与关键词覆盖情况一起报告，同时把截图和文案编辑记录为变更事件。"
 icon: image
 keywords: ["screenshot captions","OCR","screenshot text","keyword coverage","competitor screenshots","change events","SCREENSHOT_OCR"]
 ---
 
-Screenshots are the biggest part of an App Store listing and the only part AsoBeast could not read. This feature reads the caption text printed on them, keeps it with the snapshot it came from, and uses it in three places: the metadata page, keyword coverage and the change feed.
+截图是 App Store 商店页面中占比最大的部分，也是 AsoBeast 此前唯一无法读取的部分。此功能会读取截图上印刷的文案文字，将其与生成时的快照一起保存，并用于三个位置：元数据页面、关键词覆盖和变更动态。
 
-It runs on the machine that hosts AsoBeast. It needs no OpenAI key, no account and no language data from the internet.
+它在托管 AsoBeast 的机器上运行，不需要 OpenAI 密钥、账号，也不需要从互联网下载语言数据。
 
-## Does Apple read screenshot text?
+## Apple 会读取截图文字吗？
 
-Probably, a little, and Apple has not confirmed it. ASO practitioners reported in early June 2025 that apps started ranking for words that appear only in their screenshot captions, first measured by Appfigures and later repeated by Phiture and AppTweak. Apple has not documented screenshot text as an indexed field. A controlled test by ConsultMyApp of 64 caption phrases across eight apps found one phrase that ranked without an explanation in the title, subtitle or keyword field.
+可能会读取一点，但 Apple 尚未确认。ASO 从业者在 2025 年 6 月初报告称，应用开始因仅出现在截图文案中的词语获得排名，Appfigures 首先测量到这一现象，随后 Phiture 和 AppTweak 也重复观察到。Apple 尚未将截图文字记录为索引字段。ConsultMyApp 对八个应用中的 64 个文案词组进行了对照测试，发现一个词组获得了排名，而标题、副标题或关键词字段中都没有可解释这一排名的内容。
 
-Treat it as a weak, secondary signal. That is why AsoBeast shows it beside keyword coverage and never inside it: a keyword that only a screenshot caption mentions still counts as uncovered. The evidence and its limits are in [App Store and Google Play](/zh-Hans/concepts/stores#is-screenshot-text-indexed).
+应将其视为较弱的次要信号。因此 AsoBeast 只把它显示在关键词覆盖旁边，绝不会纳入覆盖计算：仅在截图文案中提到的关键词仍算作未覆盖。相关证据及其局限见 [App Store 和 Google Play](/zh-Hans/concepts/stores#is-screenshot-text-indexed)。
 
-## What does it read?
+## 它会读取什么？
 
-| Included | Not included |
+| 包含 | 不包含 |
 | --- | --- |
-| The large marketing text of each iPhone screenshot on the App Store, in store order | The small interface text inside the device frame |
-| Up to the first 10 screenshots of each snapshot | iPad screenshots and app preview videos |
-| Your apps and your competitors, on the home listing and on every market listing AsoBeast captures | Google Play screenshots |
+| App Store 上每张 iPhone 截图中的大号营销文字，按商店顺序排列 | 设备边框内的小号界面文字 |
+| 每个快照最多前 10 张截图 | iPad 截图和应用预览视频 |
+| 你的应用和竞品，在默认商店页面以及 AsoBeast 采集的每个市场页面上 | Google Play 截图 |
 
-Each screenshot is read twice: once in grey, and once with its colours inverted so that white lettering on a coloured band turns dark. The two reads are merged, keeping the more confident one where they found the same line. The reader then groups the large, confident lines into blocks of neighbouring lines and keeps the heaviest block, giving less weight to the middle of the image where the device frame usually sits. A lone line smaller than 3 percent of the image height is treated as an interface title, so a screenshot without a caption reads as having none.
+每张截图会读取两次：一次按灰色图像读取，另一次反转颜色，使彩色背景条上的白色文字变为深色。两次读取结果会合并，在发现相同文本行时保留置信度更高的结果。随后，读取器会将置信度较高的大号文本行分组为相邻行块，并保留最醒目的块，同时降低通常是设备边框所在的图像中部的权重。单独一行文字如果小于图像高度的 3%，会被视为界面标题，因此没有文案的截图会被读取为无文案。
 
-Every snapshot records its screenshots, so the caption belongs to the snapshot rather than to the app. When a screenshot has the same address as one already read, in your workspace or in anyone else's, the reader reuses the result instead of reading the image again. Screenshots are public store data, so the reads are shared the same way keyword searches are.
+每个快照都会记录其截图，因此文案属于快照而不是应用。当某张截图的地址与已经读取过的截图相同时，无论该截图位于你的工作区还是其他任何工作区，读取器都会复用结果，而不会再次读取图像。截图属于公开商店数据，因此读取结果会像关键词搜索一样共享。
 
-## How do market listings read their screenshots? {#how-do-market-listings-read-their-screenshots}
+## 市场页面如何读取截图？ {#how-do-market-listings-read-their-screenshots}
 
-Every listing AsoBeast captures records its own screenshots: the home listing and each market listing, for your app and for every competitor. A market listing is captured when you track a keyword in a new market, in the daily run and when you refresh it, and while reading is on each capture queues its screenshots for reading like the home one. See [What is a market listing?](/zh-Hans/concepts/countries#what-is-a-market-listing)
+AsoBeast 采集的每个商店页面都会记录自己的截图：包括你的应用和每个竞品的默认商店页面及每个市场页面。当你在新市场跟踪关键词、在每日采集中以及刷新市场页面时，都会采集该市场页面；开启读取后，每次采集都会像默认商店页面一样，将其截图加入读取队列。参见 [什么是市场页面？](/zh-Hans/concepts/countries#what-is-a-market-listing)
 
-| What | Market listing |
+| 项目 | 市场页面 |
 | --- | --- |
-| Language | English plus the language of that storefront, so the German listing of a US app reads English and German |
-| Screenshot captions card | Shows the screenshots of the market chosen in the **Listing market** control |
-| Screenshot text column | Reads the captions of the listing that judged the keyword: its own market listing, or the home listing until that market has one |
-| Changes | Compared with the previous snapshot of the same market listing only, and shown in that market's timeline. Like every market change, they are never sent as alerts |
-| ASO audit | Not used. The audit and its check Keywords in captions read the home listing |
+| 语言 | 英语加上该商店地区的语言，因此美国应用的德国页面会读取英语和德语 |
+| 截图文案卡片 | 显示在 **商店页面市场** 控件中选择的市场的截图 |
+| 截图文字列 | 读取判定该关键词的商店页面的文案：如果该市场已有页面，则读取其自己的市场页面，否则读取默认商店页面 |
+| 变更 | 仅与同一市场页面的上一个快照比较，并显示在该市场的时间线中。与所有市场变更一样，它们绝不会作为提醒发送 |
+| ASO 诊断 | 不使用。诊断及其“文案中的关键词”检查读取默认商店页面 |
 
-The extra reads cost CPU on the `screenshots` queue only. They spend no store request budget, because the images come from Apple's image server, and a screenshot shared between markets is read once per language set.
+额外读取只会增加 `screenshots` 队列的 CPU 消耗。它们不会消耗商店请求预算，因为图像来自 Apple 的图像服务器；多个市场共享的截图会按每种语言组合读取一次。
 
-## What state can a screenshot be in?
+## 截图可能处于哪些状态？
 
-| State | Meaning |
+| 状态 | 含义 |
 | --- | --- |
-| Reading | Queued or being read. The card refreshes by itself |
-| Caption read | A caption was found and is shown |
-| No caption | The image was read and carries no large text |
-| Could not read | The store no longer serves the image, it is not a readable image, or it could not be read within the time limit. The other screenshots are unaffected |
-| Not read | Reading is switched off, the store is Google Play, or no language pack applies to the storefront |
+| 读取中 | 已排队或正在读取。卡片会自动刷新 |
+| 已读取文案 | 找到并显示了文案 |
+| 无文案 | 图像已读取，其中没有大号文字 |
+| 无法读取 | 商店不再提供该图像、图像不是可读取的格式，或无法在时限内读取。其他截图不受影响 |
+| 未读取 | 读取功能已关闭、商店为 Google Play，或没有适用于该商店地区的语言包 |
 
-A temporary problem, such as the image server being busy, is retried with growing delays and then recorded as could not read.
+临时性问题，例如图像服务器繁忙，会按逐渐延长的间隔重试，随后记录为无法读取。
 
-A fine pattern behind the text, such as carbon fibre or fabric, can make one of the two readings of an image take too long. The caption the other reading found is kept, and light text on such a pattern can be missed.
+文字背后的精细纹理，例如碳纤维或织物，可能导致图像的两次读取之一耗时过长。另一次读取找到的文案会保留，但此类纹理上的浅色文字可能被遗漏。
 
-## Which languages does it read?
+## 支持读取哪些语言？
 
-A storefront reads English plus the language of the storefront: Japanese for `jp`, Korean for `kr`, Simplified Chinese for `cn`, Traditional Chinese for `tw`, `hk` and `mo`, Thai for `th`, Russian for `ru`, `by` and `kz`, Arabic for the Arabic speaking storefronts, Polish for `pl`, and German, French, Spanish, Portuguese and Italian for the storefronts that speak them. Any other storefront reads English alone. A native localization is read with English plus its own language when a pack ships for it, so a French localization in Belgium reads French and a Dutch one reads English alone. The language packs ship inside the API image, so reading never downloads anything from the internet.
+商店地区会读取英语加上该地区的语言：`jp` 读取日语，`kr` 读取韩语，`cn` 读取简体中文，`tw`、`hk` 和 `mo` 读取繁体中文，`th` 读取泰语，`ru`、`by` 和 `kz` 读取俄语，阿拉伯语地区读取阿拉伯语，`pl` 读取波兰语；使用德语、法语、西班牙语、葡萄牙语和意大利语的商店地区分别读取对应语言。其他商店地区只读取英语。如果提供了相应语言包，本地本地化版本会读取英语加上其自身语言，因此比利时的法语本地化版本读取法语，而荷兰语本地化版本只读取英语。语言包随 API 镜像一起提供，因此读取过程绝不会从互联网下载任何内容。
 
-Reading is most reliable on large, high contrast type on a plain or gradient background, which is what captions usually are. Decorative scripts, text on busy photographs and heavily rotated text may be missed or misread. Small differences between two reads of similar images do not create change events.
+对于纯色或渐变背景上的大号、高对比度文字，读取最可靠，而文案通常正是如此。装饰性字体、繁忙照片上的文字以及大幅旋转的文字可能被遗漏或误读。相似图像两次读取之间的细微差异不会产生变更事件。
 
-## Where do you see the result?
+## 在哪里查看结果？
 
-- **Metadata page.** The Screenshot captions card shows the screenshots in store order with the caption under each, and follows the **Localization** control when the market has a native localization. Each screenshot is shown whole at its own aspect ratio, a tall iPhone screenshot narrow and an iPad or landscape one wide, so the caption printed at its top is never cut off. See [Optimize listing metadata](/zh-Hans/guides/metadata-workbench).
-- **Keyword coverage.** A Screenshot text column marks the tracked keywords found in a caption and lists nothing else. A dashed circle marks a keyword whose listing has not been read yet, so it is never shown as missing from the captions. It does not change the Uncovered filter, the keyword field suggestion or the Action Center.
-- **Changes.** Replaced, added, removed and reordered screenshots, and edited captions, appear for your apps and your competitors. See [Watch listing changes](/zh-Hans/guides/listing-changes).
-- **ASO audit.** The check Keywords in captions answers from the read text when no AI analysis exists. See [Score your listing](/zh-Hans/guides/aso-audit).
+- **元数据页面。** “截图文案”卡片按商店顺序显示截图及每张截图下方的文案；当市场有本地本地化版本时，卡片会跟随 **本地化版本** 控件。每张截图都按自身宽高比完整显示，狭长的 iPhone 截图较窄，iPad 或横向截图较宽，因此顶部印刷的文案绝不会被裁切。参见 [优化商店页面元数据](/zh-Hans/guides/metadata-workbench)。
+- **关键词覆盖。** “截图文字”列会标记在文案中找到的已跟踪关键词，不列出其他内容。虚线圆圈表示关键词所属的商店页面尚未读取，因此绝不会显示为文案中缺失。它不会改变“未覆盖”筛选条件、关键词字段建议或行动中心。
+- **变更。** 你的应用和竞品的截图被替换、添加、移除和重新排序，以及文案被编辑，都会显示。参见 [关注商店页面变更](/zh-Hans/guides/listing-changes)。
+- **ASO 诊断。** 不存在 AI 分析时，“文案中的关键词”检查会根据已读取的文字作答。参见 [为商店页面评分](/zh-Hans/guides/aso-audit)。
 
-The same data is available as `GET /apps/{id}/screenshots`, with `country` for a market listing that answers `404` until that listing was captured (see [AsoBeast API](/zh-Hans/api-reference/introduction)), and the optional `screenshotText` fields of `metadata_audit` and the `detail` field of `changes_timeline` carry it to an agent (see [MCP tool reference](/zh-Hans/mcp/tools)).
+相同数据也可通过 `GET /apps/{id}/screenshots` 获取，其中 `country` 用于指定市场页面；在该页面被采集之前，此接口返回 `404`（参见 [AsoBeast API](/zh-Hans/api-reference/introduction)）。`metadata_audit` 的可选 `screenshotText` 字段和 `changes_timeline` 的 `detail` 字段会将这些数据传递给智能体（参见 [MCP 工具参考](/zh-Hans/mcp/tools)）。
 
-## What does it cost?
+## 成本是多少？
 
-| Resource | Cost |
+| 资源 | 成本 |
 | --- | --- |
-| Time | About 1 to 2 seconds per new screenshot, for the two reads together. An app is read once per distinct image, and an unchanged listing is never read again |
-| Memory | Up to about 190 MB while the reader works, returned after five idle minutes. The API container ceiling is 1024 MB for this reason |
-| Disk | About 95 MB more in the API image: the OCR engine, the language packs and the image library |
-| Network | One image download of about 300 KB per new screenshot from Apple's image server, from your own address. It does not use the proxy pool or the store request budget |
-| OpenAI | None. The allowance for AI calls is not touched |
+| 时间 | 每张新截图两次读取合计约 1 至 2 秒。每个不同图像只读取一次应用，未更改的商店页面绝不会重复读取 |
+| 内存 | 读取器工作时最多约 190 MB，闲置五分钟后释放。因此 API 容器上限为 1024 MB |
+| 磁盘 | API 镜像增加约 95 MB：OCR 引擎、语言包和图像库 |
+| 网络 | 每张新截图从 Apple 图像服务器下载约 300 KB 图像，使用你自己的地址。不使用代理池，也不消耗商店请求预算 |
+| OpenAI | 无。不会消耗 AI 调用额度 |
 
-## How do you turn it off or narrow it?
+## 如何关闭或缩小范围？
 
-Set `SCREENSHOT_OCR=false` to stop downloading and reading. Screenshots are still recorded with every snapshot and replaced or reordered screenshots are still detected, because that needs no reading. Set `SCREENSHOT_OCR_LANGUAGES` to a shorter list, such as `eng,jpn`, to read fewer languages. See [Configuration reference](/zh-Hans/configuration/reference#screenshot-captions).
+设置 `SCREENSHOT_OCR=false` 可停止下载和读取。每次快照仍会记录截图，仍能检测截图被替换或重新排序，因为这些操作不需要读取。将 `SCREENSHOT_OCR_LANGUAGES` 设置为更短的列表，例如 `eng,jpn`，可减少读取语言。参见 [配置参考](/zh-Hans/configuration/reference#screenshot-captions)。
 
-## Retention
+## 保留期限
 
-Screenshot records leave with their snapshot, so `RETENTION_SNAPSHOTS_DAYS` governs them. The shared cache of read text is pruned nightly when no read has used an entry for 90 days.
+截图记录会随其快照一起删除，因此由 `RETENTION_SNAPSHOTS_DAYS` 控制。已读取文字的共享缓存会在某条目连续 90 天未被任何读取使用后，于每晚清理。
 
-## Troubleshooting
+## 故障排查
 
-- **Every screenshot says Not read.** Check `SCREENSHOT_OCR`, and that the storefront has an enabled language pack. Google Play apps are never read.
-- **The card says Reading for a long time.** The reader runs one screenshot at a time. Open the queue dashboard at `/admin/queues` as the operator and look at the `screenshots` queue.
-- **A caption is wrong or missing.** Open the screenshot in the store at full size. Thin, decorative or low contrast lettering is the usual cause. The reader never changes your store listing, so nothing needs repair.
-- **No caption change appeared after you edited captions.** Changes are recorded after the snapshot is fully read, one snapshot later than the first import. They are skipped when a screenshot of either snapshot could not be read, because a missing read would otherwise look like a removed caption.
-- **Captions changed right after an upgrade.** A new version of the reader reads each listing again on its next refresh. The first read with the new version becomes the baseline and records no caption change, so improved readings never appear as edits.
-- **Every read fails right after an upgrade or a rebuild.** A language pack in the image may be damaged. The reads fail with the reason in the `screenshots` queue at `/admin/queues` and the API keeps running. Rebuild or pull the image again, or set `SCREENSHOT_OCR=false` until you can.
-- **The API container restarts.** See [Capacity and limits](/zh-Hans/operations/capacity) for the memory ceiling.
+- **每张截图都显示未读取。** 检查 `SCREENSHOT_OCR`，并确认商店地区有已启用的语言包。Google Play 应用绝不会被读取。
+- **卡片长时间显示读取中。** 读取器一次只处理一张截图。以操作员身份打开 `/admin/queues` 的队列仪表板，查看 `screenshots` 队列。
+- **文案错误或缺失。** 在商店中以完整尺寸打开截图。通常原因是字体纤细、装饰性强或对比度低。读取器绝不会更改你的商店页面，因此无需修复任何内容。
+- **编辑文案后没有出现文案变更。** 变更会在快照完整读取后记录，比首次导入晚一个快照。如果任一快照中的某张截图无法读取，就会跳过这些变更，否则读取缺失会看起来像是文案被移除。
+- **升级后文案立即发生变化。** 新版本读取器会在下次刷新时重新读取每个商店页面。使用新版本进行的首次读取会成为基线，不记录文案变更，因此改进后的读取结果不会显示为编辑。
+- **升级或重新构建后每次读取都失败。** 镜像中的语言包可能已损坏。读取失败原因会显示在 `/admin/queues` 的 `screenshots` 队列中，API 会继续运行。请重新构建或拉取镜像，或者在能够处理之前设置 `SCREENSHOT_OCR=false`。
+- **API 容器重新启动。** 内存上限参见 [容量和限制](/zh-Hans/operations/capacity)。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Optimize listing metadata" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
-    Coverage across the indexed fields, and where screenshot text fits.
+  <Card title="优化商店页面元数据" icon="pencil-ruler" href="/zh-Hans/guides/metadata-workbench">
+    了解各索引字段的覆盖情况，以及截图文字在其中的位置。
   </Card>
 
-  <Card title="Watch listing changes" icon="git-compare" href="/zh-Hans/guides/listing-changes">
-    Screenshot and caption edits for your apps and your competitors.
+  <Card title="关注商店页面变更" icon="git-compare" href="/zh-Hans/guides/listing-changes">
+    查看你的应用和竞品的截图及文案编辑。
   </Card>
 </CardGroup>

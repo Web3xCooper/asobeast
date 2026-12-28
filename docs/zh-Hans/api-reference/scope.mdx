@@ -1,144 +1,144 @@
 ---
-title: What the API is for
-sidebarTitle: Scope
-description: "The AsoBeast API tracks the apps you import and their competitors over time and reads what AsoBeast collected. It is not a bulk lookup of a store."
+title: "API 的用途"
+sidebarTitle: "范围"
+description: "AsoBeast API 会随时间跟踪你导入的应用及其竞品，并读取 AsoBeast 已采集的数据。它不是商店批量查询工具。"
 icon: compass
 keywords: ["API scope","bulk lookup","import","app slots","requests","app record","Retry-After","Google Play","App Store"]
 ---
 
-You import the apps you want to follow, AsoBeast collects their data every day, and the API reads that history back. No route looks up apps in a store in bulk. Read this page before you design a client around it.
+你导入想要关注的应用，AsoBeast 每天采集其数据，API 再读取这些历史记录。没有任何路由会批量查询商店中的应用。围绕此 API 设计客户端之前，请先阅读本页。
 
-## What the API is for
+## API 的用途
 
-The API is the same one the dashboard uses, so it reads everything the dashboard shows for a tracked app:
+该 API 与仪表板使用的是同一套，因此它会读取仪表板为已跟踪应用显示的所有内容：
 
-- Keyword rankings and keyword metrics, in [Read rankings and SERPs](/zh-Hans/guides/read-rankings) and [Track keywords](/zh-Hans/guides/track-keywords).
-- Listings and the changes between them, in [Watch listing changes](/zh-Hans/guides/listing-changes).
-- Reviews and ratings, in [Sync reviews, reply to them and mine keyword ideas](/zh-Hans/guides/reviews).
-- Category ranks and top charts, in [Follow category ranks](/zh-Hans/guides/category-ranks) and [Read top charts](/zh-Hans/guides/top-charts).
-- Competitors and the actions AsoBeast recommends, in [Track competitors](/zh-Hans/guides/competitors) and [Work the Action Center](/zh-Hans/guides/action-center).
+- 关键词排名和关键词指标，见 [阅读关键词排名和 SERP](/zh-Hans/guides/read-rankings) 和 [跟踪关键词](/zh-Hans/guides/track-keywords)。
+- 商店页面及其间变更，见 [关注商店页面变更](/zh-Hans/guides/listing-changes)。
+- 评价和评分，见 [同步、回复评价并挖掘关键词创意](/zh-Hans/guides/reviews)。
+- 类别排名和排行榜，见 [关注类别排名](/zh-Hans/guides/category-ranks) 和 [阅读排行榜](/zh-Hans/guides/top-charts)。
+- 竞品以及 AsoBeast 推荐的行动，见 [跟踪竞品](/zh-Hans/guides/competitors) 和 [使用行动中心](/zh-Hans/guides/action-center)。
 
-All of it is history. A tracked app builds up days of positions, scores and listings, and that history is what the API serves.
+所有这些都是历史记录。已跟踪应用会逐日积累排名、分数和商店页面，API 提供的正是这些历史数据。
 
-## What it is not
+## 它不是什么
 
-It is not a bulk store lookup. No route takes a list of store ids and answers with their listings.
+它不是批量商店查询工具。没有路由接受商店 ID 列表并返回其商店页面。
 
-- **An app is readable only after you import it.** `POST /apps` takes a store URL, fetches the listing once and starts tracking it. Until then, there is no app id to read. See [Import an app](/zh-Hans/guides/import-an-app).
-- **An import takes an app slot and one of the day's imports.** The slot stays taken for as long as the app is tracked. The import allowance resets every day.
-- **Tracking means daily collection.** AsoBeast reads each tracked app from the store on its own schedule and answers your request from what it stored. A read is not a request to the store, and `capturedAt` on the listing says when the store was last asked.
-- **The routes that do ask a store on the spot are limited separately.** Refreshing a listing and searching a store by name each spend a store allowance of their own. They help you find and update what you track, not list a store. See [Three request classes](/zh-Hans/api-reference/rate-limits#three-request-classes).
+- **应用只有在你导入后才可读取。** `POST /apps` 接受商店 URL，获取一次商店页面并开始跟踪。在此之前没有可读取的应用 ID。参见 [导入应用](/zh-Hans/guides/import-an-app)。
+- **导入会占用一个应用名额和当天的一次导入额度。** 只要应用仍被跟踪，该名额就一直被占用。导入额度每天重置。
+- **跟踪意味着每日采集。** AsoBeast 按自己的计划从商店读取每个已跟踪应用，并根据已存储内容回答你的请求。读取不是向商店发出请求，商店页面上的 `capturedAt` 表示上次询问商店的时间。
+- **确实会即时询问商店的路由有单独限制。** 刷新商店页面和按名称搜索商店各自消耗独立的商店额度。它们用于帮助你查找和更新跟踪内容，而不是列出商店。参见 [三种请求类别](/zh-Hans/api-reference/rate-limits#three-request-classes)。
 
-The numbers for each plan are in [What each plan allows](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) and [Pricing](/zh-Hans/legal/pricing#plans). A self-hosted instance sets none of these plan limits; see [Self-hosted instances are unlimited](/zh-Hans/api-reference/rate-limits#self-hosted-instances-are-unlimited).
+各套餐的数字见 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 和 [定价](/zh-Hans/legal/pricing#plans)。自托管实例不设置这些套餐限制；参见 [自托管实例不受限制](/zh-Hans/api-reference/rate-limits#self-hosted-instances-are-unlimited)。
 
-## Requests are not apps
+## 请求数不是应用数
 
-Two different things are counted, and neither tells you the other.
+这里统计两种不同的事物，二者不能互相推算。
 
-| Allowance | What it counts | Where it is set |
+| 额度 | 统计内容 | 设置位置 |
 | --- | --- | --- |
-| Requests | How often you call the API, per minute and per day | [What each plan allows](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) |
-| Apps | How many apps the workspace tracks at once, and how many it may import in a day | The apps row of [Pricing](/zh-Hans/legal/pricing#plans), and the app imports row of [What each plan allows](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) |
+| 请求数 | 你调用 API 的频率，按分钟和按天计算 | [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) |
+| 应用数 | 工作区同时跟踪多少应用，以及每天可导入多少应用 | [定价](/zh-Hans/legal/pricing#plans) 的应用行，以及 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 的应用导入行 |
 
-A daily request allowance is not a number of apps. Reading a stored app again costs a request each time and never a slot. A large request allowance buys many reads of the apps you track, not a longer list of them. To read more apps, you need more app slots.
+每日请求额度不是应用数量。再次读取已存储应用每次消耗一个请求，但绝不占用名额。较大的请求额度允许你多次读取已跟踪应用，而不是允许更长的应用列表。若要读取更多应用，需要更多应用名额。
 
-## What an app record holds
+## 应用记录包含什么
 
-`GET /apps/{id}` answers the app, its latest stored listing and its competitors. It is built from stored rows, so reading it asks no store. A field is `null` when the store did not say. AsoBeast never fills one with a guess.
+`GET /apps/{id}` 返回应用、其最新已存储商店页面及其竞品。它由已存储数据行构建，因此读取不会询问商店。商店未提供的字段为 `null`，AsoBeast 绝不会用猜测填充。
 
-### The app
+### 应用
 
-| Field | Holds |
+| 字段 | 内容 |
 | --- | --- |
-| `id` | The id of the tracked app, used in every route |
-| `store` | `APP_STORE` or `GOOGLE_PLAY` |
-| `storeAppId` | The store's own id: a numeric id on the App Store, a package name on Google Play |
-| `country` | The home storefront |
-| `name` | The app's name, or `null` |
-| `iconUrl` | The icon address, or `null` |
-| `createdAt` | When the app was imported |
-| `searchable` | Whether App Store search on an iPhone can list the app. Always `true` on Google Play |
-| `latestSnapshot` | The latest listing, described below, or `null` before the first capture |
-| `competitors` | The competitors of the app, each with the same listing fields as below except `description` and `releaseNotes` |
-| `group` | The group that links the app with the same app on the other store, or `null` |
-| `localization` | The App Store localization, present when you read one |
-| `isCompetitor` | Whether this app is tracked as a competitor of another |
-| `delistedAt` | When the home storefront stopped listing the app, or `null` |
+| `id` | 已跟踪应用的 ID，用于每个路由 |
+| `store` | `APP_STORE` 或 `GOOGLE_PLAY` |
+| `storeAppId` | 商店自身的 ID：App Store 上为数字 ID，Google Play 上为软件包名称 |
+| `country` | 默认商店地区 |
+| `name` | 应用名称，或 `null` |
+| `iconUrl` | 图标地址，或 `null` |
+| `createdAt` | 应用导入时间 |
+| `searchable` | iPhone 上的 App Store 搜索是否可以列出该应用。Google Play 上始终为 `true` |
+| `latestSnapshot` | 最新商店页面，如下所述；首次采集前为 `null` |
+| `competitors` | 应用的竞品，每个竞品具有与下文相同的商店页面字段，但不含 `description` 和 `releaseNotes` |
+| `group` | 将该应用与另一商店中的同一应用关联的分组，或 `null` |
+| `localization` | App Store 本地化版本，读取其中一个时存在 |
+| `isCompetitor` | 此应用是否作为另一个应用的竞品跟踪 |
+| `delistedAt` | 默认商店地区停止列出该应用的时间，或 `null` |
 
-### The latest listing
+### 最新商店页面
 
-`latestSnapshot` is the newest stored copy of the listing.
+`latestSnapshot` 是商店页面最新存储的副本。
 
-| Field | Holds |
+| 字段 | 内容 |
 | --- | --- |
-| `id` | The id of the stored copy |
-| `title` | The title |
-| `subtitle` | The App Store subtitle. Google Play has no subtitle, so it is `null` there |
-| `summary` | The short description on Google Play, `null` on the App Store |
-| `ratingAvg`, `ratingCount` | The rating average and the number of ratings |
-| `installs` | The install count Google Play shows, `null` on the App Store |
-| `price`, `currency` | The price and its currency |
-| `version` | The version string |
-| `capturedAt` | When AsoBeast stored this copy |
-| `country` | The storefront this copy belongs to |
-| `genre`, `genreName` | The store's category id and its name. The id is a number in a string on the App Store and a name such as `TRAVEL_AND_LOCAL` on Google Play |
-| `developer`, `developerId` | The developer's name and the store's id for it |
-| `contentRating` | The store's own wording for the content rating |
-| `releasedAt` | When the app was first released |
-| `storeUpdatedAt` | When the store says the listing was last updated |
+| `id` | 已存储副本的 ID |
+| `title` | 标题 |
+| `subtitle` | App Store 副标题。Google Play 没有副标题，因此该处为 `null` |
+| `summary` | Google Play 上的简短描述，App Store 上为 `null` |
+| `ratingAvg`、`ratingCount` | 平均评分和评分数 |
+| `installs` | Google Play 显示的安装量，App Store 上为 `null` |
+| `price`、`currency` | 价格及其货币 |
+| `version` | 版本字符串 |
+| `capturedAt` | AsoBeast 存储此副本的时间 |
+| `country` | 此副本所属商店地区 |
+| `genre`、`genreName` | 商店类别 ID 及其名称。App Store 上 ID 是字符串形式的数字，Google Play 上是 `TRAVEL_AND_LOCAL` 等名称 |
+| `developer`、`developerId` | 开发者名称及商店为其分配的 ID |
+| `contentRating` | 商店对内容分级的原始措辞 |
+| `releasedAt` | 应用首次发布时间 |
+| `storeUpdatedAt` | 商店所述商店页面最后更新时间 |
 
-### Only on the app's own listing
+### 仅应用自身商店页面具有
 
-| Field | Holds |
+| 字段 | 内容 |
 | --- | --- |
-| `description` | The full description |
-| `releaseNotes` | The notes of the latest version, or `null` |
+| `description` | 完整描述 |
+| `releaseNotes` | 最新版本的发布说明，或 `null` |
 
-A competitor's listing leaves these two out, so a detail with many competitors stays small. Google Play has no subtitle and indexes the short description in its place; see [App Store and Google Play](/zh-Hans/concepts/stores).
+竞品的商店页面会省略这两项，因此竞品较多的详情响应仍保持较小。Google Play 没有副标题，改为索引简短描述；参见 [App Store 和 Google Play](/zh-Hans/concepts/stores)。
 
-## What lives elsewhere
+## 其他数据位于何处
 
-The record is the listing. Everything AsoBeast collects over time has its own route and its own page.
+应用记录就是商店页面。AsoBeast 随时间采集的其他所有内容都有自己的路由和页面。
 
-| What | Route | Read more |
+| 内容 | 路由 | 了解更多 |
 | --- | --- | --- |
-| Reviews and ratings history | `GET /apps/{id}/reviews`, `GET /apps/{id}/ratings-history` | [Sync reviews, reply to them and mine keyword ideas](/zh-Hans/guides/reviews) |
-| Screenshots and their captions | `GET /apps/{id}/screenshots` | [Read screenshot captions](/zh-Hans/guides/screenshot-captions). Captions exist for App Store screenshots only; see [Is screenshot text indexed?](/zh-Hans/concepts/stores#is-screenshot-text-indexed) |
-| Category ranks | `GET /apps/{id}/category-ranks` | [Follow category ranks](/zh-Hans/guides/category-ranks) |
-| Top charts | `GET /charts` | [Read top charts](/zh-Hans/guides/top-charts) |
-| Competitors and suggestions | `GET /apps/{id}/competitors`, `GET /apps/{id}/competitors/suggestions` | [Track competitors](/zh-Hans/guides/competitors) |
-| Listing changes | `GET /apps/{id}/changes` | [Watch listing changes](/zh-Hans/guides/listing-changes) |
-| Keyword rankings | `GET /apps/{id}/rankings`, `GET /apps/{id}/keywords` | [Read rankings and SERPs](/zh-Hans/guides/read-rankings) and [Track keywords](/zh-Hans/guides/track-keywords) |
+| 评价和评分历史 | `GET /apps/{id}/reviews`、`GET /apps/{id}/ratings-history` | [同步、回复评价并挖掘关键词创意](/zh-Hans/guides/reviews) |
+| 截图及其文案 | `GET /apps/{id}/screenshots` | [读取截图文案](/zh-Hans/guides/screenshot-captions)。文案仅适用于 App Store 截图；参见 [截图文字会被索引吗？](/zh-Hans/concepts/stores#is-screenshot-text-indexed) |
+| 类别排名 | `GET /apps/{id}/category-ranks` | [关注类别排名](/zh-Hans/guides/category-ranks) |
+| 排行榜 | `GET /charts` | [阅读排行榜](/zh-Hans/guides/top-charts) |
+| 竞品和建议 | `GET /apps/{id}/competitors`、`GET /apps/{id}/competitors/suggestions` | [跟踪竞品](/zh-Hans/guides/competitors) |
+| 商店页面变更 | `GET /apps/{id}/changes` | [关注商店页面变更](/zh-Hans/guides/listing-changes) |
+| 关键词排名 | `GET /apps/{id}/rankings`、`GET /apps/{id}/keywords` | [阅读关键词排名和 SERP](/zh-Hans/guides/read-rankings) 和 [跟踪关键词](/zh-Hans/guides/track-keywords) |
 
-### What AsoBeast does not serve
+### AsoBeast 不提供什么
 
-Some things a store listing carries are not on the record and have no route:
+商店页面携带的一些内容不在应用记录中，也没有路由：
 
-- Developer contact details, such as an email address, a website or a postal address.
-- Data safety declarations.
-- App permissions.
-- The descriptors behind a content rating. The record carries the rating itself, in `contentRating`.
-- Similar apps as a field. Competitor suggestions are a route of their own and are not part of the app.
-- Lists of in app purchases.
+- 开发者联系方式，例如电子邮件地址、网站或邮政地址。
+- 数据安全声明。
+- 应用权限。
+- 内容分级背后的描述符。记录只在 `contentRating` 中携带分级本身。
+- 作为字段提供的相似应用。竞品建议有自己的路由，不属于应用记录。
+- 应用内购买项目列表。
 
-If you need one of these, AsoBeast is not the source for it.
+如果你需要其中某项，AsoBeast 不是其数据来源。
 
-## Importing many apps
+## 导入多个应用
 
-Send imports one at a time and wait for each answer before you send the next. Importing an app the workspace already tracks answers with the stored app and spends nothing, so repeating an import after a timeout is safe. See [Importing twice costs nothing extra](/zh-Hans/guides/import-an-app#importing-twice-costs-nothing-extra).
+一次发送一个导入，并等待每个响应后再发送下一个。导入工作区已跟踪的应用会返回已存储应用且不消耗额度，因此超时后重复导入是安全的。参见 [重复导入不产生额外费用](/zh-Hans/guides/import-an-app#importing-twice-costs-nothing-extra)。
 
-Every import also queues store work behind it, such as the first rank checks and scores. A server busy with that work can have no store capacity free for a moment, and then answers `503` with a `Retry-After` header and asks nothing of the store. Wait that many seconds and send the same import again. See [Status codes](/zh-Hans/api-reference/errors#status-codes).
+每次导入还会在其后排入商店工作，例如首次排名检查和评分。忙于这些工作的服务器可能暂时没有空闲商店容量，此时会返回带 `Retry-After` 头的 `503`，且没有向商店提出任何请求。等待相应秒数后再次发送同一导入。参见 [状态码](/zh-Hans/api-reference/errors#status-codes)。
 
-A `429` is a different answer: an allowance has closed, and the envelope names which. A `403` with a `quota` object means every app slot is taken. See [A rate limit is not a quota](/zh-Hans/api-reference/rate-limits#a-rate-limit-is-not-a-quota).
+`429` 是另一种响应：某项额度已关闭，统一结构会标明是哪一项。带 `quota` 对象的 `403` 表示所有应用名额都已占用。参见 [速率限制不是配额](/zh-Hans/api-reference/rate-limits#a-rate-limit-is-not-a-quota)。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Rate limits and quotas" icon="gauge" href="/zh-Hans/api-reference/rate-limits">
-    What a metered instance allows and what a 429 means.
+  <Card title="速率限制和配额" icon="gauge" href="/zh-Hans/api-reference/rate-limits">
+    计费实例允许的范围以及 429 的含义。
   </Card>
 
-  <Card title="Import an app" icon="download" href="/zh-Hans/guides/import-an-app">
-    What an import does and what it costs.
+  <Card title="导入应用" icon="download" href="/zh-Hans/guides/import-an-app">
+    导入会执行什么以及成本是多少。
   </Card>
 </CardGroup>

@@ -1,72 +1,72 @@
 ---
-title: How AsoBeast collects data
-sidebarTitle: Data collection posture
-description: "What the service reads from Apple and Google, what it refuses to do, why the self-hosted and hosted cases differ, and what happens if a store objects."
+title: "AsoBeast 如何收集数据"
+sidebarTitle: "数据收集立场"
+description: "服务从 Apple 和 Google 读取什么、拒绝做什么、自托管和托管情况为何不同，以及商店反对时会发生什么。"
 icon: telescope
 keywords: ["scraping","posture","rate limits","captcha","apple","google play"]
 ---
 
-AsoBeast is built on public store data. A product built that way and unwilling to discuss how looks evasive, so this page states the position plainly and in advance. The code is open, so anyone can check that the position matches the behaviour.
+AsoBeast 建立在公开商店数据之上。以这种方式构建产品却不愿讨论其方式，会显得闪烁其词，因此本页提前明确说明我们的立场。代码是开放的，任何人都可以检查这一立场是否与行为一致。
 
-## What the service does
+## 服务做什么
 
-It collects **publicly visible store search results and listing metadata** on a customer's behalf: the same search result pages and app pages any visitor sees, read on a schedule and stored so that changes over time become visible.
+它代表客户收集**公开可见的商店搜索结果和商店页面元数据**：与任何访客看到的相同搜索结果页和应用页面，按计划读取并存储，使随时间发生的变化可见。
 
-Concretely, per tracked keyword and market, one search per day. Per tracked app, a listing snapshot, its public reviews and its category positions.
+具体而言，每个已跟踪关键词和市场每天进行一次搜索。每个已跟踪应用会获得一次商店页面快照、其公开评价和类别排名。
 
-### The one request that is not a store request
+### 唯一不是商店请求的请求
 
-A deployment can opt in to an hourly poll of a store status document the maintainer publishes, by setting `STORE_STATUS_URL`. It exists so a store breakage the maintainer already knows about reaches every opted in installation by editing one file, rather than arriving as issues one at a time.
+部署可通过设置 `STORE_STATUS_URL`，选择每小时轮询维护者发布的商店状态文档。这样，维护者已经知道的商店故障只需编辑一个文件，就能传达到每个选择加入的安装，而不必作为 issue 逐个到达。
 
-**It is empty by default, and while it is empty no request is ever made.** The poll is not even scheduled. `apps/api/test/no-outbound.e2e-spec.ts` asserts exactly that, and it is one of five opt in outbound integrations alongside webhook alerts, email, OpenAI assistance and Apple Ads search popularity. The last one is a weekly authenticated read of Apple's published search popularity, made only when the operator configures their own Apple Ads API key. See [Connect Apple Ads](/zh-Hans/operations/apple-ads).
+**该变量默认为空，为空时绝不会发出任何请求。** 轮询甚至不会加入计划任务。`apps/api/test/no-outbound.e2e-spec.ts` 准确断言了这一点；它是五项可选出站集成之一，其他包括 Webhook 提醒、电子邮件、OpenAI 辅助和 Apple Ads 搜索热度。最后一项是每周对 Apple 发布的搜索热度进行经过身份验证的读取，仅当操作员配置自己的 Apple Ads API 密钥时执行。参见 [连接 Apple Ads](/zh-Hans/operations/apple-ads)。
 
-When it is set, what leaves the deployment is a bare `GET` of that url. No request body, no query string, no identifying header: no instance id, no version, no workspace count, no telemetry of any kind. The maintainer's server therefore learns the requesting IP address, the same thing any web server learns, and nothing else. Changing that would be a new decision, a new paragraph here and a new consent, never an implementation detail.
+设置后，离开部署的只有对该 URL 的裸 `GET`。没有请求正文、查询字符串或识别性请求头：没有实例 ID、版本、工作区数量或任何形式的遥测。因此，维护者的服务器只会得知请求方 IP 地址，与任何 Web 服务器得知的信息相同，除此之外别无其他。更改这一点将是一项新决定，需要在本页新增段落并取得新的同意，绝不能只是实现细节。
 
-## What the service does not do
+## 服务不做什么
 
-These are commitments, not aspirations, and each is visible in the code.
+这些是承诺，而非愿望，每一项都可在代码中看到。
 
-- **No authenticated access.** Nothing signs in to a store, uses a developer account, or reads anything behind a login.
-- **No private data.** The one private field AsoBeast handles, the iOS keyword field, is typed in by the app's owner because it cannot be read from anywhere. That is the exception that proves the rule.
-- **No circumvention of access controls.** No paywall bypass, no token forging, no undocumented internal endpoint that a store protects.
-- **No CAPTCHA solving.** If a store challenges a request, the request fails and the job retries later. There is no solver, no third party solving service and no plan to add either.
-- **No republishing.** Collected data is shown to the customer who asked for it. It is not sold, syndicated or offered as a dataset, and the terms forbid customers doing so.
+- **不进行经过身份验证的访问。** 不会登录商店、使用开发者账号或读取登录后的任何内容。
+- **不获取私有数据。** AsoBeast 处理的唯一私有字段是 iOS 关键词字段，它由应用所有者自行输入，因为无法从任何位置读取。这是证明上述规则的例外。
+- **不规避访问控制。** 不绕过付费墙、不伪造令牌、不使用商店保护的未公开内部端点。
+- **不破解 CAPTCHA。** 如果商店质询请求，请求失败，任务稍后重试。没有破解器、第三方破解服务，也没有添加此类工具的计划。
+- **不再次发布。** 收集的数据只展示给提出请求的客户。不会出售、联合发布或作为数据集提供，条款也禁止客户这样做。
 
-## Rate limiting is good citizenship, not just cost control
+## 速率限制是良好公民行为，不只是成本控制
 
-Collection is deliberately slow. The App Store worker runs one job at a time behind a limiter defaulting to 15 requests per minute; Google Play runs at 10 job starts per minute, and a Play job fans out to several requests, so its effective ceiling is lower still.
+采集会刻意保持缓慢。App Store worker 在限制器之后一次运行一个任务，默认每分钟 15 个请求；Google Play 每分钟启动 10 个任务，而一个 Play 任务会扩展为多个请求，因此其有效上限更低。
 
-Those limits exist because a store serving a request for free should not have to absorb a burst. They also happen to protect the collection, since an address that gets throttled stops producing data. The two interests point the same way, which is the comfortable case.
+这些限制的存在，是因为免费为请求提供服务的商店不应承受突发流量。它们也恰好保护采集本身，因为地址一旦被限流就会停止产生数据。两种利益方向一致，这是比较理想的情况。
 
-The daily run sheds load rather than pushing harder. When demand passes capacity it drops the least valuable work first and lets the run finish late, and registration on the hosted service is gated before capacity is exceeded rather than after.
+每日采集会削减负载，而不是更用力地推送。需求超过容量时，它会先放弃价值最低的工作，并允许采集较晚完成；托管服务在容量超限之前而非之后限制注册。
 
-## Self-hosted and hosted are not the same thing
+## 自托管与托管并不相同
 
-Pretending they are would not be credible.
+假装二者相同没有可信度。
 
-|  | Self-hosted | Hosted |
+|  | 自托管 | 托管 |
 | --- | --- | --- |
-| Who is asking | One developer, about their own apps and their competitors | A service, on behalf of many customers |
-| Where requests leave from | The operator's own address | A pool of datacenter addresses |
-| Volume | The volume of one small portfolio | The sum of every customer |
-| Who is responsible | The operator | Us |
+| 请求方是谁 | 单个开发者，查询自己的应用及其竞品 | 代表许多客户的服务 |
+| 请求从哪里发出 | 操作员自己的地址 | 数据中心地址池 |
+| 流量规模 | 一个小型应用组合的流量 | 所有客户的总和 |
+| 谁负责 | 操作员 | 我们 |
 
-A developer checking their own app's rank from their own machine is an ordinary use of a public page. A service making a large volume of requests through a proxy pool is a different thing, and it carries obligations that the first case does not: keeping the rate down, keeping the volume attributable, and answering for it.
+开发者从自己的机器查看自己应用的排名，是对公开页面的普通使用。服务通过代理池发出大量请求则是另一回事，并承担第一种情况没有的义务：保持较低速率、使流量可归因并为此负责。
 
-The hosted service uses datacenter addresses, not residential ones. Residential egress routes requests through other people's connections, and beyond the cost, borrowing a stranger's address to make a request they did not ask for is not a position worth defending. It stays configured as a small emergency fallback with a hard monthly cap, never as the primary path.
+托管服务使用数据中心地址，而不是住宅地址。住宅出口会通过他人的连接路由请求；除成本外，借用陌生人的地址发出其并未要求的请求，也不是值得辩护的立场。它只作为有严格月度上限的小型紧急备用方案，绝不会成为主要路径。
 
-## If a store objects
+## 如果商店反对
 
-The honest answer is that Apple and Google decide what they serve, and neither owes this service anything.
+诚实的答案是，Apple 和 Google 决定提供什么，它们对这项服务没有任何义务。
 
-- If a store blocks the collection, collection stops. There is no escalation, no evasion and no rotation designed to defeat a block.
-- If a store asks the service to stop, it stops, and customers are told what changed and what it means for their plan.
-- If a store changes what it serves, the service changes with it, which may mean reduced depth or a store that is no longer covered.
+- 如果商店阻止采集，采集就会停止。不会升级对抗、规避封禁，也不会为绕过封锁而轮换地址。
+- 如果商店要求服务停止，服务就会停止，并告知客户发生了什么以及这对其套餐意味着什么。
+- 如果商店更改提供的内容，服务会随之调整，这可能意味着采集深度降低或某个商店不再受支持。
 
-That is also why the [terms of service](https://asobeast.com/terms#accuracy-of-store-data) disclaim accuracy and state the dependence on Apple and Google directly rather than in a footnote. A product whose input can be withdrawn should say so before a customer depends on it.
+这也是为什么[服务条款](https://asobeast.com/terms#accuracy-of-store-data)会否认数据准确性，并直接说明对 Apple 和 Google 的依赖，而不是将其放在脚注中。输入可能被撤回的产品，应在客户依赖它之前说明这一点。
 
-## Why the licence matters here
+## 为什么许可证在此很重要
 
-The code is [AGPL-3.0-only](https://github.com/AsoBeast/asobeast/blob/main/LICENSE). Every claim on this page is checkable against the source, including the ones that would be convenient to break quietly.
+代码采用 [AGPL-3.0-only](https://github.com/AsoBeast/asobeast/blob/main/LICENSE)。本页的每项声明都可对照源代码检查，包括那些若悄悄违反会很方便的声明。
 
-It also means the collection is available without paying anyone: a developer who wants only their own data can run the whole thing themselves, from their own address, at their own volume. Charging for hosting rather than for features keeps that path real, and a real self-hosted path is what makes this posture something other than a marketing statement.
+这也意味着无需向任何人付费即可获得采集能力：只想要自己数据的开发者可以从自己的地址、按自己的规模运行整套系统。对托管而非功能收费，使这条路径真实存在；而真实的自托管路径，使这一立场不只是营销声明。

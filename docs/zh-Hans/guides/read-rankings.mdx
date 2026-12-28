@@ -1,206 +1,206 @@
 ---
-title: Read rankings and SERPs
-description: The ranking chart uses a reversed Y axis so position 1 sits at the top. SERP snapshots keep the top 10 results per keyword and per day.
+title: "阅读关键词排名和 SERP"
+description: "排名图表使用反向 Y 轴，因此第 1 名位于顶部。SERP 快照会按关键词和日期保留前 10 条搜索结果。"
 icon: chart-line
 keywords: ["rankings","chart","SERP","volatility","entrants","movers","compare"]
 ---
 
-The rankings view answers two questions: where you rank over time, and who else is on the page. The first comes from position history, the second from stored SERP snapshots. The page opens with one sentence on what climbed and what fell over the range.
+排名视图回答两个问题：你的排名随时间如何变化，以及搜索结果页上还有哪些应用。前者来自排名历史，后者来自已存储的 SERP 快照。页面开头会用一句话概述所选时间范围内哪些排名上升、哪些下降。
 
-## Read the ranking chart
+## 阅读排名图表
 
-The **Keyword positions** panel draws the chart. The Y axis is reversed, so position 1 is at the top and a rising line is an improvement.
+**关键词排名** 面板绘制图表。Y 轴是反向的，因此第 1 名位于顶部，线条上升表示排名改善。
 
-The chart covers every market the app tracks, so each series is named with its storefront, as in `habit tracker (US)`. The same phrase in two markets is two keyword rows checked by two searches, and the labels are what keeps them apart on the chart, in its legend and in the CSV export. Rank alerts name the market the same way.
+图表涵盖应用跟踪的每个市场，因此每个系列都以其商店地区命名，例如 `habit tracker (US)`。同一词组在两个市场中是两个关键词行，由两次搜索分别检查；标签用于在图表、图例和 CSV 导出中区分它们。排名提醒也以同样方式标明市场。
 
-The market menu at the top of the page scopes the report to one storefront. **All markets** keeps every market the app tracks; choosing one narrows the keyword picker, the chart and the **New in your top 10** panel to that storefront, and the address carries the choice as `country`. The keyword monitor charts selected rows with the same chart in its dynamics panel; see [Track keywords](/zh-Hans/guides/track-keywords#bulk-manage-keywords).
+页面顶部的市场菜单可将报告限定到一个商店地区。**所有市场** 保留应用跟踪的每个市场；选择一个市场后，关键词选择器、图表和 **你的前 10 名新进入者** 面板都会限定到该商店地区，地址通过 `country` 保存此选择。关键词监控的动态面板使用同一图表绘制所选行；参见 [跟踪关键词](/zh-Hans/guides/track-keywords#bulk-manage-keywords)。
 
-| What you see | What it means |
+| 你看到的内容 | 含义 |
 | --- | --- |
-| A line rising toward the top | Position improving |
-| A gap with a hollow marker on the depth line | The app was checked and not found within the captured depth |
-| A gap with no marker | No check finished that day, and the tooltip says **Not checked**. When the instance did not run its daily checks that day, the tooltip also ends with **No daily run that day**; see [what happens when the instance was down](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down) |
-| A single dot | One checked day between two days without a position |
-| `>200` or `>30` in the table | Checked and not found, expressed as a bound from that row's own depth |
-| `No apps` in the table | The store lists no apps for this search |
+| 线条向顶部上升 | 排名改善 |
+| 深度线上带有空心标记的缺口 | 已检查，但在采集深度内未找到该应用 |
+| 没有标记的缺口 | 当天没有完成检查，工具提示显示 **未检查**。如果实例当天未运行每日检查，工具提示末尾还会显示 **当天无每日采集**；参见 [实例停机时会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down) |
+| 单个点 | 在两个无排名日期之间只有一个已检查日期 |
+| 表格中的 `>200` 或 `>30` | 已检查但未找到，以该行自身采集深度对应的边界表示 |
+| 表格中的 `No apps` | 商店针对此次搜索未列出任何应用 |
 
-Neither gap is zero. See [Positions and rank depth](/zh-Hans/concepts/positions) for why treating it as zero inverts every trend.
+两种缺口都不是零。参见 [排名位置和排名深度](/zh-Hans/concepts/positions)，了解为什么将其视为零会让所有趋势反转。
 
-Under the chart, each charted keyword has a row with its position, its change over the range, and its best and average position, so the chart reads without hovering. **By day** swaps the chart for a table of every keyword's position on every checked day, shaded by rank band. The **Keyword movers** panel lists what climbed and what fell.
+图表下方，每个已绘制图表的关键词都有一行，显示其排名、时间范围内的变化以及最佳和平均排名，无需悬停即可读懂图表。**按天** 会将图表替换为表格，显示每个关键词在每个已检查日期的排名，并按排名区间着色。**排名变化** 面板列出上升和下降的关键词。
 
-Use the range picker to change the window. Dates are UTC, so a chart point labelled with a date is the observation for that UTC day.
+使用时间范围选择器更改时间窗口。日期采用 UTC，因此标有某个日期的图表点表示该 UTC 日期的观测结果。
 
-To share the chart with someone who has no account, send it as an image or print the rankings view. See [Share a chart as an image](#share-a-chart-as-an-image) and [Print a report or save it as PDF](/zh-Hans/guides/export-data#print-a-report-or-save-it-as-pdf).
+若要与没有账号的人分享图表，可以将其作为图片发送或打印排名视图。参见 [将图表分享为图片](#share-a-chart-as-an-image) 和 [打印报告或另存为 PDF](/zh-Hans/guides/export-data#print-a-report-or-save-it-as-pdf)。
 
-## Compare two dates {#compare-two-dates}
+## 比较两个日期 {#compare-two-dates}
 
-**Compare** sits beside **Chart** and **By day** in the **Keyword positions** panel. Pick a **From** and a **To** day; both pickers offer only days with checks of keywords you track and have not paused. The address carries the two days as `compareFrom` and `compareTo`, so a copied link opens the same comparison.
+**对比** 位于 **图表** 和 **按天** 旁边，在 **关键词排名** 面板中。选择 **开始** 和 **结束** 日期；两个选择器都只提供对你跟踪且未暂停的关键词进行过检查的日期。地址通过 `compareFrom` 和 `compareTo` 保存这两天，因此复制的链接会打开相同的比较。
 
-Each date reads the newest day with checks on or before it, and the view says so when that is an earlier day than the one you picked. Without a choice it compares the latest check with the check 30 days before it, or with the oldest check of a younger app. Within each day, every keyword reads its check the way the visibility change does; see [how each keyword reads that day](/zh-Hans/concepts/visibility#what-do-the-7-and-30-day-changes-mean). When some keywords had no check on the day read, the view says how many and which day it read for them: the day after or before on the From side, the day before on the To side.
+每个日期会读取当日或之前最近一个有检查的日期；如果实际读取日期早于你选择的日期，视图会说明。未选择日期时，会将最新检查与此前 30 天的检查比较；如果应用较新，则与最早的检查比较。在每一天内，每个关键词读取其检查的方式与可见度变化相同；参见 [每个关键词在当天如何读取](/zh-Hans/concepts/visibility#what-do-the-7-and-30-day-changes-mean)。当某些关键词在所读取的日期没有检查时，视图会说明数量以及为它们读取了哪一天：开始一侧为之后或之前一天，结束一侧为之前一天。
 
-The view shows:
+视图显示：
 
-- The rank bands of both days, one bar per day.
-- Four figures with their change: keywords ranked, keywords in the top 10, visibility and average position.
-- Four lists: keywords that entered the top 10, left it, started ranking and stopped ranking. A keyword can be in two lists, for example one that went from not found to position 5.
-- The changes to your own listing and the annotations between the two days.
+- 两天的排名区间，每天一根横条。
+- 四个数字及其变化：已上榜关键词、前 10 名关键词、可见度和平均排名。
+- 四个列表：进入前 10 名、离开前 10 名、开始上榜和停止上榜的关键词。一个关键词可以出现在两个列表中，例如从“未找到”变为第 5 名的关键词。
+- 两天之间你自己商店页面的变更和注释。
 
-A keyword tracked after the From day reads **New** and counts only on the To day, even when its first check falls on the day after From. A keyword tracked after the To day counts only on a day near which it still has an earlier check, kept when it was tracked again. A keyword without a check near a day counts as unchecked on that side and stays out of its bands and figures, visibility included, where the visibility change on the overview counts it as not found. Paused keywords are left out of both days.
+在开始日期之后跟踪的关键词显示 **新**，并且只计入结束日期，即使其首次检查发生在开始日期的后一天。在结束日期之后跟踪的关键词，只在其附近仍有较早检查且重新跟踪时保留该检查的日期计入。某个关键词在某一天附近没有检查时，在该侧计为未检查，不纳入其排名区间和数字，包括可见度；概览中的可见度变化则会将其计为未找到。暂停的关键词在两天中都会排除。
 
-With one market chosen, the comparison counts that market's keywords, changes and annotations. With **All markets**, it counts every market's keywords and lists the changes of your home listing.
+选择一个市场时，比较会统计该市场的关键词、变更和注释。选择 **所有市场** 时，会统计每个市场的关键词，并列出默认商店页面的变更。
 
-**Before my last update** sets From to the day before your newest listing change was captured and To to the latest check: the quickest way to see what an update did.
+**在我上次更新之前** 会将开始日期设为捕获最新商店页面变更的前一天，将结束日期设为最新检查，是查看更新效果的最快方式。
 
 <Tip>
-  The changes between the two days are listed beside the movement, not blamed for it. The store, competitors and seasonality move rankings too.
+  两天之间的变更列在排名变动旁边，但并不表示排名变动由它们导致。商店、竞品和季节性也会影响排名。
 </Tip>
 
-## Mark events on the charts {#mark-events-on-the-charts}
+## 在图表上标记事件 {#mark-events-on-the-charts}
 
-An annotation is a named event pinned to one UTC day: a release, a listing change you shipped, the start of a campaign. The rank history chart and the visibility chart draw its annotations as plain vertical dashed lines; the charts stay clean and the hover tooltip of the day carries the label, the tag and the market.
+注释是固定在某个 UTC 日期的命名事件：一次发布、你实施的商店页面变更、一次活动的开始。排名历史图表和可见度图表会将其注释绘制为普通垂直虚线；图表保持简洁，当天的悬停工具提示会显示标签、标签分组和市场。
 
-Press **Add annotation** on the rankings page of an app, pick a date, write a short label and save. A tag groups the markers of one campaign, and the list keeps every marker with its date for one click removal.
+在应用的排名页面点击 **添加注释**，选择日期，编写简短标签并保存。标签分组用于组织同一次活动的标记，列表会保留每个标记及其日期，方便一键移除。
 
-AsoBeast also marks every day your own listing changed, under the plot. A diamond is a new version, a ring is a change to the screenshots or the icon alone, and a triangle is any other change. Point at the day to read what changed, including the version number when the store reports one.
+AsoBeast 还会在绘图区下方标记你自己商店页面发生变更的每一天。菱形表示新版本，圆环表示仅截图或图标发生变更，三角形表示任何其他变更。指向某一天可读取变更内容，商店报告版本号时还会显示版本号。
 
-Press **Competitor releases** to add the new versions your competitors shipped, as outlined diamonds above the plot. Point at the day to read which app released what. The button is there once the app tracks a competitor, and the visibility chart on the overview has it too.
+点击 **竞品发布** 可添加竞品发布的新版本，在绘图区上方以空心菱形显示。指向某一天可查看哪个应用发布了什么。应用跟踪竞品后即会出现此按钮，概览的可见度图表上也有该按钮。
 
-A mark sits on the day AsoBeast first saw the change, which can be a day after the store published it.
+标记位于 AsoBeast 首次看到变更的日期，可能比商店发布日期晚一天。
 
-With a connected store console, a star above the plot is the first day of a [spike in your store funnel](/zh-Hans/guides/store-funnel#spike-days), when far more people than usual found your app or chose to get it. Point at it to read the highest day and the usual level.
+连接商店控制台后，绘图区上方的星形表示 [商店转化漏斗激增](/zh-Hans/guides/store-funnel#spike-days) 的第一天，即远多于平常的用户发现你的应用或选择获取它的日期。指向它可查看峰值日期和通常水平。
 
-Agents write annotations too. A token with the write scope carries `add_annotation` and `delete_annotation`, so an agent that ships a listing change can leave the marker itself. See [MCP tool reference](/zh-Hans/mcp/tools).
+智能体也可以写入注释。具有写入权限的令牌可使用 `add_annotation` 和 `delete_annotation`，因此发布商店页面变更的智能体可以自行留下标记。参见 [MCP 工具参考](/zh-Hans/mcp/tools)。
 
-Annotations are plain rows: they never change a position, a score or an alert, and deleting one removes only the line.
+注释只是普通数据行：它们绝不会改变排名、评分或提醒，删除注释也只会移除该条线。
 
-## Share a chart as an image {#share-a-chart-as-an-image}
+## 将图表分享为图片 {#share-a-chart-as-an-image}
 
-The rankings chart and the position history of a keyword can leave AsoBeast as a PNG, for a chat message, a post or a client thread. The picture is drawn in your browser from the chart on screen. Nothing is sent to a server, and whoever receives it needs no account.
+排名图表和关键词排名历史可以导出为 PNG，用于聊天消息、帖子或客户讨论。图片由浏览器根据屏幕上的图表绘制，不会发送到服务器，接收者也不需要账号。
 
-On the rankings view, **Copy image** and **Download PNG** sit beside **Export CSV**. In the position history popover of the keyword monitor, the copy icon sits beside the range tabs. Both appear once the chart draws a line, which needs at least four daily checks. Before that the chart shows its short history message and there is nothing to copy.
+在排名视图中，**复制图片** 和 **下载 PNG** 位于 **导出 CSV** 旁边。在关键词监控的排名历史弹出框中，复制图标位于时间范围标签旁边。图表绘制出线条后两者才会出现，这至少需要四次每日检查。在此之前，图表会显示简短的历史记录不足提示，没有可复制的内容。
 
-The picture carries its own context: the app name, the store and storefronts, the UTC days the chart covers, a legend that names every keyword with its stroke pattern, and the AsoBeast name. It follows the theme you are in, so the dark theme gives a dark picture, and it is twice the size of the chart on screen, so a narrow window gives a narrow picture. The hover tooltip is never part of it.
+图片自带上下文：应用名称、商店和商店地区、图表涵盖的 UTC 日期、用线条样式标明每个关键词的图例，以及 AsoBeast 名称。图片跟随你当前的主题，因此深色主题会生成深色图片；其尺寸为屏幕图表的两倍，因此窄窗口会生成窄图片。悬停工具提示绝不会包含在图片中。
 
-If your browser cannot put an image on the clipboard, or refuses it, AsoBeast downloads the file instead and says so. The file is named `asobeast-rankings-<app>-<from>-<to>.png`, or `asobeast-position-history-<app>-<keyword>-<from>-<to>.png`, where `<from>` and `<to>` are the first and last UTC day the chart draws and `<app>` and `<keyword>` are lowercase words in their own script, with no accents on Latin letters and no symbols.
+如果浏览器无法将图片放入剪贴板或拒绝操作，AsoBeast 会改为下载文件并说明。文件名为 `asobeast-rankings-<app>-<from>-<to>.png` 或 `asobeast-position-history-<app>-<keyword>-<from>-<to>.png`，其中 `<from>` 和 `<to>` 是图表绘制的第一个和最后一个 UTC 日期，`<app>` 和 `<keyword>` 是使用各自文字的小写词组，拉丁字母去除重音符号，且不含符号。
 
-Axis labels in the picture use your system's default font where the page uses Geist, because a picture cannot load the page's fonts. The caption keeps Geist.
+图片中的坐标轴标签在页面使用 Geist 字体的位置会采用系统默认字体，因为图片无法加载页面字体。说明文字仍使用 Geist。
 
-### Share a card
+### 分享卡片
 
-A card is a picture made to be posted: a clean frame around one chart with a headline that says what it shows. **Share** sits beside **Download PNG** on the rankings view, above the visibility chart on the overview, and beside the copy icon in a keyword's position history, including the one in the keyword sheet. It opens a dialog with a live preview of the card.
+卡片是适合发布的图片：在简洁边框内放置一个图表，并用标题说明其内容。**分享** 位于排名视图的 **下载 PNG** 旁边、概览可见度图表上方，以及关键词排名历史的复制图标旁边，包括关键词详情面板中的排名历史。点击后会打开对话框，实时预览卡片。
 
-The card is a panel on a coloured backdrop. The panel holds your app's icon, name and store, a headline worked out from the chart, and the chart itself with the first and last UTC day under it. The strip below the panel reads "Tracked with AsoBeast" with the asobeast.com address, on every card and every plan. Two switches turn the change and the app off. An app without an icon gets a plain tile in its place.
+卡片是彩色背景上的面板。面板包含应用图标、名称和商店、根据图表生成的标题，以及图表本身，图表下方显示第一个和最后一个 UTC 日期。面板下方的条带在所有卡片和所有套餐中都会显示“使用 AsoBeast 跟踪”及 asobeast.com 地址。两个开关可分别关闭变化信息和应用信息。没有图标的应用会以纯色块代替。
 
-Each chart writes its own headline:
+每个图表都会编写自己的标题：
 
-- The rankings card averages the keywords shown that ranked on every checked day of the range and says how many it averaged, so a keyword that drops out of the results on one day never moves the average by itself. Its line is that daily average.
-- The keyword card names the keyword and where it came from, such as "Rank for “geography quiz” #3, up from #18". A keyword that dropped out of the results reads `>200` with the rank it fell from. The keyword name appears only on this card.
-- The visibility card gives the score on the last captured day and its change in percent.
+- 排名卡片会对所示关键词中在该范围内每个已检查日期都上榜的关键词取平均值，并说明参与平均的关键词数量，因此某天跌出结果的关键词不会单独拉动平均值。图中的线就是该每日平均值。
+- 关键词卡片会写出关键词及其来源，例如“‘geography quiz’排名第 3，较第 18 名上升”。跌出结果的关键词显示 `>200` 及其下降前的排名。关键词名称只出现在此卡片上。
+- 可见度卡片显示最后采集日期的分数及其百分比变化。
 
-The change sits in a green pill for a climb, a red one for a fall and a grey one for no change, followed by the time it took. That time runs from the first to the last checked day, so "in 29 days" counts the days the chart saw, not the range you picked.
+变化在上升时显示为绿色胶囊，下降时为红色，无变化时为灰色，后面跟着所用时间。该时间从第一个已检查日期算到最后一个已检查日期，因此“29 天内”计算的是图表覆盖的天数，而不是你选择的时间范围。
 
-The chart scale fits the values drawn, with a margin above and below, and never spans fewer than 3 places or 8 visibility points, so a small move does not fill the card. The gridlines carry their values, and the first and last values are labelled. A day without a check is a dotted join, and a day the app was not ranked leaves a gap.
+图表刻度会适应所绘制的数值，上下保留边距，且跨度绝不会少于 3 个名次或 8 个可见度点，因此小幅变化不会填满卡片。网格线带有数值，第一个和最后一个值会加标签。没有检查的日期以虚线连接，应用未上榜的日期则留下缺口。
 
-Pick a size, landscape 16:9 at 1200 by 675 pixels, square at 1080 by 1080, or portrait 4:5 at 1080 by 1350, and a theme: Paper, Night, Dusk or Sunrise. The card keeps its own colours whatever theme the page is in. Your choices are remembered in this browser. **Copy alt text** copies the headline as one sentence, for a post that asks you to describe the image.
+选择尺寸，包括 1200 × 675 像素的横向 16:9、1080 × 1080 的正方形，或 1080 × 1350 的纵向 4:5，以及主题：Paper、Night、Dusk 或 Sunrise。无论页面使用什么主题，卡片都会保留自己的颜色。你的选择会保存在此浏览器中。**复制替代文字** 会将标题复制为一句话，适用于要求描述图片的帖子。
 
-Like the image buttons, a card needs at least four checked days, so **Share** appears once the chart draws a line. A keyword card also needs one of those days to rank, so a keyword that was never found has no **Share**. **Copy image** and **Download PNG** work as they do for the chart picture: when the browser cannot put an image on the clipboard, the card is downloaded instead. The file is named `asobeast-rankings-card-<app>-<from>-<to>-<size>.png`, with `position-card` and the keyword, or `visibility-card`, for the other two.
+与图片按钮一样，卡片至少需要四个已检查日期，因此图表绘制出线条后才会出现 **分享**。关键词卡片还要求其中一天有关键词上榜，因此从未找到的关键词没有 **分享**。**复制图片** 和 **下载 PNG** 的工作方式与普通图表图片相同：浏览器无法将图片放入剪贴板时，会改为下载卡片。文件名为 `asobeast-rankings-card-<app>-<from>-<to>-<size>.png`，其中关键词卡片使用 `position-card` 和关键词，另外两种使用 `visibility-card`。
 
-## Search results {#search-results}
+## 搜索结果 {#search-results}
 
-For every tracked keyword and day, AsoBeast keeps the top 50 search results with the app, its position and the listing signals the store returned. That snapshot is what makes the rest of the page possible.
+对于每个已跟踪关键词和日期，AsoBeast 都会保留前 50 条搜索结果，包括应用、排名以及商店返回的商店页面信号。页面其余部分都依赖该快照。
 
-| Derived signal | What it measures |
+| 派生信号 | 衡量内容 |
 | --- | --- |
-| Entrants | Apps that appeared in the top 10 that were not there before |
-| Movers | Apps whose position changed materially between snapshots |
-| Volatility | How much of the top 10 changed hands over the recent window |
+| 新进入者 | 进入前 10 名但此前不在其中的应用 |
+| 排名变化 | 两次快照之间排名发生明显变化的应用 |
+| 波动度 | 最近时间范围内前 10 名成员的变化程度 |
 
-The **New in your top 10** panel on this page lists the entrants and follows the market menu, so **All markets** watches every storefront and one market watches that storefront only.
+本页的 **你的前 10 名新进入者** 面板列出新进入者，并跟随市场菜单，因此 **所有市场** 会观察每个商店地区，单个市场只观察该商店地区。
 
-### Open the search results
+### 打开搜索结果
 
-On the Keywords page, press the icons in the **Top apps** column, or choose **View search results** in the row menu. The keyword sheet opens the same list with **All results and earlier days**. The search results sheet shows the keyword, its storefront and the newest captured day.
+在关键词页面，点击 **热门应用** 列中的图标，或在行菜单中选择 **查看搜索结果**。关键词详情面板会打开相同列表，并提供 **所有结果和更早日期**。搜索结果面板会显示关键词、其商店地区和最新采集日期。
 
-### What a row shows {#what-a-row-shows}
+### 每行显示什么 {#what-a-row-shows}
 
-Each row shows the position and, under it, how the app moved since the earlier capture: up or down by a number of places, **New** for an app that was not listed before, or a dash when there is no earlier position to compare with. Then come the app icon, the title with the keyword's words underlined, the developer, and the rating with the rating count. A dotted underline marks a word that matches only when accents are ignored. Google Play search results carry no rating counts, so a Google Play row shows the rating alone. That is a store limitation rather than a missing sync.
+每行显示排名及其相对于上一次采集的变化：上升或下降若干名次；此前未列出的应用显示 **新**；没有较早排名可比较时显示短横线。随后是应用图标、标题（关键词中的词会加下划线）、开发者、评分及评分数。虚线下划线表示只有忽略重音符号时才匹配的词。Google Play 搜索结果不提供评分数，因此 Google Play 行只显示评分。这是商店限制，不是同步缺失。
 
-Your own app carries a **You** badge and a tinted row, and an app you track as a competitor carries a **Competitor** badge.
+你自己的应用带有 **你** 徽章和着色行；你跟踪为竞品的应用带有 **竞品** 徽章。
 
-Under the title, a **Keyword in** line says where the app puts the keyword: **Title**, **Subtitle**, **Title and subtitle**, **Split across title and subtitle** when some of its words sit in each, or **Neither**. A field holds the keyword when it holds every word of it, in any order, exactly as written; a word that matches only when accents are ignored does not count. On Google Play the second field is the short description, so the line reads **Title**, **Short description**, **Title and short description**, **Split across title and short description** or **Neither**.
+标题下方的 **关键词位于** 行说明应用将关键词放在哪里：**标题**、**副标题**、**标题和副标题**、**分散在标题和副标题中**（关键词的部分词分别位于两处），或 **均无**。当字段包含关键词的每个词、顺序不限且完全按原文字书写时，才认为该字段包含此关键词；只有忽略重音符号才匹配的词不计入。在 Google Play 上，第二个字段是简短描述，因此该行显示 **标题**、**简短描述**、**标题和简短描述**、**分散在标题和简短描述中** 或 **均无**。
 
-The store's search results carry no subtitles, so AsoBeast shows and judges a subtitle only for your own apps and your competitors, from the newest listing it captured for that app in that country by the end of the shown day. Their subtitle sits under the title with the keyword's words underlined. Any other app is judged on its title alone, and when its title lacks the keyword the line reads **Not in the title**, subtitle not known.
+商店搜索结果不包含副标题，因此 AsoBeast 只为你自己的应用和竞品显示并判断副标题，数据来自在所示日期结束前为该应用在该国家或地区采集的最新商店页面。其副标题位于标题下方，关键词中的词会加下划线。其他任何应用只根据标题判断；标题缺少关键词时，该行显示 **不在标题中**，表示副标题未知。
 
-Google Play has no subtitle; its second indexed field is the short description, the line of up to 80 characters under the title on the product page. Its search results do not carry it, so AsoBeast reads it from two places and shows it under the title with the keyword's words underlined.
+Google Play 没有副标题，其第二个索引字段是简短描述，即产品页标题下方最多 80 个字符的一行文字。搜索结果不包含该字段，因此 AsoBeast 从两个位置读取它，并显示在标题下方，关键词中的词会加下划线。
 
-- **Your apps and your competitors** use the listing AsoBeast captures in the keyword's country, the newest one by the end of the shown day.
-- **Any other app**, and one you follow whose listing in that country was not captured by then, uses the product page a keyword score or a keyword inspection read. Each weekly score of a Google Play keyword reads the pages of its top 10, and AsoBeast keeps their short descriptions per country, so one page read serves every keyword the app ranks for there. The line ends with the day the page was read and is used for 16 days, that day included.
+- **你的应用和竞品** 使用在关键词所属国家或地区采集的商店页面，取所示日期结束前的最新版本。
+- **其他任何应用**，以及你关注但其在该国家或地区的商店页面截至当时尚未采集的应用，使用关键词评分或关键词分析读取过的产品页。Google Play 关键词的每次每周评分都会读取其前 10 名的产品页，AsoBeast 会按国家或地区保存其简短描述，因此一次页面读取可服务于该应用在当地排名的所有关键词。该行末尾会显示页面读取日期，数据自该日起使用 16 天，包括当天。
 
-An app with neither reads **Not in the title**, short description not known, and never counts as **Neither** or as an outlier. An empty short description in a captured listing counts as not known.
+两者都没有的应用显示 **不在标题中**，表示简短描述未知，绝不会计为 **均无** 或异常值。已采集商店页面中的简短描述为空时，也视为未知。
 
-### Outliers
+### 异常值
 
-An **Outlier** badge marks a competitor in the top 10 whose title and subtitle both lack the keyword. It may still hold the keyword in its keyword field, which the store keeps private, or in another language the store reads in that country. Your own app never gets the badge, because its keyword field is yours to check on the metadata page.
+**异常值** 徽章标记前 10 名中标题和副标题都缺少关键词的竞品。它仍可能在商店保密的关键词字段中包含该词，或在该国家或地区商店读取的另一种语言中包含该词。你自己的应用绝不会获得此徽章，因为其关键词字段可由你在元数据页面查看。
 
-On Google Play the badge marks a competitor in the top 10 whose title and short description both lack the keyword, whichever of the two places the short description came from. It may still hold the keyword in its long description, which Google Play also reads and its search results do not show.
+在 Google Play 上，该徽章标记前 10 名中标题和简短描述都缺少关键词的竞品，无论简短描述来自两个来源中的哪一个。它仍可能在完整描述中包含该关键词，Google Play 也会读取完整描述，但搜索结果不会显示它。
 
-### The summary
+### 摘要
 
-Three figures sit above the list.
+列表上方有三个数字。
 
-| Figure | What it says |
+| 数字 | 含义 |
 | --- | --- |
-| Your position | Your place in the list, as a link that jumps to your row. When you rank below the stored list it shows your checked position, and when the check did not find you it says so with the check's depth |
-| Keyword in | How many of the top 10 hold every word of the keyword in their title, in any order, and, when AsoBeast knows at least two of their subtitles or short descriptions, how many of those hold it in the subtitle. On Google Play the second figure counts short descriptions the same way |
-| Top 10 ratings | The median rating count of the top 10, or the average rating on Google Play |
+| 你的排名 | 你在列表中的位置，以链接形式跳转到你的行。当你排在已保存列表之外时，显示检查得到的排名；如果检查未找到你，则会说明，并显示检查深度 |
+| 关键词位于 | 前 10 名中有多少应用的标题包含关键词的每个词且顺序不限；当 AsoBeast 至少知道其中两个应用的副标题或简短描述时，还会显示其中有多少在副标题中包含该词。在 Google Play 上，第二个数字以同样方式统计简短描述 |
+| 前 10 名评分 | 前 10 名评分数的中位数；Google Play 上为平均评分 |
 
-### Depth and retention
+### 深度和保留期限
 
-Each daily check keeps the top 50. Positions below the top 10 are kept for a shorter time than the top 10, so an older day can show the top 10 only, and the sheet says so on such a day. See [Positions](/zh-Hans/concepts/positions#how-deep-does-the-serp-snapshot-go) for how long each is kept.
+每次每日检查保留前 50 条。前 10 名之后的位置数据保留时间短于前 10 名，因此较早日期可能只显示前 10 名，面板会在这种日期作出说明。各自保留多久参见 [排名位置](/zh-Hans/concepts/positions#how-deep-does-the-serp-snapshot-go)。
 
-### Pick a day
+### 选择日期
 
-The day picker and its previous and next buttons step through every captured day, and the link keeps the day you picked. The caption next to it names the earlier captured day each movement is measured against, and **Left since** lists the apps of that earlier day that are no longer listed, with the position they held.
+日期选择器及上一个、下一个按钮可逐步浏览每个已采集日期，链接会保留你选择的日期。旁边的说明文字列出每次变动所比较的较早采集日期；**此后掉榜** 会列出该较早日期中已不再出现的应用及其当时排名。
 
-### Track an app or open it in the store
+### 跟踪应用或在商店中打开
 
-The store button on a row opens the app's page in the keyword's storefront. **Track** adds the app as a competitor of the app you are viewing. On hosted plans each Track spends one competitor add from the plan's on demand allowance. See [Rate limits](/zh-Hans/api-reference/rate-limits#what-each-plan-allows).
+行上的商店按钮会在关键词所属商店地区打开应用页面。**跟踪** 会将该应用添加为你当前查看应用的竞品。在托管套餐中，每次跟踪都会消耗套餐按需额度中的一次竞品添加。参见 [速率限制](/zh-Hans/api-reference/rate-limits#what-each-plan-allows)。
 
-### Export the search results
+### 导出搜索结果
 
-**Export CSV** saves the day the sheet shows. The columns are listed in [Export a SERP snapshot to CSV](/zh-Hans/guides/export-data#export-a-serp-snapshot-to-csv).
+**导出 CSV** 会保存面板当前显示的日期。列说明见 [将 SERP 快照导出为 CSV](/zh-Hans/guides/export-data#export-a-serp-snapshot-to-csv)。
 
-## Understand volatility
+## 理解波动度
 
-Volatility scores how much a keyword's top 10 changes membership, on a 0 to 100 scale. AsoBeast averages the difference between consecutive observed days over an eight day window, so 0 means the same ten apps every day and 100 means a completely different ten each day.
+波动度按 0 到 100 衡量关键词前 10 名成员的变化程度。AsoBeast 在八天窗口内计算连续观测日期之间差异的平均值，因此 0 表示每天都是相同的十个应用，100 表示每天都是完全不同的十个应用。
 
-It measures which apps are present rather than the order they sit in, so a top 10 that reorders without anyone entering or leaving scores 0. High volatility means the result page turns over on its own, which makes a single day's change weak evidence.
+它衡量哪些应用出现，而不是它们的排列顺序，因此只有顺序变化、没有成员进出的前 10 名得分为 0。高波动度意味着结果页本身经常更换成员，因此单日变化只能作为较弱证据。
 
-The Action Center uses this directly. A volatile keyword damps rules that would otherwise fire on a one day movement, and `serp.hold_volatile` tells you when that happened. See [Work the Action Center](/zh-Hans/guides/action-center).
+行动中心会直接使用此指标。高波动关键词会抑制原本会因单日变动触发的规则，`serp.hold_volatile` 会告诉你何时发生了这种情况。参见 [使用行动中心](/zh-Hans/guides/action-center)。
 
-## Discover competitors from a SERP
+## 从 SERP 发现竞品
 
-Any app in a stored SERP snapshot can be added as a competitor in one step, which is usually a better starting list than guessing. See [Track competitors](/zh-Hans/guides/competitors).
+已存储 SERP 快照中的任何应用都可以一步添加为竞品，这通常比凭猜测建立初始列表更好。参见 [跟踪竞品](/zh-Hans/guides/competitors)。
 
-## Troubleshooting
+## 故障排查
 
-- **The chart is empty for a new keyword.** No daily run has covered it yet.
-- **A line stops and restarts.** The app left and re entered the captured depth. The gap is real data.
-- **Volatility is missing.** It needs several observed days in the window. A keyword added yesterday has none.
-- **There is no Copy image button.** The chart needs at least four daily checks to draw a line. Widen the range or wait for more checks.
+- **新关键词的图表为空。** 每日采集尚未覆盖它。
+- **线条停止后又重新出现。** 应用离开后又回到了采集深度内。缺口是真实数据。
+- **缺少波动度。** 该指标需要窗口内多个已观测日期。昨天添加的关键词没有波动度。
+- **没有复制图片按钮。** 图表至少需要四次每日检查才能绘制线条。请扩大时间范围或等待更多检查。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Positions and rank depth" icon="list-ordered" href="/zh-Hans/concepts/positions">
-    What 1 based, null and depth mean precisely.
+  <Card title="排名位置和排名深度" icon="list-ordered" href="/zh-Hans/concepts/positions">
+    准确了解从 1 开始、null 和深度的含义。
   </Card>
 
-  <Card title="Follow category ranks" icon="trophy" href="/zh-Hans/guides/category-ranks">
-    Free, paid and grossing chart positions.
+  <Card title="关注类别排名" icon="trophy" href="/zh-Hans/guides/category-ranks">
+    免费、付费和畅销榜排名。
   </Card>
 
-  <Card title="MCP tool reference" icon="wrench" href="/zh-Hans/mcp/tools">
-    Every tool, including the annotation writes.
+  <Card title="MCP 工具参考" icon="wrench" href="/zh-Hans/mcp/tools">
+    每个工具，包括注释写入工具。
   </Card>
 </CardGroup>
