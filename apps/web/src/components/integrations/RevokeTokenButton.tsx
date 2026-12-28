@@ -27,7 +27,7 @@ import {
 import { invalidateApiTokenMutation } from "@/lib/queries";
 import { useSingleFlight } from "@/lib/single-flight";
 
-const REVOKE_CONTROL = 'button[aria-label^="Revoke "]';
+const REVOKE_CONTROL = "button[data-token-revoke]";
 
 const revokeSuccessor = (trigger: HTMLElement | null): HTMLElement | null => {
   const row = trigger?.closest("tr") ?? null;
@@ -35,7 +35,6 @@ const revokeSuccessor = (trigger: HTMLElement | null): HTMLElement | null => {
 };
 
 export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
-  const tFeedback = useTranslations("workspace.integrations");
   const translate = useTranslations("workspace.integrations");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -48,9 +47,9 @@ export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
       invalidateApiTokenMutation(queryClient);
       handOff(revokeSuccessor(trigger.current));
       setOpen(false);
-      toast.success(tFeedback("tokenRevoked"));
+      toast.success(translate("tokenRevoked"));
     },
-    onError: () => toast.error(tFeedback("revokeTokenFailed")),
+    onError: () => toast.error(translate("revokeTokenFailed")),
   });
   const revokeOnce = useSingleFlight(revoke);
 
@@ -64,22 +63,23 @@ export function RevokeTokenButton({ id, name }: { id: string; name: string }) {
           ref={trigger}
           variant="ghost"
           size="icon-sm"
-          aria-label={`Revoke ${name}`}
+          data-token-revoke=""
+          aria-label={translate("revokeTokenName", { name })}
         >
           <Trash2 />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{tFeedback("revokeTokenTitle")}</AlertDialogTitle>
+          <AlertDialogTitle>{translate("revokeTokenTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {tFeedback("revokeTokenDescription", { name })}
+            {translate("revokeTokenDescription", { name })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ConfirmActionFooter
           pending={revoke.isPending}
           label={translate("revoke")}
-          pendingLabel="Revoking…"
+          pendingLabel={translate("revokingToken")}
           onConfirm={revokeOnce}
         />
       </AlertDialogContent>

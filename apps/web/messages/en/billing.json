@@ -1,0 +1,18 @@
+{
+  "paymentConfirming": "Your payment is being confirmed. This usually takes a minute; if it has not completed within a day the attempt expires and you can choose a plan again.",
+  "trialChargeDeclined": "Your trial ended, but the payment did not go through. Pay with another card or confirm it with your bank in the billing portal to start your plan.",
+  "settingsStalled": "Your subscription stopped collecting. Pay the open invoice in the billing portal, or add a payment method if none is open, and tracking resumes.",
+  "startTrial": "Start your free trial from the plan page.",
+  "pausedData": "Your data stays readable and exportable; tracking resumes when you choose a plan.",
+  "trialActive": "Trial active until {day}.",
+  "trialCancelled": "Cancelled. Your trial ends on {day} and nothing is charged.",
+  "trialUntil": "Trial until {day}.",
+  "trialThenCharge": "Trial until {day}, then {price}.",
+  "cancelledAccess": "Cancelled. Access continues until {day}.",
+  "scheduledPlan": "Switches to {plan} on {day}.",
+  "renews": "Renews on {day}.",
+  "billedMonthly": "Billed monthly until you cancel.",
+  "upgradePlan": "Upgrade plan",
+  "resumePlan": "Resume plan",
+  "choosePlan": "Choose a plan"
+}

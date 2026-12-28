@@ -1,7 +1,6 @@
 import { createTranslator, type useTranslations } from "next-intl";
 import actions from "../../../messages/en/actions.json";
 import {
-  CHANGE_FIELD_LABELS,
   RANK_DEPTH,
   type ActionCategory,
   type ActionEvidence,
@@ -14,12 +13,11 @@ import {
   type ReviewsInvestigateRatingDeclineEvidence,
 } from "@asobeast/shared";
 import {
-  formatCountry,
+  formatCountryForLocale,
   formatDay,
   formatList,
   formatMeasure,
 } from "@/lib/format";
-import { METADATA_FIELD_LABELS } from "@/lib/metadata-display";
 
 const measure = (value: number | null): string =>
   value === null ? "—" : formatMeasure(value);
@@ -92,11 +90,13 @@ const TRAFFIC_ROSE_SHARE = 0.1;
 function dropSummary(
   evidence: RankInvestigateDropEvidence,
   t: EvidenceTranslation,
+  locale?: string,
 ): string {
   const fields = formatList(
-    evidence.fields.map((field) => CHANGE_FIELD_LABELS[field].toLowerCase()),
+    evidence.fields.map((field) => t(`field_${field}`).toLowerCase()),
+    locale,
   );
-  const day = formatDay(evidence.changedAt);
+  const day = formatDay(evidence.changedAt, locale);
   const fell = evidence.droppedKeywords.length;
   if (fell === 0) {
     return t("changeVisibility", {
@@ -117,6 +117,7 @@ function dropSummary(
 function ratingSummary(
   evidence: ReviewsInvestigateRatingDeclineEvidence,
   t: EvidenceTranslation,
+  locale?: string,
 ): string {
   const { recentDays, release } = evidence;
   const figures = {
@@ -130,7 +131,7 @@ function ratingSummary(
     const released = {
       ...figures,
       version: release.version,
-      day: formatDay(release.releasedOn),
+      day: formatDay(release.releasedOn, locale),
     };
     return count > 0
       ? t("ratingReleaseMarkets", { ...released, ...markets })
@@ -188,6 +189,7 @@ export function summarizeEvidence(
   evidence: ActionEvidence,
   seenAt?: string,
   t: EvidenceTranslation = englishEvidenceSummary,
+  locale?: string,
 ): string {
   const since = reportedSince(evidence, seenAt);
   switch (evidence.rule) {
@@ -208,7 +210,7 @@ export function summarizeEvidence(
         requests: String(measure(evidence.dailyRequestsSaved)),
       });
     case "rank.investigate_drop":
-      return dropSummary(evidence, t);
+      return dropSummary(evidence, t, locale);
     case "serp.hold_volatile":
       return t("volatile", {
         volatility: String(measure(evidence.volatility)),
@@ -247,8 +249,8 @@ export function summarizeEvidence(
     case "rank.investigate_unexplained_drop":
       if (since) {
         return t("visibilitySince", {
-          market: formatCountry(evidence.country),
-          day: formatDay(since),
+          market: formatCountryForLocale(evidence.country, locale),
+          day: formatDay(since, locale),
           before: measure(evidence.visibilityBefore),
           after: measure(evidence.visibilityAfter),
         });
@@ -263,7 +265,7 @@ export function summarizeEvidence(
     case "competitor.investigate_overtake": {
       const { competitorName, changedAt, keywords } = evidence;
       const args = {
-        day: formatDay(changedAt),
+        day: formatDay(changedAt, locale),
         count: keywords.length,
         value: measure(keywords.length),
       };
@@ -274,13 +276,13 @@ export function summarizeEvidence(
     case "reviews.investigate_rating_decline":
       if (since) {
         return t("ratingSince", {
-          day: formatDay(since),
+          day: formatDay(since, locale),
           before: measure(evidence.baselineAverage),
           recent: measure(evidence.recentAverage),
           days: String(evidence.recentDays),
         });
       }
-      return ratingSummary(evidence, t);
+      return ratingSummary(evidence, t, locale);
     case "reviews.reply_negative":
       return t("reply", {
         unanswered: String(measure(evidence.unanswered)),
@@ -297,7 +299,7 @@ export function summarizeEvidence(
     case "conversion.investigate_drop":
       if (since) {
         return t("conversionSince", {
-          day: formatDay(since),
+          day: formatDay(since, locale),
           before: measure(evidence.getsBefore),
           after: measure(evidence.getsAfter),
           days: String(evidence.windowDays),
@@ -314,7 +316,7 @@ export function summarizeEvidence(
     case "metadata.fix_lint": {
       const { field, issues, chars, limit } = evidence;
       return t("metadataLint", {
-        field: METADATA_FIELD_LABELS[field],
+        field: t(`field_${field}`),
         count: issues.length,
         value: measure(issues.length),
         chars: measure(chars),

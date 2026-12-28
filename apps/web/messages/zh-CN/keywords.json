@@ -1,4 +1,5 @@
 {
+  "deepSearchExplanation": "向商店查询该词本身的搜索建议，再分别查询词尾加上 a 到 z 各字母后的建议。预计用时 {duration}，每日任务正在采集数据时会更久。",
   "spiderTitle": "深度搜索",
   "spiderSeed": "种子词",
   "spiderStart": "开始",

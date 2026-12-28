@@ -1,5 +1,5 @@
-import { useTranslations } from "next-intl";
-import type { ActionEvidence } from "@asobeast/shared";
+import { useLocale, useTranslations } from "next-intl";
+import { SOURCE_LOCALE, type ActionEvidence } from "@asobeast/shared";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { UtcDaysNote } from "@/components/layout/UtcDaysNote";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,71 @@ import {
 } from "./evidence-sections";
 
 const evidenceLabels = [
+  ["Your position", "yourPosition"],
+  ["Changed on", "changedOn"],
+  ["Audit date", "auditDate"],
+  ["Reported since", "reportedSince"],
+  ["Complete through", "completeThrough"],
+  ["Your last change", "yourLastChange"],
+  ["Earlier average", "earlierAverage"],
+  ["Current position", "currentPosition"],
+  ["Earlier position", "earlierPosition"],
+  ["Days in band", "daysInBand"],
+  ["Days since update", "daysSinceUpdate"],
+  ["Default page conversion", "defaultPageConversion"],
+  ["Page conversion", "pageConversion"],
+  ["Factor", "factor"],
+  ["Field", "field"],
+  ["Gap", "gap"],
+  ["Home market", "homeMarket"],
+  ["Home visibility", "homeVisibility"],
+  ["Market visibility", "marketVisibility"],
+  ["Keyword field free", "keywordFieldFree"],
+  ["Keywords passed", "keywordsPassed"],
+  ["Last store update", "lastStoreUpdate"],
+  ["Latest version", "latestVersion"],
+  ["Low reviews", "lowReviews"],
+  ["Mentions", "mentions"],
+  ["Negative reviews", "negativeReviews"],
+  ["Negative share", "negativeShare"],
+  ["New entrants", "newEntrants"],
+  ["New subtitle", "newSubtitle"],
+  ["New title", "newTitle"],
+  ["Observed days", "observedDays"],
+  ["Product page views", "productPageViews"],
+  ["Product page", "productPage"],
+  ["Ranked keywords", "rankedKeywords"],
+  ["Rating change", "ratingChange"],
+  ["Ratio", "ratio"],
+  ["Relevance", "relevance"],
+  ["Requests saved per day", "requestsSavedPerDay"],
+  ["Results the store listed", "resultsTheStoreListed"],
+  ["Reviews for this version", "reviewsForThisVersion"],
+  ["SERP volatility", "serpVolatility"],
+  ["Sample reviews", "sampleReviews"],
+  ["Score", "score"],
+  ["Theme", "theme"],
+  ["Tracked keywords", "trackedKeywords"],
+  ["Unanswered", "unanswered"],
+  ["Version", "version"],
+  ["Visibility after", "visibilityAfter"],
+  ["Visibility before", "visibilityBefore"],
+  ["Visibility delta", "visibilityDelta"],
+  ["Volatility", "volatility"],
+  ["Weight", "weight"],
+  ["Window", "window"],
+  ["Drop", "drop"],
+  ["At or above you", "atOrAboveYou"],
+  ["Competitor median", "competitorMedian"],
+  ["Competitors compared", "competitorsCompared"],
+  ["Mean volatility", "meanVolatility"],
+  ["Previous version", "previousVersion"],
+  ["Previously", "previously"],
+  ["Problems", "problems"],
+  ["Overall audit", "overallAudit"],
+  ["Recent average", "recentAverage"],
+  ["Checked for a reply", "checkedForAReply"],
+
   ["Opportunity", "opportunity"],
   ["Volume", "volume"],
   ["Difficulty", "difficulty"],
@@ -83,6 +148,7 @@ export function ActionEvidencePanel({
   seenAt?: string;
 }) {
   const t = useTranslations("actions.evidenceLabels");
+  const locale = useLocale();
   const summaryText = useTranslations("actions.evidenceSummary");
   if (!evidence) {
     return (
@@ -94,6 +160,7 @@ export function ActionEvidencePanel({
     evidence,
     seenAt,
     summaryText,
+    locale,
   );
   const localizeLabel = (label: string) => {
     const key = evidenceLabelKeys.get(label);
@@ -112,7 +179,15 @@ export function ActionEvidencePanel({
               {localizeLabel(fact.label)}
             </dt>
             <dd className="numeric font-medium">
-              <FactValue fact={{ ...fact, label: localizeLabel(fact.label) }} />
+              <FactValue
+                fact={{
+                  ...fact,
+                  label: localizeLabel(fact.label),
+                  value: fact.productField
+                    ? summaryText(`field_${fact.productField}`)
+                    : fact.value,
+                }}
+              />
             </dd>
           </div>
         ))}
@@ -122,6 +197,11 @@ export function ActionEvidencePanel({
         lists={lists.map((list) => ({
           ...list,
           label: localizeLabel(list.label),
+          items: list.items.map((entry) =>
+            entry.productField && locale !== SOURCE_LOCALE
+              ? { ...entry, text: summaryText(`field_${entry.productField}`) }
+              : entry,
+          ),
         }))}
       />
       <p className="text-body">{summary}</p>

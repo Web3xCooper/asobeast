@@ -1,5 +1,7 @@
 import type {
   ActionDroppedKeyword,
+  ChangeField,
+  MetadataField,
   ActionEvidence,
   ActionSerpEntrant,
   ActionOvertakenKeyword,
@@ -53,10 +55,12 @@ export interface EvidenceFact {
   value: string | MomentPart;
   grade?: { metric: GradeMetric; value: number };
   utcDay?: true;
+  productField?: MetadataField;
 }
 
 export interface EvidenceListItem {
   text: string;
+  productField?: ChangeField | MetadataField;
   detail?: string;
   tone?: "up" | "down" | "neutral";
 }
@@ -164,12 +168,14 @@ function uncoveredSections(evidence: KeywordAddUncoveredEvidence): Sections {
         label: "Indexed fields",
         items: evidence.indexedFields.map((field) => ({
           text: METADATA_FIELD_LABELS[field],
+          productField: field,
         })),
       },
       {
         label: "Uncovered in",
         items: evidence.uncoveredFields.map((field) => ({
           text: METADATA_FIELD_LABELS[field],
+          productField: field,
         })),
       },
     ],
@@ -236,6 +242,7 @@ function dropSections(evidence: RankInvestigateDropEvidence): Sections {
         label: "Changed fields",
         items: evidence.fields.map((field) => ({
           text: capitalized(CHANGE_FIELD_WORD[field]),
+          productField: field,
         })),
       },
       {
@@ -286,6 +293,7 @@ function overtakeSections(
         label: "Changed fields",
         items: evidence.fields.map((field) => ({
           text: capitalized(CHANGE_FIELD_WORD[field]),
+          productField: field,
         })),
       },
       {
@@ -552,12 +560,14 @@ function pushSections(evidence: KeywordPushToTop10Evidence): Sections {
         label: "Covered only by",
         items: evidence.coveredFields.map((field) => ({
           text: METADATA_FIELD_LABELS[field],
+          productField: field,
         })),
       },
       {
         label: "Strong fields",
         items: evidence.strongFields.map((field) => ({
           text: METADATA_FIELD_LABELS[field],
+          productField: field,
         })),
       },
     ],
@@ -567,7 +577,10 @@ function pushSections(evidence: KeywordPushToTop10Evidence): Sections {
 function lintSections(evidence: MetadataFixLintEvidence): Sections {
   return {
     facts: [
-      fact("Field", METADATA_FIELD_LABELS[evidence.field]),
+      {
+        ...fact("Field", METADATA_FIELD_LABELS[evidence.field]),
+        productField: evidence.field,
+      },
       fact(
         "Characters",
         `${formatNumber(evidence.chars)} of ${formatNumber(evidence.limit)}`,
@@ -634,16 +647,17 @@ export function evidenceSections(
   evidence: ActionEvidence,
   seenAt?: string,
   translate?: Parameters<typeof summarizeEvidence>[2],
+  locale?: string,
 ): EvidenceSections {
   const since = reportedSince(evidence, seenAt);
   const { facts, lists } = sections(evidence, since);
   const shown = since
-    ? [...facts, dayFact("Reported since", formatDay(since))]
+    ? [...facts, dayFact("Reported since", formatDay(since, locale))]
     : facts;
   return {
     facts: shown,
     lists: lists.filter((list) => list.items.length > 0),
-    summary: summarizeEvidence(evidence, seenAt, translate),
+    summary: summarizeEvidence(evidence, seenAt, translate, locale),
     utcDays: shown.some((shownFact) => shownFact.utcDay === true),
   };
 }

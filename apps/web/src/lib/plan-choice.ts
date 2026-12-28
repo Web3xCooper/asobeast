@@ -1,3 +1,6 @@
+import { createTranslator, type useTranslations } from "next-intl";
+import billing from "../../messages/en/billing.json";
+import { SOURCE_LOCALE } from "@asobeast/shared";
 import {
   PLANS,
   paidPlanOf,
@@ -54,8 +57,6 @@ const CHOOSE_A_PLAN = "Choose a plan to unlock AsoBeast.";
 
 const PLAN_ENDED = "Your plan has ended. Your data is still here.";
 
-const START_ON_THE_PLAN_PAGE = "Start your free trial from the plan page.";
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const STALLED_ON_THE_PAYWALL =
@@ -63,9 +64,6 @@ const STALLED_ON_THE_PAYWALL =
 
 const TRIAL_CHARGE_DECLINED =
   "Your trial ended, but the payment did not go through. Pay with another card or confirm it with your bank in the billing portal to start your plan.";
-
-const STALLED_IN_SETTINGS =
-  "Your subscription stopped collecting. Pay the open invoice in the billing portal, or add a payment method if none is open, and tracking resumes.";
 
 const ACTION_LABEL: Record<Exclude<PlanAction, "checkout">, string> = {
   current: "Current plan",
@@ -363,15 +361,25 @@ function paywallTrialLine(plan: AccountPlan, zone: string): string | null {
   return null;
 }
 
-function settingsTrialLine(plan: AccountPlan, zone: string): string | null {
+function settingsTrialLine(
+  plan: AccountPlan,
+  zone: string,
+  t: BillingTranslation,
+  locale?: string,
+): string | null {
   if (plan.plan === "trial" && plan.trialEndsAt) {
-    return `Trial active until ${formatMomentDate(plan.trialEndsAt, zone)}.`;
+    return t("trialActive", {
+      day: formatMomentDate(plan.trialEndsAt, zone, locale),
+    });
   }
   const trialEnd = cardTrialEnd(plan);
   if (!trialEnd) return null;
-  return plan.cancelAtPeriodEnd
-    ? nothingCharged(trialEnd, zone)
-    : `Trial until ${formatMomentDate(trialEnd, zone)}${thenCharged(plan)}.`;
+  const day = formatMomentDate(trialEnd, zone, locale);
+  if (plan.cancelAtPeriodEnd) return t("trialCancelled", { day });
+  const price = trialPriceLabel(plan);
+  return price
+    ? t("trialThenCharge", { day, price })
+    : t("trialUntil", { day });
 }
 
 function lapsedLine(plan: AccountPlan, zone: string): string | null {
@@ -413,29 +421,45 @@ export function paywallStatusLine(
   return CHOOSE_A_PLAN;
 }
 
-export function planStatusLine(plan: AccountPlan, zone: string): string {
-  if (pending(plan)) return PAYMENT_CONFIRMING;
-  if (trialChargeDeclined(plan)) return TRIAL_CHARGE_DECLINED;
-  if (stalled(plan)) return STALLED_IN_SETTINGS;
-  if (plan.trialOffer && !plan.subscribed) return START_ON_THE_PLAN_PAGE;
-  if (!plan.entitled) {
-    return "Your data stays readable and exportable; tracking resumes when you choose a plan.";
-  }
-  const trial = settingsTrialLine(plan, zone);
+type BillingTranslation = ReturnType<typeof useTranslations<"billing">>;
+
+const englishBilling = createTranslator({
+  locale: SOURCE_LOCALE,
+  timeZone: "UTC",
+  messages: { billing },
+  namespace: "billing",
+});
+
+export function planStatusLine(
+  plan: AccountPlan,
+  zone: string,
+  t: BillingTranslation = englishBilling,
+  locale?: string,
+): string {
+  if (pending(plan)) return t("paymentConfirming");
+  if (trialChargeDeclined(plan)) return t("trialChargeDeclined");
+  if (stalled(plan)) return t("settingsStalled");
+  if (plan.trialOffer && !plan.subscribed) return t("startTrial");
+  if (!plan.entitled) return t("pausedData");
+  const trial = settingsTrialLine(plan, zone, t, locale);
   if (trial) return trial;
-  if (plan.cancelAtPeriodEnd && plan.renewsAt) {
-    return `Cancelled. ${accessContinues(plan.renewsAt, zone)}`;
-  }
-  const switchTo = scheduledSwitch(plan, zone);
-  if (switchTo) return `Switches to ${switchTo}.`;
-  if (plan.renewsAt)
-    return `Renews on ${formatMomentDate(plan.renewsAt, zone)}.`;
-  return "Billed monthly until you cancel.";
+  if (!plan.renewsAt) return t("billedMonthly");
+  const day = formatMomentDate(plan.renewsAt, zone, locale);
+  if (plan.cancelAtPeriodEnd) return t("cancelledAccess", { day });
+  if (plan.scheduledPlan)
+    return t("scheduledPlan", {
+      day,
+      plan: PLANS[plan.scheduledPlan].displayName,
+    });
+  return t("renews", { day });
 }
 
-export function planCallToAction(plan: AccountPlan): string {
-  if (plan.entitled) return "Upgrade plan";
-  return stalled(plan) ? "Resume plan" : "Choose a plan";
+export function planCallToAction(
+  plan: AccountPlan,
+  t: BillingTranslation = englishBilling,
+): string {
+  if (plan.entitled) return t("upgradePlan");
+  return t(stalled(plan) ? "resumePlan" : "choosePlan");
 }
 
 export function paymentNote(catalog: BillingCatalog | undefined): string {

@@ -1,3 +1,4 @@
+import billing from "../../messages/en/billing.json";
 import workspace from "../../messages/en/workspace.json";
 import storeAnalysis from "../../messages/en/storeAnalysis.json";
 import actions from "../../messages/en/actions.json";
@@ -16,6 +17,7 @@ export const ENGLISH = {
   actions,
   appManagement,
   audit,
+  billing,
   common,
   dashboard,
   keywords,

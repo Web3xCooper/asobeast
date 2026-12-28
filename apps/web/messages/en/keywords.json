@@ -1,4 +1,5 @@
 {
+  "deepSearchExplanation": "Asks the store's search suggestions for your term on its own and followed by each letter from a to z. That is {duration}, and longer while the daily run is collecting.",
   "spiderTitle": "Deep search",
   "spiderSeed": "Seed term",
   "spiderStart": "Start",

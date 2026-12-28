@@ -1,5 +1,6 @@
 {
   "settings": {
+    "loadFailed": "Settings could not be loaded",
     "alertReviewStarsHelp": "Reviews with these stars arrive as new reviews. When Negative review is ticked too, a low review outside these stars still arrives as a negative review.",
     "alertRatingDropHelp": "Alert when the average rating falls by at least this much against seven to ten days earlier. Needs 20 ratings. Reviews are not counted, the number shown in the store is.",
     "alertRulesLabel": "Alert rules",
@@ -649,6 +650,10 @@
     "noDroppedOut": "Nothing dropped out"
   },
   "integrations": {
+    "loadFailed": "Integrations could not be loaded",
+    "googleSignInLoadFailed": "The Google sign in could not be finished",
+    "revokeTokenName": "Revoke {name}",
+    "revokingToken": "Revoking…",
     "mcpClaudeCodeCommandLabel": "Claude Code",
     "mcpTerminalLocation": "Run in a terminal",
     "mcpClaudeCodeAddJsonLabel": "Claude Code JSON",

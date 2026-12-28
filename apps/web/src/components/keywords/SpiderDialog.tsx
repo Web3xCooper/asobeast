@@ -108,7 +108,9 @@ export function SpiderDialog({
         <DialogHeader>
           <DialogTitle>{translate("spiderTitle")}</DialogTitle>
           <DialogDescription>
-            {`Asks the store's search suggestions for your term on its own and followed by each letter from a to z. That is ${DEEP_SEARCH_LENGTH}, and longer while the daily run is collecting.`}
+            {translate("deepSearchExplanation", {
+              duration: DEEP_SEARCH_LENGTH,
+            })}
           </DialogDescription>
         </DialogHeader>
 

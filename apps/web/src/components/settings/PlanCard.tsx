@@ -119,12 +119,13 @@ function ManageBillingButton() {
 }
 
 function BillingActions({ plan }: { plan: AccountPlan }) {
+  const billing = useTranslations("billing");
   return (
     <>
       {plan.hasBillingAccount ? <ManageBillingButton /> : null}
       {plan.upgradeTo && planAction(plan, plan.upgradeTo) !== "pending" ? (
         <Button asChild size="sm">
-          <Link href={plan.upgradePath}>{planCallToAction(plan)}</Link>
+          <Link href={plan.upgradePath}>{planCallToAction(plan, billing)}</Link>
         </Button>
       ) : null}
     </>
@@ -133,6 +134,8 @@ function BillingActions({ plan }: { plan: AccountPlan }) {
 
 export function PlanCard() {
   const translate = useTranslations("workspace.settings");
+  const billing = useTranslations("billing");
+  const locale = useLocale();
   const navigation = useTranslations("navigation");
   const { data: plan } = useSuspenseQuery(accountPlanOptions);
   const { data: catalog } = useQuery({
@@ -159,7 +162,14 @@ export function PlanCard() {
       footer={
         <>
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
-            <p>{planStatusLine(planOnSale(plan, catalog) ?? plan, zone)}</p>
+            <p>
+              {planStatusLine(
+                planOnSale(plan, catalog) ?? plan,
+                zone,
+                billing,
+                locale,
+              )}
+            </p>
             {isMember ? <p>{MEMBER_BILLING_NOTE}</p> : null}
           </div>
           {isOwner ? (

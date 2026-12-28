@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
@@ -90,6 +90,7 @@ export function StartHere({
   onOpen: (id: string) => void;
 }) {
   const translate = useTranslations("actions");
+  const locale = useLocale();
   const summaryText = useTranslations("actions.evidenceSummary");
   const headline = useRef<HTMLParagraphElement>(null);
   const handOffFocus = useFocusAfterCommit();
@@ -150,6 +151,7 @@ export function StartHere({
                           top.evidence,
                           top.lastSeenAt,
                           summaryText,
+                          locale,
                         )
                       : ACTION_EVIDENCE_UNAVAILABLE}
                   </span>

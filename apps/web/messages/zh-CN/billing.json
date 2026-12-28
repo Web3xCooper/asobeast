@@ -1,0 +1,18 @@
+{
+  "paymentConfirming": "正在确认付款。通常需要一分钟。如果一天内仍未完成，此次付款尝试将过期，你可以重新选择套餐。",
+  "trialChargeDeclined": "试用已结束，但付款未成功。请在账单门户更换银行卡或联系银行确认，以启用套餐。",
+  "settingsStalled": "订阅已停止采集。请在账单门户支付未结发票。如果没有未结发票，请添加付款方式以恢复追踪。",
+  "startTrial": "前往套餐页面开始免费试用。",
+  "pausedData": "现有数据仍可查看和导出。选择套餐后将恢复追踪。",
+  "trialActive": "试用有效期至 {day}。",
+  "trialCancelled": "已取消。试用将于 {day} 结束，无需支付费用。",
+  "trialUntil": "试用有效期至 {day}。",
+  "trialThenCharge": "试用有效期至 {day}，之后按 {price} 收费。",
+  "cancelledAccess": "已取消。仍可使用至 {day}。",
+  "scheduledPlan": "将于 {day} 切换到 {plan}。",
+  "renews": "将于 {day} 续订。",
+  "billedMonthly": "按月收费，直至你取消订阅。",
+  "upgradePlan": "升级套餐",
+  "resumePlan": "恢复套餐",
+  "choosePlan": "选择套餐"
+}

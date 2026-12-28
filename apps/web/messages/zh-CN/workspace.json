@@ -1,5 +1,6 @@
 {
   "settings": {
+    "loadFailed": "无法加载设置",
     "alertReviewStarsHelp": "符合所选星级的评价会作为新评价发送。如果也启用了低星评价，未选中的低星评价仍会作为低星评价发送。",
     "alertRatingDropHelp": "当平均评分比七到十天前下降至少这么多时发出提醒。商店显示的评分次数须至少为 20，不按文字评价数计算。",
     "alertRulesLabel": "提醒规则",
@@ -649,6 +650,10 @@
     "noDroppedOut": "没有跌出榜单的应用"
   },
   "integrations": {
+    "loadFailed": "无法加载集成",
+    "googleSignInLoadFailed": "无法完成 Google 登录",
+    "revokeTokenName": "撤销 {name}",
+    "revokingToken": "正在撤销…",
     "mcpClaudeCodeCommandLabel": "Claude Code",
     "mcpTerminalLocation": "在终端中运行",
     "mcpClaudeCodeAddJsonLabel": "Claude Code JSON",

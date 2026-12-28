@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ErrorState } from "@/components/layout/ErrorState";
 
 export default function IntegrationsError({
@@ -9,11 +11,6 @@ export default function IntegrationsError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  return (
-    <ErrorState
-      error={error}
-      retry={retry}
-      title="Integrations could not be loaded"
-    />
-  );
+  const t = useTranslations("workspace.integrations");
+  return <ErrorState error={error} retry={retry} title={t("loadFailed")} />;
 }
