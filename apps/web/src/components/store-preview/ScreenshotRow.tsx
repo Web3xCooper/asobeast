@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ScreenshotItem } from "@asobeast/shared";
 import { ScreenshotThumb } from "@/components/screenshots/ScreenshotThumb";
 import { PREVIEW_SCREENSHOTS } from "@/lib/store-preview/preview-listing";
@@ -24,11 +25,12 @@ export function ScreenshotRow({
   screenshots: readonly ScreenshotItem[] | null;
   screenWidth: number;
 }) {
+  const translate = useTranslations("metadata");
   if (screenshots === null) return null;
   if (screenshots.length === 0) {
     return (
       <p className="text-caption text-muted-foreground">
-        No screenshots captured yet
+        {translate("screenshotRow.noScreenshotsCapturedYet")}
       </p>
     );
   }
@@ -43,7 +45,9 @@ export function ScreenshotRow({
         <ScreenshotThumb
           key={screenshot.position}
           src={screenshot.url}
-          alt={`Screenshot ${index + 1}`}
+          alt={translate("screenshotRow.screenshot358", {
+            value1: String(index + 1),
+          })}
           height={height}
           className="max-w-full"
         />

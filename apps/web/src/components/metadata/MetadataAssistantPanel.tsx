@@ -67,7 +67,7 @@ function DraftRow({
     if (await copyText(draft.value)) {
       toast.success(`${label} copied`);
     } else {
-      toast.error("Couldn't copy. Select and copy it manually.");
+      toast.error(translate("metadataAssistantPanel.couldnTCopySelectAnd"));
     }
   }
 
@@ -85,7 +85,9 @@ function DraftRow({
             <Button
               variant="outline"
               size="sm"
-              aria-label={`Use in draft: ${label}`}
+              aria-label={translate("metadataAssistantPanel.useInDraft", {
+                label,
+              })}
               aria-disabled={blocking ? true : undefined}
               aria-describedby={blocking ? blockingId : undefined}
               onClick={() => {
@@ -99,7 +101,9 @@ function DraftRow({
           <Button
             variant="outline"
             size="sm"
-            aria-label={`Copy ${label} draft`}
+            aria-label={translate("metadataAssistantPanel.copyDraft", {
+              label,
+            })}
             onClick={copy}
           >
             <Copy aria-hidden />
@@ -227,7 +231,9 @@ export function MetadataAssistantPanel({
                 ) : (
                   <Sparkles />
                 )}
-                {drafts.length > 0 ? "Regenerate" : "Generate drafts"}
+                {drafts.length > 0
+                  ? translate("metadataAssistantPanel.regenerate")
+                  : translate("metadataAssistantPanel.generateDrafts")}
               </Button>
               <p role="status" className="text-dense text-muted-foreground">
                 {mutation.isPending ? WRITING_DRAFTS : null}
@@ -240,7 +246,9 @@ export function MetadataAssistantPanel({
           <div className="border-t border-border">
             {drafted ? (
               <p className={SUB_HEADER}>
-                {`Drafted in ${APP_STORE_LOCALIZATIONS[drafted]}`}
+                {translate("metadataAssistantPanel.draftedIn283", {
+                  value1: APP_STORE_LOCALIZATIONS[drafted],
+                })}
               </p>
             ) : null}
             <ul className="flex list-none flex-col divide-y divide-border-subtle p-0">
@@ -251,7 +259,12 @@ export function MetadataAssistantPanel({
           </div>
         ) : null}
         <CardFooter>
-          <span>{`Drafts are suggestions. ${PRODUCT_NAME} never writes to the store.`}</span>
+          <span>
+            {translate(
+              "metadataAssistantPanel.draftsAreSuggestionsNeverWrites",
+              { PRODUCT_NAME },
+            )}
+          </span>
         </CardFooter>
       </Card>
     </section>

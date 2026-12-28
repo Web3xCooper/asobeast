@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 import {
   countChars,
@@ -29,6 +30,7 @@ export function MetadataFieldCard({
   className?: string;
   children?: (text: string) => ReactNode;
 }) {
+  const translate = useTranslations("metadata");
   const countId = useId();
   const [draft, setDraft] = useState(value);
   const used = countChars(draft);
@@ -55,7 +57,12 @@ export function MetadataFieldCard({
             over ? "text-signal-down" : "text-faint-foreground",
           )}
         >
-          {`${used}/${limit}${over ? ` · ${used - limit} over` : ""}`}
+          {translate("fieldCharacterUsage", {
+            used: String(used),
+            limit: String(limit),
+            over: over ? "yes" : "no",
+            excess: String(used - limit),
+          })}
         </span>
       </div>
 

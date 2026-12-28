@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useId, useMemo, useRef } from "react";
 import { useQueryState } from "nuqs";
 import type { TrackedKeywordItem } from "@asobeast/shared";
@@ -37,6 +38,7 @@ function unplottedCaption(count: number): string {
 }
 
 function ShapeKey({ points }: { points: readonly MapPoint[] }) {
+  const translate = useTranslations("metadata");
   const items = [
     { key: "ranked", ranked: true, floor: false, label: "Ranking" },
     { key: "unranked", ranked: false, floor: false, label: "Not ranking" },
@@ -53,7 +55,7 @@ function ShapeKey({ points }: { points: readonly MapPoint[] }) {
   ];
   return (
     <ul
-      aria-label="Dot shapes"
+      aria-label={translate("keywordMap.dotShapes")}
       className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground"
     >
       {items.map((item) => (
@@ -74,12 +76,6 @@ function unscoredBody(count: number): string {
     : `${count} keywords match these filters, and none has both a popularity and a difficulty.`;
 }
 
-function tooFewDetail(narrowed: boolean, plotted: number): string {
-  return narrowed
-    ? `These filters leave ${plotted}.`
-    : `${plotted} of ${MIN_TREND_POINTS} so far.`;
-}
-
 function MapNotice({
   keywords,
   points,
@@ -91,9 +87,10 @@ function MapNotice({
   narrowed: boolean;
   onClearFilters: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const clearButton = (
     <Button variant="outline" size="sm" onClick={onClearFilters}>
-      Clear filters
+      {translate("keywordMap.clearFilters")}
     </Button>
   );
   const clear = narrowed ? clearButton : undefined;
@@ -101,7 +98,7 @@ function MapNotice({
     return (
       <ChartNotice
         height={CHART_HEIGHT.hero}
-        title="No keywords match these filters"
+        title={translate("keywordMap.noKeywordsMatchTheseFilters")}
         action={clearButton}
       />
     );
@@ -110,23 +107,27 @@ function MapNotice({
     return narrowed ? (
       <ChartNotice
         height={CHART_HEIGHT.hero}
-        title="No scored keywords match these filters"
+        title={translate("keywordMap.noScoredKeywordsMatchThese")}
         body={unscoredBody(keywords.length)}
         action={clear}
       />
     ) : (
       <ChartNotice
         height={CHART_HEIGHT.hero}
-        title="Nothing to map yet"
-        body="No tracked keyword has both a popularity and a difficulty yet. Scores arrive with the weekly scoring run."
+        title={translate("keywordMap.nothingToMapYet")}
+        body={translate("keywordMap.noTrackedKeywordHasBoth")}
       />
     );
   }
   return (
     <ChartNotice
       height={CHART_HEIGHT.hero}
-      title="Too few scored keywords"
-      body={`The map needs at least ${MIN_TREND_POINTS} keywords with both scores. ${tooFewDetail(narrowed, points.length)}`}
+      title={translate("keywordMap.tooFewScoredKeywords")}
+      body={translate("mapTooFewScored", {
+        narrowed: narrowed ? "yes" : "no",
+        count: String(points.length),
+        minimum: String(MIN_TREND_POINTS),
+      })}
       action={clear}
     />
   );
@@ -147,6 +148,7 @@ export function KeywordMap({
   today: string;
   onClearFilters: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const helpId = useId();
   const chartRef = useRef<HTMLDivElement>(null);
   const { thresholds } = useZoneThresholds();
@@ -174,7 +176,7 @@ export function KeywordMap({
     <Card className="print:break-inside-avoid">
       <CardHeader>
         <CardTitle asChild>
-          <h3>Opportunity map</h3>
+          <h3>{translate("keywordMap.opportunityMap")}</h3>
         </CardTitle>
         {ready ? (
           <CardAction className="flex flex-wrap items-center justify-end gap-2">

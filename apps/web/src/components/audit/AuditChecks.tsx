@@ -9,10 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { STATUS_LABEL } from "./audit-copy";
-import { CHECK_STATUSES, checkSummary, type CheckCounts } from "./check-counts";
+import { CHECK_STATUSES, checkSummary } from "./check-counts";
 import { STATUS_ICON, STATUS_TONE } from "./status-icons";
 
 const SEGMENT: Record<AuditCheckStatus, string> = {
@@ -21,18 +20,6 @@ const SEGMENT: Record<AuditCheckStatus, string> = {
   fail: "bg-destructive",
   unanswered: "bg-border",
 };
-
-const COUNT_WORD: Record<AuditCheckStatus, string> = {
-  pass: "pass",
-  warn: "need work",
-  fail: "fail",
-  unanswered: "not scored",
-};
-
-const countsText = (counts: CheckCounts): string =>
-  CHECK_STATUSES.map(
-    (status) => `${counts[status]} ${COUNT_WORD[status]}`,
-  ).join(", ");
 
 export function AuditChecks({ factors }: { factors: AuditFactorResult[] }) {
   const translate = useTranslations("audit");
@@ -46,13 +33,21 @@ export function AuditChecks({ factors }: { factors: AuditFactorResult[] }) {
           <h2>{translate("checks")}</h2>
         </CardTitle>
         <CardAction className={cn(PANEL_COUNT, "numeric")}>
-          {`${counts.pass} of ${total} pass`}
+          {translate("auditChecks.ofPass120", {
+            value1: String(counts.pass),
+            total: String(total),
+          })}
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <div
           role="img"
-          aria-label={`Checks by result: ${countsText(counts)}`}
+          aria-label={translate("checkResultSummary", {
+            pass: String(counts.pass),
+            warn: String(counts.warn),
+            fail: String(counts.fail),
+            unanswered: String(counts.unanswered),
+          })}
           className="flex h-1.5 gap-0.5"
         >
           {CHECK_STATUSES.filter((status) => counts[status] > 0).map(
@@ -87,7 +82,14 @@ export function AuditChecks({ factors }: { factors: AuditFactorResult[] }) {
         </ul>
       </CardContent>
       <CardFooter>
-        <span>{`${pluralize(total, "check")} across ${pluralize(factorCount, "factor")}`}</span>
+        <span>
+          {translate("checksAcrossFactors", {
+            total: String(total),
+            totalForm: total === 1 ? "one" : "other",
+            factors: String(factorCount),
+            factorsForm: factorCount === 1 ? "one" : "other",
+          })}
+        </span>
       </CardFooter>
     </Card>
   );

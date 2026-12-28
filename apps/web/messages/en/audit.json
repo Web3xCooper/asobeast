@@ -45,5 +45,64 @@
   "imageUnavailable": "Image unavailable",
   "reportCopied": "Report copied",
   "clipboardBlocked": "Your browser blocked the clipboard",
-  "alreadyUpToDate": "Already up to date"
+  "alreadyUpToDate": "Already up to date",
+  "aiAnalysisPanel": {
+    "analyzed": "Analyzed"
+  },
+  "auditBenchmarks": {
+    "trackAFewRivalsAnd": "Track a few rivals and the audit compares your listing with theirs."
+  },
+  "auditHealthChart": {
+    "theDailyAuditSnapshotBuilds": "The daily audit snapshot builds this trend.",
+    "aTrendNeedsAFew": "A trend needs a few more daily snapshots.",
+    "rubric": "Rubric {value1}",
+    "lastDailySnapshot": "Last daily snapshot · {value1}",
+    "rubric128": "Rubric {value1}",
+    "lastDailySnapshot126": "Last daily snapshot · {value1}"
+  },
+  "creativeObservations": {
+    "theseObservationsDescribeYourPrevious": "These observations describe your previous screenshots."
+  },
+  "screenshotCard": {
+    "noReadableCaption": "No readable caption",
+    "imageUnavailable": "{alt}, image unavailable"
+  },
+  "useAnalysisRun": {
+    "creativeAnalysisFinished": "Creative analysis finished",
+    "creativeAnalysisFailed": "Creative analysis failed"
+  },
+  "auditActionPlan": {
+    "showAll": "Show all {value1}",
+    "showAll113": "Show all {value1}"
+  },
+  "auditChecks": {
+    "ofPass": "{value1} of {total} pass",
+    "checksByResult": "Checks by result: {value1}",
+    "ofPass120": "{value1} of {total} pass"
+  },
+  "auditReadiness": {
+    "ofPass": "{passes} of {value2} pass",
+    "ofPass137": "{passes} of {value2} pass"
+  },
+  "auditScorePanel": {
+    "ofTheRubric": "of the rubric",
+    "oneSnapshotADayA": "One snapshot a day. A rubric change can move the score without a listing change.",
+    "measured": " · {value1}% measured"
+  },
+  "factorRow": {
+    "pts": "{value1} pts",
+    "pts142": "{value1} pts"
+  },
+  "benchmarkRivalCount": "{countForm, select, one {{count} competitor} other {{count} competitors}}",
+  "benchmarkCaption": "{countForm, select, one {How your listing compares with {count} competitor} other {How your listing compares with {count} competitors}}",
+  "benchmarkEvidence": "{countForm, select, one {Read from the stored listings of {count} competitor} other {Read from the stored listings of {count} competitors}}",
+  "checkResultSummary": "Checks by result: {pass} pass, {warn} need work, {fail} fail, {unanswered} not scored",
+  "checksAcrossFactors": "{totalForm, select, one {{factorsForm, select, one {{total} check across {factors} factor} other {{total} check across {factors} factors}}} other {{factorsForm, select, one {{total} checks across {factors} factor} other {{total} checks across {factors} factors}}}}",
+  "weekUnchanged": ", unchanged since last week",
+  "weekUp": ", up <figure>{change}</figure> since last week",
+  "weekDown": ", down <figure>{change}</figure> since last week",
+  "topFixesListed": "{countForm, select, one {<figure>The top fix</figure> is listed below.} other {<figure>The top {count} fixes</figure> are listed below.}}",
+  "topFixesWorth": "{countForm, select, one {<figure>The top fix</figure> is worth <figure>{worth}</figure>.} other {<figure>The top {count} fixes</figure> are worth <figure>{worth}</figure>.}}",
+  "toggleFactorChecks": "{open, select, yes {Hide checks for {factor}} other {Show checks for {factor}}}",
+  "screenshotKeywords": "{countForm, select, one {Keyword: {list}} other {Keywords: {list}}}"
 }

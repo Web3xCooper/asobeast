@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useDeferredValue, useId, useMemo, useState } from "react";
 import { useQueryState } from "nuqs";
 import { wordDensity } from "@asobeast/shared";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsOption } from "@/components/ui/tabs";
-import { pluralize } from "@/lib/format";
 import {
   DENSITY_VIEWS,
   densityViewParser,
@@ -43,11 +43,20 @@ const VIEWS: Record<
 };
 
 function SearchedLine({ searched }: { searched: DescriptionSearch }) {
+  const translate = useTranslations("metadata");
   if (searched.tracked === 0) return null;
   return (
     <p className="text-dense text-muted-foreground">
-      <span>Google Play searches the description.</span>{" "}
-      <span>{`The live description holds ${searched.held} of your ${pluralize(searched.tracked, "tracked keyword")}.`}</span>
+      <span>
+        {translate("descriptionDensity.googlePlaySearchesTheDescription")}
+      </span>{" "}
+      <span>
+        {translate("densityLiveDescription", {
+          held: String(searched.held),
+          count: String(searched.tracked),
+          countForm: searched.tracked === 1 ? "one" : "other",
+        })}
+      </span>
     </p>
   );
 }
@@ -76,6 +85,7 @@ function DensityBody({
   ignored: readonly string[];
   context: DensityContext;
 }) {
+  const translate = useTranslations("metadata");
   const [requested, setView] = useQueryState("density", densityViewParser);
   const [marked, setMarked] = useState<string | null>(null);
   const density = useMemo(
@@ -100,7 +110,12 @@ function DensityBody({
   return (
     <>
       <p className="text-dense text-muted-foreground">
-        <span>{pluralize(density.words, "word")}</span>
+        <span>
+          {translate("densityWordCount", {
+            count: String(density.words),
+            countForm: density.words === 1 ? "one" : "other",
+          })}
+        </span>
       </p>
       {context.searched ? <SearchedLine searched={context.searched} /> : null}
       <div className={FRAME}>
@@ -113,7 +128,9 @@ function DensityBody({
               )
             }
           >
-            <TabsList aria-label="Repeated words shown">
+            <TabsList
+              aria-label={translate("descriptionDensity.repeatedWordsShown")}
+            >
               {DENSITY_VIEWS.map((option) => (
                 <TabsOption key={option} value={option}>
                   {VIEWS[option].tab}
@@ -146,6 +163,7 @@ export function DescriptionDensity({
   context: DensityContext;
   level?: "h3" | "h4";
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const hydrated = useHydrated();
   const deferred = useDeferredValue(text);
@@ -164,7 +182,7 @@ export function DescriptionDensity({
       className="flex min-w-0 flex-col gap-3 border-t border-border-subtle pt-3"
     >
       <Heading id={headingId} className="text-heading font-semibold">
-        Word density
+        {translate("descriptionDensity.wordDensity")}
       </Heading>
       {hydrated ? (
         <DensityBody text={deferred} ignored={ignored} context={context} />

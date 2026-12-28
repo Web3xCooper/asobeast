@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { AppDetail, AppScreenshots } from "@asobeast/shared";
 import {
@@ -20,6 +21,7 @@ export function ListingStorePreview({
   draft?: ListingDraftValues;
   source: PreviewSource;
 }) {
+  const translate = useTranslations("metadata");
   const failed = failedRead(screenshots);
   if (screenshots.isPending && !failed) return <StorePreviewSkeleton />;
   const current = screenshots.isPlaceholderData ? undefined : screenshots.data;
@@ -28,7 +30,7 @@ export function ListingStorePreview({
     <div className="flex flex-col gap-3">
       {unread ? (
         <InlineQueryError
-          message="Could not read the screenshots of this listing."
+          message={translate("listingStorePreview.couldNotReadTheScreenshots")}
           read={screenshots}
         />
       ) : null}

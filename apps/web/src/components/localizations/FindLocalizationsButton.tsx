@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, ScanSearch } from "lucide-react";
@@ -27,6 +28,7 @@ function nothingQueued(app: AppDetail | null): string {
 }
 
 export function FindLocalizationsButton({ appId }: { appId: string }) {
+  const translate = useTranslations("metadata");
   const queryClient = useQueryClient();
   const [following, setFollowing] = useState(false);
 
@@ -53,7 +55,7 @@ export function FindLocalizationsButton({ appId }: { appId: string }) {
       toast.error(
         error instanceof ApiError
           ? error.envelope.message
-          : "Could not look for localizations",
+          : translate("findLocalizationsButton.couldNotLookForLocalizations"),
       ),
   });
   const detectOnce = useSingleFlight(detect);
@@ -83,7 +85,7 @@ export function FindLocalizationsButton({ appId }: { appId: string }) {
       onClick={() => detectOnce()}
     >
       {detect.isPending ? <Loader2 className="animate-spin" /> : <ScanSearch />}
-      Find localizations
+      {translate("findLocalizationsButton.findLocalizations")}
     </Button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 import {
   STORE_FIELD_LIMITS,
@@ -40,17 +41,20 @@ function LiveValue({
   live: string;
   onRevert: () => void;
 }) {
+  const translate = useTranslations("metadata");
   const label = METADATA_FIELD_LABELS[field].toLowerCase();
   const shown = live.trim() === "" ? "empty" : live;
   return (
     <p className="flex min-w-0 items-baseline gap-2 text-caption">
       {field === "description" ? (
         <span className="text-muted-foreground">
-          Changed from the live listing
+          {translate("draftFieldInput.changedFromTheLiveListing")}
         </span>
       ) : (
         <>
-          <span className="shrink-0 text-faint-foreground">Live</span>
+          <span className="shrink-0 text-faint-foreground">
+            {translate("draftFieldInput.live")}
+          </span>
           <span
             translate="no"
             dir="auto"
@@ -63,11 +67,13 @@ function LiveValue({
       )}
       <button
         type="button"
-        aria-label={`Revert ${label} to the live listing`}
+        aria-label={translate("draftFieldInput.revertToTheLiveListing", {
+          label,
+        })}
         onClick={onRevert}
         className="shrink-0 rounded-sm text-label text-muted-foreground link-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span>Revert</span>
+        <span>{translate("draftFieldInput.revert")}</span>
       </button>
     </p>
   );
@@ -100,6 +106,7 @@ export function DraftFieldInput({
   action?: ReactNode;
   children?: ReactNode;
 }) {
+  const translate = useTranslations("metadata");
   const inputId = useId();
   const countId = useId();
   const claimFocus = useFocusClaim(draftFieldFocusKey(field));
@@ -172,7 +179,9 @@ export function DraftFieldInput({
       ) : null}
       {words ? (
         <SearchWordChips
-          label={`Words search reads in the ${METADATA_FIELD_LABELS[field].toLowerCase()}`}
+          label={translate("draftFieldInput.wordsSearchReadsInThe317", {
+            value1: METADATA_FIELD_LABELS[field].toLowerCase(),
+          })}
           words={words}
         />
       ) : null}

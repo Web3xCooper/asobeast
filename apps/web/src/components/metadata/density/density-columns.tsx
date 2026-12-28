@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, use } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { DensityRow } from "@asobeast/shared";
@@ -27,18 +28,20 @@ export const formatShare = (share: number): string =>
   `${formatMeasureFixed(share * 100)}%`;
 
 function RowText({ text }: { text: string }) {
+  const translate = useTranslations("metadata");
   const { tracked } = use(DensityMarksContext);
   return (
     <span className="flex min-w-28 flex-wrap items-center gap-x-2 gap-y-1">
       <bdi className="whitespace-normal wrap-anywhere">{text}</bdi>
       {isTrackedRow(text, tracked) ? (
-        <Badge variant="secondary">Tracked</Badge>
+        <Badge variant="secondary">{translate("densityColumns.tracked")}</Badge>
       ) : null}
     </span>
   );
 }
 
 function ShowInText({ text }: { text: string }) {
+  const translate = useTranslations("metadata");
   const { marked, onMark } = use(DensityMarksContext);
   return (
     <Button
@@ -47,9 +50,20 @@ function ShowInText({ text }: { text: string }) {
       aria-pressed={marked === text}
       onClick={() => onMark(text)}
     >
-      <span>Show in text</span>
-      <span className="sr-only">{` for ${text}`}</span>
+      <span>
+        {translate.rich("densityShowWordInText", {
+          word: text,
+          hidden: (value) => <span className="sr-only">{value}</span>,
+        })}
+      </span>
     </Button>
+  );
+}
+
+function DensityShowHeader() {
+  const translate = useTranslations("metadata");
+  return (
+    <span className="sr-only">{translate("densityColumns.showInText")}</span>
   );
 }
 
@@ -74,7 +88,7 @@ export function densityColumns(noun: string) {
     }),
     columnHelper.display({
       id: "show",
-      header: () => <span className="sr-only">Show in text</span>,
+      header: () => <DensityShowHeader />,
       cell: ({ row }) => <ShowInText text={row.original.text} />,
     }),
   ]);

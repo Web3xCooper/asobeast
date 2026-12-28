@@ -45,5 +45,64 @@
   "imageUnavailable": "图片暂不可用",
   "reportCopied": "已复制报告",
   "clipboardBlocked": "浏览器阻止了剪贴板访问",
-  "alreadyUpToDate": "已是最新"
+  "alreadyUpToDate": "已是最新",
+  "aiAnalysisPanel": {
+    "analyzed": "已分析"
+  },
+  "auditBenchmarks": {
+    "trackAFewRivalsAnd": "竞品"
+  },
+  "auditHealthChart": {
+    "theDailyAuditSnapshotBuilds": "每日审计快照用于生成此趋势。",
+    "aTrendNeedsAFew": "还需要几份每日快照才能显示趋势。",
+    "rubric": "评分标准 {value1}",
+    "lastDailySnapshot": "最后一次每日快照 · {value1}",
+    "rubric128": "评分标准 {value1}",
+    "lastDailySnapshot126": "最后一次每日快照 · {value1}"
+  },
+  "creativeObservations": {
+    "theseObservationsDescribeYourPrevious": "这些观察结果基于你之前的截图。"
+  },
+  "screenshotCard": {
+    "noReadableCaption": "没有可识别的截图文字",
+    "imageUnavailable": "{alt}，图片不可用"
+  },
+  "useAnalysisRun": {
+    "creativeAnalysisFinished": "创意分析已完成",
+    "creativeAnalysisFailed": "创意分析失败"
+  },
+  "auditActionPlan": {
+    "showAll": "显示全部 {value1} 项",
+    "showAll113": "显示全部 {value1} 项"
+  },
+  "auditChecks": {
+    "ofPass": "{value1} / {total} 项通过",
+    "checksByResult": "按结果统计检查项：{value1}",
+    "ofPass120": "{value1} / {total} 项通过"
+  },
+  "auditReadiness": {
+    "ofPass": "{passes} / {value2} 项通过",
+    "ofPass137": "{passes} / {value2} 项通过"
+  },
+  "auditScorePanel": {
+    "ofTheRubric": "占评分标准的比例",
+    "oneSnapshotADayA": "每天保存一次快照。即使商店页面没有变化，评分标准的变更也可能影响分数。",
+    "measured": " · 已测量 {value1}%"
+  },
+  "factorRow": {
+    "pts": "{value1} 分",
+    "pts142": "{value1} 分"
+  },
+  "benchmarkRivalCount": "{countForm, select, other {{count} 个竞品}}",
+  "benchmarkCaption": "{countForm, select, other {你的商店页面与 {count} 个竞品的对比}}",
+  "benchmarkEvidence": "{countForm, select, other {数据来自 {count} 个竞品已保存的商店页面}}",
+  "checkResultSummary": "检查结果：{pass} 项通过，{warn} 项待改进，{fail} 项未通过，{unanswered} 项未评分",
+  "checksAcrossFactors": "{factorsForm, select, other {{totalForm, select, other {共 {total} 项检查，涵盖 {factors} 个因素}}}}",
+  "weekUnchanged": "，与上周持平",
+  "weekUp": "，比上周上升 <figure>{change}</figure> 分",
+  "weekDown": "，比上周下降 <figure>{change}</figure> 分",
+  "topFixesListed": "{countForm, select, other {下方列出了<figure>最重要的 {count} 项改进</figure>。}}",
+  "topFixesWorth": "{countForm, select, other {<figure>最重要的 {count} 项改进</figure>可提升<figure>{worth}</figure>。}}",
+  "toggleFactorChecks": "{open, select, yes {隐藏{factor}的检查项} other {显示{factor}的检查项}}",
+  "screenshotKeywords": "{countForm, select, other {关键词：{list}}}"
 }

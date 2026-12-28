@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { notFound } from "next/navigation";
@@ -40,6 +41,7 @@ export default async function MetadataPage({
     localization?: string | string[];
   }>;
 }) {
+  const translate = await getTranslations("metadata");
   const { id } = await params;
   const query = await searchParams;
   const requested = marketParser.parseServerSide(query.market);
@@ -68,8 +70,8 @@ export default async function MetadataPage({
   if (!result) {
     return (
       <EmptyState
-        title="No metadata audit yet"
-        body="The audit appears once a snapshot of this listing is stored."
+        title={translate("metadataPage.noMetadataAuditYet")}
+        body={translate("metadataPage.theAuditAppearsOnceA")}
         className="page-wide"
       />
     );

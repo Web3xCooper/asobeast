@@ -1,10 +1,12 @@
+import { useTranslations } from "next-intl";
 import { markedParts } from "./density-marks";
 
 export function HighlightedText({ text, row }: { text: string; row: string }) {
+  const translate = useTranslations("metadata");
   return (
     <div
       role="region"
-      aria-label={`Description with ${row} marked`}
+      aria-label={translate("highlightedText.descriptionWithMarked", { row })}
       className="rounded-lg border border-border-subtle px-3 py-2"
     >
       <p dir="auto" className="text-body whitespace-pre-wrap text-foreground">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useRef, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -52,6 +53,7 @@ export function useFocusWhenQueued(
 }
 
 export function useRunTransitions(appId: string, audit: AppAuditResult): void {
+  const translate = useTranslations("audit");
   const queryClient = useQueryClient();
   const previous = useRef(audit.ai.run?.state ?? null);
   const overall = useRef(audit.overall);
@@ -66,14 +68,14 @@ export function useRunTransitions(appId: string, audit: AppAuditResult): void {
       return;
     }
     if (state === "completed") {
-      toast.success("Creative analysis finished", {
+      toast.success(translate("useAnalysisRun.creativeAnalysisFinished"), {
         description: `Score ${overall.current ?? "—"} to ${audit.overall ?? "—"}`,
       });
       void invalidateAudit(queryClient, appId);
       invalidateAiUsage(queryClient);
     }
     if (state === "failed") {
-      toast.error("Creative analysis failed", {
+      toast.error(translate("useAnalysisRun.creativeAnalysisFailed"), {
         description: audit.ai.run?.error ?? undefined,
       });
       invalidateAiUsage(queryClient);

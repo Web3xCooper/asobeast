@@ -106,6 +106,7 @@ function ScreenshotTextCell({ row }: { row: KeywordCoverageRow }) {
 export function coverageColumns(
   fields: readonly MetadataField[],
   withScreenshotText: boolean,
+  translate: ReturnType<typeof useTranslations<"metadata">>,
 ) {
   return columnHelper.columns([
     columnHelper.accessor("text", {
@@ -113,7 +114,10 @@ export function coverageColumns(
       sortFn: "text",
       sortDescFirst: false,
       header: ({ column }) => (
-        <SortableHeader column={column} label="Keyword" />
+        <SortableHeader
+          column={column}
+          label={translate("coverageKeywordColumn")}
+        />
       ),
       cell: ({ row }) => (
         <span className="flex flex-wrap items-baseline gap-x-3">
@@ -137,7 +141,10 @@ export function coverageColumns(
         sortUndefined: "last",
         sortDescFirst: false,
         header: ({ column }) => (
-          <SortableHeader column={column} label="Bucket" />
+          <SortableHeader
+            column={column}
+            label={translate("coverageBucketColumn")}
+          />
         ),
         cell: ({ row }) => <BucketLabel bucket={row.original.bucket} />,
       },

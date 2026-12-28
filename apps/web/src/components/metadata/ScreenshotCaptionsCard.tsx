@@ -63,7 +63,10 @@ export function ScreenshotCaptionsCard({
           {!empty && settled && data.reading === "on" ? (
             <CardAction className={PANEL_COUNT}>
               <span className="numeric">
-                {`${captioned} of ${data.screenshots.length} with a caption`}
+                {translate("screenshotCaptionsCard.ofWithACaption288", {
+                  captioned: String(captioned),
+                  value2: String(data.screenshots.length),
+                })}
               </span>
             </CardAction>
           ) : null}
@@ -72,7 +75,9 @@ export function ScreenshotCaptionsCard({
           {empty ? (
             <EmptyState
               title={translate("noScreenshotsRecorded")}
-              body="Screenshots are recorded with every snapshot. Refresh the app to capture them."
+              body={translate(
+                "screenshotCaptionsCard.screenshotsAreRecordedWithEvery",
+              )}
             />
           ) : (
             <ol
@@ -87,7 +92,9 @@ export function ScreenshotCaptionsCard({
                 >
                   <ScreenshotThumb
                     src={item.url}
-                    alt={`Screenshot ${item.position}`}
+                    alt={translate("screenshotCaptionsCard.screenshot290", {
+                      value1: String(item.position),
+                    })}
                     height={THUMB_HEIGHT}
                     className="mb-1 self-start"
                   />

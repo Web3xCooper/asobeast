@@ -31,7 +31,7 @@ export function TargetsBody({
   if (!result) {
     return (
       <p className="text-dense text-muted-foreground">
-        Reading the target keywords…
+        {t("targetsBody.readingTheTargetKeywords")}
       </p>
     );
   }
@@ -57,7 +57,11 @@ export function TargetsBody({
           className="transition-transform duration-150 ease-out data-[open=true]:rotate-90"
           data-open={showMore}
         />
-        <span>{showMore ? "Show fewer slots" : "Show more slots"}</span>
+        <span>
+          {showMore
+            ? t("targetsBody.showFewerSlots")
+            : t("targetsBody.showMoreSlots")}
+        </span>
       </Button>
       {showMore ? (
         <TargetSlotList

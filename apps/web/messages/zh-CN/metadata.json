@@ -81,5 +81,332 @@
   "screenshotsInStoreOrder": "按商店顺序显示截图",
   "captured": "采集时间",
   "uncovered": "未覆盖",
-  "wordsSplit": "分词结果"
+  "wordsSplit": "分词结果",
+  "metadataPage": {
+    "noMetadataAuditYet": "暂无元数据审计",
+    "theAuditAppearsOnceA": "保存此商店页面的快照后，即可查看审计。"
+  },
+  "keywordMap": {
+    "dotShapes": "圆点形状",
+    "clearFilters": "清除筛选条件",
+    "noKeywordsMatchTheseFilters": "没有符合筛选条件的关键词",
+    "noScoredKeywordsMatchThese": "没有符合筛选条件且已评分的关键词",
+    "nothingToMapYet": "暂无可绘制的关键词",
+    "noTrackedKeywordHasBoth": "已跟踪的关键词中，暂时没有同时取得热度和难度评分的关键词。评分会在每周评分任务运行后更新。",
+    "tooFewScoredKeywords": "已评分的关键词太少",
+    "opportunityMap": "机会地图"
+  },
+  "keywordMapChart": {
+    "keywordOpportunityMap": "关键词机会地图",
+    "keywordsByDifficultyAndPopularity": "按难度和热度分布的关键词",
+    "difficulty": "难度",
+    "popularity": "热度"
+  },
+  "mapOverlay": {
+    "position": "排名",
+    "popularity": "热度",
+    "difficulty": "难度",
+    "opportunity": "机会",
+    "floorAnswer": "热度下限",
+    "paused": "已暂停"
+  },
+  "mapZoneLegend": {
+    "zones": "分区",
+    "about": "关于{name}",
+    "readTheOpportunityMap": "了解如何阅读机会地图",
+    "opportunityMapZones": "机会地图分区",
+    "zone": "分区",
+    "rule": "规则",
+    "keywords": "关键词",
+    "notOnTheMap": "未显示在地图上",
+    "missingAPopularityOrA": "缺少热度或难度评分"
+  },
+  "thresholdsPopover": {
+    "thresholds": "阈值",
+    "zoneThresholds": "分区阈值",
+    "theTwoNumbersThatCut": "这两个数值决定地图的分区边界，并保存在此浏览器中。",
+    "reset": "重置",
+    "popularityAtLeast": "最低热度",
+    "difficultyAtMost": "最高难度"
+  },
+  "addLocalizationDialog": {
+    "readIn": "读取此版本的市场",
+    "addLocalization": "添加本地化版本",
+    "addALocalization": "添加本地化版本",
+    "pickALanguageYouShip": "选择你在 App Store Connect 中发布的语言。列表中的每个商店市场都会读取这门语言的关键词字段。",
+    "searchLanguages": "搜索语言",
+    "noLanguageFound": "未找到语言。",
+    "readInYourMarkets": "你的市场会读取",
+    "otherLanguages": "其他语言"
+  },
+  "appLocalizationsSection": {
+    "keywordFields": "关键词字段",
+    "appleSLocalizationTable": "Apple 的本地化对照表",
+    "aboutAppStoreLocalizations": "关于 App Store 本地化",
+    "aKeywordFieldBelongsTo": "每种语言都有自己的关键词字段",
+    "searchInEveryStorefrontOn": "列表中每个市场的搜索都会读取该字段，并且只在同一个本地化版本内组合词语。",
+    "appStoreLocalizations": "App Store 本地化",
+    "localizationsCouldNotBeLoaded": "无法加载本地化版本。",
+    "ofCharactersUsed": "已使用 {value1} / {value2} 个字符",
+    "ofCharactersUsed198": "已使用 {value1} / {value2} 个字符"
+  },
+  "findLocalizationsButton": {
+    "couldNotLookForLocalizations": "无法查找本地化版本",
+    "findLocalizations": "查找本地化版本"
+  },
+  "importFromStoreButton": {
+    "importFromAppStoreConnect": "从 App Store Connect 导入",
+    "importFromAppStoreConnect211": "要从 App Store Connect 导入吗？",
+    "import": "导入",
+    "importing": "正在导入…"
+  },
+  "keywordFieldEditor": {
+    "separateKeywordsWithCommas": "用逗号分隔关键词。",
+    "storedAs": "保存格式",
+    "keywordField": "{name}的关键词字段",
+    "fitnessWorkoutRunningCardio": "健身,锻炼,跑步,有氧运动",
+    "saving": "正在保存…",
+    "saveKeywordField": "保存关键词字段"
+  },
+  "localizationItem": {
+    "draftWithAI": "用 AI 为{name}生成草稿",
+    "draftWithAI228": "用 AI 生成草稿",
+    "theStorefrontDoesNotList": "{code} 商店未上架{name}，并默认显示此商店页面，因此 AsoBeast 将它作为 {code} 的默认页面读取。"
+  },
+  "localizationMatrix": {
+    "notRead": "未读取",
+    "localizationMatrix": "本地化矩阵",
+    "whichOfYourMarketsRead": "各市场读取哪些本地化版本",
+    "readInYourMarkets": "你的市场会读取",
+    "suggested": "建议",
+    "whichOfYourMarketsRead232": "各市场读取哪些本地化版本，以及最多 {value1} 个建议市场",
+    "suggested235": "建议市场：{value1}"
+  },
+  "readRoleBadge": {
+    "notReadInYourMarkets": "你的市场均不读取此版本"
+  },
+  "removeLocalizationDialog": {
+    "removed": "已移除{name}",
+    "couldNotRemove": "无法移除{name}",
+    "removeLocalization": "移除本地化版本",
+    "remove": "移除",
+    "removing": "正在移除…"
+  },
+  "saveKeywordFieldDialog": {
+    "chooseTheMarketsThatShould": "选择要跟踪这些词组的市场。无论怎么选，列表中的所有市场都会读取此字段。",
+    "marketsThatTrackThePhrases": "跟踪这些词组的市场",
+    "seePlans": "查看套餐",
+    "cancel": "取消",
+    "saving": "正在保存…",
+    "save": "保存",
+    "saveAndTrack": "保存并跟踪",
+    "new": "{value1} 个新增词组",
+    "new248": "{value1} 个新增词组"
+  },
+  "stopImportButton": {
+    "couldNotStopImporting": "无法停止导入",
+    "stopImporting": "停止导入"
+  },
+  "unlistedLocalizations": {
+    "notListedYet": "尚未列出",
+    "localizationsYourMarketsReadThat": "你的市场会读取但尚未列出的本地化版本",
+    "add": "添加{name}",
+    "add259": "添加",
+    "yourMarketsReadTheseLocalizations": "你的市场会读取这些本地化版本。添加一个已在 App Store Connect 发布的版本，导入时就会同步其关键词字段。如果商店已提供该版本，下次采集对应市场后会自动添加。",
+    "yourMarketsReadTheseLocalizations261": "你的市场会读取这些本地化版本。添加一个已在 App Store Connect 发布的版本，即可手动填写其关键词字段。如果商店已提供该版本，下次采集对应市场后会自动添加。",
+    "couldNotAddTheLocalization": "无法添加本地化版本"
+  },
+  "useAddLocalization": {
+    "added": "已添加{value1}",
+    "added263": "已添加{value1}"
+  },
+  "useKeywordFieldSave": {
+    "savedTheKeywordField": "已保存{name}的关键词字段"
+  },
+  "coverageByFieldDetails": {
+    "moreInTheTable": "表格中还有 {value1} 个",
+    "moreInTheTable266": "表格中还有 {value1} 个",
+    "of": " / {value1}"
+  },
+  "coverageTable": {
+    "ofCovered": "已覆盖 {value1} / {value2} 个",
+    "ofCovered272": "已覆盖 {value1} / {value2} 个"
+  },
+  "draftLocalizationSelect": {
+    "draftsAreWrittenInTo": "草稿使用{value1}撰写。如需使用其他语言填写关键词字段，请在指示中说明。",
+    "draftsAreWrittenInTo275": "草稿使用{value1}撰写。如需使用其他语言填写关键词字段，请在指示中说明。"
+  },
+  "metadataAssistantPanel": {
+    "couldnTCopySelectAnd": "无法复制。请选中文字后手动复制。",
+    "useInDraft": "用于草稿：{label}",
+    "copyDraft": "复制{label}草稿",
+    "regenerate": "重新生成",
+    "generateDrafts": "生成草稿",
+    "draftedIn": "草稿语言：{value1}",
+    "draftsAreSuggestionsNeverWrites": "草稿仅供参考。{PRODUCT_NAME} 不会向商店写入内容。",
+    "draftedIn283": "草稿语言：{value1}"
+  },
+  "metadataAuditView": {
+    "trackKeywordsToSeeHow": "跟踪关键词后，即可查看元数据对它们的覆盖情况。"
+  },
+  "notSearchedLabel": {
+    "whyTheStoreDoesNot": "为什么商店搜索不读取{value1}",
+    "theAppStoreDoesNot": "App Store 搜索不读取此字段，因此其中的词语不会帮助你提升排名。撰写时请考虑浏览商店页面的用户。",
+    "whyTheStoreDoesNot286": "为什么商店搜索不读取{value1}"
+  },
+  "screenshotCaptionsCard": {
+    "screenshotsAreRecordedWithEvery": "每次生成快照时都会记录截图。刷新应用以采集截图。",
+    "screenshot": "截图 {value1}",
+    "ofWithACaption": "{captioned} / {value2} 张截图有可识别文字",
+    "screenshot290": "截图 {value1}",
+    "ofWithACaption288": "{captioned} / {value2} 张截图有可识别文字"
+  },
+  "descriptionDensity": {
+    "googlePlaySearchesTheDescription": "Google Play 搜索会读取描述。",
+    "repeatedWordsShown": "显示的重复词语",
+    "wordDensity": "词语密度"
+  },
+  "highlightedText": {
+    "descriptionWithMarked": "已标出{row}的描述"
+  },
+  "densityColumns": {
+    "tracked": "已跟踪",
+    "showInText": "在正文中显示"
+  },
+  "descriptionFold": {
+    "changed": "已更改",
+    "description": "描述"
+  },
+  "draftActionList": {
+    "aboutListingChecksOnly": "关于仅检查商店页面",
+    "whatTheDraftIsChecked": "草稿检查的内容",
+    "theDraftRunsThroughThe": "草稿会执行与行动中心相同的商店页面检查，包括应添加的关键词、应移到权重更高字段的关键词，以及违反商店规则的文字。草稿不会改变排名、评价或转化，因此不会预览相关行动。",
+    "actionCenter": "行动中心",
+    "listingChecksOnly": "仅检查商店页面"
+  },
+  "draftCoveragePanel": {
+    "eachTrackedKeywordIsJudged": "草稿会按关键词覆盖率的同一套规则检查每个已跟踪的关键词。因此，草稿发布后，下次采集会在表格中显示相同的结果。",
+    "readHowCoverageIsJudged": "了解覆盖率的判定方式"
+  },
+  "draftFieldInput": {
+    "changedFromTheLiveListing": "与线上商店页面不同",
+    "live": "线上",
+    "revertToTheLiveListing": "将{label}恢复为线上版本",
+    "revert": "还原",
+    "wordsSearchReadsInThe": "搜索会读取{value1}中的词语",
+    "wordsSearchReadsInThe317": "搜索会读取{value1}中的词语"
+  },
+  "draftFieldsCard": {
+    "draftListing": "商店页面草稿",
+    "matchesTheLiveListing": "与线上页面一致"
+  },
+  "draftStorePreview": {
+    "inTheStore": "商店中的显示效果"
+  },
+  "draftTargetList": {
+    "targets": "目标关键词"
+  },
+  "keywordFieldHandoff": {
+    "reviewInTheKeywordField": "在关键词字段编辑器中检查"
+  },
+  "removeRepeatsButton": {
+    "removeRepeats": "移除重复词"
+  },
+  "searchWordChips": {
+    "repeat": "重复",
+    "andMore": "还有 {hidden} 个",
+    "searchAlreadyReadsFromThe": "搜索已从{value2}中读取“{word}”",
+    "searchAlreadyReadsFromThe324": "搜索已从{value2}中读取“{word}”"
+  },
+  "placementChip": {
+    "suggestedWhyBelongsThere": "建议：{label}。查看为何适合放入{subject}",
+    "whereBelongs": "{subject}适合放在哪里"
+  },
+  "savedTargets": {
+    "notSet": "未设置"
+  },
+  "targetFigures": {
+    "popularity": "热度",
+    "position": "排名"
+  },
+  "targetSlot": {
+    "removeFrom": "从{label}中移除{value}",
+    "move": "{way, select, up {向上移动{phrase}} other {向下移动{phrase}}}"
+  },
+  "targetsBlock": {
+    "aboutTargetKeywords": "关于目标关键词",
+    "targetsAndSuggestedFields": "目标关键词与建议字段",
+    "aTargetIsAPhrase": "目标关键词是此本地化版本希望取得排名的词组。第 1 位用于标题，第 2 和第 3 位用于副标题。每个目标和候选词组都会根据已保存的评分推荐字段。选择尚未跟踪的词组后，所有读取此本地化版本的市场都会开始跟踪它。",
+    "readAboutTargetKeywords": "了解目标关键词",
+    "readHowSuggestionsAreMade": "了解建议的生成方式",
+    "targetsFor": "{value1}的目标关键词",
+    "targetsFor339": "{value1}的目标关键词"
+  },
+  "targetsBody": {
+    "readingTheTargetKeywords": "正在读取目标关键词…",
+    "showFewerSlots": "收起部分位置",
+    "showMoreSlots": "显示更多位置"
+  },
+  "targetsFooter": {
+    "done": "完成",
+    "discardChanges": "放弃更改",
+    "saveTargets": "保存目标关键词"
+  },
+  "targetsLimitNotice": {
+    "seePlans": "查看套餐"
+  },
+  "screenshotThumb": {
+    "imageUnavailable": "{alt}，图片不可用",
+    "unavailable": "不可用"
+  },
+  "cutNotes": {
+    "aboutTheEstimate": "关于估算结果",
+    "whereTheStoreCutsText": "商店在哪里截断文字",
+    "measuredWithTheStoreS": "如果此设备有商店使用的字体，便用该字体测量，否则使用相近字体。商店实际显示可能相差几个像素。",
+    "readHowThePreviewMeasures": "了解预览的测量方式",
+    "estimate": "估算"
+  },
+  "listingStorePreview": {
+    "couldNotReadTheScreenshots": "无法读取此商店页面的截图。"
+  },
+  "playProductPage": {
+    "install": "安装"
+  },
+  "ratingLine": {
+    "noRatingsYet": "暂无评分"
+  },
+  "screenshotRow": {
+    "noScreenshotsCapturedYet": "暂未采集截图",
+    "screenshot": "截图 {value1}",
+    "screenshot358": "截图 {value1}"
+  },
+  "storePreview": {
+    "storeView": "商店视图",
+    "phoneSize": "手机尺寸"
+  },
+  "storePreviewSkeleton": {
+    "loadingTheStorePreview": "正在加载商店预览"
+  },
+  "fieldCharacterUsage": "{over, select, yes {{used}/{limit} · 超出 {excess} 个} other {{used}/{limit}}}",
+  "keywordFieldUsage": "{over, select, yes {{used}/{limit} · 超出 {excess} 个字符} other {{used}/{limit}}}",
+  "keywordFieldImportInstructions": "在那里编辑关键词后，此字段会在每次发布时重新导入。你可以在<link>集成</link>中管理连接。",
+  "keywordFieldImportStopped": "上次导入已停止：{error}",
+  "keywordFieldUnreadMarkets": "你的市场均不读取{name}。读取此版本的市场：{markets}。添加其中一个作为关键词市场，即可跟踪这些词组。",
+  "localizationImportPaused": "App Store Connect 导入已暂停，请在<link>集成</link>中检查连接。现在可在此编辑这些字段；密钥恢复后，字段将重新与商店同步。",
+  "saveNamedKeywordField": "保存{name}的关键词字段",
+  "snapshotOfDate": "<date></date>的快照 · ",
+  "keywordFieldSavedUnder": " 关键词字段保存在<link>{label}</link>中。",
+  "coveragePotentiallyMissing": "{countForm, select, other {{reason}，因此可能有 {count} 个关键词未被识别。}}",
+  "coverageTrackedKeywordCount": "{countForm, select, other {{count} 个已跟踪的关键词}}",
+  "densityLiveDescription": "{countForm, select, other {线上描述包含 {held} 个已跟踪的关键词，共跟踪 {count} 个。}}",
+  "densityShowWordInText": "在正文中显示<hidden>{word}</hidden>",
+  "coverageScreenshotNote": "{unread, select, yes {截图文字只是 Apple 尚未确认的弱信号，不会影响关键词是否计为已覆盖。虚线圆圈表示尚未读取该关键词对应商店页面的截图。} other {截图文字只是 Apple 尚未确认的弱信号，不会影响关键词是否计为已覆盖。}}",
+  "coverageTableCaption": "{screenshots, select, yes {显示{fields}和截图文字的关键词覆盖情况，并标出未覆盖的关键词。} other {显示{fields}的关键词覆盖情况，并标出未覆盖的关键词。}}",
+  "coverageKeywordColumn": "关键词",
+  "coverageBucketColumn": "类别",
+  "mapTooFewScored": "{narrowed, select, yes {地图至少需要 {minimum} 个同时有两项评分的关键词。当前筛选条件下有 {count} 个。} other {地图至少需要 {minimum} 个同时有两项评分的关键词。目前有 {count} 个。}}",
+  "mapQuickWinThresholds": "快速见效区的热度至少为 {popularity}，难度最多为 {difficulty}。",
+  "mapPopularityThreshold": "热度 {value}",
+  "mapDifficultyThreshold": "难度 {value}",
+  "densityWordCount": "{countForm, select, other {{count} 个词}}"
 }

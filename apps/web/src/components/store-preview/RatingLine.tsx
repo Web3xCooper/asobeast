@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { formatCompact, formatRating } from "@/lib/format";
 import type { PreviewRating } from "@/lib/store-preview/preview-listing";
 
@@ -9,9 +10,12 @@ const starsOf = (average: number): string => {
 };
 
 export function RatingLine({ rating }: { rating: PreviewRating | null }) {
+  const translate = useTranslations("metadata");
   if (rating === null) {
     return (
-      <span className="text-tick text-muted-foreground">No ratings yet</span>
+      <span className="text-tick text-muted-foreground">
+        {translate("ratingLine.noRatingsYet")}
+      </span>
     );
   }
   return (

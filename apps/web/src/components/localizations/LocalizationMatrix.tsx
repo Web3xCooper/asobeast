@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   Table,
@@ -19,12 +20,13 @@ import { OriginMark } from "./OriginMark";
 import { ReadRoleBadge } from "./ReadRoleBadge";
 
 function NotRead() {
+  const translate = useTranslations("metadata");
   return (
     <>
       <span aria-hidden className="text-muted-foreground">
         ·
       </span>
-      <span className="sr-only">Not read</span>
+      <span className="sr-only">{translate("localizationMatrix.notRead")}</span>
     </>
   );
 }
@@ -38,18 +40,26 @@ export function LocalizationMatrix({
   grid: LocalizationGrid;
   hint: SuggestedMarketHint | null;
 }) {
+  const translate = useTranslations("metadata");
   const columns = [...grid.markets, ...grid.suggested];
   return (
     <div className="flex min-w-0 flex-col">
-      <Table scrollLabel="Localization matrix" scrollFocus="overflow">
+      <Table
+        scrollLabel={translate("localizationMatrix.localizationMatrix")}
+        scrollFocus="overflow"
+      >
         <TableCaption className="sr-only">
           {grid.suggested.length > 0
-            ? `Which of your markets read each localization, and up to ${formatNumber(SUGGESTED_COLUMNS)} suggested markets`
-            : "Which of your markets read each localization"}
+            ? translate("localizationMatrix.whichOfYourMarketsRead232", {
+                value1: formatNumber(SUGGESTED_COLUMNS),
+              })
+            : translate("localizationMatrix.whichOfYourMarketsRead")}
         </TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead scope="col">Read in your markets</TableHead>
+            <TableHead scope="col">
+              {translate("localizationMatrix.readInYourMarkets")}
+            </TableHead>
             {grid.markets.map((country) => (
               <TableHead
                 key={country}
@@ -64,11 +74,15 @@ export function LocalizationMatrix({
               <TableHead
                 key={country}
                 scope="col"
-                title={`${formatCountry(country)}, suggested`}
+                title={translate("localizationMatrix.suggested235", {
+                  value1: formatCountry(country),
+                })}
                 className={SUGGESTED_COLUMN}
               >
                 {country.toUpperCase()}{" "}
-                <span className="font-normal">suggested</span>
+                <span className="font-normal">
+                  {translate("localizationMatrix.suggested")}
+                </span>
                 <span className="sr-only"> {formatCountry(country)}</span>
               </TableHead>
             ))}

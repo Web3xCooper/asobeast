@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Fragment, useId } from "react";
 import Link from "next/link";
 import type {
@@ -23,11 +24,12 @@ import {
 import { TONE_TEXT, type KeywordListTone } from "./DraftKeywordList";
 
 function ListingChecksTip() {
+  const translate = useTranslations("metadata");
   return (
     <InfoTip
-      label="About listing checks only"
-      title="What the draft is checked against"
-      summary="The draft runs through the same listing checks as the Action Center: keywords to add, keywords to move into a stronger field and text that breaks a store rule. Rank, review and conversion actions are not previewed, because a draft does not change them."
+      label={translate("draftActionList.aboutListingChecksOnly")}
+      title={translate("draftActionList.whatTheDraftIsChecked")}
+      summary={translate("draftActionList.theDraftRunsThroughThe")}
     />
   );
 }
@@ -133,6 +135,7 @@ export function DraftActionList({
   actions: DraftActionPreview;
   showCountry: boolean;
 }) {
+  const translate = useTranslations("metadata");
   const headingId = useId();
   const counts = draftActionCounts(actions);
   return (
@@ -142,8 +145,12 @@ export function DraftActionList({
       className="flex flex-col gap-2 border-t border-border-subtle px-2 pt-3"
     >
       <h3 id={headingId} className={cn(LIST_HEAD, "flex items-center gap-1")}>
-        <span className="text-foreground">Action Center</span>
-        <span className="font-normal">Listing checks only</span>
+        <span className="text-foreground">
+          {translate("draftActionList.actionCenter")}
+        </span>
+        <span className="font-normal">
+          {translate("draftActionList.listingChecksOnly")}
+        </span>
         <ListingChecksTip />
       </h3>
       <p role="status" className="text-body">

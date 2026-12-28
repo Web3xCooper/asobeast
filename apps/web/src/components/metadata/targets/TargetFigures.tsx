@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { TargetScores } from "@asobeast/shared";
 import { GradedNumber } from "@/components/ui/graded";
 import { grade } from "@/lib/grade";
@@ -8,6 +9,7 @@ const positionText = (scores: TargetScores): string | null => {
 };
 
 export function TargetFigures({ scores }: { scores: TargetScores }) {
+  const translate = useTranslations("metadata");
   const position = positionText(scores);
   return (
     <span className="inline-flex shrink-0 items-center gap-3 text-caption text-muted-foreground">
@@ -15,14 +17,14 @@ export function TargetFigures({ scores }: { scores: TargetScores }) {
         <GradedNumber
           value={String(Math.round(scores.popularity))}
           grade={grade("popularity", scores.popularity)}
-          label="Popularity"
+          label={translate("targetFigures.popularity")}
         />
       )}
       {position === null ? null : (
         <GradedNumber
           value={position}
           grade={grade("position", scores.position)}
-          label="Position"
+          label={translate("targetFigures.position")}
         />
       )}
     </span>

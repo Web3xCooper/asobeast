@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ export function useAddLocalization(
   id: string,
   onAdded?: (item: AppLocalizationItem) => void,
 ) {
+  const translate = useTranslations("metadata");
   const queryClient = useQueryClient();
   const [, setFieldLocale] = useQueryState("fieldLocale", fieldLocaleParser);
   const mutation = useMutation({
@@ -32,7 +34,11 @@ export function useAddLocalization(
       invalidateLocalizationMutation(queryClient, id);
       onAdded?.(item);
       void setFieldLocale(item.localization, { history: "replace" });
-      toast.success(`Added ${localizationName(item.localization)}`);
+      toast.success(
+        translate("useAddLocalization.added263", {
+          value1: localizationName(item.localization),
+        }),
+      );
     },
   });
   const add = useSingleFlight(mutation);

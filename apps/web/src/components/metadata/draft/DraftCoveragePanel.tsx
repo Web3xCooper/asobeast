@@ -37,7 +37,7 @@ function CoverageTip() {
     <InfoTip
       label={t("draftPanelHelp")}
       title={t("draftPanelJudged")}
-      summary="Each tracked keyword is judged against the draft with the same rules as Keyword coverage, so a draft that ships reads the same in the table on the next capture."
+      summary={t("draftCoveragePanel.eachTrackedKeywordIsJudged")}
     >
       <a
         href="https://docs.asobeast.com/guides/metadata-workbench#check-keyword-coverage"
@@ -45,7 +45,7 @@ function CoverageTip() {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read how coverage is judged
+        {t("draftCoveragePanel.readHowCoverageIsJudged")}
       </a>
     </InfoTip>
   );

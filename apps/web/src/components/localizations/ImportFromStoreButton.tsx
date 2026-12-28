@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
@@ -52,6 +53,7 @@ export function ImportFromStoreButton({
   id: string;
   result: AppLocalizationsResult;
 }) {
+  const translate = useTranslations("metadata");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const claimFocus = useFocusClaim(STORE_IMPORT_FOCUS_KEY);
@@ -79,12 +81,14 @@ export function ImportFromStoreButton({
       <AlertDialogTrigger asChild>
         <Button ref={claimFocus} variant="outline" size="sm">
           <Download aria-hidden />
-          Import from App Store Connect
+          {translate("importFromStoreButton.importFromAppStoreConnect")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Import from App Store Connect?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {translate("importFromStoreButton.importFromAppStoreConnect211")}
+          </AlertDialogTitle>
           <AlertDialogDescription>{replaces}</AlertDialogDescription>
         </AlertDialogHeader>
         {error ? (
@@ -94,8 +98,8 @@ export function ImportFromStoreButton({
         ) : null}
         <ConfirmActionFooter
           pending={start.isPending}
-          label="Import"
-          pendingLabel="Importing…"
+          label={translate("importFromStoreButton.import")}
+          pendingLabel={translate("importFromStoreButton.importing")}
           variant="default"
           onConfirm={() => {
             armFocusHandoff(STORE_IMPORT_FOCUS_KEY);

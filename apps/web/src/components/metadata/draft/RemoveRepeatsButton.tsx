@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { LintIssue } from "@asobeast/shared";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
@@ -19,6 +20,7 @@ export function RemoveRepeatsButton({
   issues: readonly LintIssue[];
   onChange: (value: string) => void;
 }) {
+  const translate = useTranslations("metadata");
   const repeated = repeatedWords(issues);
   if (repeated.size === 0) return null;
   return (
@@ -45,7 +47,7 @@ export function RemoveRepeatsButton({
         );
       }}
     >
-      <span>Remove repeats</span>
+      <span>{translate("removeRepeatsButton.removeRepeats")}</span>
     </Button>
   );
 }

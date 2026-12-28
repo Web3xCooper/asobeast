@@ -112,7 +112,7 @@ function AnalysisIntro({
         {state === "current" && audit.creative ? (
           <PhraseText
             phrase={[
-              "Analyzed ",
+              translate("aiAnalysisPanel.analyzed"),
               momentPart(audit.creative.analyzedAt),
               ` with ${audit.creative.model}`,
             ]}

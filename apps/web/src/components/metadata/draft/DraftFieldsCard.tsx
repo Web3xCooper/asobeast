@@ -44,13 +44,13 @@ export function DraftFieldsCard({
       <Card>
         <CardHeader className={PANEL_HEADER}>
           <CardTitle asChild>
-            <h2 id={headingId}>Draft listing</h2>
+            <h2 id={headingId}>{copy("draftFieldsCard.draftListing")}</h2>
           </CardTitle>
           <CardAction>
             <span role="status" className="text-dense text-muted-foreground">
               {changed > 0
                 ? changedFieldsLine(changed)
-                : "Matches the live listing"}
+                : copy("draftFieldsCard.matchesTheLiveListing")}
             </span>
           </CardAction>
         </CardHeader>

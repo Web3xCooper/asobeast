@@ -104,7 +104,10 @@ const thresholdLabel = (
   position: "insideTopRight" | "insideBottomRight" | "insideBottomLeft",
 ) => ({ value, position, fill: "var(--muted-foreground)", fontSize: 10 });
 
-export function thresholdLines(thresholds: ZoneThresholds) {
+export function thresholdLines(
+  thresholds: ZoneThresholds,
+  labels?: { popularity: string; difficulty: string },
+) {
   const nearTop = thresholds.popularity >= THRESHOLD_LABEL_FLIP_FROM;
   const nearRight = thresholds.difficulty >= THRESHOLD_LABEL_FLIP_FROM;
   return [
@@ -113,7 +116,7 @@ export function thresholdLines(thresholds: ZoneThresholds) {
       y={thresholds.popularity}
       {...THRESHOLD_LINE_PROPS}
       label={thresholdLabel(
-        `Popularity ${thresholds.popularity}`,
+        labels?.popularity ?? `Popularity ${thresholds.popularity}`,
         nearTop ? "insideTopRight" : "insideBottomRight",
       )}
     />,
@@ -122,7 +125,7 @@ export function thresholdLines(thresholds: ZoneThresholds) {
       x={thresholds.difficulty}
       {...THRESHOLD_LINE_PROPS}
       label={thresholdLabel(
-        `Difficulty ${thresholds.difficulty}`,
+        labels?.difficulty ?? `Difficulty ${thresholds.difficulty}`,
         nearRight ? "insideBottomRight" : "insideBottomLeft",
       )}
     />,

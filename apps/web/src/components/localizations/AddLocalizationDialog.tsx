@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import type { AppLocalizationsResult } from "@asobeast/shared";
@@ -36,6 +37,7 @@ export function AddLocalizationDialog({
   id: string;
   result: AppLocalizationsResult;
 }) {
+  const translate = useTranslations("metadata");
   const [open, setOpen] = useState(false);
   const { add, pending, error, reset } = useAddLocalization(id, () =>
     setOpen(false),
@@ -62,7 +64,8 @@ export function AddLocalizationDialog({
         <span>{localizationName(localization)}</span>
         {readIn.length > 0 ? (
           <span className="text-caption text-muted-foreground">
-            Read in {readIn.map((country) => country.toUpperCase()).join(", ")}
+            {translate("addLocalizationDialog.readIn")}{" "}
+            {readIn.map((country) => country.toUpperCase()).join(", ")}
           </span>
         ) : null}
       </span>
@@ -74,29 +77,39 @@ export function AddLocalizationDialog({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Plus aria-hidden />
-          Add localization
+          {translate("addLocalizationDialog.addLocalization")}
         </Button>
       </DialogTrigger>
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Add a localization</DialogTitle>
+          <DialogTitle>
+            {translate("addLocalizationDialog.addALocalization")}
+          </DialogTitle>
           <DialogDescription>
-            Pick a language you ship in App Store Connect. Its keyword field is
-            read in every storefront on its list.
+            {translate("addLocalizationDialog.pickALanguageYouShip")}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
           <Command>
-            <CommandInput placeholder="Search languages" autoFocus />
+            <CommandInput
+              placeholder={translate("addLocalizationDialog.searchLanguages")}
+              autoFocus
+            />
             <CommandList>
-              <CommandEmpty>No language found.</CommandEmpty>
+              <CommandEmpty>
+                {translate("addLocalizationDialog.noLanguageFound")}
+              </CommandEmpty>
               {groups.read.length > 0 ? (
-                <CommandGroup heading="Read in your markets">
+                <CommandGroup
+                  heading={translate("addLocalizationDialog.readInYourMarkets")}
+                >
                   {groups.read.map(option)}
                 </CommandGroup>
               ) : null}
               {groups.other.length > 0 ? (
-                <CommandGroup heading="Other languages">
+                <CommandGroup
+                  heading={translate("addLocalizationDialog.otherLanguages")}
+                >
                   {groups.other.map(option)}
                 </CommandGroup>
               ) : null}

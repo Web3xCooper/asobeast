@@ -16,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatNumber, pluralize } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { METADATA_FIELD_LABELS } from "@/lib/metadata-display";
 import { cn } from "@/lib/utils";
 import {
@@ -44,6 +44,7 @@ function FieldRow({
   total: number;
   weak?: boolean;
 }) {
+  const translate = useTranslations("metadata");
   return (
     <div className={FIELD_ROW}>
       <dt
@@ -58,7 +59,11 @@ function FieldRow({
         <ShareTrack share={total === 0 ? 0 : covered / total} />
         <span className="numeric text-right text-dense">
           <span className="font-semibold">{formatNumber(covered)}</span>
-          <span className="text-muted-foreground">{` of ${formatNumber(total)}`}</span>
+          <span className="text-muted-foreground">
+            {translate("coverageByFieldDetails.of", {
+              value1: formatNumber(total),
+            })}
+          </span>
         </span>
       </dd>
     </div>
@@ -113,12 +118,18 @@ function MissingKeywords({
       )}
       {hidden > 0 ? (
         <p className="text-caption text-faint-foreground">
-          {`${formatNumber(hidden)} more in the table`}
+          {translate("coverageByFieldDetails.moreInTheTable266", {
+            value1: formatNumber(hidden),
+          })}
         </p>
       ) : null}
       {unread.length > 0 ? (
         <p className="text-dense text-muted-foreground">
-          {`${notReadLabel(unread)}, so ${pluralize(unread.length, "keyword")} may be missing.`}
+          {translate("coveragePotentiallyMissing", {
+            reason: notReadLabel(unread),
+            count: String(unread.length),
+            countForm: unread.length === 1 ? "one" : "other",
+          })}
         </p>
       ) : null}
     </div>
@@ -172,7 +183,12 @@ export function CoverageByField({
           <MissingKeywords rows={missing} unread={unreadRows(rows)} />
         </CardContent>
         <CardFooter className="flex-wrap justify-between gap-y-1">
-          <span>{pluralize(rows.length, "tracked keyword")}</span>
+          <span>
+            {translate("coverageTrackedKeywordCount", {
+              count: String(rows.length),
+              countForm: rows.length === 1 ? "one" : "other",
+            })}
+          </span>
           {missing.length > 0 ? (
             <button
               type="button"

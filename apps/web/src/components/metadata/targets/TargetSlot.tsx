@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, type RefCallback } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import type {
@@ -42,6 +43,7 @@ function MoveButton({
   claim: RefCallback<HTMLElement>;
   onMove: (to: number) => void;
 }) {
+  const translate = useTranslations("metadata");
   const blocked = to < 0 || to >= slots.length;
   const Icon = way === "up" ? ArrowUp : ArrowDown;
   return (
@@ -49,7 +51,7 @@ function MoveButton({
       ref={claim}
       variant="ghost"
       size="icon"
-      aria-label={`Move ${phrase} ${way}`}
+      aria-label={translate("targetSlot.move", { phrase, way })}
       aria-disabled={blocked || undefined}
       onClick={() => {
         if (blocked) return;
@@ -81,6 +83,7 @@ export function TargetSlot({
   onChange: (text: string | null) => void;
   onMove: (to: number) => void;
 }) {
+  const translate = useTranslations("metadata");
   const trigger = useRef<HTMLButtonElement>(null);
   const focusAfter = useFocusAfterCommit();
   const value = slots[index];
@@ -128,7 +131,7 @@ export function TargetSlot({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Remove ${value} from ${label}`}
+            aria-label={translate("targetSlot.removeFrom", { value, label })}
             onClick={(event) => {
               focusAfter(trigger.current, event.currentTarget);
               onChange(null);

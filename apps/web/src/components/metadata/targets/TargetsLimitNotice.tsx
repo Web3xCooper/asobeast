@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { UPGRADE_PATH, type ListingTargetsSaveResult } from "@asobeast/shared";
@@ -12,6 +13,7 @@ export function TargetsLimitNotice({
 }: {
   outcome: ListingTargetsSaveResult | null;
 }) {
+  const translate = useTranslations("metadata");
   const sentence = outcome ? notTrackedSentence(outcome.notTracked) : null;
   if (!outcome || sentence === null) return null;
   const lines = notTrackedLines(outcome.notTracked);
@@ -33,7 +35,9 @@ export function TargetsLimitNotice({
           <>
             {" "}
             <Button asChild variant="link" className="h-auto w-fit p-0">
-              <Link href={UPGRADE_PATH}>See plans</Link>
+              <Link href={UPGRADE_PATH}>
+                {translate("targetsLimitNotice.seePlans")}
+              </Link>
             </Button>
           </>
         ) : null}

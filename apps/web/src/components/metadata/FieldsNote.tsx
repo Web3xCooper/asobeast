@@ -26,24 +26,27 @@ export function FieldsNote({
   return (
     <p className="text-caption text-faint-foreground">
       {capturedAt ? (
-        <>
-          <span>Snapshot of </span>
-          <LocalTime value={capturedAt} form="date" />
-          <span> · </span>
-        </>
+        <span>
+          {translate.rich("snapshotOfDate", {
+            date: () => <LocalTime value={capturedAt} form="date" />,
+          })}
+        </span>
       ) : null}
       <span>{translate("aScratchPadNothingTypedHereIsSaved")}</span>
       {keywordFields ? (
-        <>
-          <span> The keyword field is saved under </span>
-          <a
-            href={`#${LOCALIZATIONS_SECTION_ID}`}
-            className="text-foreground link-underline"
-          >
-            {translate("appStoreLocalizations")}
-          </a>
-          <span>.</span>
-        </>
+        <span>
+          {translate.rich("keywordFieldSavedUnder", {
+            label: translate("appStoreLocalizations"),
+            link: (text) => (
+              <a
+                href={`#${LOCALIZATIONS_SECTION_ID}`}
+                className="text-foreground link-underline"
+              >
+                {text}
+              </a>
+            ),
+          })}
+        </span>
       ) : null}
     </p>
   );
