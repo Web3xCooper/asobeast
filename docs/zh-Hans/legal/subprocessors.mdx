@@ -1,47 +1,47 @@
 ---
-title: Subprocessors
-sidebarTitle: Subprocessors
-description: "Every third party the hosted AsoBeast service sends data to, what reaches each one, and which of them a self-hosted installation uses."
+title: "子处理方"
+sidebarTitle: "子处理方"
+description: "托管 AsoBeast 服务会向其发送数据的每个第三方、各方收到的内容，以及自托管安装会使用其中哪些第三方。"
 icon: share-2
 keywords: ["subprocessors","gdpr","stripe","openai","proxy","hosting"]
 ---
 
-A subprocessor is a third party that processes data on our behalf. This page states what reaches each one the **hosted** service uses. The binding list is in the [privacy policy](https://asobeast.com/privacy#who-receives-your-data) on asobeast.com, and where the two differ the policy applies.
+子处理方是代表我们处理数据的第三方。本页说明**托管**服务使用的每个子处理方会收到哪些数据。具有约束力的清单位于 asobeast.com 的[隐私政策](https://asobeast.com/privacy#who-receives-your-data)中；如果两处不一致，以隐私政策为准。
 
-## The hosted service
+## 托管服务
 
-| Subprocessor | Purpose | What reaches it |
+| 子处理方 | 用途 | 收到的内容 |
 | --- | --- | --- |
-| Hosting provider | Runs the application, the PostgreSQL database and the Redis queue | Everything the service stores, at rest and in transit inside the deployment |
-| Stripe and Link | Subscriptions, payments, the customer portal and, as a Stripe affiliate and the merchant of record, tax collection, receipts and payment support | Your billing name, email and address, any tax id you enter, payment details you enter in Stripe's own interface, and a workspace identifier. **We never see or store card details**. Link uses what you give it at checkout under its own privacy policy, as the merchant of record |
-| Webshare | Datacenter network egress for store requests | The store request itself, which carries the keyword phrase and the storefront. No account data |
-| SMTP provider | Alert emails, email confirmation and billing notices | Recipient address and the message body, which can name your apps and keywords |
-| Object storage provider | Offsite backup archives | An encrypted database archive. The decryption key is not stored on the server that produced it and is never sent to the provider, so the provider holds ciphertext it cannot read |
-| Error tracking provider | Server errors, only when configured | Error type, a secret scrubbed message and stack, workspace and correlation identifiers, and the request method with a masked path. Never headers, cookies, query strings or request bodies |
-| OpenAI | Optional AI audit, metadata drafts and action explanations | The listing metadata of the app you run the feature on, at the moment you run it. Nothing is sent unless you invoke an AI feature |
+| 托管服务提供方 | 运行应用、PostgreSQL 数据库和 Redis 队列 | 服务存储的所有内容，包括静态数据以及部署内部传输中的数据 |
+| Stripe 和 Link | 订阅、付款、客户门户，以及作为 Stripe 关联方和记录商户负责税费收取、收据和付款支持 | 你的账单姓名、电子邮件和地址、你输入的任何税号、你在 Stripe 自身界面输入的付款详情，以及工作区标识符。**我们绝不会查看或存储银行卡详情**。Link 作为记录商户，会根据其自身隐私政策使用你在结账时提供的信息 |
+| Webshare | 商店请求的数据中心网络出口 | 商店请求本身，其中包含关键词词组和商店地区。不含账号数据 |
+| SMTP 提供方 | 提醒电子邮件、电子邮件确认和账单通知 | 收件人地址和邮件正文，正文可能提到你的应用和关键词 |
+| 对象存储提供方 | 异地备份归档 | 加密的数据库归档。解密密钥不会存储在生成归档的服务器上，也绝不会发送给提供方，因此提供方只持有无法读取的密文 |
+| 错误跟踪提供方 | 服务器错误，仅在配置后使用 | 错误类型、经过密钥清理的消息和堆栈、工作区及关联标识符，以及带掩码路径的请求方法。绝不包含请求头、Cookie、查询字符串或请求正文 |
+| OpenAI | 可选的 AI 诊断、元数据草稿和行动说明 | 你运行该功能时对应应用的商店页面元数据，时间为你执行操作的那一刻。除非你调用 AI 功能，否则不会发送任何内容 |
 
-## What never leaves
+## 绝不会离开系统的内容
 
-- **Your password.** It is stored as an Argon2 hash and is never transmitted anywhere beyond the sign in request.
-- **Your personal API tokens.** Only a hash is stored, and the plaintext is shown once at creation.
-- **Your app's users.** The service never receives them, so there is nothing to pass on. See the [privacy policy](https://asobeast.com/privacy).
+- **你的密码。** 它以 Argon2 哈希形式存储，除登录请求外绝不会传输到任何地方。
+- **你的个人 API 令牌。** 只存储哈希，明文仅在创建时显示一次。
+- **你应用的用户。** 服务绝不会接收他们，因此没有任何内容可传递。参见[隐私政策](https://asobeast.com/privacy)。
 
-## A self-hosted installation
+## 自托管安装
 
-A self-hosted installation uses **none** of the above by default.
+自托管安装默认**不使用**上述任何服务。
 
-| Subprocessor | Used when self-hosted |
+| 子处理方 | 自托管时是否使用 |
 | --- | --- |
-| Hosting provider | Your own infrastructure, not ours |
-| Stripe and Link | No, unless you deliberately enable billing. Link only when you also enable Managed Payments |
-| Webshare | No, unless you configure a proxy provider. Store requests otherwise leave from your own address |
-| SMTP provider | Only the server you configure, and email stays disabled until you do |
-| Object storage provider | Only the destination you configure, and archives stay on the host until you do |
-| Error tracking provider | **Never.** Error tracking is ignored unless billing is enabled, which a self-hosted installation does not use |
-| OpenAI, or the provider you name | Only when you supply your own key. `OPENAI_BASE_URL` sends the same requests to an OpenAI compatible provider of your choice instead. AI features are otherwise hidden and the endpoints refuse |
+| 托管服务提供方 | 使用你自己的基础设施，而非我们的 |
+| Stripe 和 Link | 不使用，除非你刻意启用账单功能。只有同时启用 Managed Payments 时才使用 Link |
+| Webshare | 不使用，除非你配置代理提供方。否则商店请求从你自己的地址发出 |
+| SMTP 提供方 | 仅使用你配置的服务器；在配置之前电子邮件保持关闭 |
+| 对象存储提供方 | 仅使用你配置的目的地；在配置之前归档保留在主机上 |
+| 错误跟踪提供方 | **绝不使用。** 除非启用账单功能，否则错误跟踪会被忽略，而自托管不使用账单功能 |
+| OpenAI 或你指定的提供方 | 仅在你提供自己的密钥时使用。`OPENAI_BASE_URL` 会将相同请求改为发送到你选择的 OpenAI 兼容提供方。否则 AI 功能保持隐藏，端点会拒绝请求 |
 
-The end to end suite boots an installation with no cloud configuration and asserts it opens no connection beyond its own database and queue. That test is what keeps this table honest as the hosted code grows.
+端到端测试套件会在没有云配置的情况下启动安装，并断言除自身数据库和队列外不会打开任何连接。随着托管代码增长，正是该测试让此表保持真实。
 
-## Changes
+## 变更
 
-New subprocessors are added here before they are used, and noted in the changelog. If a change materially affects what leaves the deployment, we will say so directly rather than only editing this page.
+新的子处理方会在使用之前添加到此页，并记录在更新日志中。如果某项变更实质性影响离开部署的数据，我们会直接说明，而不只是编辑此页。

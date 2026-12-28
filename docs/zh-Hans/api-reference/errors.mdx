@@ -1,14 +1,14 @@
 ---
-title: Error responses
-sidebarTitle: Errors
-description: "Every failure returns the same JSON envelope with a status code, message, path and timestamp. Validation failures return 400 with the failing fields."
+title: "错误响应"
+sidebarTitle: "错误"
+description: "每次失败都返回相同的 JSON 结构，包含状态码、消息、路径和时间戳。验证失败返回 400，并列出失败字段。"
 icon: triangle-alert
 keywords: ["errors","400","401","402","404","409","413","415","501","error envelope","validation"]
 ---
 
-Every failure returns the same JSON envelope, whatever produced it. A single exception filter builds it, so a Prisma error, a guard rejection and a validation failure all look alike to a client.
+无论由什么产生，每次失败都返回相同的 JSON 结构。所有响应由同一个异常过滤器构建，因此 Prisma 错误、守卫拒绝和验证失败在客户端看来都一样。
 
-## The envelope {#the-envelope}
+## 统一结构 {#the-envelope}
 
 ```json
 {
@@ -20,54 +20,54 @@ Every failure returns the same JSON envelope, whatever produced it. A single exc
 }
 ```
 
-| Field | Type | Meaning |
+| 字段 | 类型 | 含义 |
 | --- | --- | --- |
-| `statusCode` | number | The HTTP status, repeated in the body so a logged payload is self describing |
-| `error` | string | The status name, such as `Bad Request` |
-| `message` | string | A human readable explanation. Multiple validation messages are joined with commas |
-| `path` | string | The request path that failed, without its query string |
-| `timestamp` | string | UTC ISO 8601 timestamp of the failure |
-| `quota` | object | Present on `403` when a plan limit refused the write. Names the resource, the plan, the limit, the usage and the tier to upgrade to |
-| `entitlement` | object | Present on `402`. Names the plan in force, the trial and renewal dates, the tier to upgrade to and the path to reach it |
-| `rateLimit` | object | Present on `429` from a plan rate limit or a spent on demand allowance. Names the window that closed, the request class, the plan, the limit, the seconds until it reopens, the tier to upgrade to and, for an on demand allowance, the `action` |
-| `aiAllowance` | object | Present on `429` when the workspace has spent the AI calls its plan includes this month. Names the plan, the allowance, the calls used, when it renews and the tier to upgrade to |
-| `billing` | object | Present on `409` from a billing route. Names the reason the request was refused and the recovery that clears it, either `portal` or `retry` |
-| `keptReply` | object | Present on `409` when the saved reply is not the text the request says it showed. Holds `code` (`KEPT_REPLY_CHANGED`), the saved `text` (`null` when the reply was discarded) and the updated `review` |
-| `storeReply` | object | Present on `409` when the store shows another reply than the one a post would replace. Holds `code` (`STORE_REPLY_CHANGED`), the `text` in the store (`null` when it was removed) and the updated `review` |
-| `retryAfterSeconds` | number | Present on `429` and on the `503` an unreachable Redis or database, a busy server or a restarting API causes, mirroring the `Retry-After` header |
+| `statusCode` | number | HTTP 状态，在正文中重复，使记录的载荷能够自我说明 |
+| `error` | string | 状态名称，例如 `Bad Request` |
+| `message` | string | 人类可读的说明。多条验证消息以逗号连接 |
+| `path` | string | 失败的请求路径，不含查询字符串 |
+| `timestamp` | string | 失败发生时的 UTC ISO 8601 时间戳 |
+| `quota` | object | 当套餐限制拒绝写入时出现在 `403` 中。标明资源、套餐、限制、当前用量以及可升级的层级 |
+| `entitlement` | object | 出现在 `402` 中。标明当前有效套餐、试用和续订日期、可升级的层级以及升级路径 |
+| `rateLimit` | object | 当套餐速率限制或按需额度用完时出现在 `429` 中。标明已关闭的时间窗口、请求类别、套餐、限制、距离恢复的秒数、可升级的层级；对于按需额度，还包括 `action` |
+| `aiAllowance` | object | 当工作区本月套餐包含的 AI 调用已用完时出现在 `429` 中。标明套餐、额度、已用调用数、续订时间以及可升级的层级 |
+| `billing` | object | 出现在账单路由的 `409` 中。标明请求被拒绝的原因以及可清除问题的恢复方式，值为 `portal` 或 `retry` |
+| `keptReply` | object | 当已保存回复不是请求所称其看到的文字时出现在 `409` 中。包含 `code`（`KEPT_REPLY_CHANGED`）、已保存 `text`（回复被放弃时为 `null`）和更新后的 `review` |
+| `storeReply` | object | 当商店显示的回复与发布操作要替换的回复不同时出现在 `409` 中。包含 `code`（`STORE_REPLY_CHANGED`）、商店中的 `text`（已移除时为 `null`）和更新后的 `review` |
+| `retryAfterSeconds` | number | 出现在 `429` 以及 Redis 或数据库不可达、服务器繁忙或 API 重启导致的 `503` 中，与 `Retry-After` 头对应 |
 
-The shape is `ApiErrorEnvelope` in `@asobeast/shared`, so a TypeScript client can import it rather than redeclare it.
+其结构在 `@asobeast/shared` 中为 `ApiErrorEnvelope`，因此 TypeScript 客户端可以直接导入，而不必重新声明。
 
-## Status codes {#status-codes}
+## 状态码 {#status-codes}
 
-| Status | What causes it in this API |
+| 状态 | 在此 API 中的触发原因 |
 | --- | --- |
-| `400` | A DTO failed validation, a store URL could not be parsed, a text value contained a NUL character or an unpaired surrogate, the body or query string was nested more than 64 levels deep, the path contained an invalid percent escape such as `%zz` (the web proxy at `/api/backend` answers it with the same envelope), or the body was not valid JSON or could not be decoded |
-| `401` | The session cookie or personal API token is missing, malformed or revoked. The response carries a `WWW-Authenticate: Bearer realm="asobeast"` challenge |
-| `402` | The workspace is not entitled. Only reachable when `BILLING_ENABLED` is `true`. Reads from a browser session stay open; see [Authentication and accounts](/zh-Hans/security/authentication) |
-| `403` | A plan capacity limit refused the write, and the `quota` object names it. Also returned to a suspended workspace, and to a read only token that tried to change something |
-| `404` | The resource does not exist, a path id contains a NUL character, or an admin surface is refusing to confirm it exists |
-| `429` | A plan rate limit, an on demand allowance or the monthly AI allowance is spent. `Retry-After` says when it reopens; `rateLimit` or `aiAllowance` names which. See [Rate limits and quotas](/zh-Hans/api-reference/rate-limits) |
-| `409` | A unique constraint was violated, an AI endpoint was called with `OPENAI_API_KEY` unset, a billing route refused a request the `billing` object explains, or a reply changed meanwhile, which the `keptReply` or `storeReply` object holds |
-| `413` | The request body is larger than the 100 KB (102400 bytes) the API reads, counted after any `Content-Encoding` is decoded, or a form body carries more than 1000 parameters. The body is read before authentication, so an oversized request is refused even without a valid credential. The web proxy at `/api/backend` applies the same 102400 bytes to the bytes it receives, whatever their content type or `Content-Encoding`, forwards that header so the API decodes the body and counts the decoded size against its own limit, answers the same envelope as soon as a body passes the limit without reading the rest, and closes the connection |
-| `415` | The body names a charset the API cannot read, or a `Content-Encoding` other than `gzip`, `deflate` or `br` |
-| `500` | An unhandled exception. The message is generic and the stack is logged server side |
-| `501` | A store that AsoBeast does not support. Both live stores are supported, so this path stays wired for a future store |
-| `502` | A store request failed upstream, or the web proxy could not reach the API. A store failure answers with a sentence that names the store and the cause: it took longer than 20 seconds, it turned the request away for now, it could not be reached, or it answered something AsoBeast could not read. The underlying error is in the API log at warn level. A `502` carries no `Retry-After`, because the store gives no time to wait. An import, a refresh, a new competitor or keyword suggestions that wait more than 20 seconds for a store answer this too, so the sentence arrives before the web proxy gives up. Waiting for the server's own proxy capacity is not a store failure and answers `503` instead. A market check that waits that long reports the market as unknown instead |
-| `503` | The health endpoint could not reach the database, or Redis could not be reached for a sign in or a store action that must be counted first. `Retry-After` says when to try again. On an instance with an egress proxy pool, a store action someone waits for answers `503` with "This server is busy reaching Google Play." (or the App Store) when no endpoint came free within 8 seconds; `Retry-After` is 2 to 10 seconds, and nothing was asked of the store, so the request is safe to send again after that wait. The web app sends an import or a competitor add once more by itself after it; an API or MCP client decides its own retry. A request the database cannot serve answers `503` as well: "The database cannot be reached" with `Retry-After: 5` while PostgreSQL is stopped or restarting, "The database is busy with other requests" with `Retry-After: 10` when no database connection came free within 10 seconds or its transaction ran out of time, and "The database took too long to answer" with `Retry-After: 30` when a statement ran past `REQUEST_STATEMENT_TIMEOUT_MS` (see [Configuration reference](/zh-Hans/configuration/reference)). The web app tries a read once more by itself after that wait. An instance that is shutting down answers `503` "The API is restarting." the same way. The health `503` also carries `status`, `db`, `redis` and `pipeline`, described in [Health checks](/zh-Hans/operations/health-checks#what-does-a-database-outage-look-like). See [When Redis is unreachable](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable) |
-| `504` | The web proxy timed out waiting for the API to start answering, bounded by `API_PROXY_TIMEOUT_MS` |
+| `400` | DTO 验证失败、无法解析商店 URL、文本值包含 NUL 字符或未配对代理项、正文或查询字符串嵌套超过 64 层、路径包含无效百分号转义（例如 `%zz`，`/api/backend` 的 Web 代理会以相同结构响应），或者正文不是有效 JSON 或无法解码 |
+| `401` | 会话 Cookie 或个人 API 令牌缺失、格式错误或已撤销。响应携带 `WWW-Authenticate: Bearer realm="asobeast"` 质询 |
+| `402` | 工作区没有使用权限。仅当 `BILLING_ENABLED` 为 `true` 时可能到达。来自浏览器会话的读取仍保持开放；参见 [身份验证和账号](/zh-Hans/security/authentication) |
+| `403` | 套餐容量限制拒绝写入，`quota` 对象会标明该限制。暂停的工作区以及尝试更改内容的只读令牌也会收到此状态 |
+| `404` | 资源不存在、路径 ID 包含 NUL 字符，或管理界面拒绝确认自身存在 |
+| `429` | 套餐速率限制、按需额度或每月 AI 额度已用完。`Retry-After` 说明何时恢复；`rateLimit` 或 `aiAllowance` 标明具体是哪一种。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits) |
+| `409` | 违反唯一约束、未设置 `OPENAI_API_KEY` 却调用 AI 端点、账单路由拒绝请求（`billing` 对象会说明），或回复在此期间发生变化（`keptReply` 或 `storeReply` 对象会保留相关信息） |
+| `413` | 请求正文大于 API 读取的 100 KB（102400 字节），在解码任何 `Content-Encoding` 后计算；或表单正文包含超过 1000 个参数。正文在身份验证之前读取，因此即使没有有效凭据，超大请求也会被拒绝。`/api/backend` 的 Web 代理对接收到的字节应用相同的 102400 字节限制，无论其内容类型或 `Content-Encoding` 如何；它会转发该头，让 API 解码正文并按解码后的大小计入自身限制；一旦正文超过限制，代理会立即以相同结构响应，不再读取剩余内容，并关闭连接 |
+| `415` | 正文标明 API 无法读取的字符集，或 `Content-Encoding` 不是 `gzip`、`deflate` 或 `br` |
+| `500` | 未处理的异常。消息为通用内容，堆栈记录在服务器端 |
+| `501` | AsoBeast 不支持的商店。目前两个线上商店均受支持，因此保留此路径是为将来的商店准备 |
+| `502` | 上游商店请求失败，或 Web 代理无法连接 API。商店失败会返回一句说明商店和原因的话：耗时超过 20 秒、暂时拒绝请求、无法连接，或返回 AsoBeast 无法读取的内容。底层错误以 warn 级别记录在 API 日志中。`502` 不携带 `Retry-After`，因为商店没有给出等待时间。导入、刷新、新竞品或关键词建议等待商店响应超过 20 秒时也会返回此状态，因此这句话会在 Web 代理放弃之前到达。等待服务器自身的代理容量不属于商店失败，而是返回 `503`。等待如此之久的市场检查会将该市场报告为未知 |
+| `503` | 健康检查端点无法连接数据库，或登录以及必须先计数的商店操作无法连接 Redis。`Retry-After` 说明何时重试。在具有出口代理池的实例上，当 8 秒内没有空闲端点时，有人等待的商店操作会返回 `503`，内容为“This server is busy reaching Google Play.”（或 App Store）；`Retry-After` 为 2 至 10 秒，且没有向商店发出任何请求，因此等待后可安全再次发送。Web 应用会在之后自行重新发送一次导入或竞品添加；API 或 MCP 客户端自行决定重试。数据库无法服务的请求也会返回 `503`：PostgreSQL 停止或重启时显示“The database cannot be reached”并携带 `Retry-After: 5`；10 秒内没有空闲数据库连接或事务超时时显示“The database is busy with other requests”并携带 `Retry-After: 10`；语句运行超过 `REQUEST_STATEMENT_TIMEOUT_MS` 时显示“The database took too long to answer”并携带 `Retry-After: 30`（参见 [配置参考](/zh-Hans/configuration/reference)）。Web 应用会在该等待后自行重试一次读取。正在关闭的实例也会以相同方式返回 `503`“The API is restarting.”。健康检查的 `503` 还携带 `status`、`db`、`redis` 和 `pipeline`，如 [健康检查](/zh-Hans/operations/health-checks#what-does-a-database-outage-look-like) 所述。参见 [Redis 不可达时](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable) |
+| `504` | Web 代理等待 API 开始响应超时，上限由 `API_PROXY_TIMEOUT_MS` 控制 |
 
-Three of these are worth reading twice.
+其中三项值得再读一遍。
 
-A `429` and a `403` with a `quota` object are different problems. A `429` clears by waiting; a capacity limit does not. See [Rate limits and quotas](/zh-Hans/api-reference/rate-limits).
+`429` 与带 `quota` 对象的 `403` 是不同问题。`429` 可通过等待解除，容量限制则不能。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits)。
 
-A `504` is produced by the Next.js proxy rather than by the API, so it appears when the API is slow rather than when a request is invalid. The same proxy returns `502` when it cannot reach the API at all. See [Web app configuration](/zh-Hans/configuration/web).
+`504` 由 Next.js 代理而非 API 产生，因此它在 API 缓慢时出现，而不是请求无效时出现。同一代理完全无法连接 API 时返回 `502`。参见 [Web 应用配置](/zh-Hans/configuration/web)。
 
-A `404` on `/docs` or `/admin/queues` is a deliberate answer rather than a missing route. See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces).
+`/docs` 或 `/admin/queues` 上的 `404` 是刻意响应，并非路由缺失。参见 [队列仪表板和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
 
-## A spent AI allowance {#a-spent-ai-allowance}
+## AI 额度用完 {#a-spent-ai-allowance}
 
-When a workspace has used every AI call its plan includes this month, the four AI endpoints answer `429` with an `aiAllowance` object, and `Retry-After` counts the seconds until 00:00 UTC on the 1st. What counts as a call is described in [AI features](/zh-Hans/guides/ai-features#how-many-ai-calls-can-a-workspace-make).
+当工作区本月套餐包含的所有 AI 调用都已用完时，四个 AI 端点返回 `429` 和 `aiAllowance` 对象，`Retry-After` 会计数到 1 日 00:00 UTC 的秒数。何为一次调用见 [AI 功能](/zh-Hans/guides/ai-features#how-many-ai-calls-can-a-workspace-make)。
 
 ```json
 {
@@ -87,14 +87,14 @@ When a workspace has used every AI call its plan includes this month, the four A
 }
 ```
 
-A self-hosted instance that sets `AI_CALLS_PER_MONTH=0` has turned AI calls off, so the same `429` carries the message `This workspace includes no AI calls.` and an `aiAllowance` whose `limit` is `0`. Nothing renews in that case, so waiting does not help until the operator raises the limit. `Retry-After` is still sent, pointing at the next period, so a client that reads it keeps working.
+将 `AI_CALLS_PER_MONTH=0` 的自托管实例已关闭 AI 调用，因此相同的 `429` 会携带消息 `This workspace includes no AI calls.`，且 `aiAllowance` 的 `limit` 为 `0`。这种情况下不会续订，因此等待没有帮助，除非操作员提高限制。系统仍会发送指向下一周期的 `Retry-After`，因此读取该值的客户端可以继续工作。
 
-## Validation errors
+## 验证错误
 
-Every controller input is a DTO validated by a global pipe that refuses any property the DTO does not declare. Two consequences follow.
+每个控制器输入都是由全局管道验证的 DTO，该管道会拒绝 DTO 未声明的任何属性。由此产生两个结果。
 
-- An unknown property answers `400` with the message `property <name> should not exist`, so a typo in a field name is refused rather than silently ignored.
-- A failing field produces a `400` whose `message` names the field and the rule it broke.
+- 未知属性返回 `400`，消息为 `property <name> should not exist`，因此字段名拼写错误会被拒绝，而不是被静默忽略。
+- 失败字段产生 `400`，其 `message` 会标明字段及其违反的规则。
 
 ```json
 {
@@ -106,35 +106,35 @@ Every controller input is a DTO validated by a global pipe that refuses any prop
 }
 ```
 
-Because unknown properties are rejected rather than stripped, a misspelled field fails the request instead of letting it succeed while changing nothing.
+由于未知属性会被拒绝而不是剥离，拼写错误的字段会使请求失败，而不是让请求成功却什么也不更改。
 
-## Text the database cannot store
+## 数据库无法存储的文本
 
-PostgreSQL text cannot hold the NUL character (`U+0000`), so the API refuses it before any query runs, in the path, the query string and the body alike.
+PostgreSQL 文本不能包含 NUL 字符（`U+0000`），因此 API 会在运行任何查询之前拒绝它，路径、查询字符串和正文均不例外。
 
-- A NUL in a path id answers `404` with the message `Resource not found`, because no id can contain one.
-- A NUL in a query value or a body field answers `400`, and the `message` names the value, such as `note must not contain a NUL character` or `keywords[1] must not contain a NUL character`. When a property name itself holds the character, the `message` names `body` or `query` instead, so the character never travels back in a response.
+- 路径 ID 中的 NUL 返回 `404`，消息为 `Resource not found`，因为任何 ID 都不能包含该字符。
+- 查询值或正文字段中的 NUL 返回 `400`，`message` 会标明该值，例如 `note must not contain a NUL character` 或 `keywords[1] must not contain a NUL character`。当属性名本身包含该字符时，`message` 会改为标明 `body` 或 `query`，因此该字符绝不会通过响应返回。
 
-A JSON body can also carry half of an emoji, written as a lone escape such as `\ud83d` with no partner. That is not valid Unicode text, so it answers `400` with `must be well formed Unicode text`.
+JSON 正文还可能包含半个表情符号，例如单独写入 `\ud83d` 而没有配对项。这不是有效的 Unicode 文本，因此返回 `400` 和 `must be well formed Unicode text`。
 
-Every other character is accepted, including emoji and the other control characters. Passwords and the one time tokens in confirmation, reset and invitation links are hashed rather than stored, so they are never inspected and may hold any character. A refused request stores nothing.
+其他所有字符都会被接受，包括表情符号和其他控制字符。密码以及确认、重置和邀请链接中的一次性令牌会经过哈希处理而非原样存储，因此绝不会被检查，并且可以包含任何字符。被拒绝的请求不会存储任何内容。
 
-## Nesting depth
+## 嵌套深度
 
-No request this API accepts nests more than a few levels, so a body or query string nested more than 64 levels deep, counting every object and array, answers `400` with the message `body must not be nested more than 64 levels deep` (or `query`). The limit applies to every field, passwords included, and is checked before validation, so a deeply nested body is refused cheaply instead of exhausting the validator.
+此 API 接受的请求都不会嵌套超过几层，因此正文或查询字符串若按每个对象和数组计数嵌套超过 64 层，会返回 `400`，消息为 `body must not be nested more than 64 levels deep`（或 `query`）。该限制适用于每个字段，包括密码，并在验证之前检查，因此深度嵌套的正文会以较低成本被拒绝，而不会耗尽验证器。
 
-## What an error never repeats
+## 错误绝不会重复的内容
 
-The `path` and the `message` of an unknown route name the path only. The query string is left out on purpose: a client that puts a token in a URL by mistake would otherwise get it back in an error body that its logs, its error reporter or a proxy may keep. The API never reads a credential from a query string. Send a personal token in the `Authorization: Bearer` header, as described in [Authentication](/zh-Hans/api-reference/authentication). Validation messages name the field that failed and the rule it broke, not the value you sent.
+未知路由的 `path` 和 `message` 只会指出路径。查询字符串会被有意省略：如果客户端误将令牌放入 URL，否则可能在错误正文中再次获得它，而错误正文可能被其日志、错误报告器或代理保留。API 绝不会从查询字符串读取凭据。请按 [身份验证](/zh-Hans/api-reference/authentication) 所述，在 `Authorization: Bearer` 头中发送个人令牌。验证消息只标明失败字段及其违反的规则，不会标明你发送的值。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="API conventions" icon="ruler" href="/zh-Hans/api-reference/conventions">
-    What the successful responses look like.
+  <Card title="API 约定" icon="ruler" href="/zh-Hans/api-reference/conventions">
+    成功响应的样子。
   </Card>
 
-  <Card title="Troubleshooting" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
-    The same codes seen from the operator side.
+  <Card title="故障排查" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
+    从操作员视角查看相同状态码。
   </Card>
 </CardGroup>
