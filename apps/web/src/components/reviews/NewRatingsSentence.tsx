@@ -18,20 +18,18 @@ import {
 import { hasStarCountReads, newRatingsAverageFor } from "./new-ratings-average";
 import { ratingsGrowth } from "./ratings-volume";
 
-const SOURCES: Record<Store, string> = {
-  APP_STORE:
-    "worked out from the average and the number of ratings the store reported each day",
-  GOOGLE_PLAY:
-    "worked out from the number of ratings at each star that Google Play reports each day",
-};
-
 function NewRatingsHelp({ store }: { store: Store }) {
+  const translateCopy = useTranslations("storeAnalysis.newRatingsSentenceCopy");
   const translate = useTranslations("storeAnalysis.reviews");
   return (
     <InfoTip
-      label="About the new ratings average"
+      label={translateCopy("aboutTheNewRatingsAverage")}
       title={translate("newRatingsAverage")}
-      summary={`The average of only the ratings added over the range, ${SOURCES[store]}. The line on the chart averages the 7 days up to each day.`}
+      summary={
+        store === "APP_STORE"
+          ? translateCopy("appStoreAverage")
+          : translateCopy("googlePlayAverage")
+      }
     >
       <a
         href={NEW_RATINGS_GUIDE}
@@ -39,7 +37,7 @@ function NewRatingsHelp({ store }: { store: Store }) {
         rel="noreferrer"
         className="font-medium text-foreground link-underline"
       >
-        Read how the new ratings average is worked out
+        {translateCopy("readHowTheNewRatingsAverageIs")}
       </a>
     </InfoTip>
   );

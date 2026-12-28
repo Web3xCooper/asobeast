@@ -184,5 +184,47 @@
     "delayed": "Daily run delayed",
     "collectedAt": "<text>Collected </text><date></date>",
     "budgetShare": "{share} of the daily request budget"
+  },
+  "portfolioGroupCardCopy": {
+    "blendedVisibility": "blended visibility",
+    "storefronts": "Storefronts",
+    "linked": "Linked"
+  },
+  "overviewPageCopy": {
+    "theKeyFiguresCouldNotBeLoaded": "The key figures could not be loaded",
+    "keywordMoversCouldNotBeLoaded": "Keyword movers could not be loaded",
+    "yourNextActionsCouldNotBeLoaded": "Your next actions could not be loaded",
+    "metadataCoverageCouldNotBeLoaded": "Metadata coverage could not be loaded",
+    "theStoreFunnelCouldNotBeLoaded": "The store funnel could not be loaded"
+  },
+  "visibilityAreaChartCopy": {
+    "seeWhatEachChangeDid": "See what each change did",
+    "theRangeBeforeCouldNotBeLoaded": "The range before could not be loaded.",
+    "theListingChangesCouldNotBeLoaded": "The listing changes could not be loaded."
+  },
+  "dashboardRangeCopy": {
+    "dashboardRange": "Dashboard range, Last {days} days",
+    "lastDays": "Last {days} days"
+  },
+  "manageFoldersDialogCopy": {
+    "renameFolder": "Rename folder {name}",
+    "deleteFolder": "Delete folder {name}",
+    "folderAppCount": "{count, plural, one {{formatted} app} other {{formatted} apps}}"
+  },
+  "movementValueCopy": {
+    "movement": "{up} climbing, {down} falling"
+  },
+  "portfolioPulseCopy": {
+    "climbed": "{count} climbed",
+    "fell": "{count} fell",
+    "critical": "{count} critical",
+    "trackedTotal": "of {count} tracked",
+    "daysMoved": "Moved in {days} days"
+  },
+  "portfolioTrendChartCopy": {
+    "regionTrend": "{region} over the last {days} days"
+  },
+  "ratingTooltipCopy": {
+    "ratingCount": "{count, plural, one {{formatted} rating} other {{formatted} ratings}}"
   }
 }

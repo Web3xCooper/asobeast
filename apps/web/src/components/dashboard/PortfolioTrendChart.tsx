@@ -200,6 +200,7 @@ export function PortfolioTrendChart({
   markers?: readonly string[];
   notes?: DayNoter;
 }) {
+  const translateCopy = useTranslations("dashboard.portfolioTrendChartCopy");
   const translate = useTranslations("dashboard.portfolio");
   const locale = useLocale();
   const days = formatNumber(trend.days, locale);
@@ -236,7 +237,10 @@ export function PortfolioTrendChart({
       role="region"
       aria-label={
         subject.accessibilityLabel ??
-        `${subject.region} over the last ${trend.days} days`
+        translateCopy("regionTrend", {
+          region: subject.region,
+          days: String(trend.days),
+        })
       }
     >
       <ComposedChart accessibilityLayer data={trend.rows} margin={CHART_MARGIN}>

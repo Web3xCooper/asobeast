@@ -42,6 +42,7 @@ export function DiscoveryRows({
   footer: ReactNode;
   onClearSearch: () => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveryRowsCopy");
   const t = useTranslations("keywords");
   const [pages, setPages] = useState(1);
   const rows = table.getRowModel().rows;
@@ -65,12 +66,11 @@ export function DiscoveryRows({
       <div className="overflow-hidden rounded-lg border bg-card">
         <Table
           className="[&_td]:md:px-3 [&_th]:md:px-3"
-          scrollLabel="Keyword discoveries"
+          scrollLabel={translateCopy("keywordDiscoveries")}
           scrollFocus="overflow"
         >
           <TableCaption className="sr-only">
-            Keyword discoveries: keywords near your listing that you do not
-            track yet, with where your app ranks for each.
+            {translateCopy("keywordDiscoveriesKeywordsNearYourListingThat")}
           </TableCaption>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -142,7 +142,10 @@ export function DiscoveryRows({
       {rows.length > DISCOVERY_PAGE_SIZE ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-caption text-muted-foreground" aria-live="polite">
-            {`Showing ${formatNumber(shown.length)} of ${formatNumber(rows.length)}`}
+            {translateCopy("showing", {
+              shown: formatNumber(shown.length),
+              total: formatNumber(rows.length),
+            })}
           </p>
           {next > 0 ? (
             <Button
@@ -153,7 +156,7 @@ export function DiscoveryRows({
                 setPages((count) => count + 1);
               }}
             >
-              {`Show ${next} more`}
+              {translateCopy("showMore", { count: String(next) })}
             </Button>
           ) : null}
         </div>

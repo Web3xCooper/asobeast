@@ -231,5 +231,266 @@
     "selectAllShown": "Select all shown",
     "withdrawFromAppStore": "Withdraw from App Store",
     "withdrawThisResponse": "Withdraw this response?"
+  },
+  "changeActivityCopy": {
+    "noVisibilityRecordedInThisWindow": "No visibility recorded in this window",
+    "notEnoughVisibilityHistoryYet": "Not enough visibility history yet",
+    "theLineNeedsFourDailyChecksOf": "The line needs four daily checks of this market's keywords.",
+    "couldNotLoadTheVisibilityLine": "Could not load the visibility line.",
+    "visibilityCaption": "Visibility over every keyword tracked in {market}. A mark opens that day in the list below.",
+    "laneCount": "{count} changes"
+  },
+  "changeImpactCardCopy": {
+    "noRankCheckJustBeforeThisChange": "No rank check just before this change, so its effect on rankings cannot be measured.",
+    "aChangeAppearsHereOnceARefresh": "A change appears here once a refresh detects an edit to your own listing. Widen the window to look further back.",
+    "trackKeywordsInThisMarketToSee": "Track keywords in this market to see how changes to your listing move them.",
+    "hereVisibilityCoversOnlyThisMarketS": "Here visibility covers only this market's keywords checked on both days, each weighted by its popularity on the last check before the change, so only positions move it.",
+    "baselineDate": "Compared with the rank check on {date}",
+    "noChanges": "No changes to your listing in the last {days} days",
+    "noTrackedKeywords": "No keywords tracked in {market} yet",
+    "fullScope": "{count, plural, one {{formatted} change} other {{formatted} changes}} to your listing in the last {days} days · Visibility over this market's keywords checked on both days · Market {market}",
+    "partialScope": "The {shown} newest of {total} changes to your listing in the last {days} days · Visibility over this market's keywords checked on both days · Market {market}"
+  },
+  "changeImpactWindowTileCopy": {
+    "overlap": "Overlap."
+  },
+  "changeTimelineCopy": {
+    "listingChangesAppearAfterADailyRefresh": "Listing changes appear after a daily refresh finds one.",
+    "listingChanges": "Listing changes",
+    "measurableOn": "Measurable on {date}",
+    "afterDays": "after {days} days",
+    "noChanges": "No changes in the last {days} days",
+    "showDays": "Show {days} days",
+    "listingChangesMarket": "Listing changes · {market}",
+    "conversion": "Conversion {value}%",
+    "dayChangeCount": " · {count, plural, one {{formatted} change} other {{formatted} changes}}"
+  },
+  "changeTimelineRowCopy": {
+    "unknownApp": "Unknown app",
+    "competitor": "competitor",
+    "yours": "yours",
+    "hideVersions": "Hide versions",
+    "showVersions": "Show versions",
+    "versions": "{count} versions",
+    "hideAppVersions": "Hide versions of {name}",
+    "showAppVersions": "Show versions of {name}",
+    "latestSuffix": " · latest "
+  },
+  "changeValueCopy": {
+    "previous": "Previous:",
+    "whatsNewUpdated": "What's new updated: "
+  },
+  "recentChangesCardCopy": {
+    "unknownApp": "Unknown app",
+    "competitor": "competitor",
+    "yours": "yours",
+    "listingChangesAppearHereAfterTheDaily": "Listing changes appear here after the daily refreshes.",
+    "versions": "{count} versions",
+    "showMore": "Show {count} more",
+    "shipped": " shipped ",
+    "latestSuffix": " · latest "
+  },
+  "addCompetitorFormCopy": {
+    "typeANameToSearchOrPaste": "Type a name to search, or paste a store URL.",
+    "adding": "Adding…",
+    "addCompetitor": "Add competitor",
+    "addedCompetitor": "Added {name}",
+    "competitorSearch": "Competitor name or {store} URL"
+  },
+  "breakdownAppCardCopy": {
+    "editItOnTheMetadataPage": "Edit it on the metadata page",
+    "you": "You",
+    "checked": "Checked",
+    "whereYouStand": "Where you stand",
+    "whyItMayRankAboveYou": "Why it may rank above you",
+    "notRead": "Not read:",
+    "noKeywordField": "No keyword field saved for {localization}. "
+  },
+  "comparisonMatrixCopy": {
+    "oneSearchServesEveryAppSoThis": "One search serves every app, so this costs no extra store requests.",
+    "youRankEverywhereYourCompetitorsDo": "You rank everywhere your competitors do.",
+    "trackKeywordsAndRunADailyCheck": "Track keywords and run a daily check to see positions side by side.",
+    "goToKeywords": "Go to keywords"
+  },
+  "competitorListCopy": {
+    "remove": "Remove",
+    "removing": "Removing…",
+    "removedCompetitor": "Removed {name}",
+    "removeCompetitorError": "Could not remove {name}",
+    "removeCompetitor": "Remove {name}",
+    "trackedCompetitors": "{count} tracked",
+    "removeDescription": "This removes {name} from the comparison. Its keyword positions are recaptured only if you add it back.",
+    "confirmRemove": "Remove {name}?"
+  },
+  "competitorsViewCopy": {
+    "trackTheAppsYouRankAgainst": "Track the apps you rank against",
+    "aNewCompetitorGetsPositionsOnThe": "A new competitor gets positions on the next keyword check"
+  },
+  "gapAnalysisCopy": {
+    "gapLists": "Gap lists",
+    "gapMarket": "Gap market",
+    "theGapAnalysisCouldNotBeLoaded": "The gap analysis could not be loaded."
+  },
+  "gapEmptyCopy": {
+    "oneSearchServesEveryAppSoThis": "One search serves every app, so this costs no extra store requests.",
+    "thereIsNothingToCompareAgainstUntil": "There is nothing to compare against until you track one the store still lists.",
+    "theyAreComparedFromTheNextDaily": "They are compared from the next daily check."
+  },
+  "keywordBreakdownSheetCopy": {
+    "thisKeywordIsNotTrackedAnyMore": "This keyword is not tracked any more.",
+    "close": "Close",
+    "theBreakdownCouldNotBeLoaded": "The breakdown could not be loaded.",
+    "whyAppsRankForThisKeyword": "Why apps rank for this keyword",
+    "rankingCaveat": "These are rules of thumb from what {product} can see. Neither store publishes how it weighs a field, and installs are not visible for other apps."
+  },
+  "shelfPresencePanelCopy": {
+    "pagesThatRecommendYourApp": "Pages that recommend your app",
+    "thePagesCouldNotBeLoaded": "The pages could not be loaded."
+  },
+  "standingPanelCopy": {
+    "you": "You",
+    "app": "App",
+    "rating": "Rating",
+    "visibility": "Visibility",
+    "listingTextByApp": "Listing text by app",
+    "addACompetitorToSeeItsVisibility": "Add a competitor to see its visibility and listing text beside yours.",
+    "homeStorefrontListingFromEachAppS": "Home storefront listing, from each app’s latest snapshot",
+    "visibilityOverTheKeywordsYouTrackFrom": "Visibility over the keywords you track, from the latest checks",
+    "shareOfVoiceTrend": "Share of voice trend",
+    "theComparisonCouldNotBeLoaded": "The comparison could not be loaded.",
+    "comparison": "Comparison",
+    "visibilityValue": "Visibility {score}",
+    "noListingText": "No {field}",
+    "characterCount": "{count} characters"
+  },
+  "comparisonColumnsCopy": {
+    "gap": "Gap",
+    "whyAppsRank": "{keyword}, why apps rank"
+  },
+  "discoveredKeywordsCopy": {
+    "discoveredKeywords": "Discovered keywords",
+    "searchDiscoveredKeywords": "Search discovered keywords",
+    "showAll": "Show all"
+  },
+  "discoveryRowsCopy": {
+    "keywordDiscoveries": "Keyword discoveries",
+    "keywordDiscoveriesKeywordsNearYourListingThat": "Keyword discoveries: keywords near your listing that you do not track yet, with where your app ranks for each.",
+    "showing": "Showing {shown} of {total}",
+    "showMore": "Show {count} more"
+  },
+  "discoveryStateTabsCopy": {
+    "discoveredKeywordStates": "Discovered keyword states"
+  },
+  "discoveryToolbarCopy": {
+    "autoTrackRanked": "Auto-track ranked",
+    "trackEveryKeywordTheAppRanksFor": "Track every keyword the app ranks for, as soon as it is found",
+    "refreshDiscoveries": "Refresh discoveries"
+  },
+  "keywordsTabsCopy": {
+    "keywordLists": "Keyword lists",
+    "tracked": "Tracked",
+    "trackedCount": "Tracked {count}",
+    "unseenDiscoveries": "Discovered {count}, new discoveries to review",
+    "discovered": "Discovered",
+    "discoveredCount": "Discovered {count}"
+  },
+  "discoveryColumnsCopy": {
+    "opportunity": "Opportunity",
+    "position": "Position",
+    "readAboutKeywordDiscovery": "Read about keyword discovery",
+    "unavailableScore": "No {metric} score",
+    "aboutMetric": "About {metric}",
+    "keyword": "Keyword",
+    "source": "Source",
+    "selectKeyword": "Select {keyword}",
+    "recommended": "Recommended",
+    "actions": "Actions",
+    "positionHelp": "Where your app appears in the store search for this phrase. A position up to 50 can come from another search made today or yesterday; a dash means not checked yet."
+  },
+  "discoveryRowActionsCopy": {
+    "track": "Track",
+    "trackKeyword": "Track {keyword}",
+    "dismissKeyword": "Dismiss {keyword}"
+  },
+  "competitorBenchmarkCopy": {
+    "aboutTheCompetitorBenchmark": "About the competitor benchmark",
+    "theMiddleValueOfTheNewRatings": "The middle value of the new ratings average of up to 10 of your tracked competitors over the same range, the first ones you added that the store still lists. Competitors with too few new ratings are left out, and nothing is compared below three. On the App Store, apps with very many ratings often have no figure over a short range.",
+    "readHowTheBenchmarkIsWorkedOut": "Read how the benchmark is worked out",
+    "competitorsMedianNewRatingsAverage": "Competitors' median new ratings average",
+    "competitorsCouldNotLoad": "Competitors could not load.",
+    "competitorRatingsCouldNotLoad": "Competitor ratings could not load."
+  },
+  "newRatingsChartCopy": {
+    "theDailyPipelineStoresTheNumberOf": "The daily pipeline stores the number of ratings with each snapshot.",
+    "ratingsSoFar": "Ratings so far",
+    "dailyBarsNeedAFewMoreDaily": "Daily bars need a few more daily snapshots.",
+    "newRatingsBetweenDailyReads": "New ratings between daily reads"
+  },
+  "newRatingsSentenceCopy": {
+    "aboutTheNewRatingsAverage": "About the new ratings average",
+    "readHowTheNewRatingsAverageIs": "Read how the new ratings average is worked out",
+    "appStoreAverage": "The average of only the ratings added over the range, worked out from the average and the number of ratings the store reported each day. The line on the chart averages the 7 days up to each day.",
+    "googlePlayAverage": "The average of only the ratings added over the range, worked out from the number of ratings at each star that Google Play reports each day. The line on the chart averages the 7 days up to each day."
+  },
+  "ratingByVersionCopy": {
+    "reviews": "Reviews",
+    "average": "Average",
+    "moreVersions": "and {count} more",
+    "latestReviews": "From the {loaded} newest of {total, plural, one {{formatted} review} other {{formatted} reviews}}",
+    "allReviews": "From all {total, plural, one {{formatted} review} other {{formatted} reviews}}"
+  },
+  "ratingsDistributionCopy": {
+    "ratings": "Ratings",
+    "share": "Share",
+    "couldNotLoadTheRatingsDistribution": "Could not load the ratings distribution.",
+    "starRating": "{stars} star"
+  },
+  "ratingsGoalCardCopy": {
+    "days": "Days"
+  },
+  "ratingsPanelCopy": {
+    "ratingsFigures": "Ratings figures",
+    "rating": "Rating",
+    "ratings": "Ratings"
+  },
+  "reviewMentionsCopy": {
+    "faded": "Faded",
+    "aboutWhatPeopleMention": "About what people mention",
+    "readHowThemesAreFound": "Read how themes are found",
+    "phrase": "Phrase",
+    "reviews": "Reviews",
+    "couldNotLoadWhatPeopleMention": "Could not load what people mention.",
+    "matchingReviews": "From {count, plural, one {{formatted} review} other {{formatted} reviews}} matching the filters"
+  },
+  "reviewsBulkBarCopy": {
+    "clear": "Clear",
+    "selectedCount": "{count} selected"
+  },
+  "reviewsToolbarCopy": {
+    "nothingToExportNoReviewMatchesThis": "Nothing to export: no review matches this search",
+    "couldNotExportReviews": "Could not export reviews",
+    "exportNewest": "Exports the newest {limit} reviews that match the filters",
+    "exportLowest": "Exports the lowest scored {limit} reviews that match the filters"
+  },
+  "useBulkMarkCopy": {
+    "couldNotUndoTheMark": "Could not undo the mark",
+    "couldNotMarkTheReviews": "Could not mark the reviews"
+  },
+  "screenshotChangeValueCopy": {
+    "screenshots": "{label} screenshots",
+    "screenshotPosition": "{label}, screenshot {position}"
+  },
+  "gapColumnsCopy": {
+    "missingScore": "No {metric} yet",
+    "whyAppsRank": "{keyword}, why apps rank",
+    "keyword": "Keyword",
+    "bestCompetitor": "Best competitor",
+    "theirPosition": "Their position",
+    "yourPosition": "Your position",
+    "why": "Why",
+    "margin": "Margin"
+  },
+  "changeFieldBreakdownCopy": {
+    "rangeCount": "{count, plural, one {{formatted} change} other {{formatted} changes}} in {days} days. A row filters the list."
   }
 }

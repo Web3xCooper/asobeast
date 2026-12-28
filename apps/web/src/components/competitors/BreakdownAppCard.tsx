@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import Link from "next/link";
 import {
@@ -51,6 +52,7 @@ function ListingBlock({
   app: KeywordBreakdownApp;
   listing: KeywordBreakdownListing;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.breakdownAppCardCopy");
   const { localization, role } = listing;
   const missingField =
     app.isYou &&
@@ -72,12 +74,14 @@ function ListingBlock({
         ))}
       {missingField ? (
         <p className="text-caption text-muted-foreground">
-          No keyword field saved for {localizationName(localization)}.{" "}
+          {translateCopy("noKeywordField", {
+            localization: localizationName(localization),
+          })}
           <Link
             href={editLocalizationHref(appId, localization)}
             className="link-underline"
           >
-            Edit it on the metadata page
+            {translateCopy("editItOnTheMetadataPage")}
           </Link>
         </p>
       ) : null}
@@ -94,6 +98,7 @@ export function BreakdownAppCard({
   app: KeywordBreakdownApp;
   breakdown: Breakdown;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.breakdownAppCardCopy");
   const headingId = useId();
   const note = noteOf(app, breakdown);
   const source = sourceLine(app, breakdown.country);
@@ -116,11 +121,11 @@ export function BreakdownAppCard({
             <bdi className="wrap-anywhere">
               {app.name ?? UNNAMED_COMPETITOR}
             </bdi>
-            {app.isYou ? <Badge>You</Badge> : null}
+            {app.isYou ? <Badge>{translateCopy("you")}</Badge> : null}
           </h3>
           {app.ranking ? (
             <span className="text-caption text-muted-foreground">
-              Checked {formatDay(app.ranking.date)}
+              {translateCopy("checked")} {formatDay(app.ranking.date)}
             </span>
           ) : null}
         </div>
@@ -136,7 +141,9 @@ export function BreakdownAppCard({
         <div
           role="note"
           aria-label={
-            app.isYou ? "Where you stand" : "Why it may rank above you"
+            app.isYou
+              ? translateCopy("whereYouStand")
+              : translateCopy("whyItMayRankAboveYou")
           }
           className="flex flex-col gap-1 border-l-2 border-border pl-3 text-dense"
         >
@@ -158,7 +165,8 @@ export function BreakdownAppCard({
       ))}
       {app.unread.length > 0 ? (
         <p className="text-caption text-muted-foreground">
-          Not read: {formatList(app.unread.map(localizationName))}.
+          {translateCopy("notRead")}{" "}
+          {formatList(app.unread.map(localizationName))}.
         </p>
       ) : null}
       {rating ? (

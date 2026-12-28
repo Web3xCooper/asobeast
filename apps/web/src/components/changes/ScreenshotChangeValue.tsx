@@ -17,12 +17,15 @@ function Strip({
   marked: number[];
   ring: string;
 }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.screenshotChangeValueCopy",
+  );
   return (
     <span className="flex min-w-0 flex-col gap-1">
       <span className="text-label text-faint-foreground">{label}</span>
       <span
         role="group"
-        aria-label={`${label} screenshots`}
+        aria-label={translateCopy("screenshots", { label: label })}
         tabIndex={0}
         className="flex gap-2 overflow-x-auto p-1"
       >
@@ -30,7 +33,10 @@ function Strip({
           <ScreenshotThumb
             key={ref.position}
             src={ref.url}
-            alt={`${label}, screenshot ${ref.position}`}
+            alt={translateCopy("screenshotPosition", {
+              label: label,
+              position: String(ref.position),
+            })}
             height={THUMB_HEIGHT}
             className={cn(marked.includes(ref.position) && `ring-2 ${ring}`)}
           />

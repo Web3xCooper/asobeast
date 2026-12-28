@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { PortfolioMovement } from "@asobeast/shared";
 import { DirectionArrow } from "@/components/ui/delta-chip";
 import { formatNumber } from "@/lib/format";
@@ -18,6 +19,7 @@ function Side({ way, count }: { way: "up" | "down"; count: number }) {
 }
 
 export function MovementValue({ movement }: { movement: Moved }) {
+  const translateCopy = useTranslations("dashboard.movementValueCopy");
   const quiet = movement.up + movement.down === 0;
   return (
     <>
@@ -27,7 +29,10 @@ export function MovementValue({ movement }: { movement: Moved }) {
         <Side way="down" count={movement.down} />
       </span>
       <span className="sr-only">
-        {`${movement.up} climbing, ${movement.down} falling`}
+        {translateCopy("movement", {
+          up: String(movement.up),
+          down: String(movement.down),
+        })}
       </span>
     </>
   );

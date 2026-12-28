@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import type { AppDetail } from "@asobeast/shared";
 import { ActionsSummaryCard } from "@/components/actions/ActionsSummaryCard";
@@ -37,6 +38,7 @@ export function OverviewPage({
   app: AppDetail;
   collapsed: ReadonlySet<string>;
 }) {
+  const translateCopy = useTranslations("dashboard.overviewPageCopy");
   const { id } = app;
   const byMarket = ratesByMarket(app.store);
 
@@ -63,7 +65,7 @@ export function OverviewPage({
       </div>
 
       <OverviewSection
-        title="The key figures could not be loaded"
+        title={translateCopy("theKeyFiguresCouldNotBeLoaded")}
         skeleton={<OverviewPulseSkeleton />}
       >
         <OverviewPulse id={id} />
@@ -72,7 +74,7 @@ export function OverviewPage({
       <div className={SPLIT_ROW}>
         <div className={SPLIT_WIDE}>
           <OverviewSection
-            title="Keyword movers could not be loaded"
+            title={translateCopy("keywordMoversCouldNotBeLoaded")}
             skeleton={<PortfolioMoversCardSkeleton />}
           >
             <MoversCard id={id} />
@@ -80,13 +82,13 @@ export function OverviewPage({
         </div>
         <div className={SPLIT_NARROW}>
           <OverviewSection
-            title="Your next actions could not be loaded"
+            title={translateCopy("yourNextActionsCouldNotBeLoaded")}
             skeleton={<DoNextCardSkeleton />}
           >
             <ActionsSummaryCard appId={id} />
           </OverviewSection>
           <OverviewSection
-            title="Metadata coverage could not be loaded"
+            title={translateCopy("metadataCoverageCouldNotBeLoaded")}
             skeleton={<CoverageCardSkeleton />}
           >
             <CoverageCard id={id} />
@@ -103,7 +105,7 @@ export function OverviewPage({
             <CompetitorMovesCard id={id} />
           </Suspense>
           <OverviewSection
-            title="The store funnel could not be loaded"
+            title={translateCopy("theStoreFunnelCouldNotBeLoaded")}
             skeleton={<FunnelCardSkeleton store={app.store} />}
           >
             <FunnelCard id={id} store={app.store} />

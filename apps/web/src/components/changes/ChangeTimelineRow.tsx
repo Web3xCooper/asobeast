@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { CHANGE_FIELD_LABELS } from "@asobeast/shared";
 import type { ChangeEventItem } from "@asobeast/shared";
@@ -32,26 +33,30 @@ function RowFrame({
   field: string;
   children: React.ReactNode;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineRowCopy");
   return (
     <li
       data-change-field={event.field}
-      aria-label={`${event.appName ?? "Unknown app"}, ${field}`}
+      aria-label={`${event.appName ?? translateCopy("unknownApp")}, ${field}`}
       className={ROW}
     >
       <span className={ICON}>
         <AppIcon src={event.iconUrl ?? null} size={24} />
       </span>
-      <bdi className={NAME}>{event.appName ?? "Unknown app"}</bdi>
+      <bdi className={NAME}>{event.appName ?? translateCopy("unknownApp")}</bdi>
       <span className={FIELD}>{field}</span>
       <div className={VALUE}>{children}</div>
       <Badge variant="flat" className={OWNER}>
-        {event.isCompetitor ? "competitor" : "yours"}
+        {event.isCompetitor
+          ? translateCopy("competitor")
+          : translateCopy("yours")}
       </Badge>
     </li>
   );
 }
 
 function VersionRun({ events }: { events: ChangeEventItem[] }) {
+  const translateCopy = useTranslations("storeAnalysis.changeTimelineRowCopy");
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [newest] = events;
@@ -61,19 +66,33 @@ function VersionRun({ events }: { events: ChangeEventItem[] }) {
       <div className="flex flex-col items-start gap-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
-            <span className="font-medium">{`${events.length} versions`}</span>
-            <span className="text-muted-foreground">{" · latest "}</span>
+            <span className="font-medium">
+              {translateCopy("versions", { count: String(events.length) })}
+            </span>
+            <span className="text-muted-foreground">
+              {translateCopy("latestSuffix")}
+            </span>
             <span className="font-medium">{newest.after ?? "—"}</span>
           </span>
           <Button
             variant="outline"
             size="xs"
-            aria-label={`${open ? "Hide versions" : "Show versions"} of ${newest.appName ?? "Unknown app"}`}
+            aria-label={
+              open
+                ? translateCopy("hideAppVersions", {
+                    name: newest.appName ?? translateCopy("unknownApp"),
+                  })
+                : translateCopy("showAppVersions", {
+                    name: newest.appName ?? translateCopy("unknownApp"),
+                  })
+            }
             aria-expanded={open}
             aria-controls={listId}
             onClick={() => setOpen((shown) => !shown)}
           >
-            {open ? "Hide versions" : "Show versions"}
+            {open
+              ? translateCopy("hideVersions")
+              : translateCopy("showVersions")}
           </Button>
         </p>
         {open ? (

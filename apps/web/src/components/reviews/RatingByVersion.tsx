@@ -37,6 +37,7 @@ function versionName(row: VersionRating): string {
 }
 
 export function RatingByVersion({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.ratingByVersionCopy");
   const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const [version, setVersion] = useQueryState("version", reviewVersionParser);
@@ -60,8 +61,8 @@ export function RatingByVersion({ id }: { id: string }) {
         <CardContent className="flex flex-col gap-1 px-2">
           <div aria-hidden className={cn(COLUMNS, LIST_HEAD)}>
             <span>{translate("version")}</span>
-            <span className="text-right">Reviews</span>
-            <span className="text-right">Average</span>
+            <span className="text-right">{translateCopy("reviews")}</span>
+            <span className="text-right">{translateCopy("average")}</span>
           </div>
           <ul className="flex list-none flex-col p-0">
             {shown.map((row) => {
@@ -98,15 +99,22 @@ export function RatingByVersion({ id }: { id: string }) {
           </ul>
           {hidden > 0 ? (
             <p className="px-2 text-caption text-muted-foreground">
-              {`and ${formatNumber(hidden)} more`}
+              {translateCopy("moreVersions", { count: formatNumber(hidden) })}
             </p>
           ) : null}
         </CardContent>
         <CardFooter>
           <span>
             {data.total > loaded
-              ? `From the ${formatNumber(loaded)} newest of ${pluralize(data.total, "review")}`
-              : `From all ${pluralize(data.total, "review")}`}
+              ? translateCopy("latestReviews", {
+                  loaded: formatNumber(loaded),
+                  total: data.total,
+                  formatted: formatNumber(data.total),
+                })
+              : translateCopy("allReviews", {
+                  total: data.total,
+                  formatted: formatNumber(data.total),
+                })}
           </span>
         </CardFooter>
       </Card>

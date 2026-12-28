@@ -20,6 +20,7 @@ import { ComparisonBodySkeleton } from "./skeletons";
 const EMPTY_LINK = "text-dense font-medium link-underline";
 
 function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
+  const translateCopy = useTranslations("storeAnalysis.comparisonMatrixCopy");
   const translate = useTranslations("storeAnalysis.competitors");
   const { data } = useSuspenseQuery(comparisonOptions(id, onlyGaps));
   const { data: competitors } = useSuspenseQuery(competitorsOptions(id));
@@ -28,7 +29,7 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
       <EmptyState
         className={SECTION_EMPTY}
         title={translate("addACompetitorToComparePositions")}
-        body="One search serves every app, so this costs no extra store requests."
+        body={translateCopy("oneSearchServesEveryAppSoThis")}
         action={
           <a href="#competitor-search" className={EMPTY_LINK}>
             {translate("addACompetitor")}
@@ -42,16 +43,16 @@ function ComparisonBody({ id, onlyGaps }: { id: string; onlyGaps: boolean }) {
       <EmptyState
         className={SECTION_EMPTY}
         title={translate("noGaps")}
-        body="You rank everywhere your competitors do."
+        body={translateCopy("youRankEverywhereYourCompetitorsDo")}
       />
     ) : (
       <EmptyState
         className={SECTION_EMPTY}
         title={translate("noComparisonDataYet")}
-        body="Track keywords and run a daily check to see positions side by side."
+        body={translateCopy("trackKeywordsAndRunADailyCheck")}
         action={
           <Link href={`/apps/${id}/keywords`} className={EMPTY_LINK}>
-            Go to keywords
+            {translateCopy("goToKeywords")}
           </Link>
         }
       />

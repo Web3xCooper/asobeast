@@ -28,7 +28,7 @@ import { changeImpactOptions, keywordCountriesOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { impactAnchor } from "./change-effects";
 import { changedFieldsLabel } from "@/lib/change-labels";
-import { impactScopeLine, windowTitle } from "./change-impact-copy";
+import { windowTitle } from "./change-impact-copy";
 import {
   ChangeImpactWindowTile,
   FunnelOnlyCell,
@@ -78,6 +78,7 @@ function ChangeImpactRow({
   item: ChangeImpactItem;
   store: Store;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeImpactCardCopy");
   const anchored = item.baselineDate !== null;
   const windows = anchored
     ? item.windows
@@ -103,8 +104,10 @@ function ChangeImpactRow({
         </p>
         <p className="mt-1 text-caption text-faint-foreground">
           {anchored
-            ? `Compared with the rank check on ${formatDay(item.baselineDate)}`
-            : "No rank check just before this change, so its effect on rankings cannot be measured."}
+            ? translateCopy("baselineDate", {
+                date: formatDay(item.baselineDate),
+              })
+            : translateCopy("noRankCheckJustBeforeThisChange")}
         </p>
       </div>
       {windows.length > 0 ? (
@@ -127,14 +130,15 @@ function ChangeImpactRow({
 }
 
 function ChangeImpactList({ id, store, days, market }: ImpactScope) {
+  const translateCopy = useTranslations("storeAnalysis.changeImpactCardCopy");
   const { data } = useSuspenseQuery(changeImpactOptions(id, days, market));
 
   if (data.items.length === 0) {
     return (
       <CardContent>
         <EmptyState
-          title={`No changes to your listing in the last ${days} days`}
-          body="A change appears here once a refresh detects an edit to your own listing. Widen the window to look further back."
+          title={translateCopy("noChanges", { days: String(days) })}
+          body={translateCopy("aChangeAppearsHereOnceARefresh")}
         />
       </CardContent>
     );
@@ -152,11 +156,19 @@ function ChangeImpactList({ id, store, days, market }: ImpactScope) {
       </CardContent>
       <CardFooter>
         <span>
-          {`${impactScopeLine({
-            days,
-            totalChanges: data.totalChanges,
-            shown: data.items.length,
-          })} · Visibility over this market's keywords checked on both days · Market ${market.toUpperCase()}`}
+          {data.items.length === data.totalChanges
+            ? translateCopy("fullScope", {
+                count: data.items.length,
+                formatted: String(data.items.length),
+                days: String(days),
+                market: market.toUpperCase(),
+              })
+            : translateCopy("partialScope", {
+                shown: String(data.items.length),
+                total: String(data.totalChanges),
+                days: String(days),
+                market: market.toUpperCase(),
+              })}
         </span>
       </CardFooter>
     </>
@@ -164,6 +176,7 @@ function ChangeImpactList({ id, store, days, market }: ImpactScope) {
 }
 
 function ChangeImpactBody({ id, store, days, market }: ImpactScope) {
+  const translateCopy = useTranslations("storeAnalysis.changeImpactCardCopy");
   const { data: markets } = useSuspenseQuery(keywordCountriesOptions(id));
   const tracked =
     markets.find((entry) => entry.country === market)?.keywordCount ?? 0;
@@ -172,8 +185,10 @@ function ChangeImpactBody({ id, store, days, market }: ImpactScope) {
     return (
       <CardContent>
         <EmptyState
-          title={`No keywords tracked in ${formatCountry(market)} yet`}
-          body="Track keywords in this market to see how changes to your listing move them."
+          title={translateCopy("noTrackedKeywords", {
+            market: formatCountry(market),
+          })}
+          body={translateCopy("trackKeywordsInThisMarketToSee")}
         />
       </CardContent>
     );
@@ -194,6 +209,7 @@ export function ChangeImpactCard({
   store: Store;
   homeCountry: string;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeImpactCardCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const days = useChangeWindow();
   const market = useImpactCountry(homeCountry);
@@ -205,7 +221,9 @@ export function ChangeImpactCard({
           <h2>{translate("changeImpact")}</h2>
         </CardTitle>
         <CardAction>
-          <VisibilityHelp note="Here visibility covers only this market's keywords checked on both days, each weighted by its popularity on the last check before the change, so only positions move it." />
+          <VisibilityHelp
+            note={translateCopy("hereVisibilityCoversOnlyThisMarketS")}
+          />
         </CardAction>
       </CardHeader>
       <Suspense fallback={<ChangeImpactSkeleton />}>

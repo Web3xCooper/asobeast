@@ -78,6 +78,7 @@ function GapLists({
   home: string;
   today: string;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.gapAnalysisCopy");
   const [tab, setTab] = useQueryState("gaps", GAP_TAB_STATE);
   const [params, setParams] = useQueryStates(gapTableParsers, {
     urlKeys: GAP_URL_KEYS,
@@ -99,7 +100,7 @@ function GapLists({
           onValueChange={(next) => void setTab(next as GapTab)}
           className="max-w-full min-w-0"
         >
-          <TabsList aria-label="Gap lists" scrollable>
+          <TabsList aria-label={translateCopy("gapLists")} scrollable>
             {GAP_TABS.map((value) => {
               const count = empty === "none" ? counts[value] : 0;
               return (
@@ -120,7 +121,7 @@ function GapLists({
         {markets.length > 1 ? (
           <div className="sm:ml-auto">
             <SelectFilter
-              title="Gap market"
+              title={translateCopy("gapMarket")}
               value={country === "" ? ALL_MARKETS : country}
               options={marketOptions(markets)}
               onChange={(next) =>
@@ -149,12 +150,13 @@ function GapLists({
 }
 
 function GapAnalysisBody({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.gapAnalysisCopy");
   const read = useQuery(competitorAnalysisOptions(id));
   const { data: app } = useQuery(appDetailOptions(id));
   if (failedRead(read)) {
     return (
       <InlineQueryError
-        message="The gap analysis could not be loaded."
+        message={translateCopy("theGapAnalysisCouldNotBeLoaded")}
         read={read}
       />
     );

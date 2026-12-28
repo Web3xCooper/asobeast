@@ -42,6 +42,7 @@ export function NewRatingsChart({
   id: string;
   range: RatingsRange;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.newRatingsChartCopy");
   const translate = useTranslations("storeAnalysis.reviews");
   const { data } = useSuspenseQuery(
     ratingsHistoryOptions(id, presetToRange(range)),
@@ -54,7 +55,7 @@ export function NewRatingsChart({
       <ChartNotice
         height={HEIGHT}
         title={translate("noRatingsHistoryYet")}
-        body="The daily pipeline stores the number of ratings with each snapshot."
+        body={translateCopy("theDailyPipelineStoresTheNumberOf")}
       />
     );
   }
@@ -62,9 +63,9 @@ export function NewRatingsChart({
     return (
       <ChartStat
         height={HEIGHT}
-        label="Ratings so far"
+        label={translateCopy("ratingsSoFar")}
         value={formatNumber(latest)}
-        note="Daily bars need a few more daily snapshots."
+        note={translateCopy("dailyBarsNeedAFewMoreDaily")}
       />
     );
   }
@@ -74,7 +75,7 @@ export function NewRatingsChart({
       config={chartConfig}
       className={`${HEIGHT} w-full`}
       role="region"
-      aria-label="New ratings between daily reads"
+      aria-label={translateCopy("newRatingsBetweenDailyReads")}
     >
       <BarChart accessibilityLayer data={bars} margin={CHART_MARGIN}>
         <CartesianGrid {...GRID_PROPS} />

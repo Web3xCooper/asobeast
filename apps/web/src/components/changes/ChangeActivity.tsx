@@ -182,6 +182,7 @@ function VisibilityPlot({
   markers: string[];
   effects: ReadonlyMap<string, ChangeEffect>;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeActivityCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const fadeId = useFadeId();
   const state = trendState(
@@ -195,10 +196,10 @@ function VisibilityPlot({
           height={CHART_HEIGHT.compact}
           title={
             state === "empty"
-              ? "No visibility recorded in this window"
-              : "Not enough visibility history yet"
+              ? translateCopy("noVisibilityRecordedInThisWindow")
+              : translateCopy("notEnoughVisibilityHistoryYet")
           }
-          body="The line needs four daily checks of this market's keywords."
+          body={translateCopy("theLineNeedsFourDailyChecksOf")}
         />
         <p
           aria-hidden
@@ -256,6 +257,7 @@ function VisibilityLine({
   markers: string[];
   effects: ReadonlyMap<string, ChangeEffect>;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeActivityCopy");
   if (read.data) {
     return (
       <VisibilityPlot
@@ -270,7 +272,7 @@ function VisibilityLine({
     return (
       <div className={cn(PLOT_COLUMN, CHART_HEIGHT.compact, CHART_NOTICE)}>
         <InlineQueryError
-          message="Could not load the visibility line."
+          message={translateCopy("couldNotLoadTheVisibilityLine")}
           read={read}
         />
       </div>
@@ -288,6 +290,7 @@ function LaneRow({
   lane: Lane;
   onShowChange: (change: ShownChange) => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeActivityCopy");
   const translate = useTranslations("storeAnalysis.changes");
   return (
     <Fragment>
@@ -296,8 +299,10 @@ function LaneRow({
         <bdi className="truncate font-medium">{lane.appName}</bdi>
         {lane.own ? <Badge variant="brand">{translate("you")}</Badge> : null}
         <span className="numeric ml-auto text-label text-faint-foreground">
-          <span>{lane.count}</span>
-          <span className="sr-only">{" changes"}</span>
+          <span aria-hidden="true">{lane.count}</span>
+          <span className="sr-only">
+            {translateCopy("laneCount", { count: String(lane.count) })}
+          </span>
         </span>
       </div>
       <div className="relative h-9 border-t border-border-subtle">
@@ -336,6 +341,7 @@ function Activity({
   homeCountry: string;
   onShowChange: (change: ShownChange) => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.changeActivityCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const headingId = useId();
   const { events, days, homeListing, today } = useChangeEvents(id);
@@ -389,7 +395,11 @@ function Activity({
           </div>
         </CardContent>
         <CardFooter className="flex-wrap justify-between gap-x-4 gap-y-2">
-          <span>{`Visibility over every keyword tracked in ${formatCountry(country)}. A mark opens that day in the list below.`}</span>
+          <span>
+            {translateCopy("visibilityCaption", {
+              market: formatCountry(country),
+            })}
+          </span>
           <Link href={`/apps/${id}/rankings`} className={FOOTER_LINK}>
             {translate("openRankings")}
           </Link>

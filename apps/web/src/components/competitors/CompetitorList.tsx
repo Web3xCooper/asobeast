@@ -48,6 +48,7 @@ function CompetitorRow({
   id: string;
   competitor: CompetitorItem;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.competitorListCopy");
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const row = useRef<HTMLLIElement>(null);
@@ -60,10 +61,10 @@ function CompetitorRow({
       invalidateCompetitorMutation(queryClient, id);
       handOff(removalSuccessor(row.current));
       setConfirmOpen(false);
-      toast.success(`Removed ${name}`);
+      toast.success(translateCopy("removedCompetitor", { name: name }));
     },
     onError: () => {
-      toast.error(`Could not remove ${name}`);
+      toast.error(translateCopy("removeCompetitorError", { name: name }));
     },
   });
   const removeOnce = useSingleFlight(mutation);
@@ -90,22 +91,27 @@ function CompetitorRow({
         onOpenChange={closeUnlessPending(mutation.isPending, setConfirmOpen)}
       >
         <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={`Remove ${name}`}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={translateCopy("removeCompetitor", { name: name })}
+          >
             <Trash2 />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {translateCopy("confirmRemove", { name })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This removes {name} from the comparison. Its keyword positions are
-              recaptured only if you add it back.
+              {translateCopy("removeDescription", { name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ConfirmActionFooter
             pending={mutation.isPending}
-            label="Remove"
-            pendingLabel="Removing…"
+            label={translateCopy("remove")}
+            pendingLabel={translateCopy("removing")}
             onConfirm={removeOnce}
           />
         </AlertDialogContent>
@@ -132,11 +138,16 @@ export function CompetitorList({
 }
 
 export function TrackedSummary({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.competitorListCopy");
   const { data: competitors } = useQuery(competitorsOptions(id));
   if (competitors === undefined || competitors.length === 0) return null;
   return (
     <>
-      <span className={PANEL_COUNT}>{`${competitors.length} tracked`}</span>
+      <span className={PANEL_COUNT}>
+        {translateCopy("trackedCompetitors", {
+          count: String(competitors.length),
+        })}
+      </span>
       <ExportCsvButton
         subject="competitors"
         onClick={() => exportCompetitors(id, competitors)}

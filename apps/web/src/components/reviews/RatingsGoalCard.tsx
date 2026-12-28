@@ -132,6 +132,7 @@ function GoalResult({
 }
 
 function GoalPanel({ id, rating }: { id: string; rating: StoredRating }) {
+  const translateCopy = useTranslations("storeAnalysis.ratingsGoalCardCopy");
   const translate = useTranslations("storeAnalysis.reviews");
   const headingId = useId();
   const targetHintId = useId();
@@ -166,7 +167,7 @@ function GoalPanel({ id, rating }: { id: string; rating: StoredRating }) {
               max={MAX_TARGET_TENTHS / 10}
             />
             <GoalField
-              label="Days"
+              label={translateCopy("days")}
               value={daysText}
               hintId={days === null ? daysHintId : undefined}
               onValueChange={setDaysText}

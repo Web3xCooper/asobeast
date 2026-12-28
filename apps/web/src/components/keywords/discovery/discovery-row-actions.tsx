@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, useContext, type RefObject } from "react";
 import { X } from "lucide-react";
 import type { KeywordDiscoveryItem } from "@asobeast/shared";
@@ -26,6 +27,9 @@ const holds = (ids: readonly string[] | undefined, id: string): boolean =>
   ids?.includes(id) ?? false;
 
 export function DiscoveryRowActions({ item }: { item: KeywordDiscoveryItem }) {
+  const translateCopy = useTranslations(
+    "storeAnalysis.discoveryRowActionsCopy",
+  );
   const context = useContext(DiscoveryRowActionsContext);
   if (!context) return null;
   const { actions, handOffFocus, heading } = context;
@@ -49,7 +53,7 @@ export function DiscoveryRowActions({ item }: { item: KeywordDiscoveryItem }) {
         size="sm"
         variant="outline"
         data-discovery-track
-        aria-label={`Track ${item.text}`}
+        aria-label={translateCopy("trackKeyword", { keyword: item.text })}
         aria-disabled={busy || undefined}
         aria-busy={tracking || undefined}
         onClick={(event) => {
@@ -58,13 +62,13 @@ export function DiscoveryRowActions({ item }: { item: KeywordDiscoveryItem }) {
           actions.trackOnce({ request: { keywordIds: ids }, removes: ids });
         }}
       >
-        Track
+        {translateCopy("track")}
       </Button>
       <Button
         size="icon-sm"
         variant="ghost"
         data-discovery-dismiss
-        aria-label={`Dismiss ${item.text}`}
+        aria-label={translateCopy("dismissKeyword", { keyword: item.text })}
         aria-disabled={busy || undefined}
         aria-busy={dismissing || undefined}
         onClick={(event) => {

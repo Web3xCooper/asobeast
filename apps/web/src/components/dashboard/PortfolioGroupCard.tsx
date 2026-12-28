@@ -11,6 +11,7 @@ import { orderMembers, type GroupVariant } from "./portfolio-rows";
 import { Sparkline } from "@/components/charts/Sparkline";
 
 function GroupVisibility({ group }: { group: PortfolioGroup | undefined }) {
+  const translateCopy = useTranslations("dashboard.portfolioGroupCardCopy");
   const translate = useTranslations("dashboard.portfolio");
   if (!group) {
     return <span className="numeric text-metric text-muted-foreground">—</span>;
@@ -23,7 +24,7 @@ function GroupVisibility({ group }: { group: PortfolioGroup | undefined }) {
           {Math.round(group.visibility.current)}
         </span>
         <span className="text-caption text-muted-foreground">
-          blended visibility
+          {translateCopy("blendedVisibility")}
         </span>
       </div>
       <TrendChip label={translate("7d")} value={group.visibility.delta7d} />
@@ -48,6 +49,7 @@ export function PortfolioGroupCard({
   group: PortfolioGroup | undefined;
   insightFor: (appId: string) => PortfolioAppInsight | undefined;
 }) {
+  const translateCopy = useTranslations("dashboard.portfolioGroupCardCopy");
   const storefront = variant === "storefront";
 
   return (
@@ -58,7 +60,9 @@ export function PortfolioGroupCard({
             {name}
           </span>
           <span className="ml-auto shrink-0 text-label text-faint-foreground">
-            {storefront ? "Storefronts" : "Linked"}
+            {storefront
+              ? translateCopy("storefronts")
+              : translateCopy("linked")}
           </span>
         </div>
         {storefront ? null : <GroupVisibility group={group} />}

@@ -28,6 +28,7 @@ interface DiscoveredProps {
 }
 
 export function DiscoveredKeywords(props: DiscoveredProps) {
+  const translateCopy = useTranslations("storeAnalysis.discoveredKeywordsCopy");
   const heading = useRef<HTMLHeadingElement>(null);
   return (
     <div className="flex flex-col gap-4">
@@ -36,7 +37,7 @@ export function DiscoveredKeywords(props: DiscoveredProps) {
         tabIndex={-1}
         className="sr-only rounded-sm text-heading outline-none focus:not-sr-only focus:ring-2 focus:ring-ring"
       >
-        Discovered keywords
+        {translateCopy("discoveredKeywords")}
       </h2>
       <Suspense fallback={<DiscoveredSkeleton />}>
         <DiscoveredList key={props.market} {...props} heading={heading} />
@@ -74,6 +75,7 @@ function DiscoveredList({
   market,
   heading,
 }: DiscoveredProps & { heading: RefObject<HTMLHeadingElement | null> }) {
+  const translateCopy = useTranslations("storeAnalysis.discoveredKeywordsCopy");
   const t = useTranslations("keywords");
   const { data: list, dataUpdatedAt } = useSuspenseQuery(
     keywordDiscoveriesOptions(id, market),
@@ -96,7 +98,7 @@ function DiscoveredList({
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
-            label="Search discovered keywords"
+            label={translateCopy("searchDiscoveredKeywords")}
             value={q}
             onSearch={(next, options) =>
               void setTableParams({ q: next || null }, options)
@@ -128,7 +130,7 @@ function DiscoveredList({
                     setState("all");
                   }}
                 >
-                  Show all
+                  {translateCopy("showAll")}
                 </Button>
               )
             }

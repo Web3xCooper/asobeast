@@ -28,11 +28,7 @@ import {
 import type { RatingsRange } from "@/lib/ranges";
 import { hasSearchTerms } from "@/lib/search-text";
 import { useSingleFlight } from "@/lib/single-flight";
-import {
-  EXPORT_ORDER,
-  exportReviews,
-  truncatedExportNotice,
-} from "./review-csv";
+import { exportReviews, truncatedExportNotice } from "./review-csv";
 import { reviewFilters, type ReviewView } from "./review-filters";
 import { matchesReviewQuery } from "./review-search";
 import { ReplyGuidelinesDialog } from "./ReplyGuidelinesDialog";
@@ -99,6 +95,7 @@ function ExportReviewsButton({
   view: ReviewView;
   query: string;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.reviewsToolbarCopy");
   const queryClient = useQueryClient();
   const filters = reviewFilters(view);
   const { data } = useQuery(reviewsOptions(id, filters));
@@ -109,7 +106,7 @@ function ExportReviewsButton({
         matchesReviewQuery(review, query),
       );
       if (rows.length === 0) {
-        toast.info("Nothing to export: no review matches this search");
+        toast.info(translateCopy("nothingToExportNoReviewMatchesThis"));
         return;
       }
       exportReviews(id, rows);
@@ -121,7 +118,7 @@ function ExportReviewsButton({
       if (notice) toast.info(notice);
     },
     onError: () => {
-      toast.error("Could not export reviews");
+      toast.error(translateCopy("couldNotExportReviews"));
     },
   });
   const exportOnce = useSingleFlight(exporting);
@@ -131,7 +128,10 @@ function ExportReviewsButton({
       subject="reviews"
       disabled={(data?.total ?? 0) === 0 || exporting.isPending}
       onClick={() => exportOnce()}
-      title={`Exports the ${EXPORT_ORDER[view.sort]} ${REVIEWS_EXPORT_LIMIT} reviews that match the filters`}
+      title={translateCopy(
+        view.sort === "newest" ? "exportNewest" : "exportLowest",
+        { limit: String(REVIEWS_EXPORT_LIMIT) },
+      )}
     />
   );
 }

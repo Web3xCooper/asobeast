@@ -1,12 +1,12 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 import {
   SeriesTooltip,
   type SeriesTooltipItem,
 } from "@/components/charts/SeriesTooltip";
-import { formatDayMonth, pluralize } from "@/lib/format";
+import { formatDayMonth, formatNumber } from "@/lib/format";
 import type { RatingRow } from "./rating-trend";
 
 const PRECISE_DIGITS = 2;
@@ -43,6 +43,7 @@ export function RatingTooltip({
   labels: RatingLabels;
   rows: RatingRow[];
 }) {
+  const translateCopy = useTranslations("dashboard.ratingTooltipCopy");
   const locale = useLocale();
   if (!active || label === undefined) return null;
   const row = rows.find((candidate) => candidate.date === label);
@@ -59,7 +60,10 @@ export function RatingTooltip({
       footer={
         row.ratingCount === null ? null : (
           <p className="text-muted-foreground">
-            {pluralize(row.ratingCount, "rating")}
+            {translateCopy("ratingCount", {
+              count: row.ratingCount,
+              formatted: formatNumber(row.ratingCount),
+            })}
           </p>
         )
       }

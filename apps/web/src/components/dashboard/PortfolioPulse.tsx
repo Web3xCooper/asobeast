@@ -37,6 +37,7 @@ function movedValue(change: PortfolioRangeChange): string {
 }
 
 function MovedDelta({ change }: { change: PortfolioRangeChange }) {
+  const translateCopy = useTranslations("dashboard.portfolioPulseCopy");
   if (!change.compared) return null;
   const { up, down } = change.movement;
   return (
@@ -45,14 +46,18 @@ function MovedDelta({ change }: { change: PortfolioRangeChange }) {
         <Badge variant="up">
           <DirectionArrow way="up" />
           <span aria-hidden>{formatNumber(up)}</span>
-          <span className="sr-only">{`${formatNumber(up)} climbed`}</span>
+          <span className="sr-only">
+            {translateCopy("climbed", { count: formatNumber(up) })}
+          </span>
         </Badge>
       ) : null}
       {down > 0 ? (
         <Badge variant="down">
           <DirectionArrow way="down" />
           <span aria-hidden>{formatNumber(down)}</span>
-          <span className="sr-only">{`${formatNumber(down)} fell`}</span>
+          <span className="sr-only">
+            {translateCopy("fell", { count: formatNumber(down) })}
+          </span>
         </Badge>
       ) : null}
     </>
@@ -71,9 +76,14 @@ const actionsValue = (summary: ActionSummary): string =>
   summary.generatedAt === null ? "—" : formatNumber(summary.open);
 
 function ActionsDelta({ summary }: { summary: ActionSummary }) {
+  const translateCopy = useTranslations("dashboard.portfolioPulseCopy");
   const { critical } = summary.openByPriority;
   if (summary.generatedAt === null || critical === 0) return null;
-  return <Badge variant="down">{`${formatNumber(critical)} critical`}</Badge>;
+  return (
+    <Badge variant="down">
+      {translateCopy("critical", { count: formatNumber(critical) })}
+    </Badge>
+  );
 }
 
 function actionsNote(summary: ActionSummary): string {
@@ -89,6 +99,7 @@ function visibilityNote(apps: PortfolioApp[]): string {
 }
 
 export function PortfolioPulse() {
+  const translateCopy = useTranslations("dashboard.portfolioPulseCopy");
   const translate = useTranslations("dashboard.portfolio");
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
   const { data: insights } = useSuspenseQuery(portfolioInsightsOptions);
@@ -129,11 +140,13 @@ export function PortfolioPulse() {
           label={translate("keywordsInTop10")}
           value={formatNumber(top10)}
           delta={<TrendChip label={unit} value={top10Delta} form="pill" />}
-          note={`of ${formatNumber(portfolio.totals.trackedKeywords)} tracked`}
+          note={translateCopy("trackedTotal", {
+            count: formatNumber(portfolio.totals.trackedKeywords),
+          })}
         />
         <StatTile
           {...tab("moved")}
-          label={`Moved in ${days} days`}
+          label={translateCopy("daysMoved", { days: String(days) })}
           value={movedValue(history.change)}
           delta={<MovedDelta change={history.change} />}
           note={movedNote(history.change, days)}

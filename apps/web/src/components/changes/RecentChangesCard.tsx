@@ -71,13 +71,18 @@ function entryDay(entry: ChangeEntry, today: string): string {
 }
 
 function VersionRun({ events }: { events: ChangeEventItem[] }) {
+  const translateCopy = useTranslations("storeAnalysis.recentChangesCardCopy");
   const newest = events[0];
   return (
     <>
-      <bdi>{newest.appName ?? "Unknown app"}</bdi>
-      <span className="text-muted-foreground">{" shipped "}</span>
-      <span className="font-medium">{`${events.length} versions`}</span>
-      <span className="text-muted-foreground">{" · latest "}</span>
+      <bdi>{newest.appName ?? translateCopy("unknownApp")}</bdi>
+      <span className="text-muted-foreground">{translateCopy("shipped")}</span>
+      <span className="font-medium">
+        {translateCopy("versions", { count: String(events.length) })}
+      </span>
+      <span className="text-muted-foreground">
+        {translateCopy("latestSuffix")}
+      </span>
       <span className="font-medium">{newest.after ?? "—"}</span>
     </>
   );
@@ -117,6 +122,7 @@ function EntryRow({
   iconUrl: string | null;
   today: string;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.recentChangesCardCopy");
   const event = entryEvent(entry);
   return (
     <Link
@@ -136,13 +142,16 @@ function EntryRow({
         </span>
       </span>
       <Badge variant="flat">
-        {event.isCompetitor ? "competitor" : "yours"}
+        {event.isCompetitor
+          ? translateCopy("competitor")
+          : translateCopy("yours")}
       </Badge>
     </Link>
   );
 }
 
 function RecentChanges({ today }: { today: string }) {
+  const translateCopy = useTranslations("storeAnalysis.recentChangesCardCopy");
   const translate = useTranslations("storeAnalysis.changes");
   const { data } = useSuspenseQuery(recentChangesOptions());
   const { data: portfolio } = useSuspenseQuery(portfolioOptions);
@@ -204,7 +213,7 @@ function RecentChanges({ today }: { today: string }) {
             <EmptyState
               title={
                 data.events.length === 0
-                  ? "Listing changes appear here after the daily refreshes."
+                  ? translateCopy("listingChangesAppearHereAfterTheDaily")
                   : EMPTY_FILTER[active]
               }
             />
@@ -234,7 +243,7 @@ function RecentChanges({ today }: { today: string }) {
                 setExpanded(true);
               }}
             >
-              {`Show ${hidden} more`}
+              {translateCopy("showMore", { count: String(hidden) })}
             </Button>
           ) : null}
         </div>

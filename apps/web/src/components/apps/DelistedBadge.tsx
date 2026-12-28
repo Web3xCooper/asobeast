@@ -6,13 +6,16 @@ import { formatMomentDate } from "@/lib/format";
 import { useViewerZone } from "@/lib/use-viewer-zone";
 
 export function DelistedBadge({ since }: { since: string }) {
+  const translateCopy = useTranslations("appManagement.delistedBadgeCopy");
   const translate = useTranslations("appManagement");
   const zone = useViewerZone();
   return (
     <Badge
       variant="warning"
       className="w-fit"
-      title={`Not listed in its store since ${formatMomentDate(since, zone)}`}
+      title={translateCopy("delistedSince", {
+        date: formatMomentDate(since, zone),
+      })}
     >
       {translate("delisted")}
     </Badge>

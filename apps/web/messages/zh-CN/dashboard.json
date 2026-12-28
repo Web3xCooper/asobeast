@@ -184,5 +184,47 @@
     "delayed": "每日采集已延迟",
     "collectedAt": "<text>采集日期：</text><date></date>",
     "budgetShare": "已使用每日请求额度的 {share}"
+  },
+  "portfolioGroupCardCopy": {
+    "blendedVisibility": "综合可见度",
+    "storefronts": "商店市场",
+    "linked": "已关联"
+  },
+  "overviewPageCopy": {
+    "theKeyFiguresCouldNotBeLoaded": "无法加载关键数据",
+    "keywordMoversCouldNotBeLoaded": "无法加载排名变动关键词",
+    "yourNextActionsCouldNotBeLoaded": "无法加载后续行动",
+    "metadataCoverageCouldNotBeLoaded": "无法加载元数据覆盖情况",
+    "theStoreFunnelCouldNotBeLoaded": "无法加载商店转化漏斗"
+  },
+  "visibilityAreaChartCopy": {
+    "seeWhatEachChangeDid": "查看每项变更的影响",
+    "theRangeBeforeCouldNotBeLoaded": "无法加载此前时段的数据。",
+    "theListingChangesCouldNotBeLoaded": "无法加载商店页面变更。"
+  },
+  "dashboardRangeCopy": {
+    "dashboardRange": "仪表盘时间范围：最近 {days} 天",
+    "lastDays": "最近 {days} 天"
+  },
+  "manageFoldersDialogCopy": {
+    "renameFolder": "重命名文件夹 {name}",
+    "deleteFolder": "删除文件夹 {name}",
+    "folderAppCount": "{count, plural, other {{formatted} 款应用}}"
+  },
+  "movementValueCopy": {
+    "movement": "{up} 个上升，{down} 个下降"
+  },
+  "portfolioPulseCopy": {
+    "climbed": "{count} 个上升",
+    "fell": "{count} 个下降",
+    "critical": "{count} 项紧急",
+    "trackedTotal": "共跟踪 {count} 个",
+    "daysMoved": "近 {days} 天有变动"
+  },
+  "portfolioTrendChartCopy": {
+    "regionTrend": "{region}过去 {days} 天的趋势"
+  },
+  "ratingTooltipCopy": {
+    "ratingCount": "{count, plural, other {{formatted} 个评分}}"
   }
 }

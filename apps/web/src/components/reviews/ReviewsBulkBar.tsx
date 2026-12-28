@@ -19,6 +19,7 @@ export function ReviewsBulkBar({
   onMark: () => void;
   onClear: () => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.reviewsBulkBarCopy");
   const translate = useTranslations("storeAnalysis.reviews");
   return (
     <div className="sticky bottom-4 z-20 flex justify-center p-2">
@@ -30,7 +31,7 @@ export function ReviewsBulkBar({
         className="flex flex-wrap items-center gap-2 rounded-lg border bg-popover px-3 py-2 text-body shadow-overlay"
       >
         <span className="numeric font-medium">
-          {`${formatNumber(count)} selected`}
+          {translateCopy("selectedCount", { count: formatNumber(count) })}
         </span>
         <Button
           size="sm"
@@ -49,7 +50,7 @@ export function ReviewsBulkBar({
           onClick={onClear}
         >
           <X aria-hidden className="max-sm:hidden" />
-          Clear
+          {translateCopy("clear")}
         </Button>
       </div>
     </div>

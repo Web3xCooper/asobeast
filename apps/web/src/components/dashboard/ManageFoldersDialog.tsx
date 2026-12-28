@@ -65,6 +65,7 @@ function FolderRow({
   registerRenameButton: (node: HTMLButtonElement | null) => void;
   registerDeleteButton: (node: HTMLButtonElement | null) => void;
 }) {
+  const translateCopy = useTranslations("dashboard.manageFoldersDialogCopy");
   const translate = useTranslations("dashboard.portfolio");
   const claimRenameFocus = useFocusClaim(`folder-rename:${folder.id}`);
 
@@ -118,7 +119,10 @@ function FolderRow({
         <Folder className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="truncate text-dense font-medium">{folder.name}</span>
         <span className="numeric text-caption text-muted-foreground">
-          {folder.appCount === 1 ? "1 app" : `${folder.appCount} apps`}
+          {translateCopy("folderAppCount", {
+            count: folder.appCount,
+            formatted: String(folder.appCount),
+          })}
         </span>
       </div>
       <div className="flex items-center gap-1">
@@ -130,7 +134,7 @@ function FolderRow({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Rename folder ${folder.name}`}
+          aria-label={translateCopy("renameFolder", { name: folder.name })}
           onClick={onStartRename}
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -140,7 +144,7 @@ function FolderRow({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Delete folder ${folder.name}`}
+          aria-label={translateCopy("deleteFolder", { name: folder.name })}
           aria-disabled={isDeleting || undefined}
           onClick={onDelete}
         >

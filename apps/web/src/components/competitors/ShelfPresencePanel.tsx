@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import type { ShelfPresence, ShelfPresencePage } from "@asobeast/shared";
 import { AppIcon } from "@/components/AppIcon";
@@ -74,6 +75,7 @@ function ShelfPages({
   presence: ShelfPresence;
   icons: Icons;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.shelfPresencePanelCopy");
   const headline = shelfHeadline(presence.onPages, presence.pagesRead);
   const subline = shelfSubline(
     presence.onPages,
@@ -90,7 +92,7 @@ function ShelfPages({
       </div>
       <div className="px-2 pb-3">
         <ul
-          aria-label="Pages that recommend your app"
+          aria-label={translateCopy("pagesThatRecommendYourApp")}
           className={SHELF_COLUMNS}
         >
           {presence.pages.map((page) => (
@@ -106,6 +108,7 @@ function ShelfPages({
 }
 
 function ShelfBody({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.shelfPresencePanelCopy");
   const read = useQuery(shelfPresenceOptions(id));
   const appRead = useQuery(appDetailOptions(id));
   const { data: competitors } = useQuery(competitorsOptions(id));
@@ -113,7 +116,7 @@ function ShelfBody({ id }: { id: string }) {
   if (failed) {
     return (
       <InlineQueryError
-        message="The pages could not be loaded."
+        message={translateCopy("thePagesCouldNotBeLoaded")}
         read={failed}
       />
     );
@@ -143,12 +146,13 @@ function ShelfBody({ id }: { id: string }) {
 }
 
 export function ShelfPresencePanel({ id }: { id: string }) {
+  const translateCopy = useTranslations("storeAnalysis.shelfPresencePanelCopy");
   const { data: app } = useQuery(appDetailOptions(id));
   if (app === undefined || app.store !== "APP_STORE") return null;
   return (
     <CollapsibleCard
       section={COMPETITOR_SECTION.shelf}
-      title="Pages that recommend your app"
+      title={translateCopy("pagesThatRecommendYourApp")}
     >
       <ShelfBody id={id} />
     </CollapsibleCard>

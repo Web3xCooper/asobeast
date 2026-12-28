@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useDeferredValue } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
@@ -64,6 +65,7 @@ function RatingsStrip({
   view: RatingsView;
   onSelect: (next: RatingsView) => void;
 }) {
+  const translateCopy = useTranslations("storeAnalysis.ratingsPanelCopy");
   const { data } = useSuspenseQuery(
     ratingsHistoryOptions(id, presetToRange(range)),
   );
@@ -74,9 +76,13 @@ function RatingsStrip({
   const growth = ratingsGrowth(data.points);
 
   return (
-    <MetricStrip columns={2} framed={false} label="Ratings figures">
+    <MetricStrip
+      columns={2}
+      framed={false}
+      label={translateCopy("ratingsFigures")}
+    >
       <StatTile
-        label="Rating"
+        label={translateCopy("rating")}
         value={average === null ? "—" : formatRating(average)}
         delta={
           change === null ? null : (
@@ -93,7 +99,7 @@ function RatingsStrip({
         onSelect={() => onSelect("average")}
       />
       <StatTile
-        label="Ratings"
+        label={translateCopy("ratings")}
         value={count === null ? "—" : formatNumber(count)}
         delta={
           added === null ? null : (
