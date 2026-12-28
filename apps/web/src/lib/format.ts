@@ -1,3 +1,4 @@
+import { currentLocale } from "@/i18n/current-locale";
 import {
   type ClockFormat,
   CURRENCY_PATTERN,
@@ -484,7 +485,7 @@ export function storeShortLabel(store: Store): string {
 }
 
 export function formatCountry(code: string): string {
-  return countryNames.get(code.toLowerCase()) ?? code.toUpperCase();
+  return formatCountryForLocale(code, currentLocale());
 }
 
 const chineseCountryNames: ReadonlyMap<string, string> = new Map(
@@ -492,7 +493,10 @@ const chineseCountryNames: ReadonlyMap<string, string> = new Map(
 );
 
 export function formatCountryForLocale(code: string, locale?: string): string {
-  return locale === SIMPLIFIED_CHINESE_LOCALE
-    ? (chineseCountryNames.get(code.toLowerCase()) ?? formatCountry(code))
-    : formatCountry(code);
+  const key = code.toLowerCase();
+  const translated =
+    locale === SIMPLIFIED_CHINESE_LOCALE
+      ? chineseCountryNames.get(key)
+      : undefined;
+  return translated ?? countryNames.get(key) ?? code.toUpperCase();
 }

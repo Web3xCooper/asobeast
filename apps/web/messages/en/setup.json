@@ -50,5 +50,35 @@
   "keywordsUnavailable": "Keywords are temporarily unavailable.",
   "loadingKeywords": "Loading keywords…",
   "addAnotherCountry": "Add another country",
-  "addCountry": "Add a country"
+  "addCountry": "Add a country",
+  "lintIssues": {
+    "overLimit": "Exceeds the {limit} character limit ({count}).",
+    "underUtilized": "Only {count} of {limit} characters used.",
+    "shortKeyword": "\"{word}\" is shorter than {minimum} characters; App Store Connect may ignore it.",
+    "policyClaim": "Google Play does not allow \"{word}\" here.",
+    "possibleClaim": "\"{word}\" may read as a claim on Google Play; keep it out of a sentence that sells.",
+    "emoji": "Google Play does not allow emoji in the title.",
+    "stuffing": "\"{word}\" is repeated {count} times.",
+    "repeatsTitle": "\"{word}\" already appears in the title.",
+    "repeatsSubtitle": "\"{word}\" already appears in the subtitle.",
+    "specialCharacters": "Special characters (™, ®) waste indexed characters.",
+    "noTrackedKeyword": "No tracked keyword appears in the short description.",
+    "pluralForm": "Apple indexes both forms; \"{word}\" duplicates \"{stem}\".",
+    "spaceAfterComma": "Remove spaces after commas to save characters.",
+    "genericWord": "Generic word \"{word}\" wastes characters.",
+    "competitorBrand": "\"{word}\" is in the name of a competitor app. Apple does not allow other apps' names, so keep it only as an ordinary word.",
+    "welcomeOpening": "Opening with \"welcome to\" wastes the above-the-fold hook.",
+    "noCallToAction": "No clear call to action detected.",
+    "noSocialProof": "No social proof (awards, press, user counts) detected.",
+    "noFormatting": "No line breaks or bullets; add formatting for readability.",
+    "severity": {
+      "error": "Error",
+      "warn": "Warning",
+      "info": "Info"
+    },
+    "groupedTitle": "{words} already appear in the title.",
+    "groupedSubtitle": "{words} already appear in the subtitle.",
+    "groupedTitleMore": "{words} and {count} more already appear in the title.",
+    "groupedSubtitleMore": "{words} and {count} more already appear in the subtitle."
+  }
 }
