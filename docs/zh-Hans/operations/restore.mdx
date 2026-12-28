@@ -1,18 +1,18 @@
 ---
-title: Restore PostgreSQL
-sidebarTitle: Restore
-description: "Restoring replaces the current database. Stop the applications, drop and recreate it, restore the verified archive, then check both health endpoints."
+title: 恢复 PostgreSQL
+sidebarTitle: 恢复
+description: "恢复会替换当前数据库。停止应用，删除并重新创建数据库，恢复已验证的归档，然后检查两个健康端点。"
 icon: database
 keywords: ["restore","pg_restore","disaster recovery","rollback","maintenance window"]
 ---
 
-A restore replaces the current database entirely. Schedule a maintenance window, confirm which Compose project you are pointing at, and take a fresh pre restore backup before you start.
+恢复会完全替换当前数据库。请安排维护窗口，确认所指向的 Compose 项目，并在开始前重新创建一份恢复前备份。
 
 <Warning>
-  Migrations are forward only. Starting a newer application image against an older restored database applies the pending migrations, which is fine, but starting an older image against a newer database is not supported. Restore the code revision that matches the archive. See [Upgrade and roll back](/zh-Hans/install/upgrade).
+  迁移只向前执行。将较新的应用镜像用于较旧的已恢复数据库会应用待执行迁移，这没有问题；但将较旧镜像用于较新的数据库不受支持。请恢复与归档匹配的代码版本。请参阅[升级与回滚](/zh-Hans/install/upgrade)。
 </Warning>
 
-## Restore into a running stack
+## 恢复到正在运行的环境
 
 ```bash
 set -eu
@@ -30,100 +30,100 @@ docker compose exec -T postgres psql --username asobeast --dbname asobeast --com
 docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "Keyword";'
 ```
 
-The `pg_restore --file=/dev/null` at the top is the important line. It reads the whole archive and writes nothing, before anything is dropped, so an archive that is cut short or holds damaged table data fails while the current database is still intact. A truncated archive fails there with `pg_restore: error: could not read from input file: end of file`, and the running database is untouched. `pg_restore --list` is not a substitute. It reads only the header and the table of contents, so it accepts an archive whose data is cut short.
+开头的 `pg_restore --file=/dev/null` 是重要一行。它会在删除任何内容之前完整读取归档且不写入，因此如果归档被截断或包含损坏的表数据，当前数据库仍保持完好时命令就会失败。被截断的归档会在该处失败并显示 `pg_restore: error: could not read from input file: end of file`，运行中的数据库不会受到影响。`pg_restore --list` 不能替代它，因为它只读取文件头和目录，所以会接受数据被截断的归档。
 
-`docker compose stop web api` is not optional. With the API running, `dropdb` refuses with `database "asobeast" is being accessed by other users`, because the API holds a connection pool open.
+`docker compose stop web api` 不是可选项。如果 API 仍在运行，`dropdb` 会拒绝并显示 `database "asobeast" is being accessed by other users`，因为 API 保持着连接池。
 
-Like the backup, both commands run inside the `postgres` container, so the client matches the server. See [Back up PostgreSQL](/zh-Hans/operations/backups).
+与备份一样，两条命令都在 `postgres` 容器内运行，因此客户端与服务器匹配。请参阅[备份 PostgreSQL](/zh-Hans/operations/backups)。
 
-Starting the stack applies any migrations the checked out application version requires.
+启动整套服务会应用检出的应用版本所需的全部迁移。
 
-## Restore into a fresh host
+## 恢复到新主机
 
-Same sequence, with two steps in front.
+顺序相同，只需在前面增加两个步骤。
 
 <Steps>
-  <Step title="Bring up an empty stack">
-    Install AsoBeast normally and let it boot once, so the volumes and the schema exist. See [Self-host with Docker Compose](/zh-Hans/install/docker-compose).
+  <Step title="启动一套空环境">
+    正常安装 AsoBeast 并让它启动一次，以便创建卷和架构。请参阅[使用 Docker Compose 自托管](/zh-Hans/install/docker-compose)。
   </Step>
-  <Step title="Check out the matching code revision">
-    Use the revision the archive was taken from, or a newer one. Never an older one.
+  <Step title="检出匹配的代码版本">
+    使用创建归档时的版本或更新版本，绝不要使用更旧版本。
   </Step>
-  <Step title="Run the restore block above">
-    Then verify as below.
+  <Step title="运行上述恢复代码块">
+    然后按下方说明验证。
   </Step>
 </Steps>
 
-Use a fresh `AUTH_SECRET` on the new host only if you accept that every session is invalidated. Account records come from the archive either way.
+只有在你接受所有会话都会失效时，才在新主机上使用新的 `AUTH_SECRET`。无论使用哪种方式，账户记录都来自归档。
 
-## Restore from the offsite copy
+## 从异地副本恢复
 
-This is the path that matters after a disk failure, a theft or a fire, and it is the one nobody rehearses. Rehearse it: fetch the archive onto a **different machine**, with the original powered off, and time the whole thing.
+磁盘故障、被盗或火灾之后，这条路径至关重要，却也是无人演练的路径。请演练一次：在原始主机保持关机的情况下，将归档取到**另一台机器**，并为整个过程计时。
 
 <Steps>
-  <Step title="Fetch the encrypted object">
+  <Step title="获取加密对象">
     ```bash
     rclone copyto offsite:asobeast-backups/daily/asobeast-YYYYMMDDTHHMMSSZ.dump.age ./asobeast.dump.age
     ```
 
-    `rclone lsf offsite:asobeast-backups/daily` lists what is there. The newest name sorts last, because the name carries a UTC timestamp.
+    `rclone lsf offsite:asobeast-backups/daily` 会列出其中的内容。最新名称排在最后，因为名称带有 UTC 时间戳。
   </Step>
-  <Step title="Decrypt it with the identity you kept off the host">
+  <Step title="使用你保存在主机之外的身份文件解密">
     ```bash
     age --decrypt --identity asobeast-backup-identity.txt --output asobeast.dump asobeast.dump.age
     ```
 
-    If this fails, the identity file is not the one the recipient key belongs to, and no other copy of it exists. See [Back up PostgreSQL](/zh-Hans/operations/backups).
+    如果失败，说明身份文件不是接收密钥对应的那一份，并且不存在其他副本。请参阅[备份 PostgreSQL](/zh-Hans/operations/backups)。
   </Step>
-  <Step title="Verify before you drop anything">
+  <Step title="在删除任何内容前验证">
     ```bash
     docker compose exec -T postgres pg_restore --file=/dev/null < ./asobeast.dump
     ```
   </Step>
-  <Step title="Restore it">
-    Run the fresh host sequence above with `restore_file` pointing at the decrypted archive.
+  <Step title="恢复">
+    运行上述新主机流程，并将 `restore_file` 指向解密后的归档。
   </Step>
 </Steps>
 
-### Recovery objectives
+### 恢复目标
 
-State both as numbers, because at 3am nobody derives them from a cron expression.
+将两个目标都写成数字，因为凌晨 3 点没人会从 cron 表达式推算它们。
 
-| Objective | Value | Where it comes from |
+| 目标 | 值 | 来源 |
 | --- | --- | --- |
-| Recovery point, RPO | Up to 24 hours | One archive per day. Losing the host loses everything since the last run |
-| Recovery time, RTO from the local archive | Minutes | Measured at 0.20 seconds of `pg_restore` on an 11 MB database, plus the stack restart |
-| Recovery time, RTO from the offsite copy | Transfer time plus minutes | Decryption is negligible, measured at 0.014 seconds for a 101 KB object. The transfer dominates |
+| 恢复点目标 RPO | 最长 24 小时 | 每天一个归档。丢失主机会丢失上次运行以来的所有内容 |
+| 恢复时间目标 RTO，从本地归档恢复 | 数分钟 | 实测 11 MB 数据库的 `pg_restore` 耗时 0.20 秒，另加整套服务重启 |
+| 恢复时间目标 RTO，从异地副本恢复 | 传输时间加数分钟 | 解密可忽略，101 KB 对象实测为 0.014 秒。传输占主导 |
 
-The offsite number is bandwidth, not compute. Divide the archive size by the download speed of the machine doing the restoring, add the local restore time, and add the time it takes you to find the identity file. Write the total down here after your own drill, on your own hardware, and repeat it whenever the database grows by an order of magnitude.
+异地恢复的数字取决于带宽，而不是计算能力。将归档大小除以执行恢复的机器的下载速度，加上本地恢复时间，再加上你查找身份文件所需的时间。在自己的硬件上完成演练后，将总数写在此处；数据库每增长一个数量级就重复一次。
 
-An offsite copy nobody has restored is not a backup. Do the drill with the source host genuinely powered off, because that is the only way to prove the drill is not quietly reading the local copy.
+无人成功恢复过的异地副本不算备份。请在源主机真正关机的情况下进行演练，因为只有这样才能证明演练没有暗中读取本地副本。
 
-## Restore an older archive onto the current image
+## 将较旧归档恢复到当前镜像
 
-This is the ordinary disaster recovery path: last month's archive, today's image. It works, and it is exercised in CI on every pull request.
+这是常规灾难恢复路径：上个月的归档，今天的镜像。它可行，并且 CI 在每个拉取请求中都会演练。
 
-Restore the archive as above, then let the stack start. `prisma migrate deploy` runs on boot and applies every migration added since the archive was taken. Row counts and row contents are preserved; migrations are additive and forward only.
+按上述方式恢复归档，然后启动整套服务。`prisma migrate deploy` 会在启动时运行，并应用自归档创建以来新增的每个迁移。行数和行内容都会保留；迁移是追加式的，并且只向前执行。
 
-The reverse is not supported. An older image against a newer database has no way to undo a migration, which is what the warning at the top of this page means.
+反向操作不受支持。较旧镜像用于较新数据库时无法撤销迁移，这就是本页顶部警告的含义。
 
-## After a restore
+## 恢复之后
 
-Check three things, in this order.
+按顺序检查三项。
 
-| Check | Where | Expected |
+| 检查 | 位置 | 预期 |
 | --- | --- | --- |
-| Apps and keywords | The app list, or the two `psql` counts above | Matches what the instance had |
-| Health | `/api/backend/health` | `status` is `ok`, `db` and `redis` are `up` |
-| Collection | The queue dashboard, or `pipeline.lastDailyRunAt` | The next daily run enqueues normally |
+| 应用和关键词 | 应用列表，或上述两个 `psql` 计数 | 与实例之前拥有的内容一致 |
+| 健康 | `/api/backend/health` | `status` 为 `ok`，`db` 和 `redis` 为 `up` |
+| 采集 | 队列仪表盘，或 `pipeline.lastDailyRunAt` | 下一次每日运行正常入队 |
 
-An archive taken after `pg_stat_statements` was created carries the extension, so restore it into PostgreSQL started from the Compose files, which load that library. See [Find slow queries](/zh-Hans/operations/capacity#find-slow-queries).
+如果归档是在创建 `pg_stat_statements` 之后取得的，它会包含该扩展，因此请恢复到由这些 Compose 文件启动的 PostgreSQL，因为它们会加载该库。请参阅[查找慢查询](/zh-Hans/operations/capacity#find-slow-queries)。
 
-`pipeline.lastDailyRunAt` is stored in PostgreSQL, so it shows the last run the restored database recorded. If that run is older than 26 hours, `stale` is `true` until the next run finishes. See [Health checks and monitoring](/zh-Hans/operations/health-checks).
+`pipeline.lastDailyRunAt` 存储在 PostgreSQL 中，因此它显示已恢复数据库记录的最近一次运行。如果该运行距今超过 26 小时，`stale` 会保持 `true`，直到下次运行完成。请参阅[健康检查与监控](/zh-Hans/operations/health-checks)。
 
-### Verify the schema came back whole
+### 验证架构完整恢复
 
-Row counts prove the data arrived. These four queries prove the structure did, which is what decides whether the next boot behaves.
+行数证明数据已到达。以下四个查询证明结构也已恢复，而结构决定下次启动是否正常。
 
 ```bash
 docker compose exec -T postgres psql --username asobeast --dbname asobeast --command \
@@ -136,22 +136,22 @@ docker compose exec -T postgres psql --username asobeast --dbname asobeast --com
   'select count(*) from pg_sequences where schemaname = '"'"'public'"'"';'
 ```
 
-The first must match the migration count of the image you are running, or the next boot tries to replay migrations over an existing schema. The second must be zero. The third must list the unique indexes, including `AlertEvent_workspaceId_dedupeKey_key` and `ActionItem_workspaceId_fingerprint_key`. The fourth is zero, because every identifier is a cuid rather than a serial, so there is no sequence to fall behind.
+第一个值必须与正在运行镜像的迁移数量一致，否则下次启动会尝试在现有架构上重放迁移。第二个值必须为零。第三个必须列出唯一索引，包括 `AlertEvent_workspaceId_dedupeKey_key` 和 `ActionItem_workspaceId_fingerprint_key`。第四个为零，因为每个标识符都是 cuid 而不是 serial，所以不存在会落后的序列。
 
-Then write something. Add a keyword through the app and confirm it saves. A restore can report success and still leave the database unable to accept an insert, and only a write finds that.
+然后写入一些内容。通过应用添加一个关键词并确认保存成功。恢复可能报告成功，却仍使数据库无法接受插入，只有写入才能发现这一点。
 
-## If the restore fails
+## 如果恢复失败
 
-Keep the applications stopped. Read `docker compose logs postgres`, then restore the pre restore archive you took at the start before reopening service.
+保持应用停止。阅读 `docker compose logs postgres`，然后在重新开放服务之前，恢复开始时创建的恢复前归档。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Back up PostgreSQL" icon="database-backup" href="/zh-Hans/operations/backups">
-    Where the archive comes from.
+  <Card title="备份 PostgreSQL" icon="database-backup" href="/zh-Hans/operations/backups">
+    归档的来源。
   </Card>
 
-  <Card title="Troubleshooting" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
-    Symptoms after a restore.
+  <Card title="故障排查" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
+    恢复后的症状。
   </Card>
 </CardGroup>

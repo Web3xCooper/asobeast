@@ -1,6 +1,6 @@
 ---
-title: "Connect App Store Connect"
-description: "Create an App Store Connect team key, connect it in AsoBeast and check that it works, step by step: which role to choose, where the issuer ID and the key ID are, what the card shows afterwards and how to fix every message it can show."
+title: "连接 App Store Connect"
+description: "创建 App Store Connect 团队密钥，在 AsoBeast 中连接并验证是否可用，逐步说明应选择哪种角色、签发者 ID 和密钥 ID 在哪里、连接后卡片会显示什么，以及如何修复可能出现的每条消息。"
 icon: "tablet-smartphone"
 keywords:
   - "App Store Connect"
@@ -14,124 +14,124 @@ keywords:
   - "troubleshooting"
 ---
 
-Connecting App Store Connect gives every App Store app the key can see a **Store funnel** card on its overview, with impressions, product page views, Get taps and conversion by market from Apple's own report, the performance of your custom product pages, the import of the private keyword field on the metadata page, the name of the localization your home listing is written in, the replies you write to reviews in App Store Connect, and **Post to App Store** for review replies. One key covers every app of the App Store Connect team, and a workspace holds one key.
+连接 App Store Connect 后，该密钥可见的每个 App Store 应用都会在其概览中获得一张**商店转化漏斗**卡片，其中包含来自 Apple 自身报告的展示次数、产品页浏览次数、获取点击和按市场划分的转化率、自定义产品页的表现、元数据页私有关键词字段的导入、默认商店地区所用本地化版本的名称、你在 App Store Connect 中撰写的评价回复，以及用于评价回复的**发布到 App Store**。一个密钥涵盖 App Store Connect 团队的每个应用，一个工作区保存一个密钥。
 
-## Before you start
+## 开始之前
 
-- You need the **Account Holder** or **Admin** role in App Store Connect. Only those roles can create a team key.
-- It takes about five minutes. Apple lets you download the key file only once, so keep it somewhere safe until it is connected.
-- You must be the owner of the AsoBeast workspace, and the **Store connections** section of Integrations must show a **Connect App Store Connect** button. If it says that store connections are off, the instance needs `STORE_CONNECT_ENCRYPTION_KEY` first, see [the overview](/zh-Hans/integrations/overview#what-the-instance-needs-first).
-- The first numbers appear one or two days after you connect, because Apple prepares the first report after AsoBeast asks for it.
+- 你需要 App Store Connect 中的 **Account Holder** 或 **Admin** 角色。只有这些角色可以创建团队密钥。
+- 大约需要五分钟。Apple 只允许下载一次密钥文件，因此在连接完成前请将其保存在安全位置。
+- 你必须是 AsoBeast 工作区的所有者，并且“集成”中的**商店集成**部分必须显示**连接 App Store Connect**按钮。如果提示商店集成已关闭，则实例需要先配置 `STORE_CONNECT_ENCRYPTION_KEY`，请参阅[概览](/zh-Hans/integrations/overview#what-the-instance-needs-first)。
+- 首批数字会在连接后一两天出现，因为 Apple 会在 AsoBeast 提出请求后准备第一份报告。
 
-## Choose the key role {#choose-the-key-role}
+## 选择密钥角色 {#choose-the-key-role}
 
-A team key carries its own role, separate from the role of the person who creates it.
+团队密钥拥有自己的角色，与创建者的角色相互独立。
 
-| Role | Reports | Review replies | Featuring nominations | In-app events |
+| 角色 | 报告 | 评价回复 | 推荐提名 | App 内活动 |
 | --- | --- | --- | --- | --- |
-| Admin | Asks for and reads them | Reads, posts and withdraws them | Reads them | Reads them |
-| App Manager | Reads them once an Admin key asked for them | Reads them | Reads them | Reads them |
-| Marketing | No | Reads them | Reads them | Reads them |
-| Sales and Reports | Reads them once an Admin key asked for them | No | No | No |
-| Customer Support | No | Reads, posts and withdraws them | No | No |
+| Admin | 请求并读取 | 读取、发布和撤回 | 读取 | 读取 |
+| App Manager | Admin 密钥请求后可读取 | 读取 | 读取 | 读取 |
+| Marketing | 无 | 读取 | 读取 | 读取 |
+| Sales and Reports | Admin 密钥请求后可读取 | 无 | 无 | 无 |
+| Customer Support | 无 | 读取、发布和撤回 | 无 | 无 |
 
-Choose **Admin**. Apple lets only an Admin key ask for the reports, so this one key does everything AsoBeast offers. A key with the **Developer** role can read review replies too, and none of the rest.
+请选择 **Admin**。Apple 只允许 Admin 密钥请求报告，因此这一个密钥可以完成 AsoBeast 提供的所有操作。具有 **Developer** 角色的密钥也可以读取评价回复，除此之外无法执行其他操作。
 
 <Note>
-  For least privilege, connect the Admin key first, let the first sync ask Apple for the reports, then replace it with a **Sales and Reports** key. An App Store app imported after the switch needs the Admin key again, because its reports have not been asked for yet, and a Sales and Reports key can neither read nor post review replies. The featuring nominations and in-app events of the audit readiness panel need the Admin, App Manager or Marketing role too, and its promotional text needs the Admin or App Manager role, so a Sales and Reports key answers those rows Not measured, Event freshness among them. The connection, the funnel and the report downloads keep working with that key.
+  若要遵循最小权限，请先连接 Admin 密钥，让首次同步请求 Apple 提供报告，然后将其更换为 **Sales and Reports** 密钥。之后导入的 App Store 应用需要再次使用 Admin 密钥，因为其报告尚未被请求；而且 Sales and Reports 密钥既不能读取也不能发布评价回复。审核准备面板的推荐提名和 App 内活动还需要 Admin、App Manager 或 Marketing 角色，其推广文本需要 Admin 或 App Manager 角色，因此 Sales and Reports 密钥会使这些行显示“未评估”，其中包括活动新鲜度。连接、漏斗和报告下载在该密钥下会继续工作。
 </Note>
 
-## Create the key
+## 创建密钥
 
 <Steps>
-  <Step title="Open App Store Connect">
-    Sign in at [appstoreconnect.apple.com](https://appstoreconnect.apple.com) with an Account Holder or Admin account.
+  <Step title="打开 App Store Connect">
+    使用 Account Holder 或 Admin 账户登录 [appstoreconnect.apple.com](https://appstoreconnect.apple.com)。
   </Step>
-  <Step title="Open the team keys">
-    Press **Users and Access**, open the **Integrations** tab, choose **App Store Connect API** in the list on the left, then **Team Keys**.
+  <Step title="打开团队密钥">
+    按 **用户与访问**，打开 **集成**标签页，在左侧列表中选择 **App Store Connect API**，然后选择 **团队密钥**。
   </Step>
-  <Step title="Request access, the first time only">
-    If the page shows **Request Access**, the Account Holder presses it and accepts the terms. Apple turns the API on for the team at once, and the page then shows the team keys.
+  <Step title="首次请求访问权限">
+    如果页面显示 **请求访问**，由 Account Holder 按下并接受条款。Apple 会立即为团队启用 API，随后页面显示团队密钥。
   </Step>
-  <Step title="Generate the key">
-    Press the **\+** button above the list, or **Generate API Key** when the list is empty. Name the key, for example AsoBeast, choose **Admin** under **Access** and press **Generate**. The key appears in the list.
+  <Step title="生成密钥">
+    按列表上方的 **\+** 按钮；列表为空时按 **生成 API 密钥**。为密钥命名，例如 AsoBeast，在 **访问权限**下选择 **Admin**，然后按 **生成**。密钥会出现在列表中。
   </Step>
-  <Step title="Copy the issuer ID and the key ID">
-    The **Issuer ID** is shown above the list, a long value such as `57246542-96fe-1a63-e053-0824d011072a`. The **Key ID** is the ten letters and digits in the key's row. Copy both.
+  <Step title="复制签发者 ID 和密钥 ID">
+    **签发者 ID** 显示在列表上方，是一个长值，例如 `57246542-96fe-1a63-e053-0824d011072a`。**密钥 ID** 是密钥所在行中的十个字母和数字。复制两者。
   </Step>
-  <Step title="Download the key file">
-    Press **Download** in the key's row. Apple downloads `AuthKey_` followed by the key ID and `.p8`, and never offers the file again. If it is lost, revoke the key and generate a new one.
+  <Step title="下载密钥文件">
+    按密钥所在行的 **下载**。Apple 会下载由 `AuthKey_`、密钥 ID 和 `.p8` 组成的文件，并且再也不会提供该文件。如果丢失，请撤销密钥并生成新密钥。
   </Step>
 </Steps>
 
 <Warning>
-  The **In App Purchase** tab of the same page shows a different issuer ID and its own keys. Use the issuer ID and a key of **App Store Connect API**.
+  同一页面的 **App 内购买**标签页显示不同的签发者 ID 和另一组密钥。请使用 **App Store Connect API** 的签发者 ID 和密钥。
 </Warning>
 
-## Connect it in AsoBeast
+## 在 AsoBeast 中连接
 
 <Steps>
-  <Step title="Open Store connections">
-    In AsoBeast, open **Integrations** in the sidebar. The **App Store Connect** card is the first one under **Store connections**.
+  <Step title="打开商店集成">
+    在 AsoBeast 中打开侧边栏的 **集成**。**App Store Connect** 卡片是 **商店集成**下的第一张卡片。
   </Step>
-  <Step title="Open the dialog">
-    Press **Connect App Store Connect**.
+  <Step title="打开对话框">
+    按 **连接 App Store Connect**。
   </Step>
-  <Step title="Paste the two IDs">
-    Paste the issuer ID into **Issuer ID** and the key ID into **Key ID**.
+  <Step title="粘贴两个 ID">
+    将签发者 ID 粘贴到 **签发者 ID**，将密钥 ID 粘贴到 **密钥 ID**。
   </Step>
-  <Step title="Add the key file">
-    Choose the `.p8` file under **Private key**, or open it in a text editor and paste all of it, including the `BEGIN PRIVATE KEY` and `END PRIVATE KEY` lines.
+  <Step title="添加密钥文件">
+    在 **私钥**下选择 `.p8` 文件，或在文本编辑器中打开它并粘贴全部内容，包括 `BEGIN PRIVATE KEY` 和 `END PRIVATE KEY` 行。
   </Step>
-  <Step title="Connect">
-    Press **Connect App Store Connect**. AsoBeast asks Apple whether the key works before it stores anything, so a mistyped ID or a revoked key is refused in the dialog. When Apple accepts it, the dialog closes with **App Store Connect connected** and the card shows the connection.
+  <Step title="连接">
+    按 **连接 App Store Connect**。AsoBeast 会先询问 Apple 密钥是否有效，然后才存储任何内容，因此 ID 输入错误或密钥已撤销都会在对话框中被拒绝。Apple 接受后，对话框关闭并显示 **App Store Connect 已连接**，卡片会显示连接状态。
   </Step>
 </Steps>
 
-## After connecting {#after-connecting}
+## 连接之后 {#after-connecting}
 
-The card lists the issuer ID, the key ID, the key's fingerprint and the day it was connected, then:
+卡片列出签发者 ID、密钥 ID、密钥指纹和连接日期，然后显示：
 
-- **Review replies** reads **Not tried yet** until the first post, then **Allowed**, or names the role to add when Apple refused one.
-- **Replies from App Store Connect** reads **Not read yet** until the first sync, then **Read every day**, or names the roles that may read reviews when the key has none of them. The connection keeps working without it.
-- The status line reads **Waiting for Apple's first report, usually within two days of connecting.** until the first files arrive, then **Last synced** and the time.
-- **Apps this key reports** lists every App Store app of the workspace with its state and the days of data stored.
+- **评价回复**在首次发布前显示 **尚未尝试**，之后显示 **允许**；如果 Apple 拒绝某项操作，则指出需要添加的角色。
+- **来自 App Store Connect 的回复**在首次同步前显示 **尚未读取**，之后显示 **每天读取**；如果密钥没有任何可读取评价的角色，则指出可读取评价的角色。即使没有该权限，连接仍会继续工作。
+- 状态行在首批文件到达前显示 **等待 Apple 的第一份报告，通常在连接后两天内。**，之后显示 **最近同步**和时间。
+- **此密钥报告的应用**列出工作区的每个 App Store 应用及其状态和已存储数据天数。
 
-| App state | What it means |
+| 应用状态 | 含义 |
 | --- | --- |
-| Reporting | Apple delivers the report for this app |
-| Waiting | The report was asked for and Apple has not delivered a file yet |
-| Not in this team | The key cannot see this app. It belongs to another App Store Connect team |
-| Needs an Admin key | The key may read reports but not ask for them. Connect an Admin key |
-| Stopped by Apple, verify to request again | Apple stopped the request, usually after a long time without downloads. Press **Verify** |
+| 报告中 | Apple 正在交付该应用的报告 |
+| 等待中 | 已请求报告，Apple 尚未交付文件 |
+| 不在此团队中 | 密钥看不到此应用。它属于另一个 App Store Connect 团队 |
+| 需要 Admin 密钥 | 密钥可以读取报告，但不能请求报告。请连接 Admin 密钥 |
+| 已被 Apple 停止，验证以再次请求 | Apple 停止了请求，通常是长时间没有下载。按 **验证** |
 
-| Control | What it does |
+| 控件 | 作用 |
 | --- | --- |
-| **Verify** | Asks Apple again whether the stored key works. A key Apple refuses is marked rejected; a key it accepts again clears that and queues a sync |
-| **Sync now** | Queues the download of the reports Apple published since the last sync and a read of the review replies. A sync already waiting is not queued twice |
-| **Replace key** | Connects another key in place of this one |
-| **Disconnect** | Deletes the stored key and stops the downloads. The numbers already stored are kept, hidden while no key reports them, and appear again once you connect a key |
+| **验证** | 再次询问 Apple 已存储密钥是否有效。Apple 拒绝的密钥会标记为已拒绝；再次被接受的密钥会清除该状态并将同步入队 |
+| **立即同步** | 将下载自上次同步以来 Apple 发布的报告以及读取评价回复的任务入队。已在等待的同步不会重复入队 |
+| **更换密钥** | 连接另一个密钥来替换当前密钥 |
+| **断开连接** | 删除已存储密钥并停止下载。已存储的数字会保留，但在没有密钥报告它们时隐藏；再次连接密钥后会重新出现 |
 
-AsoBeast downloads new files and reads the published review replies every day at 05:30 UTC. What the replies cover is under [Developer replies](/zh-Hans/concepts/stores#developer-replies). What the numbers mean is in [Read impressions and conversion from your console](/zh-Hans/guides/store-funnel). An alert can tell you when they jump; see [Store funnel spikes](/zh-Hans/guides/alerts#store-funnel-spikes). To import an app's private keyword field through this key, see [When App Store Connect imports the field](/zh-Hans/guides/metadata-workbench#when-app-store-connect-imports-the-field).
+AsoBeast 每天 05:30 UTC 下载新文件并读取已发布的评价回复。回复覆盖范围请参阅[开发者回复](/zh-Hans/concepts/stores#developer-replies)。数字的含义请参阅[从控制台读取展示次数和转化率](/zh-Hans/guides/store-funnel)。数字突然变化时提醒可以通知你，请参阅[商店转化漏斗激增](/zh-Hans/guides/alerts#store-funnel-spikes)。若要通过此密钥导入应用的私有关键词字段，请参阅[App Store Connect 何时导入该字段](/zh-Hans/guides/metadata-workbench#when-app-store-connect-imports-the-field)。
 
-## Troubleshooting {#troubleshooting}
+## 故障排查 {#troubleshooting}
 
-| What AsoBeast says | What it means | What to do |
+| AsoBeast 显示的消息 | 含义 | 怎么办 |
 | --- | --- | --- |
-| Paste the issuer ID shown above the team keys in App Store Connect. | The issuer ID is not in the expected format | Copy the **Issuer ID** above the team keys again, the whole value |
-| The key ID is ten letters and digits. | The key ID is too short, too long or has other characters | Copy the **Key ID** from the key's row |
-| Paste the whole contents of the .p8 file, or choose the file. | The private key field does not hold a key | Choose the `.p8` file, or paste all of it including the first and last lines |
-| App Store Connect refused this key. Check the issuer ID and the key ID, and that the key is active. | Apple did not accept the key | Check both IDs belong to this key and that it is listed under **Active**. A revoked key never works again |
-| Apple asks the account holder to accept the latest agreement in App Store Connect, under Business. Accept it, then verify the key again. | Apple refuses every key until the latest agreement is accepted | The Account Holder accepts it under **Business**, then press **Verify** |
-| This key can download reports but not request them. Connect an Admin key once; a Sales and Reports key can take over afterwards. | The key's role cannot ask Apple for reports | Press **Replace key** and connect an Admin key |
-| This key cannot read reports, so the store funnel stays empty. Connect a key with the Admin role to fill it. | The key's role covers review replies and no reports | Nothing, if replies are all you need. Press **Replace key** and connect an Admin key to fill the funnel |
-| This key cannot read reviews. Connect a key with the Admin, App Manager, Customer Support, Developer or Marketing role. | The key's role covers reports and no reviews | Nothing, if reports are all you need. Replace the key with one of those roles to show the replies you write in App Store Connect |
-| This App Store Connect key cannot respond to reviews. Connect a key with the Admin or Customer Support role. | Apple refused a reply because of the key's role | Replace the key with an Admin or Customer Support key. If the key already has one of those roles, press **Verify** and post again |
-| The connected App Store Connect key cannot see this app: it belongs to another team. Connect a key from the app's team to reply from here. | The app is not in the key's App Store Connect team. Replies to the apps of that team still work | Post the reply in App Store Connect, or track the app in a workspace connected with a key from its team. **Replace key** swaps the key for every app of the workspace |
-| Apple answered an error for some apps or reports, or sent a report AsoBeast could not read. They are tried again on the next sync. | One app or report failed on every try today | Nothing. The next sync tries it again; the other apps are up to date |
-| The stored key can no longer be decrypted, usually because STORE_CONNECT_ENCRYPTION_KEY changed without STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS. Connect the key again. | The instance's encryption key changed | Connect the key again, or ask the operator to [rotate the key properly](/zh-Hans/operations/rotate-secrets) |
-| App Store Connect asked to slow down. | Apple's hourly limit for the key was reached | Wait an hour and try again |
+| 请粘贴 App Store Connect 中团队密钥上方显示的签发者 ID。 | 签发者 ID 格式不正确 | 重新完整复制团队密钥上方的 **签发者 ID** |
+| 密钥 ID 由十个字母和数字组成。 | 密钥 ID 过短、过长或包含其他字符 | 从密钥所在行复制 **密钥 ID** |
+| 请粘贴 .p8 文件的全部内容，或选择文件。 | 私钥字段未包含密钥 | 选择 `.p8` 文件，或粘贴包括首行和末行在内的全部内容 |
+| App Store Connect 拒绝了此密钥。请检查签发者 ID 和密钥 ID，并确认密钥处于有效状态。 | Apple 未接受该密钥 | 检查两个 ID 是否都属于此密钥，以及它是否列在 **有效**下。已撤销密钥永远无法再次使用 |
+| Apple 要求账户持有人在 App Store Connect 的“商务”中接受最新协议。请接受，然后再次验证密钥。 | 在最新协议被接受前，Apple 会拒绝所有密钥 | 由 Account Holder 在 **商务**下接受，然后按 **验证** |
+| 此密钥可以下载报告，但不能请求报告。请连接一次 Admin 密钥；之后可由 Sales and Reports 密钥接管。 | 密钥角色无法请求 Apple 提供报告 | 按 **更换密钥**并连接 Admin 密钥 |
+| 此密钥无法读取报告，因此商店转化漏斗保持为空。请连接具有 Admin 角色的密钥以填充数据。 | 密钥角色涵盖评价回复，但不涵盖报告 | 如果只需要回复，则无需操作。按 **更换密钥**并连接 Admin 密钥以填充漏斗 |
+| 此密钥无法读取评价。请连接具有 Admin、App Manager、Customer Support、Developer 或 Marketing 角色的密钥。 | 密钥角色涵盖报告，但不涵盖评价 | 如果只需要报告，则无需操作。将密钥更换为具有上述角色之一的密钥，以显示你在 App Store Connect 中撰写的回复 |
+| 此 App Store Connect 密钥无法回复评价。请连接具有 Admin 或 Customer Support 角色的密钥。 | Apple 因密钥角色拒绝回复 | 将密钥更换为 Admin 或 Customer Support 密钥。如果密钥已有其中一个角色，请按 **验证**并再次发布 |
+| 已连接的 App Store Connect 密钥看不到此应用：它属于另一个团队。请连接该应用团队的密钥，以便从此处回复。 | 应用不在密钥所属的 App Store Connect 团队中。对该团队应用的回复仍可使用 | 在 App Store Connect 中发布回复，或在使用其团队密钥连接的工作区中跟踪该应用。**更换密钥**会替换工作区中每个应用使用的密钥 |
+| Apple 对某些应用或报告返回错误，或发送了 AsoBeast 无法读取的报告。下次同步会再次尝试。 | 某个应用或报告今天每次尝试都失败 | 无需操作。下次同步会再次尝试；其他应用已是最新 |
+| 已存储密钥无法再解密，通常是因为更改了 STORE_CONNECT_ENCRYPTION_KEY 但未设置 STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS。请重新连接密钥。 | 实例的加密密钥已更改 | 重新连接密钥，或请操作员[正确轮换密钥](/zh-Hans/operations/rotate-secrets) |
+| App Store Connect 要求降低请求频率。 | 已达到 Apple 对该密钥的每小时限制 | 等待一小时后重试 |
 
-## Replace or remove the key
+## 更换或移除密钥
 
-Press **Replace key** to connect another key in its place; the old key and its report requests are replaced. Press **Disconnect** to delete the stored key; the numbers already stored stay hidden until you connect again. Disconnecting does not revoke the key at Apple: to do that, press **Revoke** in the key's row under **Team Keys** in App Store Connect.
+按 **更换密钥**可连接另一个密钥来替换当前密钥；旧密钥及其报告请求会被替换。按 **断开连接**可删除已存储密钥；已存储数字在再次连接前保持隐藏。断开连接不会在 Apple 撤销密钥：若要撤销，请在 App Store Connect 的 **团队密钥**中按该密钥所在行的 **撤销**。

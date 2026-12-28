@@ -1,225 +1,225 @@
 ---
-title: Billing and the subscription lifecycle
-sidebarTitle: Billing
-description: "How a hosted workspace moves from trial to paid, what happens when a card fails, and what a downgrade or cancellation does to the data already collected."
+title: 计费与订阅生命周期
+sidebarTitle: 计费
+description: "托管工作区如何从试用转为付费，银行卡失败时会发生什么，以及降级或取消会如何处理已收集的数据。"
 icon: credit-card
 keywords: ["billing","stripe","trial","subscription","dunning","downgrade","cancellation"]
 ---
 
-Billing is off unless `BILLING_ENABLED` is `true` and `STRIPE_SECRET_KEY` is set. A self-hosted instance never reaches any of this. See [Configuration reference](/zh-Hans/configuration/reference) for the variables.
+除非 `BILLING_ENABLED` 为 `true` 且设置了 `STRIPE_SECRET_KEY`，否则计费处于关闭状态。自托管实例完全不会涉及这些内容。相关变量请参阅[配置参考](/zh-Hans/configuration/reference)。
 
-## The catalog
+## 产品目录
 
-Two products and four prices, created from a committed script rather than by hand, so a test account can be rebuilt exactly:
+两个产品和四个价格由已提交的脚本创建，而不是手动创建，因此可以精确重建测试账户：
 
 ```bash
 pnpm --filter api stripe:catalog
 ```
 
-The script creates each price with the lookup key `asobeast_<plan>_<interval>`, `tax_behavior: exclusive` and each product with the software as a service tax code `txcd_10103001`, provisions the customer portal described under [Downgrade and cancellation](#downgrade-and-cancellation), and ends by printing the settings only the dashboard holds for the mode `STRIPE_MANAGED_PAYMENTS` selects. It is idempotent: a second run finds everything it created and changes nothing. The [go live checklist](/zh-Hans/operations/billing-go-live) repeats the dashboard settings.
+脚本会使用查找键 `asobeast_<plan>_<interval>`、`tax_behavior: exclusive` 创建每个价格，并使用软件即服务税收代码 `txcd_10103001` 创建每个产品；它还会预置[降级与取消](#downgrade-and-cancellation)中所述的客户门户，最后打印 `STRIPE_MANAGED_PAYMENTS` 所选模式下仅由仪表盘保存的设置。脚本具有幂等性：第二次运行会找到已创建的全部内容，并且不做任何更改。[上线检查清单](/zh-Hans/operations/billing-go-live)再次列出了仪表盘设置。
 
-The API resolves the four prices from their lookup keys when it boots, before every nightly reconciliation, and on the next checkout or catalog read whenever the catalog is still empty, at most once a minute. No price id has to be copied into the environment. The four `STRIPE_PRICE_*` variables remain as an override: set any of them and the catalog comes from the environment alone and never asks Stripe. A subscription on a price that has lost its lookup key, for example one archived after a price change, is still placed by the plan in the price's `asobeast_plan` metadata, which the catalog script sets on every price. A price that names no plan either way is refused loudly rather than falling back to a free plan, because a silent fallback means a paying customer gets nothing.
+API 在启动时、每晚对账前，以及目录仍为空时于下次结账或目录读取时解析四个价格，每分钟最多一次。无需将任何价格 ID 复制到环境中。四个 `STRIPE_PRICE_*` 变量仍可作为覆盖项：设置其中任意一个后，目录将完全来自环境，不再询问 Stripe。如果订阅所用价格已失去查找键，例如价格变更后被归档，系统仍会根据目录脚本在每个价格上设置的 `asobeast_plan` 元数据确定其套餐。如果价格通过两种方式都未指定套餐，系统会明确报错，而不是回退到免费套餐，因为静默回退意味着付费客户得不到任何服务。
 
-## Checkout {#checkout}
+## 结账 {#checkout}
 
-A checkout session always carries:
+结账会话始终携带：
 
-- the billing address, required;
-- an explicit `flexible` billing mode, rather than whatever the pinned API version defaults to;
-- the workspace id as `client_reference_id` and in the subscription metadata.
+- 必填的账单地址；
+- 显式的 `flexible` 计费模式，而不是固定 API 版本的默认值；
+- 作为 `client_reference_id` 并写入订阅元数据的工作区 ID。
 
-Who collects the tax decides the rest, and exactly one of three modes applies:
+由谁代收税款决定其余设置，并且恰好适用三种模式之一：
 
-| Mode | Set | Who is the seller | What the session adds |
+| 模式 | 设置 | 卖家是谁 | 会话增加的内容 |
 | --- | --- | --- | --- |
-| No tax | neither variable | this business | a tax id field and `customer_update` for the name and address, so a later invoice can be corrected; no tax is charged |
-| Stripe Tax | `STRIPE_TAX_ENABLED=true` | this business, registered for tax where it must be | the same, plus automatic tax |
-| Managed Payments | `STRIPE_MANAGED_PAYMENTS=true` | Stripe, through Link | `managed_payments`, and nothing Stripe controls in that mode |
+| 不收税 | 两个变量都不设置 | 本企业 | 税号字段，以及用于姓名和地址的 `customer_update`，以便以后更正发票；不收取税款 |
+| Stripe Tax | `STRIPE_TAX_ENABLED=true` | 本企业，并在必须纳税的地区完成税务注册 | 与上一项相同，另加自动计税 |
+| Managed Payments | `STRIPE_MANAGED_PAYMENTS=true` | Stripe，通过 Link | `managed_payments`，以及该模式下由 Stripe 控制的所有内容 |
 
-The two variables refuse to boot together. A production instance with billing on and a live key but neither of them logs a warning at startup, because it sells untaxed while this business stays liable.
+两个变量同时设置会导致服务拒绝启动。启用计费、使用线上密钥但两个变量都未设置的生产实例会在启动时记录警告，因为它在未征税的情况下销售，而本企业仍承担纳税义务。
 
-Every session, hosted or embedded, is branded after the page that opened it. `POST /billing/checkout` takes an optional `theme`, `light` or `dark`, and the session carries `branding_settings` from `CHECKOUT_BRAND` in `@asobeast/shared` for that theme: the card surface of the theme, the raised panel the form sits in on the billing wall, the brand orange button, rounded shapes, the Inter font and the product name. A request without a theme is branded for the light page. Every session also sets `locale: en`, because the page is in English and Stripe would otherwise speak the browser's language inside it. The Dashboard branding stays the default for any field a session leaves out. The billing wall sends the theme the viewer sees, and a theme toggle opens a new session with the other surface, which expires the previous one as a plan change does. The card fields, the payment methods, the figures and the button inside the form are Stripe's; around it the page writes its own order summary, the trust lines, the plan features and the questions, which never contradict the figures inside the form because both read the same price and `TRIAL_DAYS`. The card number never reaches this service. Around the form the wall draws its own hierarchy: the sign up as three steps, a hero heading over the trust lines, the plan cards with the limits that tell them apart, the order summary inside the panel, the questions below both columns and a promise strip with the trial end date, every sentence of which lives in the web app's `plan-choice`, `order-summary` and `paywall-faq` modules with a test.
+每个托管或嵌入式会话都会根据打开它的页面设置品牌。`POST /billing/checkout` 接受可选的 `theme`，值为 `light` 或 `dark`；会话会从 `@asobeast/shared` 中的 `CHECKOUT_BRAND` 携带对应主题的 `branding_settings`：该主题的卡片表面、计费墙中承载表单的凸起面板、品牌橙色按钮、圆角形状、Inter 字体和产品名称。未指定主题的请求按浅色页面设置品牌。每个会话还会设置 `locale: en`，因为页面使用英语，否则 Stripe 会在会话内使用浏览器语言。对于会话遗漏的任何字段，仪表盘品牌设置保持默认值。计费墙会发送查看者看到的主题；主题切换会使用另一种表面创建新会话，并使前一个会话过期，套餐变更也是如此。表单内的银行卡字段、付款方式、数字和按钮由 Stripe 提供；页面在表单外编写自己的订单摘要、信任说明、套餐功能和问题，这些内容绝不会与表单内的数字矛盾，因为二者读取相同的价格和 `TRIAL_DAYS`。银行卡号绝不会到达本服务。计费墙在表单外绘制自己的层级：注册分为三个步骤，信任说明上方是主标题，套餐卡片通过限制条件相互区分，面板内是订单摘要，两列下方是问题，还有显示试用结束日期的承诺条；其中每句话都位于 Web 应用的 `plan-choice`、`order-summary` 和 `paywall-faq` 模块中，并有测试覆盖。
 
-The success URL carries `{CHECKOUT_SESSION_ID}`, which Stripe replaces with the id of the completed session. The app posts it to `POST /billing/reconcile`, and the API adopts that session's subscription at once, provided the session names this workspace as its `client_reference_id`. A session that names another workspace, holds no subscription yet or is unknown to Stripe falls back to the customer's subscriptions, so the return never depends on the id.
+成功 URL 携带 `{CHECKOUT_SESSION_ID}`，Stripe 会将其替换为已完成会话的 ID。应用将其提交到 `POST /billing/reconcile`，只要该会话将本工作区指定为 `client_reference_id`，API 就会立即接管该会话的订阅。如果会话指定了其他工作区、尚未包含订阅，或者 Stripe 不认识该会话，系统会回退到客户的订阅，因此返回流程绝不依赖该 ID。
 
-## Selling through Stripe Managed Payments {#selling-through-stripe-managed-payments}
+## 通过 Stripe Managed Payments 销售 {#selling-through-stripe-managed-payments}
 
-With `STRIPE_MANAGED_PAYMENTS=true` every checkout session asks Stripe to act as the merchant of record. Payments are handled by Link, a Stripe affiliate and the merchant of record, and Stripe calculates, collects, files and remits sales tax, VAT and GST in the countries it covers, handles fraud and disputes, and answers payment questions. The service still owns the product, the plan, the portal and every webhook.
+设置 `STRIPE_MANAGED_PAYMENTS=true` 后，每个结账会话都会请求 Stripe 作为记录商户。付款由 Link 处理，Link 是 Stripe 的关联公司并作为记录商户；Stripe 在其覆盖的国家或地区计算、收取、申报和缴纳销售税、增值税及 GST，处理欺诈和争议，并回答付款问题。本服务仍拥有产品、套餐、门户和每个 Webhook。
 
-What changes for the customer:
+客户侧的变化：
 
-- Checkout shows the price in their local currency at a rate guaranteed for a day. The subscription itself stays in US dollars.
-- The card statement reads `LINK.COM*` followed by the statement descriptor.
-- Receipts and invoices come from Link. Customers can also cancel or update the subscription at link.com, which reaches this service as the same subscription events as a change made in the billing portal.
+- Checkout 按当地货币显示价格，汇率保证一天有效。订阅本身仍以美元计价。
+- 银行卡账单显示 `LINK.COM*`，后接账单描述符。
+- 收据和发票来自 Link。客户也可以在 link.com 取消或更新订阅，这些操作会作为订阅事件到达本服务，与在计费门户中进行的变更相同。
 
-What changes for the operator:
+运营者侧的变化：
 
-- Managed Payments has to be activated in the Stripe dashboard, and its terms accepted, before the variable is turned on. A session sent without it is refused by Stripe.
-- Stripe controls the tax, tax id, customer detail, payment method and currency parameters of the session, so the API stops sending them.
-- Stripe escalates payment questions to the support email in the dashboard's business details. A question left unanswered for 48 hours can be refunded by Stripe without asking.
-- Stripe can refund a purchase within 60 days to prevent a chargeback, and handles every dispute itself.
-- Sales to a country Managed Payments does not cover stay this business's tax liability. Keep Stripe Tax threshold monitoring on; it costs nothing for these transactions and says when a registration becomes necessary.
-- Payouts show the withheld tax and Stripe's fees separately in the balance reports, under `withheld_tax` and `fee_net_of_withheld_tax`.
+- 开启变量之前，必须在 Stripe 仪表盘中激活 Managed Payments 并接受其条款。未激活时发送的会话会被 Stripe 拒绝。
+- Stripe 控制会话的税务、税号、客户详情、付款方式和货币参数，因此 API 不再发送这些内容。
+- Stripe 会将付款问题升级到仪表盘业务详情中的支持邮箱。问题 48 小时未获答复时，Stripe 可以不经询问直接退款。
+- Stripe 可以在 60 天内为购买退款以避免拒付，并自行处理每一项争议。
+- 向 Managed Payments 未覆盖的国家或地区销售时，税务责任仍由本企业承担。请保持 Stripe Tax 门槛监控开启；这些交易不会产生费用，并且会提示何时需要注册。
+- 付款报表会在余额报告中分别显示预扣税款和 Stripe 费用，字段为 `withheld_tax` 和 `fee_net_of_withheld_tax`。
 
-What the billing wall can draw under Managed Payments: the embedded Checkout in English on the card surface of each theme, inside the page's own payment panel, yes. The rest of the session's branding is not applied in that mode: Link draws its own white payment panel and its own button, and the merchant name comes from the Stripe account. A card only form, no: cards, Link, Apple Pay and Google Pay are always on, and local methods such as Cash App Pay are removed only by asking Stripe Support for the configuration without local payment methods, which the [go live checklist](/zh-Hans/operations/billing-go-live) lists. Card fields drawn on the page itself, Stripe's Checkout Elements, no: Stripe lists embeddable components as unsupported under Managed Payments, which is why the hosted instance mounts the embedded form rather than its own fields.
+在 Managed Payments 下，计费墙可以展示：在各主题的卡片表面上、位于页面自身付款面板内的英文嵌入式 Checkout，这可以实现。会话的其余品牌设置在该模式下不会应用：Link 会绘制自己的白色付款面板和按钮，商户名称来自 Stripe 账户。仅银行卡表单则无法实现：银行卡、Link、Apple Pay 和 Google Pay 始终开启，只有向 Stripe Support 请求不含本地付款方式的配置，才能移除 Cash App Pay 等本地方式，[上线检查清单](/zh-Hans/operations/billing-go-live)列出了这一点。由页面自身绘制银行卡字段也无法实现，即 Stripe Checkout Elements：Stripe 将可嵌入组件列为 Managed Payments 不支持的功能，因此托管实例挂载嵌入式表单，而不是自己的字段。
 
-Only subscriptions bought through a Managed Payments checkout are sold by Link. Turning the variable on changes nothing about a subscription that already exists.
+只有通过 Managed Payments 结账购买的订阅才由 Link 销售。开启该变量不会改变任何已存在的订阅。
 
-## The webhook endpoint {#the-webhook-endpoint}
+## Webhook 端点 {#the-webhook-endpoint}
 
-Stripe posts every subscription event to one endpoint, and the URL is the web origin followed by the same `/api/backend/` prefix every other API call uses:
+Stripe 会将每个订阅事件提交到一个端点，其 URL 是 Web 源地址加上其他所有 API 调用使用的同一 `/api/backend/` 前缀：
 
 ```text
 https://your-host/api/backend/billing/webhook
 ```
 
-Register that in the Stripe dashboard, put the signing secret it gives you in `STRIPE_WEBHOOK_SECRET`, and send one test delivery before you take a payment. Without the secret the endpoint refuses every delivery and checkout stays closed, so nobody pays for access that could never be provisioned.
+请在 Stripe 仪表盘中注册该 URL，将获得的签名密钥放入 `STRIPE_WEBHOOK_SECRET`，并在接收付款前发送一次测试投递。没有密钥时，端点会拒绝每次投递，结账也保持关闭，因此不会有人为永远无法开通的访问权限付费。
 
-The endpoint is the one billing route that is public, because Stripe has no session. It authenticates the delivery instead: each request carries a `stripe-signature` header computed over the exact bytes of the body, and a delivery whose signature does not verify is refused with 400. The web app forwards that header and the body untouched, so the API verifies what Stripe actually signed.
+该端点是唯一公开的计费路由，因为 Stripe 没有会话。它改为验证投递：每个请求都携带根据请求体原始字节计算的 `stripe-signature` 标头，签名无法验证的投递会以 400 拒绝。Web 应用原样转发该标头和请求体，因此 API 验证的正是 Stripe 实际签名的内容。
 
-A refused delivery is logged. Look for `rejected a webhook delivery` in the API log, which names the reason, and check the endpoint's own delivery history in the Stripe dashboard. Stripe retries a failed delivery, so a secret you fix within the retry window costs nothing.
+被拒绝的投递会记录日志。请在 API 日志中查找 `rejected a webhook delivery`，其中会指出原因，并在 Stripe 仪表盘中检查端点自身的投递历史。Stripe 会重试失败的投递，因此在重试窗口内修复密钥不会造成损失。
 
-### When the pinned API version moves
+### 固定 API 版本升级时
 
-The API pins one Stripe API version, `STRIPE_API_VERSION` in `apps/api/src/billing/stripe.client.ts`, and the endpoint should send events in that version. Stripe renders each event in the version of the endpoint that delivers it and never changes the version of an existing endpoint, so a release that moves the pin needs a new endpoint:
+API 固定使用一个 Stripe API 版本，即 `apps/api/src/billing/stripe.client.ts` 中的 `STRIPE_API_VERSION`，端点应发送该版本的事件。Stripe 按投递端点的版本呈现每个事件，并且从不更改现有端点的版本，因此提升固定版本的发布需要一个新端点：
 
-1. Read the upgrade notes of the release. They say whether the API still reads events in the version it replaces. When it does, deploy and keep the old endpoint until you switch; when it does not, switch right after the deploy.
-2. In Workbench, under Webhooks, create a destination on the same URL with the pinned API version and the same ten events, then disable it. The dashboard offers the newest version; when the pin is older than that, create the endpoint through the API with `api_version` set.
-3. Put the new endpoint's signing secret in `STRIPE_WEBHOOK_SECRET`, restart the API, enable the new endpoint and disable the old one. Delete the old one once its delivery history is quiet.
-4. Run the catalog script against the account again, because a new version can bring portal settings the script holds, such as the pause feature it keeps off.
+1. 阅读该版本的升级说明。其中会说明 API 是否仍读取被替换版本的事件。如果仍可读取，请先部署并保留旧端点，直到切换；如果不可读取，请在部署后立即切换。
+2. 在 Workbench 的 Webhooks 下，使用固定 API 版本和相同的十个事件在同一 URL 创建一个目标，然后将其禁用。仪表盘会提供最新版本；如果固定版本较旧，请通过 API 设置 `api_version` 来创建端点。
+3. 将新端点的签名密钥放入 `STRIPE_WEBHOOK_SECRET`，重启 API，启用新端点并禁用旧端点。待旧端点的投递历史平静后将其删除。
+4. 再次对账户运行目录脚本，因为新版本可能带来由脚本管理的门户设置，例如脚本保持关闭的暂停功能。
 
-Between the restart and the switch of the endpoints, the old endpoint's deliveries fail signature verification and are logged as `rejected a webhook delivery`. The nightly reconciliation corrects any workspace an event missed in that window.
+在重启和切换端点之间，旧端点的投递会签名验证失败，并记录为 `rejected a webhook delivery`。每晚对账会纠正该窗口内事件遗漏的任何工作区。
 
-### What happens to an event this instance cannot place
+### 实例无法归属某个事件时会怎样
 
-Every verified delivery is stored once and processed from a queue, and each stored event records how it settled:
+每个经过验证的投递都会存储一次并由队列处理，每个存储事件都会记录其最终状态：
 
-| Outcome | Meaning |
+| 结果 | 含义 |
 | --- | --- |
-| `applied` | The subscription was written onto the workspace it belongs to |
-| `ignored` | Nothing to do: an event type AsoBeast does not act on, an event that names no subscription, or one older than the state the workspace already holds |
-| `orphaned` | The subscription names a workspace this instance does not have, or a workspace that belongs to a different Stripe customer |
+| `applied` | 订阅已写入其所属工作区 |
+| `ignored` | 无需处理：AsoBeast 不会处理的事件类型、未指定订阅的事件，或早于工作区已有状态的事件 |
+| `orphaned` | 订阅指定的工作区在本实例中不存在，或者该工作区属于另一个 Stripe 客户 |
 
-An orphaned event settles on its first attempt. Waiting cannot make it placeable, so it is never retried and never pages. It keeps its payload for `RETENTION_BILLING_EVENTS_DAYS`, the API logs a warning naming the event, the subscription and the customer, and the nightly reconciliation reports the subscription. The count of events settled as orphaned in the last seven days is `asobeast_billing_events_orphaned`, and while it is above zero the `billing.orphan.events` alert fires at investigate. See [Billing incident](/zh-Hans/operations/runbooks/billing-incident) for what usually causes one.
+孤立事件首次尝试即确定状态。等待不会使其变为可归属，因此绝不会重试，也不会触发呼叫。其载荷会保留 `RETENTION_BILLING_EVENTS_DAYS` 天，API 会记录指出该事件、订阅和客户的警告，每晚对账也会报告该订阅。过去七天内最终状态为孤立的事件数量为 `asobeast_billing_events_orphaned`，只要该值高于零，就会触发 investigate 级别的 `billing.orphan.events` 提醒。常见原因请参阅[计费事故](/zh-Hans/operations/runbooks/billing-incident)。
 
-An event that fails for a reason that can pass, such as Stripe or the database being unreachable, still retries, and while it waits for a fix it is counted by `asobeast_billing_events_failed`, which pages.
+如果事件因可能恢复的原因失败，例如 Stripe 或数据库不可达，它仍会重试；在等待修复期间，它由 `asobeast_billing_events_failed` 计数，该指标会触发呼叫。
 
-An event whose subscription is on a price the catalog cannot place fails once and stops. The catalog refreshes from Stripe first, so a price created since the last refresh retries instead. When the price is still unknown, retrying cannot teach the catalog about it, so the job fails at its first attempt, the stored event keeps its failure and no processed time, and `asobeast_billing_events_failed` pages. Once the cause is fixed, usually by running the catalog script or giving the price its `asobeast_plan` metadata, replay the event from support with `POST /admin/support/workspaces/<id>/billing-events/<eventId>/replay`. The replay clears how the event settled and queues it again under a fresh job, and it is audited like every other support action. While the catalog has not resolved at all, the same failure keeps retrying, because it can pass once Stripe answers. Upgrading to the release that introduced these outcomes settles, as orphaned, every stored event that had failed for one of the two orphan reasons, so those rows stop counting as failed.
+如果事件对应订阅所用价格无法被目录识别，事件会失败一次并停止。目录会先从 Stripe 刷新，因此上次刷新后创建的价格可以重试成功。如果价格仍然未知，重试无法让目录了解它，因此任务首次尝试即失败，存储事件保留失败状态且没有处理时间，`asobeast_billing_events_failed` 会触发呼叫。原因修复后，通常是运行目录脚本或为价格设置 `asobeast_plan` 元数据，请通过支持接口 `POST /admin/support/workspaces/<id>/billing-events/<eventId>/replay` 重放事件。重放会清除事件的最终状态，并在新任务下重新排队，而且与所有其他支持操作一样接受审计。如果目录尚未完全解析成功，同一失败会持续重试，因为 Stripe 恢复响应后即可通过。引入这些结果的版本升级后，所有因两种孤立原因之一失败的已存储事件都会被确定为孤立，因此这些行不再计为失败。
 
-## One sandbox per environment {#one-sandbox-per-environment}
+## 每个环境一个沙盒 {#one-sandbox-per-environment}
 
-Stripe posts every event of a sandbox to every endpoint registered in that sandbox. A laptop and production that share one sandbox therefore share their events: a checkout on the laptop arrives at production as a subscription for a workspace production has never seen. Give every environment its own sandbox.
+Stripe 会将沙盒的每个事件提交到该沙盒中注册的每个端点。因此，共用一个沙盒的笔记本电脑和生产环境会共享事件：笔记本电脑上的结账会作为生产环境从未见过的工作区订阅到达生产环境。请为每个环境使用独立沙盒。
 
-| Environment | Stripe account | Webhook |
+| 环境 | Stripe 账户 | Webhook |
 | --- | --- | --- |
-| Development on a laptop | A sandbox of its own, for example `asobeast-local` | Forwarded by the Stripe CLI, see below |
-| A disposable QA stack | The development sandbox, while no laptop uses it at the same time | Forwarded by the Stripe CLI to the stack's web origin |
-| CI | None. No automated test reaches Stripe | None |
-| Production before launch | A sandbox no other stack uses | An endpoint registered in the dashboard |
-| Production at launch | Live mode | A new live endpoint, with rotated keys |
+| 笔记本电脑开发 | 自己的沙盒，例如 `asobeast-local` | 由 Stripe CLI 转发，见下文 |
+| 一次性 QA 环境 | 开发沙盒，前提是没有笔记本电脑同时使用 | 由 Stripe CLI 转发到该环境的 Web 源地址 |
+| CI | 无。没有自动测试会访问 Stripe | 无 |
+| 上线前生产环境 | 没有其他环境使用的沙盒 | 在仪表盘中注册的端点 |
+| 上线时生产环境 | 线上模式 | 使用已轮换密钥的新线上端点 |
 
-A stack that does not bill leaves `BILLING_ENABLED` false and holds no Stripe keys at all. Production warns at boot while billing runs on a sandbox key, as a reminder to switch to live keys before a customer pays.
+不计费的环境保持 `BILLING_ENABLED` 为 false，并且完全不保存 Stripe 密钥。生产环境在沙盒密钥下运行计费时会在启动时警告，提醒在客户付款前切换到线上密钥。
 
-Create a sandbox in the dashboard from the account menu, then log the Stripe CLI in to it and forward its events to the local API:
+在仪表盘中通过账户菜单创建沙盒，然后登录 Stripe CLI 并将其事件转发到本地 API：
 
 ```bash
 stripe login --project-name asobeast-local
 stripe listen --project-name asobeast-local --all-snapshot --forward-to localhost:4000/billing/webhook
 ```
 
-`stripe listen` prints a signing secret of its own. That is the `STRIPE_WEBHOOK_SECRET` of the stack it forwards to, not the secret of any registered endpoint. Run `pnpm --filter api stripe:catalog` once against each new sandbox.
+`stripe listen` 会打印自己的签名密钥。这是它所转发环境的 `STRIPE_WEBHOOK_SECRET`，不是任何已注册端点的密钥。对每个新沙盒运行一次 `pnpm --filter api stripe:catalog`。
 
-`pnpm --filter api stripe:simulate <scenario> <workspaceId>` drives a subscription through a test clock in a sandbox, so a week or a month passes in minutes. Besides the renewal, failure, downgrade and cancellation scenarios, `trial-converts`, `trial-charge-fails` and `trial-cancelled` run a seven day trial through its three endings. They subscribe with `pm_card_mastercard`, or `pm_card_chargeCustomerFail` for the failing one, so their card claim never collides with a trial started through Checkout on the same stack with the usual `4242` card. Point them at a workspace that never opened Checkout, because a test clock customer's events for a workspace with a customer of its own settle as orphaned.
+`pnpm --filter api stripe:simulate <scenario> <workspaceId>` 会在沙盒中通过测试时钟驱动订阅，使一周或一个月在几分钟内过去。除续费、失败、降级和取消场景外，`trial-converts`、`trial-charge-fails` 和 `trial-cancelled` 还会让七天试用经历三种结局。它们使用 `pm_card_mastercard` 订阅，失败场景使用 `pm_card_chargeCustomerFail`，因此其银行卡声明绝不会与同一环境中通过 Checkout 使用普通 `4242` 卡开始的试用冲突。请将它们指向从未打开过 Checkout 的工作区，因为对于已有自己客户的工作区，测试时钟客户的事件会被确定为孤立。
 
-## States a workspace moves through
+## 工作区经历的状态
 
-| State | Entitled | Buying again | What runs |
+| 状态 | 拥有使用权限 | 再次购买 | 可运行内容 |
 | --- | --- | --- | --- |
-| Trialing | Yes | Portal, to change plan | Everything, at the plan limits with 25 AI calls a month |
-| Trial charge declined (past due, never paid) | No | Portal, to update the card | Reads and exports only |
-| Paying, while the first payment confirms | No | Refused until it settles | Reads and exports only |
-| Active | Yes | Portal, to change plan | Everything, at the plan limits |
-| Past due | Yes | Portal, to change plan | Everything, while Stripe retries the charge |
-| Unpaid or paused | No | Portal, to start collecting | Reads and exports only |
-| Canceled or expired | No | Checkout | Reads and exports only |
-| Free, never subscribed | No | Checkout | Reads and exports only |
+| 试用中 | 是 | 通过门户更改套餐 | 全部功能，受套餐限制，每月 25 次 AI 调用 |
+| 试用扣款被拒绝（逾期，从未付款） | 否 | 通过门户更新银行卡 | 仅读取和导出 |
+| 首次付款确认中 | 否 | 在结算前拒绝 | 仅读取和导出 |
+| 有效 | 是 | 通过门户更改套餐 | 全部功能，受套餐限制 |
+| 逾期 | 是 | 通过门户更改套餐 | Stripe 重试扣款期间可使用全部功能 |
+| 未支付或已暂停 | 否 | 通过门户恢复收款 | 仅读取和导出 |
+| 已取消或已过期 | 否 | 通过 Checkout 购买 | 仅读取和导出 |
+| 免费，从未订阅 | 否 | 通过 Checkout 购买 | 仅读取和导出 |
 
-The plan in force is derived rather than trusted: a paid plan past its period end falls back to an app side trial if one written before the card backed trial is still running, and to free otherwise.
+当前生效的套餐是派生得出的，不会直接信任存储值：已超过周期结束时间的付费套餐会回退到应用侧试用（如果银行卡试用之前写入的应用侧试用仍在运行），否则回退到免费套餐。
 
-Every Stripe status lands in one of four outcomes. It **entitles** the workspace, it is **recoverable**, it is **pending**, or it is **gone**. Recoverable is the row that used to strand a customer: an unpaid or paused subscription pays for nothing, and a second one would be a double charge, so the only way forward is the portal. A workspace in that state is told its subscription stopped collecting and is offered a resume, never a checkout that would be refused.
+每个 Stripe 状态都归为四种结果之一：**授予权限**、**可恢复**、**待处理**或**已结束**。可恢复正是过去会让客户陷入困境的一行：未支付或已暂停的订阅不再提供任何权限，而创建第二个订阅又会导致重复扣款，因此唯一出路是门户。处于该状态的工作区会被告知订阅已停止收款，并获得恢复入口，而不是一个会被拒绝的结账。
 
-Stripe makes an invoice for every period of an unpaid subscription and leaves it as a draft, and the newest invoice decides the status. When the owner pays the open invoice after the next period began, AsoBeast voids those drafts, so the subscription becomes active and the workspace gets the rest of the current period for that payment. The periods in which access was paused are never collected. A restricted `STRIPE_SECRET_KEY` needs write access to invoices for this. Without it the API logs an error that names the subscription, and you void its draft invoices in the Stripe dashboard. A customer with account credit is left alone too, because closing a draft would spend that credit. The API logs an error, and the subscription starts again with the next nightly check once you removed the credit. Add it back afterwards.
+Stripe 会为未支付订阅的每个周期创建一张草稿发票，最新发票决定状态。如果所有者在下一周期开始后支付未结发票，AsoBeast 会作废这些草稿，使订阅变为有效，工作区获得当前周期的剩余时间作为该付款的对应服务。访问权限暂停的周期绝不会被收取费用。受限的 `STRIPE_SECRET_KEY` 需要拥有发票写入权限才能执行此操作。否则 API 会记录指出订阅的错误，你需要在 Stripe 仪表盘中作废其草稿发票。有账户余额的客户也不会被处理，因为作废草稿会消耗该余额。API 会记录错误；移除余额后，订阅会在下次每晚检查时重新开始。之后可以将余额加回。
 
-Pending is an `incomplete` subscription: the first payment needs authentication or is still processing, and Stripe gives it about a day to settle. It entitles nothing yet, and a second checkout is refused with a message that names the pending payment, because both attempts could otherwise complete and charge the customer twice. The paywall and the plan card say the payment is being confirmed and offer nothing to click. The subscription becomes active when the payment lands, or expires and frees the customer to buy again.
+待处理是指 `incomplete` 订阅：首次付款需要身份验证或仍在处理中，Stripe 给它大约一天时间结算。它尚不授予任何权限，第二次结账会被拒绝，并显示指出待处理付款的消息，否则两次尝试都可能完成并向客户重复扣款。付费墙和套餐卡片会显示付款正在确认，并不提供可点击操作。付款成功后订阅变为有效；如果过期，客户即可重新购买。
 
-Checkout always collects a payment method for a trial and sets `missing_payment_method: cancel` as a guard, so the dashboard setting for a trial that ends without one never decides anything.
+Checkout 始终为试用收集付款方式，并设置 `missing_payment_method: cancel` 作为防护，因此关于试用在没有付款方式时结束的仪表盘设置绝不会起决定作用。
 
-## Trial
+## 试用
 
-The trial is a Stripe subscription in `trialing`, started by Checkout on a verified card. The session sets `subscription_data.trial_period_days` from `TRIAL_DAYS`, `payment_method_collection: always` and `missing_payment_method: cancel`, and a submit sentence that says \$0 is charged today. Checkout shows \$0 due today and the price and date of the first charge; the plan is charged when the trial ends unless the customer cancels in the portal before then. Nothing stamps a trial on a workspace any more.
+试用是处于 `trialing` 状态的 Stripe 订阅，由 Checkout 使用已验证银行卡启动。会话根据 `TRIAL_DAYS` 设置 `subscription_data.trial_period_days`、`payment_method_collection: always` 和 `missing_payment_method: cancel`，并设置说明今天收取 \$0 的提交语句。Checkout 显示今天应付 \$0 以及首次扣款的价格和日期；除非客户在试用结束前于门户取消，否则试用结束时会向套餐收费。不再有任何流程直接为工作区标记试用。
 
-The offer is decided before the session exists. An owner is offered the trial when the workspace never trialed, was never refused one, never held a subscription and holds no plan, and when the mailbox has not had a trial; everyone else is sold the plan from day one. `GET /auth/plan` reports the offer as `trialOffer` and `GET /auth/me` as `trialAwaitsCheckout`, so the page and the server agree.
+试用资格在会话创建之前决定。如果工作区从未试用、从未被拒绝试用、从未持有订阅且没有套餐，并且该邮箱尚未试用过，所有者将获得试用；其他所有人从第一天起就需购买套餐。`GET /auth/plan` 将该资格报告为 `trialOffer`，`GET /auth/me` 报告为 `trialAwaitsCheckout`，因此页面和服务器保持一致。
 
-A new account goes through four screens in a fixed order. Registration lands on `/confirm-email`, which asks for the confirmation link and nothing else; on an instance that sends no confirmation email that screen is skipped. Opened in the browser that signed up, the link lands the account on the billing wall at `/upgrade`. Opened on another device, it confirms the address and asks for a sign in there, while the tab that signed up goes on to the wall by itself. Paying, or starting the trial, lands it on the dashboard. `GET /auth/me` names the step an account still owes as `entryStep`, and every signed in page sends the account there, so nobody reaches the dashboard before the plan; `POST /billing/checkout` answers `403` until the address is confirmed on an instance that sends confirmation email, so the order holds on the server too. [Email confirmation before the trial](/zh-Hans/security/authentication#email-confirmation-before-the-trial) names who is never sent anywhere.
+新账户按固定顺序经过四个屏幕。注册后进入 `/confirm-email`，该页面只要求点击确认链接；在不发送确认邮件的实例上会跳过此屏幕。在注册所用浏览器中打开链接后，账户会进入 `/upgrade` 计费墙。在另一台设备上打开时，链接会确认地址并要求在该设备登录，而完成注册的标签页会自行进入计费墙。付款或开始试用后进入仪表盘。`GET /auth/me` 将账户仍需完成的步骤命名为 `entryStep`，每个已登录页面都会将账户引导至该步骤，因此没有人能在选择套餐前进入仪表盘；在发送确认邮件的实例上，地址确认前 `POST /billing/checkout` 会返回 `403`，因此该顺序在服务器端也成立。[试用前确认邮箱](/zh-Hans/security/authentication#email-confirmation-before-the-trial)说明了哪些账户永远不会被引导至任何地方。
 
-The wall puts the payment on the left and the plans on the right, and one column with the plans first on a narrow screen. Stripe's embedded Checkout fills the payment column where `STRIPE_PUBLISHABLE_KEY` is set; otherwise a button in the bar at the bottom redirects to hosted Checkout. Choosing a plan or an interval creates a new session and expires the previous one. A second window of the same account with the same choice shares the open session, and the page that waits for the email to be confirmed stays where it is while another tab of the browser holds a payment form, so it never closes a form that is being filled in. A trial checkout returns to the portfolio rather than to settings, and the return reconciles the workspace and says when the first charge is due.
+计费墙将付款放在左侧、套餐放在右侧；窄屏上改为单列，套餐在前。设置 `STRIPE_PUBLISHABLE_KEY` 时，Stripe 嵌入式 Checkout 会填满付款列；否则底部栏中的按钮会重定向到托管 Checkout。选择套餐或计费间隔会创建新会话并使前一个会话过期。同一账户的第二个窗口如果做出相同选择，会共享未关闭的会话；当浏览器的另一个标签页持有付款表单时，等待邮箱确认的页面会留在原处，因此它绝不会关闭正在填写的表单。试用结账后返回应用组合，而不是设置页；返回流程会核对工作区并说明首次扣款日期。
 
-The billing wall states the same terms beside the price and the date: the amount, the billing period, that any VAT or sales tax is added and that the plan renews until cancelled. Managed Payments drops the custom submit text of a session, so the wall is the only place to say so before the payment.
+计费墙在价格和日期旁说明相同条款：金额、计费周期、是否另加 VAT 或销售税，以及套餐会持续续费直至取消。Managed Payments 会丢弃会话的自定义提交文本，因此计费墙是付款前唯一能说明这些条款的位置。
 
-The first time a `trialing` subscription is recorded, by the webhook or by the reconcile the return triggers, whichever lands first, the trial claims the owner's mailbox and, when the saved payment method is a card, its fingerprint. The claims are settled once per trial and recorded in `trialClaimedAt`. A lost claim cancels the subscription at Stripe at once with no invoice before the settlement is recorded, so nothing is charged and a Stripe failure retries under the same idempotency key. The workspace is then recorded with no trial and no subscription, keeps the mailbox and card claims it already made, and returns to the billing wall with no trial on offer and the notice "This card or email has already had a free trial. Choose a plan to start today." One email says the same on the next hourly sweep, and every later event of the refused subscription is ignored. A plan bought after that starts today, as any plan without a trial does. The card claim is best effort: a Link payment method exposes no fingerprint, which is why Radar's free trial abuse control belongs on the [dashboard checklist](/zh-Hans/operations/billing-go-live). See [One trial per mailbox](/zh-Hans/security/authentication#one-trial-per-mailbox).
+首次记录 `trialing` 订阅时，无论通过 Webhook 还是返回触发的对账，以先到者为准，试用都会声明所有者邮箱；如果保存的付款方式是银行卡，还会声明其指纹。每个试用只结算一次声明，并记录在 `trialClaimedAt` 中。如果声明失败，系统会在记录结算前立即在 Stripe 取消订阅且不生成发票，因此不会产生扣款；Stripe 失败时会使用同一幂等键重试。随后工作区被记录为没有试用和订阅，保留其已经作出的邮箱和银行卡声明，并返回计费墙，不再提供试用，同时显示通知：“This card or email has already had a free trial. Choose a plan to start today.” 下一次每小时扫描会发送一封说明相同内容的邮件，被拒绝订阅的每个后续事件都会被忽略。此后购买的套餐会立即开始，与任何无试用套餐一样。银行卡声明采用尽力而为机制：Link 付款方式不暴露指纹，因此 Radar 的免费试用滥用控制应列入[仪表盘检查清单](/zh-Hans/operations/billing-go-live)。请参阅[每个邮箱一次试用](/zh-Hans/security/authentication#one-trial-per-mailbox)。
 
-The trial dates come from Stripe's `trial_start` and `trial_end`; the start never changes once recorded. A cancelled trial clamps its end to the moment it ended, so the rule that still honours app side trials written before this release never revives it. During the trial every limit is the chosen plan's except AI calls, which stay at 25 until the subscription leaves `trialing`. A deletion scheduled during a trial or a paid period sets the subscription to cancel at the end of that period, releasing any scheduled plan change first because Stripe refuses a cancellation while a schedule owns the subscription, so no further charge lands during the wait. Cancelling the deletion restores the renewal, unless the owner had already cancelled the subscription before asking for the deletion; a plan change that was released stays released. A workspace that was in the middle of an app side trial when this shipped keeps running to its end and is then sold the plan.
+试用日期来自 Stripe 的 `trial_start` 和 `trial_end`；开始日期一旦记录就不再更改。已取消试用的结束时间会被钳制到实际取消时刻，因此仍兼容本版本之前写入的应用侧试用的规则绝不会使其恢复。试用期间，除 AI 调用外的所有限制都采用所选套餐的值；在订阅离开 `trialing` 前，AI 调用保持 25 次。试用或付费期间安排的删除会将订阅设置为在该周期结束时取消，并先释放任何已安排的套餐变更，因为当计划拥有订阅时 Stripe 拒绝取消，这样等待期间不会再产生扣款。取消删除会恢复续费，除非所有者在请求删除前已经取消订阅；已释放的套餐变更保持释放状态。此功能发布时正处于应用侧试用中的工作区会继续运行至试用结束，随后需购买套餐。
 
-Trial emails go out through the same SMTP transport and delivery log the product alerts use, on an hourly sweep. The first goes when the trial opens and leads to the first imported app, or to the import when there is none. The second goes on day 3, and the reminder of the first charge is counted back from the end of the trial, so it arrives at least 72 hours before the charge and its subject states the time left. The first and the reminder name the plan, the amount, the billing period, that any VAT or sales tax is added, that the plan renews until cancelled and how to cancel, because a seven day trial gets no reminder from Link. Once the trial is over a closing email goes only to a workspace that is no longer entitled: a cancelled trial is offered the plans, and after a failed first charge the email asks the owner to finish the payment. The day 3 message is the one that matters for the product: three days of positions is the first point at which the keyword monitor shows movement rather than a single reading.
+试用邮件通过产品提醒使用的同一 SMTP 传输和发送日志，按每小时扫描发出。第一封在试用开始时发送，引导至第一个已导入应用；如果没有应用，则引导至导入流程。第二封在第 3 天发送，首次扣款提醒从试用结束时间倒推计算，因此至少在扣款前 72 小时送达，主题会说明剩余时间。第一封和提醒邮件会说明套餐、金额、计费周期、是否另加 VAT 或销售税、套餐持续续费直至取消以及取消方法，因为七天试用不会收到 Link 的提醒。试用结束后，只有不再拥有权限的工作区会收到一封结束邮件：已取消的试用会收到套餐推荐，首次扣款失败后则会收到要求所有者完成付款的邮件。第 3 天的消息对产品最重要：三天的排名是关键词监控首次显示变化而不只是单次读数的时间点。
 
-An owner who confirmed the address and stopped at the billing wall gets one reminder, a day after the confirmation and never more than a week after it. It goes only to an account that never held a plan and still has a trial on offer. It carries no unsubscribe link, because it is about an account the owner opened and is sent once.
+已确认地址但停在计费墙的所有者会收到一次提醒，时间在确认一天后，且绝不晚于确认后一周。它只发送给从未持有套餐且仍可获得试用的账户。该邮件不包含退订链接，因为它涉及所有者主动开设的账户，并且只发送一次。
 
-## Dunning
+## 催收
 
-A `past_due` subscription that has never paid an invoice above zero is not entitled: the trial's first charge was declined or is waiting for the bank's confirmation. The owner is emailed at once, or within the hour once mail works again when that email could not be sent, and sent to the portal, to pay with another card or to confirm the payment, and the next `invoice.paid` restores the plan. Stripe does not retry a charge that waits for a confirmation, so only the owner can settle it. Two reminders follow, 3 and 7 days after that email, unless the charge went through, the subscription is set to cancel, or the workspace is suspended or about to be deleted. They still go out once Stripe gives up and marks the subscription `unpaid`, because the portal can still collect the invoice. A workspace that missed both gets the last one only. Every attempt ends after 14 days, so an address that refuses mail is not tried for good. Cancelling in the portal ends the plan at the end of the period and leaves the open invoice collectable, so no email suggests it as a way out. Paid means a paid invoice, read from the subscription's latest invoice; a subscription is `active` for about an hour before Stripe charges it, which proves nothing. Once a customer has paid, `past_due` stays entitled as below.
+从未支付过大于零发票的 `past_due` 订阅不拥有权限：试用首次扣款被拒绝，或正在等待银行确认。系统会立即向所有者发送邮件；如果当时无法发送，则在邮件恢复后一小时内发送，并引导其前往门户使用另一张银行卡付款或确认付款。下一次 `invoice.paid` 会恢复套餐。Stripe 不会重试等待确认的扣款，因此只有所有者能完成结算。此后还会在该邮件发出后的第 3 天和第 7 天发送两次提醒，除非扣款成功、订阅被设置为取消，或者工作区被暂停或即将删除。即使 Stripe 放弃并将订阅标记为 `unpaid`，提醒仍会发出，因为门户仍可收取发票。两次提醒都错过的工作区只收到最后一次。所有尝试在 14 天后结束，因此不会永远向拒绝接收邮件的地址发送。在门户取消会在周期结束时终止套餐，并保留未结发票可供收款，因此没有邮件会将取消作为出路。已付款是指已支付的发票，从订阅的最新发票读取；订阅在 Stripe 扣款前约有一小时处于 `active` 状态，这不能证明已付款。客户付款后，`past_due` 状态如下文所述继续保留权限。
 
-A failed charge moves the subscription to `past_due`, which **stays entitled**. Revoking on the first decline turns an expired card into churn. AsoBeast emails the owner once, points them at the billing portal, and then follows Stripe's own retry schedule. Recovery is automatic: the next `invoice.paid` clears the warning and restores the plan with no manual step.
+扣款失败会将订阅移至 `past_due`，该状态**继续拥有权限**。首次拒绝就撤销权限会把一张过期银行卡变成客户流失。AsoBeast 向所有者发送一次邮件，引导其前往计费门户，然后遵循 Stripe 自己的重试计划。恢复是自动的：下一次 `invoice.paid` 会清除警告并恢复套餐，无需手动步骤。
 
-## Downgrade and cancellation {#downgrade-and-cancellation}
+## 降级与取消 {#downgrade-and-cancellation}
 
-Both are self service through the Stripe customer portal. A cancellation takes effect at period end, so the customer keeps what they paid for. A downgrade, or a switch from annual to monthly, is scheduled at period end as well. Settings then names the plan a scheduled downgrade switches to and the day it starts, while a switch of interval alone keeps the renewal date. An upgrade applies at once and invoices the difference. A plan change is a portal change, never a second checkout: a workspace that already names a live subscription is refused a checkout session with 409 and sent to the portal, so one workspace is never charged twice.
+两者都通过 Stripe 客户门户自助完成。取消在周期结束时生效，因此客户保留其已购买的服务。降级或从年付切换为月付也安排在周期结束时生效。随后设置页会指出计划降级将切换到的套餐及开始日期；仅切换计费间隔时保留续费日期。升级立即生效，并收取差价。套餐变更始终是门户变更，绝不会通过第二次结账完成：已有有效订阅的工作区请求结账会话时会返回 409 并被引导至门户，因此一个工作区绝不会被重复收费。
 
-A workspace also gets at most one checkout session it can complete. Opening a session claims a short lease, so two requests in flight together cannot both create one, and an open session is answered again only for the same plan, interval, theme, trial and tax settings while it has at least 30 minutes left. For anything else it is expired at Stripe before a new one opens, so a page left open in another tab cannot be paid afterwards. That tab says that its form was closed and offers to try again, when both run in one browser. Stripe itself is asked for the customer's subscriptions before any session is created, which closes the window between a completed payment and the webhook that records it. A subscription found that way is reconciled onto the workspace before the checkout is refused, so the customer keeps what they already pay for, and a refusal that rests on stored state reconciles first as well rather than trusting a row a webhook may have missed. A live subscription on the customer whose metadata names a different workspace refuses the checkout without adopting it: one customer is never billed twice, and the mismatch is logged for support. Turn on **Limit customers to one subscription** in the Stripe dashboard as well: it is the only thing that stops two checkout tabs both completing.
+一个工作区最多还会获得一个可完成的结账会话。创建会话会声明一个短期租约，因此同时进行的两个请求不能各自创建会话；对于已打开的会话，只要剩余时间至少 30 分钟，且套餐、计费间隔、主题、试用和税务设置相同，就会再次返回该会话。其他任何请求都会先在 Stripe 使旧会话过期，然后再打开新会话，因此留在另一个标签页中的旧页面之后无法付款。当两个页面在同一浏览器中运行时，该标签页会显示其表单已关闭，并提供重试。创建任何会话前，系统会先向 Stripe 查询客户的订阅，从而填补付款完成与记录该付款的 Webhook 之间的窗口。通过这种方式发现的订阅会先核对并写入工作区，然后再拒绝结账，因此客户保留其已付款的服务；基于存储状态作出的拒绝也会先进行对账，而不是轻信可能被 Webhook 遗漏的行。如果该客户的有效订阅在元数据中指定了另一个工作区，系统会拒绝结账且不接管该订阅：同一客户绝不会被收取两次费用，不匹配情况会记录日志供支持人员处理。还应在 Stripe 仪表盘中开启 **Limit customers to one subscription**：这是阻止两个结账标签页同时完成付款的唯一措施。
 
-Checkout first asks Stripe whether the workspace's stored customer still exists. A customer Stripe has deleted, or never had because the secret key now points at another Stripe account, is replaced by a new one before anything is charged, so moving from a sandbox to live mode needs no change to the database. The billing portal creates no customer: a workspace that has none, or whose stored customer Stripe does not know, is answered 409 and sent to the plans, so an owner who never opened Checkout leaves nothing in Stripe.
+Checkout 首先询问 Stripe 工作区存储的客户是否仍存在。如果客户已被 Stripe 删除，或者由于密钥现在指向另一个 Stripe 账户而从未存在，系统会在任何扣款前替换为新客户，因此从沙盒迁移到线上模式无需修改数据库。计费门户不会创建客户：没有客户的工作区，或其存储客户不被 Stripe 认识的工作区，会收到 409 并被引导至套餐页，因此从未打开 Checkout 的所有者不会在 Stripe 留下任何内容。
 
-A refusal carries the recovery in the error body, not only in its message, so the web app can open the portal for the customer rather than showing them a dead end.
+拒绝响应会在错误体中携带恢复方式，而不仅是消息，因此 Web 应用可以为客户打开门户，而不是展示一个死胡同。
 
-- AsoBeast reads the scheduled phase from Stripe and records the plan the workspace will land on.
-- Within a week of the effective date, if the workspace would be over the smaller plan's limits, the owner is emailed with the exact numbers.
-- At the effective date the daily run covers the first items in a stable order and leaves the rest untouched. **Nothing is deleted.**
+- AsoBeast 从 Stripe 读取已安排的阶段，并记录工作区将转入的套餐。
+- 在生效日期前一周内，如果工作区将超过较小套餐的限制，系统会向所有者发送包含准确数字的邮件。
+- 生效日期，每日采集会按稳定顺序处理靠前的项目，其余内容保持不变。**不会删除任何内容。**
 
-The catalog script provisions the portal rather than leaving it to the dashboard. It finds the default portal configuration and updates it, or creates one and says so. It allows cancellation at period end with a reason prompt, price changes across both products and all four prices with downgrades and switches to a shorter interval scheduled at period end, payment method updates, invoice history, and updates to the name, email, address, phone and tax id. It sets the terms and privacy links, `WEB_PUBLIC_URL` plus `/settings` as the default return, and turns the public portal login page off, because every portal visit starts from the API. Pausing is turned off, and the script turns it off again when it was switched on in the dashboard: a paused status cannot arise from a trial any more, because every trial holds a card; it stays recoverable for completeness.
+门户由目录脚本预置，而不是留给仪表盘手动设置。脚本会查找默认门户配置并更新它，或者创建一个并明确说明。它允许在周期结束时取消并显示原因提示，允许跨两个产品和全部四个价格更改套餐，降级和切换到较短计费间隔会安排在周期结束时生效；还允许更新付款方式、查看发票历史，以及更新姓名、邮箱、地址、电话和税号。脚本会设置条款和隐私链接，将 `WEB_PUBLIC_URL` 加 `/settings` 设为默认返回地址，并关闭公开门户登录页，因为每次门户访问都从 API 开始。暂停功能处于关闭状态；如果在仪表盘中开启，脚本会再次将其关闭：暂停状态不再可能由试用产生，因为每次试用都持有银行卡；为完整起见，系统仍保留其可恢复性。
 
-## Reconciliation
+## 对账
 
-Webhooks are reliable but not guaranteed, and stale local state means either a paying customer locked out or a churned one still served. A daily job compares every workspace against Stripe, treats Stripe as authoritative, corrects the difference and logs every correction at error level, because a reconciliation that quietly fixes drift hides a webhook bug. It also reports subscriptions Stripe knows about that belong to no workspace. The last nightly report is kept, and the number of those orphan subscriptions is exported as `asobeast_billing_orphan_subscriptions`. While it is above zero the `billing.orphan.subscriptions` alert fires at investigate and lists up to five of the ids. A reconciliation of one workspace says nothing about orphans and never replaces the report.
+Webhook 可靠但并非绝对有保证，本地状态陈旧意味着付费客户可能被锁在门外，或者已流失客户仍在接受服务。每日任务会将每个工作区与 Stripe 比较，以 Stripe 为准纠正差异，并以错误级别记录每次纠正，因为悄悄修复偏差的对账会掩盖 Webhook 缺陷。它还会报告 Stripe 已知但不属于任何工作区的订阅。系统保留最近一次夜间报告，这些孤立订阅的数量导出为 `asobeast_billing_orphan_subscriptions`。只要该值高于零，就会触发 investigate 级别的 `billing.orphan.subscriptions` 提醒，并列出最多五个 ID。单个工作区的对账不会报告孤立订阅，也绝不会替代夜间报告。
 
-Reconciliation looks up a subscription two ways. The stored subscription id comes first, and when there is none, when Stripe has forgotten it, or when the one it names is already cancelled, the workspace customer is asked what it holds. A subscription there that names no other workspace in its metadata is adopted, which is what rescues a customer whose checkout completed and whose webhook never landed. Only a workspace that claims something Stripe cannot back is revoked, so a running app side trial is left to expire on its own rather than being reset every night. A card backed trial is reconciled like any subscription: its dates are recorded and its claims settled. The revoke also requires the workspace to still hold the plan and subscription the run read, so a checkout that completes while a run is in progress is never undone by it; that workspace is left for the next run.
+对账通过两种方式查找订阅。首先使用存储的订阅 ID；如果没有该 ID、Stripe 已忘记它，或者它指定的订阅已取消，则询问工作区客户拥有哪些订阅。如果那里的订阅未在元数据中指定其他工作区，系统就会接管它，这可以挽救结账已完成但 Webhook 从未到达的客户。只有当工作区声称拥有 Stripe 无法支持的内容时才会撤销权限，因此正在运行的应用侧试用会自行到期，而不是每晚被重置。银行卡试用像其他订阅一样对账：记录其日期并结算声明。撤销还要求工作区仍持有本次运行读取的套餐和订阅，因此运行期间完成的结账绝不会被其撤销；该工作区留给下次运行处理。
 
-The same repair runs the moment a customer comes back from checkout: the return carries a marker and the completed session id, which the app reads once, and it reconciles the workspace by that session there and then rather than waiting for a webhook that may never arrive. The marker is added to `STRIPE_PORTAL_RETURN_URL` as well when that is set, so the repair does not depend on the default return page. It is cleared once the reconciliation succeeds or is refused for good, so a return that arrives while Stripe is unreachable or the request is rate limited is retried on the next load.
+客户从结账返回时会立即执行同样的修复：返回携带标记和已完成会话 ID，应用读取一次，并当场按该会话核对工作区，而不是等待可能永远不会到达的 Webhook。设置 `STRIPE_PORTAL_RETURN_URL` 时，该标记也会添加到其中，因此修复不依赖默认返回页。对账成功或被永久拒绝后会清除标记；如果返回时 Stripe 不可达或请求受到速率限制，则下次加载会重试。
 
-Only an authoritative answer revokes a plan. A subscription Stripe reports as missing is gone and the workspace drops to free, and so is one whose Stripe customer Stripe reports as missing, which is what every stored id looks like after the secret key moves to another Stripe account, such as from a sandbox to live mode. A timeout, a rate limit, a rejected key, an outage or a price the local catalog cannot name leaves the workspace exactly as it is and is reported as unreconciled, because a provider that cannot answer is not the same as a customer who stopped paying.
+只有权威答复才能撤销套餐。Stripe 报告缺失的订阅视为已结束，工作区降为免费；Stripe 报告其客户缺失的订阅也同样处理，密钥切换到另一个 Stripe 账户后，例如从沙盒切换到线上模式，每个已存储 ID 都会呈现这种情况。超时、速率限制、密钥被拒绝、服务中断，或者本地目录无法命名的价格，都会使工作区保持原样并报告为未对账，因为无法响应的提供商与停止付款的客户不是一回事。
 
-An owner can reconcile their own workspace immediately with `POST /billing/reconcile`, so support can resolve a single stuck customer without waiting for the next run. That call answers 503 rather than a report when Stripe cannot be reached. On an instance with no `STRIPE_SECRET_KEY` it changes nothing and reports the workspace as checked with nothing corrected. The nightly run skips reconciliation there altogether and reports no workspace checked.
+所有者可以使用 `POST /billing/reconcile` 立即核对自己的工作区，因此支持人员无需等待下次运行即可解决单个卡住的客户。无法联系 Stripe 时，该调用返回 503，而不是报告。在没有 `STRIPE_SECRET_KEY` 的实例上，它不会更改任何内容，并报告工作区已检查且无需纠正。夜间运行会完全跳过那里的对账，并报告没有检查任何工作区。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Authentication and accounts" icon="lock" href="/zh-Hans/security/authentication">
-    Sessions, workspaces and what an unentitled workspace keeps.
+  <Card title="身份验证与账户" icon="lock" href="/zh-Hans/security/authentication">
+    会话、工作区以及无权限工作区保留的内容。
   </Card>
 
-  <Card title="Configuration reference" icon="sliders" href="/zh-Hans/configuration/reference">
-    Every Stripe variable and its default.
+  <Card title="配置参考" icon="sliders" href="/zh-Hans/configuration/reference">
+    每个 Stripe 变量及其默认值。
   </Card>
 
-  <Card title="Take billing live" icon="rocket" href="/zh-Hans/operations/billing-go-live">
-    The dashboard checklist and the ordered steps from sandbox to live mode.
+  <Card title="让计费上线" icon="rocket" href="/zh-Hans/operations/billing-go-live">
+    仪表盘检查清单以及从沙盒到线上模式的有序步骤。
   </Card>
 </CardGroup>

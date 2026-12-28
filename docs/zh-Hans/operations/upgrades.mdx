@@ -1,94 +1,94 @@
 ---
-title: Upgrade an installation
-sidebarTitle: Upgrades
-description: "Which versions upgrade directly to the current release, what the API container does to your database on boot, how the upgrade path is proven in CI before it reaches you, and how to recover when a migration fails."
+title: 升级安装
+sidebarTitle: 升级
+description: "哪些版本可直接升级到当前版本，API 容器启动时会对数据库做什么，升级路径如何在送达你之前通过 CI 验证，以及迁移失败时如何恢复。"
 icon: circle-fedora
 keywords: ["upgrade","migration","prisma migrate deploy","supported versions","upgrade drill","P3018","P3009","migrate resolve"]
 ---
 
-The API container runs `prisma migrate deploy` on boot. A migration that cannot apply to your data stops the container rather than warning, and every later boot stops at the same point, so the API never serves a schema that is partly migrated. Getting the stack back is a deliberate step, described in [If a migration fails](#if-a-migration-fails).
+API 容器在启动时运行 `prisma migrate deploy`。无法应用到你的数据的迁移会停止容器，而不是仅发出警告，之后每次启动都会在同一点停止，因此 API 绝不会提供只完成部分迁移的架构。恢复服务需要有意识地执行一个步骤，见[迁移失败时](#if-a-migration-fails)。
 
-This page states which versions upgrade directly, and how that claim is tested.
+本页说明哪些版本可以直接升级，以及这一承诺如何测试。
 
-## Supported upgrade baselines
+## 支持的升级基线
 
-| From | To | Supported |
+| 从 | 到 | 是否支持 |
 | --- | --- | --- |
-| `1.x` | current | Yes, proven on every pull request |
+| `1.x` | 当前版本 | 支持，每个拉取请求都会验证 |
 
-`1.0.0` is the first release, so it is also the oldest baseline the project verifies. Migrations only go forward. Most of them only add, but one can remove a column that an older release reads, so go back to an older version only with the backup you took before.
+`1.0.0` 是首个版本，因此也是项目验证的最旧基线。迁移只向前执行。大多数迁移只追加内容，但有一个迁移可能删除较旧版本仍会读取的列，因此只有携带升级前备份时才能回到较旧版本。
 
-## What the upgrade does
+## 升级会做什么
 
-Migrations run in order against your existing rows. They never rewrite history:
+迁移按顺序对你现有的行执行。它们绝不重写历史：
 
-- Existing rows are preserved. The drill fails the build if any table's row count changes across an upgrade.
-- `_prisma_migrations` records what has already been applied, so a restart never replays a migration.
-- An applied migration is never edited. A correction ships as a new forward migration.
+- 现有行都会保留。如果任何表的行数在升级前后发生变化，演练会使构建失败。
+- `_prisma_migrations` 记录已应用的迁移，因此重启绝不会重放迁移。
+- 已应用的迁移绝不会被编辑。修正会作为新的向前迁移发布。
 
-Migrations run inside `prisma migrate deploy`, before the API starts, so no request or job waits on them. A migration that builds an index on a large table makes that first start slower:
+迁移在 API 启动前由 `prisma migrate deploy` 执行，因此没有请求或任务等待它们。在大表上构建索引的迁移会使首次启动变慢：
 
-- `add_listing_market` rebuilds the snapshot and change event indexes with a plain `CREATE INDEX`. `AppSnapshot` is one of the largest tables of an instance with a long history, so expect that step to take longer there.
-- `index_serp_entries_by_day` indexes the stored search results by day, so the nightly retention job finds expired rows without reading the whole table. It uses `CREATE INDEX CONCURRENTLY`, so an API that still runs against the same database can keep writing. See [The first start waits for an index build](#the-first-start-waits-for-an-index-build).
-- `index_top_ten_search_results` indexes the top ten of every stored search, so the heaviest read of the Keywords page of an app with thousands of keywords no longer opens the table. It is built the same way, and takes about 80 MB of disk for each million stored top ten results.
+- `add_listing_market` 使用普通 `CREATE INDEX` 重建快照和变更事件索引。对于历史较长的实例，`AppSnapshot` 是最大的表之一，因此该步骤预计需要更长时间。
+- `index_serp_entries_by_day` 按天为已存储搜索结果建立索引，使每晚保留任务无需读取整表即可找到过期行。它使用 `CREATE INDEX CONCURRENTLY`，因此仍对同一数据库运行的 API 可以继续写入。请参阅[首次启动等待索引构建](#the-first-start-waits-for-an-index-build)。
+- `index_top_ten_search_results` 为每次已存储搜索的前十个结果建立索引，使拥有数千个关键词的应用在关键词页面上最重的读取不再打开整表。它以相同方式构建，每一百万个已存储前十结果约占用 80 MB 磁盘。
 
-## Before you upgrade
+## 升级之前
 
-Take a backup. See [Back up your data](/zh-Hans/operations/backups). A backup taken shortly before the daily pipeline window is the cheapest point, because the least work is in flight.
+先备份。请参阅[备份数据](/zh-Hans/operations/backups)。在每日流水线窗口前不久取得的备份成本最低，因为正在执行的工作最少。
 
-Then pull the new image and restart. Watch the API container's first log lines: `prisma migrate deploy` reports each migration it applies.
+然后拉取新镜像并重启。观察 API 容器的最初几行日志：`prisma migrate deploy` 会报告它应用的每个迁移。
 
-## The first start waits for an index build {#the-first-start-waits-for-an-index-build}
+## 首次启动等待索引构建 {#the-first-start-waits-for-an-index-build}
 
-Stored search results are usually the largest table, so on an instance with a long history `index_serp_entries_by_day` and `index_top_ten_search_results` can each take a while. While one runs the API container answers no health check. Compose may report it as unhealthy, `docker compose up -d --wait` may give up, and the web container may not start.
+已存储搜索结果通常是最大的表，因此在历史较长的实例上，`index_serp_entries_by_day` 和 `index_top_ten_search_results` 各自都可能需要一段时间。其中一个运行时，API 容器不响应健康检查。Compose 可能报告其不健康，`docker compose up -d --wait` 可能放弃，Web 容器也可能不启动。
 
-Do not restart the stack. Let the build finish, then run `docker compose up -d --wait` again. To follow the build:
+不要重启整套服务。让构建完成，然后再次运行 `docker compose up -d --wait`。若要跟踪构建：
 
 ```bash
 docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select phase, blocks_done, blocks_total from pg_stat_progress_create_index;'
 ```
 
-No row means that no build is running. The phase `waiting for writers before build` with 0 blocks means that the build waits for an open transaction on the table to end, not that it is stuck. The index needs free disk space. A `statement_timeout` or a `lock_timeout` set on the database or on its role can cancel the build, so remove it before the upgrade and set it again afterwards.
+没有行表示没有构建正在运行。阶段 `waiting for writers before build` 且块数为 0，表示构建正在等待该表上的一个开放事务结束，而不是卡住。索引需要可用磁盘空间。数据库或其角色上设置的 `statement_timeout` 或 `lock_timeout` 可能取消构建，因此请在升级前移除，之后再设置。
 
-If the build was cancelled or interrupted, see [Recover an interrupted index build](#recover-an-interrupted-index-build).
+如果构建被取消或中断，请参阅[恢复中断的索引构建](#recover-an-interrupted-index-build)。
 
-## What a restart does to a job in flight {#what-a-restart-does-to-a-job-in-flight}
+## 重启对正在执行的任务有什么影响 {#what-a-restart-does-to-a-job-in-flight}
 
-`docker stop`, `docker compose restart` and a host reboot all send `SIGTERM`. The API answers it by taking no further jobs and letting the job that is already running finish, then disconnecting from PostgreSQL and Redis. A running job is drained, not abandoned. PostgreSQL is disconnected last, once every request and job that was still running has finished, so neither loses its database half way.
+`docker stop`、`docker compose restart` 和主机重启都会发送 `SIGTERM`。API 的响应是不再领取新任务，让已经运行的任务完成，然后断开与 PostgreSQL 和 Redis 的连接。运行中的任务会被排空，而不是被遗弃。PostgreSQL 最后断开，等到所有仍在运行的请求和任务完成后才断开，因此两者都不会在执行到一半时失去数据库。
 
-One stage is cut short rather than waited out. A job that has not yet been given a proxy endpoint stops waiting for one the moment the signal arrives, instead of sitting out the `PROXY_ACQUIRE_TIMEOUT_MS` budget, which is longer on its own than the whole shutdown allowance below. See [Configuration reference](/zh-Hans/configuration/reference). That job fails its attempt and the queue retries it with backoff.
+有一个阶段会被提前截断，而不是等待。尚未获得代理端点的任务会在信号到达时立即停止等待，而不是耗尽 `PROXY_ACQUIRE_TIMEOUT_MS` 预算；该预算本身就比下方整个关闭等待时间更长。请参阅[配置参考](/zh-Hans/configuration/reference)。该任务的这次尝试会失败，队列会退避重试。
 
-What is left to wait for is the store work itself. Compose allows the API 90 seconds through `stop_grace_period`, and only sends `SIGKILL` afterwards. The number comes from the slowest single job: a Google Play score job makes 12 to 20 sequential store requests, a search, its suggestion probes and ten listing lookups, so about a minute in the worst case. Docker's ten second default is shorter than that, which is why the stack sets its own.
+剩下需要等待的是商店工作本身。Compose 通过 `stop_grace_period` 给 API 90 秒，之后才发送 `SIGKILL`。这个数字来自最慢的单个任务：Google Play 评分任务会发出 12 至 20 个顺序商店请求，包括一次搜索、其建议探测和十次商店页面查询，最坏情况下约一分钟。Docker 默认的十秒更短，因此本服务自行设置了该值。
 
-While Redis cannot be reached the stop is shorter, because nothing that waits on Redis can finish. The API tries Redis three times, a third of a second apart, closes its queue and worker connections at once instead of draining them, and then gives requests that are still open two seconds before it cuts them. A short request that only needs PostgreSQL finishes in that time. Every request still open after those two seconds is cut, whatever it waits on: the queue dashboard, which waits on Redis, and also a long export or a refresh that is still reaching a store. A direct client sees a closed connection, and a browser using the web app sees its `502` answer. A database query that such a request left running is abandoned two seconds later and rolled back by PostgreSQL. The whole stop takes a few seconds, well inside Docker's ten second default. With Redis answering nothing is cut and a request in flight completes.
+Redis 无法联系时，停止过程会更短，因为等待 Redis 的任何内容都无法完成。API 会尝试连接 Redis 三次，每次间隔三分之一秒，然后立即关闭队列和工作进程连接而不排空，再给仍开放的请求两秒，随后切断它们。只需要 PostgreSQL 的短请求可在这段时间内完成。两秒后仍开放的每个请求都会被切断，无论它在等待什么：等待 Redis 的队列仪表盘，以及仍在访问商店的长时间导出或刷新。直接客户端会看到连接关闭，使用 Web 应用的浏览器会看到其 `502` 响应。此类请求遗留的数据库查询会在两秒后被放弃，并由 PostgreSQL 回滚。整个停止过程只需几秒，远低于 Docker 默认的十秒。Redis 正常响应时不会切断任何内容，正在执行的请求会完成。
 
-A stop that arrives just after Redis returns gives the workers up to four seconds to finish reconnecting, then closes any worker that is still reconnecting at once instead of draining it, so the stop never hangs on a connection that is halfway back. A job that worker was running is returned to the queue by the stalled job check, as below.
+Redis 刚恢复后到达的停止信号会给工作进程最多四秒完成重新连接，然后立即关闭仍在重连的工作进程而不排空，因此停止绝不会卡在恢复到一半的连接上。该工作进程正在运行的任务会由停滞任务检查退回队列，如下文所述。
 
-A job that still has not finished when the budget runs out is killed with the process. Nothing is lost, but the recovery is slower than a drain: the job keeps its lock until the lock expires, and the stalled job check on the next start returns it to the queue. A job that stalls a second time is failed rather than retried forever, so it appears in the failed list on the queue dashboard instead of cycling.
+如果预算耗尽时任务仍未完成，它会随进程被终止。不会丢失任何内容，但恢复比排空更慢：任务会保留锁直到锁过期，下次启动时停滞任务检查会将其退回队列。第二次停滞的任务会被置为失败，而不是无限重试，因此它会出现在队列仪表盘的失败列表中，而不是不断循环。
 
-You do not need to drain the queues by hand before an ordinary restart. You do need to for the release named below.
+普通重启前无需手动排空队列。但下面提到的版本发布前需要这样做。
 
-## Drain the queues before upgrading to a tenancy-aware release
+## 升级到具有租户感知的版本前排空队列
 
-Every queued job now names the workspace that owns it. A job queued by an older release carries no workspace, so the new workers reject it as unrecoverable: it fails once, without retries, and appears in the failed list on the queue dashboard. Nothing is silently retried and no work runs against the wrong workspace.
+现在每个排队任务都会指出其所属工作区。旧版本排队的任务没有工作区，因此新工作进程会将其作为不可恢复任务拒绝：它失败一次且不重试，并出现在队列仪表盘的失败列表中。不会悄悄重试任何内容，也不会针对错误工作区运行工作。
 
-Let the queues empty before you swap the image. The cheapest window is well after the daily pipeline has finished, when the waiting and delayed counts on the queue dashboard are zero. See [The queue dashboard and the OpenAPI surface](/zh-Hans/security/admin-surfaces) for how to reach it.
+更换镜像前让队列清空。最理想的窗口是每日流水线完成很久之后，此时队列仪表盘上的等待和延迟计数均为零。访问方式请参阅[队列仪表盘和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
 
-If you upgrade with jobs still queued, the affected jobs fail immediately and the next daily run schedules their replacements, so the only cost is one lost day for the drained jobs. Alert jobs are the exception worth watching: their source events may already be marked flushed, so a batch that fails this way is not sent again. Check the failed list after the first boot and clear it once you have read it.
+如果仍有任务排队时升级，受影响任务会立即失败，下次每日运行会安排替代任务，因此唯一成本是被排空任务损失一天。提醒任务是值得关注的例外：其源事件可能已被标记为已刷新，因此以这种方式失败的批次不会再次发送。首次启动后检查失败列表，阅读后将其清除。
 
-## Move WEB\_PUBLIC\_URL to the root .env
+## 将 WEB\_PUBLIC\_URL 移至根目录 .env
 
-The Compose stacks pass `WEB_PUBLIC_URL` to the API from the root `.env` and default it to `http://localhost:3001`, so a value in `apps/api/.env` no longer reaches them. If you set it there, move the line to the root `.env` before you restart. Otherwise every email links to `localhost`, and the API logs a warning at startup that names the address. See [Hosting behind TLS and a reverse proxy](/zh-Hans/security/hosting).
+Compose 环境从根目录 `.env` 将 `WEB_PUBLIC_URL` 传给 API，并默认设为 `http://localhost:3001`，因此 `apps/api/.env` 中的值不再能传到这些环境。如果你在那里设置过，请在重启前将该行移至根目录 `.env`。否则每封邮件都会链接到 `localhost`，API 启动时还会记录指出该地址的警告。请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。
 
-## Move the API heap setting {#move-the-api-heap-setting}
+## 移动 API 堆设置 {#move-the-api-heap-setting}
 
-If you never set `NODE_OPTIONS` in `apps/api/.env` and never raised the memory limit of the `api` container, there is nothing to do here.
+如果你从未在 `apps/api/.env` 中设置 `NODE_OPTIONS`，也从未提高 `api` 容器的内存限制，则无需进行任何操作。
 
-From 2.3.0 the Compose stacks set `NODE_OPTIONS` for the API themselves, with a JavaScript heap of 640 MB. A `NODE_OPTIONS` line in `apps/api/.env` no longer has any effect. Before you start 2.3.0:
+从 2.3.0 开始，Compose 环境自行设置 API 的 `NODE_OPTIONS`，JavaScript 堆为 640 MB。`apps/api/.env` 中的 `NODE_OPTIONS` 行不再生效。启动 2.3.0 之前：
 
-- If that line sets a heap size, set the same number as `API_HEAP_MB` in the root `.env`.
-- If you raised the memory limit of the `api` container, set `API_HEAP_MB` too. Node no longer picks its heap from that limit. See [Sizing the API](/zh-Hans/operations/capacity#sizing-the-api).
-- If that line holds other flags, move them to a `docker-compose.override.yml` next to the Compose file. The value there replaces the whole line, so keep the heap size in it:
+- 如果该行设置了堆大小，请在根目录 `.env` 中将 `API_HEAP_MB` 设为相同数值。
+- 如果你提高过 `api` 容器的内存限制，也请设置 `API_HEAP_MB`。Node 不再根据该限制选择堆大小。请参阅[调整 API 规格](/zh-Hans/operations/capacity#sizing-the-api)。
+- 如果该行包含其他标志，请将它们移到 Compose 文件旁的 `docker-compose.override.yml`。其中的值会替换整行，因此请保留堆大小：
 
 ```yaml
 services:
@@ -97,45 +97,45 @@ services:
       NODE_OPTIONS: --max-old-space-size=${API_HEAP_MB:-640} --dns-result-order=ipv4first
 ```
 
-Compose reads that file by itself only when you pass no `-f` and set no `COMPOSE_FILE`. With the published images, name both files in every command:
+只有在不传递 `-f` 且未设置 `COMPOSE_FILE` 时，Compose 才会自动读取该文件。使用发布镜像时，请在每条命令中命名两个文件：
 
 ```bash
 docker compose -f docker-compose.pull.yml -f docker-compose.override.yml up -d --wait
 ```
 
-On a Portainer stack, set `API_HEAP_MB` as a stack variable. A `NODE_OPTIONS` variable on the stack is ignored in the same way.
+在 Portainer 环境中，请将 `API_HEAP_MB` 设置为环境变量。环境中的 `NODE_OPTIONS` 变量同样会被忽略。
 
-To see what the API will get, run `docker compose config api` and look for `NODE_OPTIONS`.
+若要查看 API 将获得什么，请运行 `docker compose config api` 并查找 `NODE_OPTIONS`。
 
-## A daily run longer than four hours logs an error
+## 每日运行超过四小时会记录错误
 
-From 2.3.0 the API logs an error when the daily run is still working four hours after it started, and a second one after twelve hours. If your run always takes longer than four hours, raise `ALERT_DEADLINE_HOURS` in `apps/api/.env`, or on the stack in Portainer. [When the run is late](/zh-Hans/guides/alerts#when-the-run-is-late) says which reports go out at those times.
+从 2.3.0 开始，每日运行开始四小时后仍在工作时，API 会记录错误，十二小时后再记录一次。如果你的运行总是超过四小时，请在 `apps/api/.env` 中提高 `ALERT_DEADLINE_HOURS`，或在 Portainer 环境中设置。[运行延迟时](/zh-Hans/guides/alerts#when-the-run-is-late)说明了这些时间会发出哪些报告。
 
-## The migration login needs to see every row
+## 迁移登录用户需要能看到每一行
 
-On your own PostgreSQL the user in `DATABASE_URL` has to be a superuser or have `BYPASSRLS`. The user of the Compose stack is a superuser. To check yours, run:
+在你自己的 PostgreSQL 上，`DATABASE_URL` 中的用户必须是超级用户或拥有 `BYPASSRLS`。Compose 环境的用户是超级用户。若要检查你的用户，请运行：
 
 ```sql
 select rolsuper or rolbypassrls from pg_roles where rolname = current_user;
 ```
 
-Row level security hides the rows from any other user. A migration that fills data then changes nothing and reports no error, and the container stops right after the migrations with `new row violates row-level security policy`. In `2.3.0` this affects the first reply dates of stored reviews and the App Store review ids. Give the user the right before you upgrade, because an applied migration does not run again.
+行级安全会对任何其他用户隐藏行。填充数据的迁移随后可能不更改任何内容且不报告错误，而容器在迁移后立即停止并显示 `new row violates row-level security policy`。在 `2.3.0` 中，这会影响已存储评论的首次回复日期和 App Store 评论 ID。请在升级前授予用户正确权限，因为已应用的迁移不会再次运行。
 
-## Stop the old API before 2.3.0 migrates
+## 在 2.3.0 迁移前停止旧 API
 
-A migration of `2.3.0` removes a column that `2.2.1` reads, so the review pages of a `2.2.1` container fail on the upgraded database. A normal Compose upgrade replaces the container and needs nothing. If you run several API containers on one database, stop the old ones first.
+`2.3.0` 的一个迁移会删除 `2.2.1` 仍读取的列，因此 `2.2.1` 容器的评论页面在升级后的数据库上会失败。正常的 Compose 升级会替换容器，无需任何操作。如果你在一个数据库上运行多个 API 容器，请先停止旧容器。
 
-## How the upgrade path is proven
+## 如何验证升级路径
 
-Every pull request runs an upgrade drill in CI. It builds a database at the schema of the oldest supported baseline, loads a fixture carrying multi store and multi market data, applies every migration added since, and then asserts:
+每个拉取请求都会在 CI 中运行升级演练。它按最旧支持基线的架构构建数据库，加载携带多商店和多市场数据的测试数据，应用此后新增的每个迁移，然后断言：
 
-- `prisma migrate status` reports the database up to date.
-- `prisma migrate diff` reports no drift between the migrations and the schema.
-- Per table row counts are identical before and after. A migration that resolved a collision by deleting rows fails here.
-- The API boots against the upgraded database and serves authenticated reads across apps, keywords, rankings, reviews, changes, actions and alerts.
-- Data retention prunes only what its windows allow, and never prunes open or snoozed actions by age.
+- `prisma migrate status` 报告数据库已是最新。
+- `prisma migrate diff` 报告迁移与架构之间没有漂移。
+- 每张表的行数在前后相同。通过删除行解决冲突的迁移会在这里失败。
+- API 能在升级后的数据库上启动，并为应用、关键词、排名、评论、变更、行动和提醒提供经过身份验证的读取。
+- 数据保留只清理其窗口允许的内容，绝不会按存在时间清理未结束或已暂缓的行动。
 
-The baseline is a variable, so the same drill covers a new baseline once one is declared. While the baseline tag is the current commit there is nothing to upgrade from, and the drill says so and skips:
+基线是一个变量，因此声明新基线后，同一演练会覆盖它。当基线标签就是当前提交时，没有可升级的旧版本，演练会说明并跳过：
 
 ```bash
 UPGRADE_FROM_TAG=v1.0.0 \
@@ -143,17 +143,17 @@ UPGRADE_FROM_TAG=v1.0.0 \
   apps/api/test/upgrade/run-drill.sh
 ```
 
-The script refuses to run unless the database name ends in `_upgrade`, because it drops the public schema before it starts.
+除非数据库名以 `_upgrade` 结尾，否则脚本拒绝运行，因为它会在开始前删除 public 架构。
 
-## If a migration fails {#if-a-migration-fails}
+## 迁移失败时 {#if-a-migration-fails}
 
-Prisma does not run a migration inside a transaction. When a statement fails, every statement before it in the same migration stays applied, and the migration is recorded as failed in `_prisma_migrations`. `prisma migrate deploy` then refuses to apply anything while a failed migration is recorded, whichever image runs it. The API container exits on every boot, and starting the previous image tag fails at the same check, so changing the tag alone does not bring the stack back. The web app waits for a healthy API, so the site stays down until the API starts.
+Prisma 不会在事务中运行迁移。某条语句失败时，同一迁移中它之前的每条语句仍保持已应用状态，并且该迁移会在 `_prisma_migrations` 中记录为失败。只要记录了失败迁移，`prisma migrate deploy` 就会拒绝应用任何内容，无论运行哪个镜像。API 容器每次启动都会退出，启动之前的镜像标签也会在同一检查处失败，因此仅更改标签无法恢复服务。Web 应用等待健康的 API，所以在 API 启动前站点一直不可用。
 
-When you run the published images, add `-f docker-compose.pull.yml` to every command below and keep `ASOBEAST_IMAGE_TAG` in the root `.env`, so each command runs the image you mean.
+运行发布镜像时，请在以下每条命令中添加 `-f docker-compose.pull.yml`，并将 `ASOBEAST_IMAGE_TAG` 保留在根目录 `.env` 中，以确保每条命令运行的是你预期的镜像。
 
-### Read the failure
+### 读取失败
 
-The first boot after the upgrade names the migration and the database error.
+升级后的首次启动会指出迁移和数据库错误。
 
 ```bash
 docker compose logs --no-color api | grep --after-context=12 P3018
@@ -172,31 +172,31 @@ Database error:
 ERROR: column "n" of relation "Example" contains null values
 ```
 
-Every later boot reports `P3009`, `migrate found failed migrations in the target database`, and names the same migration. Stop the API so it stops restarting, then read the full error from the database, which keeps it after the container log is gone.
+之后每次启动都会报告 `P3009`、`migrate found failed migrations in the target database`，并指出同一迁移。停止 API 使其不再反复重启，然后从数据库读取完整错误；容器日志消失后，数据库仍保留该错误。
 
 ```bash
 docker compose stop api
 docker compose exec -T postgres psql --username asobeast --dbname asobeast --expanded --command 'select migration_name, logs from "_prisma_migrations" where finished_at is null and rolled_back_at is null;'
 ```
 
-### Return to the previous release
+### 返回上一版本
 
-This is the recovery to choose when the error comes from the migration meeting your data, such as a constraint or a type that existing rows violate, and the safe choice whenever you are unsure. Follow [Upgrade and roll back](/zh-Hans/install/upgrade#roll-back): switch back to the previous version, then restore the backup you took before the upgrade. The archive predates both the partial changes and the failed record, so nothing needs resolving afterwards.
+当错误来自迁移与你的数据相遇，例如现有行违反约束或类型时，应选择此恢复方式；不确定时，这也是安全选择。请按照[升级与回滚](/zh-Hans/install/upgrade#roll-back)操作：切回上一版本，然后恢复升级前取得的备份。归档早于部分更改和失败记录，因此之后无需解决任何问题。
 
-[Report the failure](https://github.com/AsoBeast/asobeast/issues) with the migration name, the database error code and the error message.
+请携带迁移名称、数据库错误代码和错误消息[报告失败](https://github.com/AsoBeast/asobeast/issues)。
 
-### Recover an interrupted index build {#recover-an-interrupted-index-build}
+### 恢复中断的索引构建 {#recover-an-interrupted-index-build}
 
-Use this when the failed migration is one of these two, for example because the container was restarted during the build or the disk filled up:
+当失败迁移是以下两者之一时使用此方法，例如容器在构建期间重启或磁盘已满：
 
-| Failed migration | Index to drop |
+| 失败迁移 | 要删除的索引 |
 | --- | --- |
 | `20261215154104_index_serp_entries_by_day` | `SerpEntry_date_position_idx` |
 | `20261225232544_index_top_ten_search_results` | `SerpEntry_top_ten_idx` |
 
-The next start then reports `P3009` and names the migration. Each of them holds one statement and changes no row, so there is nothing to restore. An interrupted concurrent build can leave an invalid index behind, and the next attempt then fails because the index already exists.
+下次启动随后会报告 `P3009` 并指出该迁移。它们各自只有一条语句且不更改行，因此没有需要恢复的内容。中断的并发构建可能留下无效索引，下次尝试会因索引已存在而失败。
 
-Fix the cause first, then drop the index, mark the migration rolled back and start the stack, which builds the index again. These commands name the second migration. For the first one, put in its two names from the table:
+先修复原因，然后删除索引、将迁移标记为已回滚并启动服务，这会重新构建索引。以下命令指出第二个迁移。对于第一个，请从表中填入它的两个名称：
 
 ```bash
 docker compose stop api
@@ -205,37 +205,37 @@ docker compose run --rm api npx prisma migrate resolve --rolled-back 20261225232
 docker compose up -d --wait
 ```
 
-### Undo the migration by hand
+### 手动撤销迁移
 
-Use this when the cause lies outside the migration, such as a full disk or a lost connection, and you want to retry the same release once it is fixed, or when you have no backup from before the upgrade. A data error fails again on the same release, so after undoing it start the previous version.
+当原因在迁移之外，例如磁盘已满或连接丢失，并且你希望修复后重试同一版本时，或者没有升级前备份时，使用此方法。数据错误会在同一版本上再次失败，因此撤销后请启动上一版本。
 
 <Steps>
-  <Step title="Back up the current state">
-    Take a backup of the database as it is now, so a mistake in the next step can be undone. See [Back up your data](/zh-Hans/operations/backups).
+  <Step title="备份当前状态">
+    按数据库当前状态取得备份，以便撤销下一步中的错误。请参阅[备份数据](/zh-Hans/operations/backups)。
   </Step>
-  <Step title="Reverse what the migration applied">
-    Read the migration from the image of the release that failed.
+  <Step title="逆转迁移已应用的内容">
+    从失败版本的镜像中读取迁移。
 
     ```bash
     docker compose run --rm api cat prisma/migrations/<migration>/migration.sql
     ```
 
-    The database error names a table, a column or a constraint. Find the statement that touches it: every statement before it is applied, and the failing one and everything after it never ran. Reverse the applied statements in the opposite order with `psql`. A statement that changed or removed rows, such as an `UPDATE`, a `DELETE` or a `DROP`, cannot be reversed this way, so restore the backup from before the upgrade instead. Without one, report the failure before you change anything else.
+    数据库错误会指出表、列或约束。找到涉及它的语句：它之前的每条语句都已应用，而失败语句及其后的所有内容从未运行。使用 `psql` 按相反顺序逆转已应用的语句。更改或删除行的语句，例如 `UPDATE`、`DELETE` 或 `DROP`，无法以这种方式逆转，因此请改为恢复升级前备份。如果没有备份，请在更改其他任何内容之前报告失败。
   </Step>
-  <Step title="Mark the migration rolled back">
+  <Step title="将迁移标记为已回滚">
     ```bash
     docker compose run --rm api npx prisma migrate resolve --rolled-back <migration>
     ```
 
-    This changes only the record in `_prisma_migrations`, never the schema. Without the previous step, the next attempt fails again on the first statement that already ran, for example with `column already exists`.
+    这只会更改 `_prisma_migrations` 中的记录，绝不会更改架构。没有上一步，下次尝试会在第一条已运行的语句处再次失败，例如显示 `column already exists`。
   </Step>
-  <Step title="Start the API">
-    Start the same release once the cause is fixed, and it applies the migration again from its first statement.
+  <Step title="启动 API">
+    原因修复后启动同一版本，它会从第一条语句开始重新应用迁移。
 
     ```bash
     docker compose up -d --wait
     ```
 
-    To start the previous version instead, set the previous `ASOBEAST_IMAGE_TAG`, or check out the previous revision and add `--build` to the command above. It boots against the schema it expects.
+    如果要改为启动上一版本，请设置之前的 `ASOBEAST_IMAGE_TAG`，或检出之前的修订并在上述命令中添加 `--build`。它会针对自己期望的架构启动。
   </Step>
 </Steps>

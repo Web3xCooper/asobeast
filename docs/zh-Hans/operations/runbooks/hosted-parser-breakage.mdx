@@ -1,42 +1,42 @@
 ---
-title: Store parser breakage on the hosted service
-sidebarTitle: Hosted parser breakage
-description: "A store changed its response shape and every customer is affected at once. Communication comes first, the one module fix comes second."
+title: 托管服务上的商店解析器损坏
+sidebarTitle: 托管解析器损坏
+description: "某商店更改了响应结构，所有客户同时受到影响。先沟通，再修复这一个模块。"
 icon: unplug
 keywords: ["parser","store breakage","incident","communication","hosted"]
 ---
 
-The self-hosted version of this incident is covered in [Recover from a broken store parser](/zh-Hans/operations/scraper-breakage). The triage and the fix are identical. What changes on the hosted service is the blast radius: every customer stops collecting at the same moment, and they find out from their own dashboards before they hear from you.
+此事故的自托管版本在[从商店解析器损坏中恢复](/zh-Hans/operations/scraper-breakage)中说明。分诊和修复完全相同。托管服务的变化在于影响范围：每个客户都在同一时刻停止采集，而且他们会先从自己的仪表盘发现，然后才收到你的消息。
 
-**On the hosted service, communication is the first step, not the last.**
+**在托管服务上，沟通是第一步，而不是最后一步。**
 
-## Symptoms
+## 症状
 
-Everything in the self-hosted runbook, plus:
+自托管运行手册中的全部症状，另加：
 
-- `asobeast_workspace_rankings_captured` falls to near zero across every workspace that tracks the affected store, while the other store keeps working.
-- `daily.run.incomplete` pages for many workspaces at once rather than one.
-- Error reports arrive tagged with many different workspaces and one repeated error type.
+- 每个跟踪受影响商店的工作区中，`asobeast_workspace_rankings_captured` 降至接近零，而另一个商店继续工作。
+- `daily.run.incomplete` 同时为许多工作区触发呼叫，而不是一个。
+- 错误报告携带许多不同工作区标签，但重复的错误类型相同。
 
-One workspace failing is not this incident. Every workspace on one store failing is.
+单个工作区失败不是此事故。一个商店上的每个工作区都失败才是。
 
-## Triage
+## 分诊
 
 <Steps>
-  <Step title="Confirm the blast radius before anything else">
-    Count the workspaces reporting `daily.run.incomplete`. Many workspaces on one store is a parser break. Many workspaces on both stores is the pool, not the parser.
+  <Step title="首先确认影响范围">
+    统计报告 `daily.run.incomplete` 的工作区。一个商店上的许多工作区失败是解析器损坏。两个商店上的许多工作区失败则是代理池问题，不是解析器。
   </Step>
-  <Step title="Read one failed job">
-    Open `/admin/queues`, pick the failed set for that store, and read `failedReason`. It names the store, the provider method and the original message, which is where the fix starts.
+  <Step title="读取一个失败任务">
+    打开 `/admin/queues`，选择该商店的失败集合，并读取 `failedReason`。其中会指出商店、提供程序方法和原始消息，修复就从这里开始。
   </Step>
-  <Step title="Reproduce outside the queue">
-    Run the provider smoke check against the affected store. A parse failure reproduces immediately and consistently. A rate limit does not.
+  <Step title="在队列外复现">
+    对受影响商店运行提供程序冒烟检查。解析失败会立即且稳定复现，速率限制则不会。
   </Step>
 </Steps>
 
-## Containment
+## 遏制
 
-1. **Announce it to every opted in installation first.** Edit `docs/status.json` and push. The docs deployment publishes it at `https://docs.asobeast.com/status.json`, and every installation that set `STORE_STATUS_URL` picks it up within the hour, on `CRON_STORE_STATUS`. Set the affected store to `broken`, give it a `since` and a `summary` a person can read, and leave the healthy store on `ok`:
+1. **首先向所有选择加入的安装发布公告。** 编辑 `docs/status.json` 并推送。文档部署会将其发布到 `https://docs.asobeast.com/status.json`，每个设置 `STORE_STATUS_URL` 的安装都会在一小时内通过 `CRON_STORE_STATUS` 获取。将受影响商店设为 `broken`，提供 `since` 和人们能读懂的 `summary`，健康商店保持 `ok`：
 
     ```json
     {
@@ -53,24 +53,24 @@ One workspace failing is not this incident. Every workspace on one store failing
     }
     ```
 
-    Keep `summary` under 280 characters, because installations truncate it there. Do not add a `url` or a version field: the schema carries neither on purpose, and an installation that receives one ignores it. Setting the store back to `ok` when the fix ships clears the announcement within one poll interval, so remember to make that second edit.
+    `summary` 请保持在 280 个字符以内，因为安装会在该长度截断。不要添加 `url` 或版本字段：架构有意不包含这两者，接收它们的安装会忽略。修复发布后将商店设回 `ok`，会在一个轮询间隔内清除公告，因此记得进行第二次编辑。
 
-    Confirm the document is actually served before relying on it, and again after any change to the docs deployment: `curl https://docs.asobeast.com/status.json` must return the file rather than a 404, because an installation that receives one changes nothing and says nothing.
+    依赖该文档前确认它确实可访问，文档部署发生任何更改后也要再次确认：`curl https://docs.asobeast.com/status.json` 必须返回文件而不是 404，因为收到 404 的安装不会改变任何内容，也不会发出提示。
 
-2. **Tell customers within the hour.** Post the incident, and say which store is affected and that stored data is untouched.
-3. Pause that store's queue. Failed jobs retry with backoff and add load to a pool that cannot use it.
-4. Leave the other store running. Half a product is much better than none, and the stores fail independently by design.
-5. Do not roll back the database. Collection pauses; it never rewrites history.
+2. **一小时内通知客户。** 发布事故公告，说明受影响的商店以及已存储数据未受影响。
+3. 暂停该商店的队列。失败任务会退避重试，并给无法承受这些负载的代理池增加负担。
+4. 让另一个商店继续运行。半个产品远胜于没有产品，而且两个商店在设计上独立故障。
+5. 不要回滚数据库。采集会暂停，但绝不会重写历史。
 
-## Recovery
+## 恢复
 
-1. Fix the parser inside `apps/api/src/store-providers/`. No other module parses store responses, so the change is contained there by design.
-2. Add a regression test built from the response shape that broke, taken from the stored raw payload.
-3. Deploy, unpause the queue, and confirm one workspace captures cleanly before requeueing the rest.
-4. Backfill nothing automatically. Ranking history is a daily series and a synthetic fill would be a lie. Leave the gap and say it is a gap.
+1. 在 `apps/api/src/store-providers/` 内修复解析器。没有其他模块解析商店响应，因此更改在设计上限定于此处。
+2. 根据已存储原始载荷中导致损坏的响应结构添加回归测试。
+3. 部署、取消暂停队列，并先确认一个工作区干净采集，再为其余工作区重新排队。
+4. 不要自动回填任何内容。排名历史是每日序列，合成填充会构成假象。保留缺口，并明确说明这是缺口。
 
-## Who to tell
+## 通知谁
 
-- **Customers, first and in public.** Name the store, state that stored data is safe, and give the next update time rather than an estimate you cannot keep.
-- Customers again when collection resumes, naming the days that will stay empty.
-- Self-hosted users, through the release notes, since the same fix reaches them as an upgrade.
+- **首先公开通知客户。** 指出商店，说明已存储数据安全，并给出下次更新时间，而不是无法兑现的估计。
+- 采集恢复时再次通知客户，指出哪些日期将保持空白。
+- 通过版本说明通知自托管用户，因为同一修复会作为升级送达他们。

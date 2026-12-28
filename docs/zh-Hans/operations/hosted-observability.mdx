@@ -1,203 +1,203 @@
 ---
-title: Observability for a hosted instance
-sidebarTitle: Hosted observability
-description: "Structured logs, per workspace metrics, the alert catalogue and the support surface. What a hosted operator watches, and where each signal comes from."
+title: 托管实例的可观测性
+sidebarTitle: 托管可观测性
+description: "结构化日志、按工作区统计的指标、提醒目录和支持界面。托管操作员需要监视什么，以及每个信号来自哪里。"
 icon: radar
 keywords: ["observability","metrics","alerts","logs","support","multi tenant"]
 ---
 
-A self-hosted instance has one tenant and one blast radius. A hosted instance has many, and the questions that need answering at 03:00 are per tenant: is the daily run completing for everyone, who is consuming the pool, is anyone losing data quality, is anyone costing more than they pay, and did anything cross a workspace boundary.
+自托管实例只有一个租户和一个影响范围。托管实例有许多租户，凌晨 03:00 需要回答的问题都是按租户提出的：每日运行是否对所有人都完成，谁在消耗代理池，是否有人遇到数据质量下降，是否有人的成本超过其付款，以及是否有任何数据跨越工作区边界。
 
-Everything below is built into the API. There is no separate metrics pipeline, log stack or dashboard to run.
+以下所有内容都内置于 API。无需运行单独的指标流水线、日志栈或仪表盘。
 
-## Structured logs
+## 结构化日志
 
-Logs are JSON on stdout in production and human readable in development, controlled by `LOG_LEVEL`. Any hosting platform or log service can consume them without extra software.
+生产环境中的日志是 stdout 上的 JSON，开发环境中则便于阅读，由 `LOG_LEVEL` 控制。任何托管平台或日志服务都可以使用它们，无需额外软件。
 
-Every line emitted inside a request or a job carries:
+请求或任务内发出的每一行日志都携带：
 
-| Field | Meaning |
+| 字段 | 含义 |
 | --- | --- |
-| `workspaceId` | The workspace in scope, taken from the async context that also scopes the database |
-| `correlationId` | One id per request, propagated into every job that request enqueues |
-| `context` | The class that logged the line |
+| `workspaceId` | 当前范围内的工作区，取自同时限定数据库范围的异步上下文 |
+| `correlationId` | 每个请求一个 ID，并传播到该请求入队的每个任务 |
+| `context` | 记录该行的类 |
 
-A line logged with an error also carries `err`: the `type`, `message` and `stack` of the error, its `code` when it has one, and the messages and stacks of its causes. Email addresses and query arguments in that text are replaced with `[redacted]`, and whatever else a client library attached to the error, such as a request or a response, is left out. An unhandled exception in a request is logged the same way, and a thrown value that is not an error is named in the message instead.
+以错误级别记录的日志还携带 `err`：错误的 `type`、`message` 和 `stack`，有 `code` 时还包括该代码，以及其原因的消息和堆栈。该文本中的邮箱地址和查询参数会替换为 `[redacted]`，客户端库附加到错误上的其他内容，例如请求或响应，则会被省略。请求中未处理的异常也以相同方式记录；如果抛出的值不是错误，则改为在消息中指出该值。
 
-Send `X-Correlation-Id` on a request to choose the id yourself, which lets a customer report carry the exact key you need to search on. An id that is missing, too long or carries characters that could forge a log line is replaced with a generated one.
+在请求中发送 `X-Correlation-Id` 可自行选择 ID，这样客户报告就能携带你搜索时所需的精确键。缺失、过长或包含可能伪造日志行字符的 ID 会替换为生成的 ID。
 
 <Warning>
-  Secrets are redacted before a line is written, not by remembering to leave them out. Personal API tokens, session cookies, Stripe keys, proxy credentials, `AUTH_SECRET`, `OPENAI_API_KEY` and the SMTP password are replaced with `[redacted]` wherever they appear, including inside an error message or a stack.
+  密钥在写入日志行之前就会被脱敏，而不是依靠记住省略它们。个人 API 令牌、会话 Cookie、Stripe 密钥、代理凭据、`AUTH_SECRET`、`OPENAI_API_KEY` 和 SMTP 密码无论出现在哪里，包括错误消息或堆栈内，都会替换为 `[redacted]`。
 
-  The value of a query parameter named like a credential, for example `token`, `access_token`, `refresh_token`, `id_token`, `auth_token`, `password`, `passwd`, `pwd`, `secret`, `client_secret`, `api_key`, `private_key` or `credentials`, is replaced the same way in the logged request address and in the logged `query` object, whatever the letter case or percent encoding of the name. The rest of the address is logged as it arrived. The API ignores a credential sent this way, so send it in the `Authorization` header.
+  名称类似凭据的查询参数值，例如 `token`、`access_token`、`refresh_token`、`id_token`、`auth_token`、`password`、`passwd`、`pwd`、`secret`、`client_secret`、`api_key`、`private_key` 或 `credentials`，无论名称采用何种字母大小写或百分号编码，都会在记录的请求地址和 `query` 对象中以相同方式替换。地址其余部分按到达时的样子记录。API 会忽略通过这种方式发送的凭据，因此请在 `Authorization` 标头中发送。
 </Warning>
 
-## The metrics endpoint
+## 指标端点
 
-`GET /metrics` serves the Prometheus text format. It is gated exactly like the queue dashboard: anything other than the entitled [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is) receives **404**, never 401 or 403, so the endpoint never confirms it exists. A customer who owns their own workspace is not an operator and receives **404**, and so does an operator whose own workspace has no plan in force, as [the admin surfaces page](/zh-Hans/security/admin-surfaces#when-the-operators-workspace-has-no-plan) explains. Reach it through the web origin at `/metrics`, the same way you reach `/admin/queues`.
+`GET /metrics` 提供 Prometheus 文本格式。它的访问控制与队列仪表盘完全相同：除拥有权限的[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)外，任何人都会收到 **404**，绝不会是 401 或 403，因此该端点绝不会确认自身存在。拥有自己工作区的客户不是操作员，会收到 **404**；操作员自己的工作区没有有效套餐时也一样，如[管理后台页面](/zh-Hans/security/admin-surfaces#when-the-operators-workspace-has-no-plan)所述。可通过 Web 源地址的 `/metrics` 访问，方式与 `/admin/queues` 相同。
 
-Per workspace, one series per metric:
+按工作区统计，每个指标一个序列：
 
-| Metric | Answers |
+| 指标 | 回答的问题 |
 | --- | --- |
-| `asobeast_workspace_plan_info` | Which plan is in force |
-| `asobeast_workspace_apps`, `asobeast_workspace_competitors` | How much is tracked |
-| `asobeast_workspace_keyword_markets` | Keyword market pairs, the unit quota counts |
-| `asobeast_workspace_quota_apps_limit`, `asobeast_workspace_quota_keyword_markets_limit` | The plan limit, `-1` when unlimited |
-| `asobeast_workspace_daily_requests_estimated` | Store requests one daily run demands, split by store |
-| `asobeast_workspace_on_demand_used` | On demand operations spent in the current window |
-| `asobeast_workspace_ai_calls_month` | AI calls reserved or spent this UTC month |
-| `asobeast_workspace_quota_ai_calls_limit` | The monthly AI call allowance, `-1` when unlimited |
-| `asobeast_workspace_ai_tokens_month` | OpenAI tokens of counted calls this UTC month, by `kind` `input`, `cached_input` or `output`, the figure to reconcile against the OpenAI invoice |
-| `asobeast_workspace_rankings_captured` | Captures since the last daily trigger |
-| `asobeast_workspace_rankings_captured_yesterday` | The same figure for the previous UTC date, for a day over day comparison |
-| `asobeast_workspace_rankings_unresolved` | Captures with no position inside the searched depth |
-| `asobeast_workspace_daily_run_completed_seconds` | When the last ranking landed |
-| `asobeast_workspace_daily_run_incomplete` | Whether fewer keywords were captured than are tracked |
-| `asobeast_workspace_stored_rankings`, `asobeast_workspace_stored_reviews` | Stored rows, the storage side of cost |
+| `asobeast_workspace_plan_info` | 当前生效的套餐 |
+| `asobeast_workspace_apps`, `asobeast_workspace_competitors` | 跟踪的内容量 |
+| `asobeast_workspace_keyword_markets` | 关键词与市场的组合数，即配额计算单位 |
+| `asobeast_workspace_quota_apps_limit`, `asobeast_workspace_quota_keyword_markets_limit` | 套餐限制，无限制时为 `-1` |
+| `asobeast_workspace_daily_requests_estimated` | 一次每日运行所需的商店请求数，按商店拆分 |
+| `asobeast_workspace_on_demand_used` | 当前时间窗口内已消耗的按需操作数 |
+| `asobeast_workspace_ai_calls_month` | 本 UTC 月已预留或已消耗的 AI 调用数 |
+| `asobeast_workspace_quota_ai_calls_limit` | 每月 AI 调用额度，无限制时为 `-1` |
+| `asobeast_workspace_ai_tokens_month` | 本 UTC 月已计费调用的 OpenAI token 数，按 `kind` 分为 `input`、`cached_input` 或 `output`，用于与 OpenAI 发票对账 |
+| `asobeast_workspace_rankings_captured` | 自上次每日触发以来的采集次数 |
+| `asobeast_workspace_rankings_captured_yesterday` | 前一 UTC 日期的同一数字，用于逐日比较 |
+| `asobeast_workspace_rankings_unresolved` | 搜索深度内未找到排名的采集次数 |
+| `asobeast_workspace_daily_run_completed_seconds` | 最近一次排名写入时间 |
+| `asobeast_workspace_daily_run_incomplete` | 实际采集的关键词是否少于已跟踪关键词 |
+| `asobeast_workspace_stored_rankings`, `asobeast_workspace_stored_reviews` | 已存储行数，即成本的存储侧 |
 
-Instance wide, the pool and the money: `asobeast_pool_endpoints`, `asobeast_pool_endpoints_healthy`, `asobeast_pool_success_rate`, `asobeast_pool_endpoints_blocked`, `asobeast_pool_endpoints_silent`, `asobeast_proxy_requests_month`, `asobeast_residential_spend_usd`, `asobeast_residential_cap_usd`, `asobeast_billing_workspaces`, `asobeast_billing_subscriptions`, `asobeast_billing_trials_active`, `asobeast_billing_events_unprocessed`, `asobeast_billing_events_failed`, `asobeast_billing_events_orphaned`, `asobeast_billing_orphan_subscriptions`, `asobeast_backup_last_completed_seconds`, `asobeast_backup_max_age_hours`, `asobeast_database_bytes`, `asobeast_disk_budget_bytes`, `asobeast_queue_memory_bytes`, `asobeast_queue_memory_max_bytes`, `asobeast_account_mail_attempts`, `asobeast_store_canary` and `asobeast_isolation_anomalies`.
+实例范围的代理池和资金指标：`asobeast_pool_endpoints`, `asobeast_pool_endpoints_healthy`, `asobeast_pool_success_rate`, `asobeast_pool_endpoints_blocked`, `asobeast_pool_endpoints_silent`, `asobeast_proxy_requests_month`, `asobeast_residential_spend_usd`, `asobeast_residential_cap_usd`, `asobeast_billing_workspaces`, `asobeast_billing_subscriptions`, `asobeast_billing_trials_active`, `asobeast_billing_events_unprocessed`, `asobeast_billing_events_failed`, `asobeast_billing_events_orphaned`, `asobeast_billing_orphan_subscriptions`, `asobeast_backup_last_completed_seconds`, `asobeast_backup_max_age_hours`, `asobeast_database_bytes`, `asobeast_disk_budget_bytes`, `asobeast_queue_memory_bytes`, `asobeast_queue_memory_max_bytes`, `asobeast_account_mail_attempts`, `asobeast_store_canary` 和 `asobeast_isolation_anomalies`。
 
-`asobeast_store_canary{store,outcome}` carries the parser canary verdict as a label rather than a number, so an alert expression reads `outcome="broken"` instead of decoding an enum. A store the canary has not answered for yet has no series at all, which is what a fresh instance looks like until the first scheduled run.
+`asobeast_store_canary{store,outcome}` 以标签而不是数字携带解析器探针结论，因此提醒表达式读取 `outcome="broken"`，无需解码枚举。探针尚未给出响应的商店完全没有序列，新实例在首次计划运行前就是这种状态。
 
-The four resource series and the canary are the only ones that can be absent while the instance is healthy. A reading the API could not take is omitted rather than reported as zero, because a zero here reads as an empty database or an idle queue, which is the opposite of what a failed measurement means. One collector failing degrades its own series and nothing else, so a scrape still carries everything the operator needs to see the failure.
+四个资源序列和探针是实例健康时唯一可能缺失的序列。API 无法获取的读数会被省略，而不是报告为零，因为这里的零会被解读为数据库为空或队列空闲，与测量失败的含义正好相反。一个收集器失败只会降低自身序列的可用性，不会影响其他序列，因此一次抓取仍会携带操作员查看该故障所需的全部内容。
 
-Backup freshness is exposed as the completion time rather than as an age, so `time() - asobeast_backup_last_completed_seconds` graphs it correctly whatever `METRICS_CACHE_SECONDS` is set to. A cached age would be stale by up to the cache window; a cached timestamp is not.
+备份新鲜度以完成时间而不是存在时长暴露，因此无论 `METRICS_CACHE_SECONDS` 设置为何，`time() - asobeast_backup_last_completed_seconds` 都能正确绘制图形。缓存的存在时长最多会陈旧一个缓存窗口，而缓存的时间戳不会。
 
-Cardinality is bounded on purpose. There is one series per workspace per metric, and never one per keyword.
+基数经过有意限制。每个工作区的每个指标只有一个序列，绝没有每个关键词一个序列。
 
-## The alert catalogue
+## 提醒目录
 
-Every scrape evaluates the rules below and exposes each firing alert as `asobeast_operator_alert{alert,severity}` with the value `1`. The same alert is written to the log at a matching level, so an instance with no scraper still leaves a trail. Absence of the series means the alert is not firing.
+每次抓取都会评估以下规则，并将每个触发的提醒暴露为值为 `1` 的 `asobeast_operator_alert{alert,severity}`。同一提醒还会以相应级别写入日志，因此没有抓取器的实例仍会留下记录。序列不存在表示提醒未触发。
 
-### Page immediately
+### 立即呼叫
 
-| Alert | Fires when | Runbook |
+| 提醒 | 触发条件 | 运行手册 |
 | --- | --- | --- |
-| `isolation.anomaly` | A query scoped to one workspace returned a row owned by another | [Suspected isolation incident](/zh-Hans/operations/runbooks/isolation-incident) |
-| `dependency.redis.unavailable` | Redis did not answer, so no queue work is running | [Daily run overrun](/zh-Hans/operations/runbooks/daily-run-overrun) |
-| `daily.run.incomplete` | A workspace captured fewer keywords than it tracks, 20 hours past the trigger | [Daily run overrun](/zh-Hans/operations/runbooks/daily-run-overrun) |
-| `billing.webhooks.failing` | A stored billing event recorded a failure and still waits for a fix | [Billing incident](/zh-Hans/operations/runbooks/billing-incident) |
-| `pool.healthy.low` | Fewer than half the endpoints serving a store are healthy | [Proxy pool degradation](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
-| `backup.stale` | No backup has ever reported in, the last one reported a time in the future, or the last one is more than twice `BACKUP_MAX_AGE_HOURS` old | [Backups](/zh-Hans/operations/backups) |
-| `storage.headroom.low` | The database passed 90 percent of `DISK_BUDGET_BYTES` | [Capacity and limits](/zh-Hans/operations/capacity) |
-| `queue.memory.high` | Redis passed 90 percent of its memory ceiling, where it refuses writes | [Capacity and limits](/zh-Hans/operations/capacity) |
-| `mail.failures.clustered` | Half or more of the account emails attempted in the last day were refused | [Troubleshooting](/zh-Hans/operations/troubleshooting) |
-| `store.parser.broken` | A store canary run failed a shape assertion, on the first failing run rather than the confirmed second | [Scraper breakage](/zh-Hans/operations/scraper-breakage) |
+| `isolation.anomaly` | 限定一个工作区的查询返回了属于另一个工作区的行 | [疑似隔离事故](/zh-Hans/operations/runbooks/isolation-incident) |
+| `dependency.redis.unavailable` | Redis 未响应，因此没有队列工作运行 | [每日运行超时](/zh-Hans/operations/runbooks/daily-run-overrun) |
+| `daily.run.incomplete` | 触发 20 小时后，某工作区采集的关键词仍少于其跟踪数量 | [每日运行超时](/zh-Hans/operations/runbooks/daily-run-overrun) |
+| `billing.webhooks.failing` | 已存储的计费事件记录失败，且仍等待修复 | [计费事故](/zh-Hans/operations/runbooks/billing-incident) |
+| `pool.healthy.low` | 为某商店服务的端点中健康者不足一半 | [代理池退化](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
+| `backup.stale` | 从未有备份报告、最近一次报告的时间在未来，或最近一次备份距今超过 `BACKUP_MAX_AGE_HOURS` 的两倍 | [备份](/zh-Hans/operations/backups) |
+| `storage.headroom.low` | 数据库超过 `DISK_BUDGET_BYTES` 的 90% | [容量与限制](/zh-Hans/operations/capacity) |
+| `queue.memory.high` | Redis 超过其内存上限的 90%，即会拒绝写入的位置 | [容量与限制](/zh-Hans/operations/capacity) |
+| `mail.failures.clustered` | 过去一天尝试的账户邮件中有一半或更多被拒绝 | [故障排查](/zh-Hans/operations/troubleshooting) |
+| `store.parser.broken` | 商店探针运行未通过结构断言，在首次失败运行时即触发，而不是等待确认的第二次 | [抓取器损坏](/zh-Hans/operations/scraper-breakage) |
 
-The database being unreachable does not need an alert rule. The scrape itself fails, and so does `/health`, which is what an uptime check watches. That check is not part of AsoBeast and cannot be, because every rule below is evaluated by the API during a scrape of the API. See [Uptime probes and the status page](/zh-Hans/operations/uptime) for what watches the machine from outside it.
+数据库不可达不需要提醒规则。抓取本身会失败，`/health` 也会失败，而正常运行时间检查监视的正是后者。该检查不属于 AsoBeast，也不可能属于，因为以下每条规则都由 API 在抓取 API 时评估。关于从机器外部进行监视，请参阅[正常运行时间探测与状态页](/zh-Hans/operations/uptime)。
 
-`backup.stale` is the one rule that watches something outside the API. The backup script writes its completion time to a Redis key when a run finishes, including the offsite upload, and the scrape reads it back. That makes a timer somebody disabled, a disk too full for `pg_dump`, and a remote that stopped accepting uploads all look the same from here: the age stops moving. It says nothing until `BACKUP_MAX_AGE_HOURS` declares a window, because an instance that backs up some other way should not be told it is broken, and it stays quiet while `dependency.redis.unavailable` is firing, because the key it reads lives in the Redis that is down. Set the window to comfortably more than one backup interval, for example `36` for a daily schedule, so a single skipped run is not a page.
+`backup.stale` 是唯一监视 API 外部内容的规则。备份脚本在运行完成时，包括异地上传完成后，将完成时间写入 Redis 键，抓取再将其读回。因此，被人禁用的计时器、因磁盘过满而无法执行的 `pg_dump`，以及停止接受上传的远程存储，从这里看都一样：时间年龄停止变化。在 `BACKUP_MAX_AGE_HOURS` 声明窗口之前它不会说明任何问题，因为采用其他备份方式的实例不应被告知已损坏；当 `dependency.redis.unavailable` 触发时它保持静默，因为它读取的键位于已停机的 Redis 中。请将窗口设置为明显大于一个备份间隔，例如每日计划使用 `36`，这样单次跳过运行不会触发呼叫。
 
-### Investigate the same day
+### 当天调查
 
-| Alert | Fires when |
+| 提醒 | 触发条件 |
 | --- | --- |
-| `pool.silent.rising` | Endpoints are returning plausible but wrong results |
-| `pool.blocked.rising` | Endpoints are being refused by a store |
-| `residential.spend.near-cap` | Residential fallback spend passed 80 percent of its cap |
-| `billing.reconcile.discrepancy` | Ten or more billing events are still waiting to be processed |
-| `billing.orphan.events` | A billing event in the last seven days named a subscription this instance cannot place |
-| `billing.orphan.subscriptions` | The last nightly reconciliation found Stripe subscriptions that belong to no workspace. The summary lists up to five ids |
-| `workspace.suspended` | A workspace is suspended and every write is refused |
-| `workspace.cost.unpaid` | An unpaid workspace takes a tenth or more of daily pool demand |
-| `workspace.cost.exceeds-revenue` | A paying workspace takes three times more pool demand than its share of revenue |
-| `backup.stale` | The last backup is older than `BACKUP_MAX_AGE_HOURS` |
-| `storage.headroom.low` | The database passed 80 percent of `DISK_BUDGET_BYTES` |
-| `queue.memory.high` | Redis passed 80 percent of its memory ceiling |
-| `mail.failures.clustered` | A fifth or more of at least five account emails attempted in the last day were refused |
+| `pool.silent.rising` | 端点返回看似合理但错误的结果 |
+| `pool.blocked.rising` | 端点遭到商店拒绝 |
+| `residential.spend.near-cap` | 住宅代理回退支出超过其上限的 80% |
+| `billing.reconcile.discrepancy` | 仍有十个或更多计费事件等待处理 |
+| `billing.orphan.events` | 过去七天的计费事件指定了本实例无法归属的订阅 |
+| `billing.orphan.subscriptions` | 最近一次夜间对账发现不属于任何工作区的 Stripe 订阅。摘要最多列出五个 ID |
+| `workspace.suspended` | 工作区已暂停，每次写入都被拒绝 |
+| `workspace.cost.unpaid` | 未支付工作区占用每日代理池需求的十分之一或更多 |
+| `workspace.cost.exceeds-revenue` | 付费工作区占用的代理池需求达到其收入占比对应水平的三倍以上 |
+| `backup.stale` | 最近一次备份早于 `BACKUP_MAX_AGE_HOURS` |
+| `storage.headroom.low` | 数据库超过 `DISK_BUDGET_BYTES` 的 80% |
+| `queue.memory.high` | Redis 超过其内存上限的 80% |
+| `mail.failures.clustered` | 过去一天至少尝试五封账户邮件，其中五分之一或更多被拒绝 |
 
-The two `workspace.cost` rules compare a workspace's share of pool demand with what it pays, so they are evaluated only when `BILLING_ENABLED` is `true`. A self-hosted instance has no prices to compare against, and without that gate its only workspace would read as unpaid on every scrape.
+两条 `workspace.cost` 规则比较工作区在代理池需求中的份额与其付款，因此仅在 `BILLING_ENABLED` 为 `true` 时评估。自托管实例没有可比较的价格；如果没有这一门控，其唯一工作区会在每次抓取时都显示为未支付。
 
-### Review weekly
+### 每周复核
 
-| Alert | Fires when |
+| 提醒 | 触发条件 |
 | --- | --- |
-| `capacity.headroom.low` | Total daily demand passed 80 percent of pool capacity |
-| `trial.conversion.low` | Fewer than a fifth of at least ten started trials converted, where a trial converts when it pays an invoice above zero |
+| `capacity.headroom.low` | 每日总需求超过代理池容量的 80% |
+| `trial.conversion.low` | 至少十个已开始试用中，转化者不足五分之一；试用支付一张大于零的发票即视为转化 |
 
-## Error reporting {#error-reporting}
+## 错误报告 {#error-reporting}
 
-Both apps report through the official Sentry SDK, each behind its own gate.
+两个应用都通过官方 Sentry SDK 报告，各有自己的门控。
 
-| App | Variable | Reports when |
+| 应用 | 变量 | 报告条件 |
 | --- | --- | --- |
-| API | `ERROR_TRACKING_DSN` | The dsn is set, `NODE_ENV` is `production` and `BILLING_ENABLED` is `true` |
-| Web | `SENTRY_DSN` | The dsn is set and `NODE_ENV` is `production` |
+| API | `ERROR_TRACKING_DSN` | 已设置 dsn、`NODE_ENV` 为 `production` 且 `BILLING_ENABLED` 为 `true` |
+| Web | `SENTRY_DSN` | 已设置 dsn 且 `NODE_ENV` 为 `production` |
 
-When a gate is closed the SDK is never initialized, so nothing is instrumented and nothing is sent.
+门控关闭时，SDK 永远不会初始化，因此不会插桩，也不会发送任何内容。
 
-**The API never reports from a self-hosted deployment.** `BILLING_ENABLED` is `false` there, so `ERROR_TRACKING_DSN` is ignored even if somebody sets it, and the end to end suite asserts that a deployment with no cloud configuration opens no connection beyond its own database and queue.
+**API 绝不会报告自托管部署的错误。** 这些部署中 `BILLING_ENABLED` 为 `false`，因此即使有人设置 `ERROR_TRACKING_DSN` 也会被忽略；端到端测试还断言，没有云配置的部署除自己的数据库和队列外不会打开任何连接。
 
-**The web app has no equivalent third condition, and one thing follows from that.** No Compose file sets `SENTRY_DSN`, so a self-hosted deployment reports nothing by default. An operator who sets it anyway is opting their own browsers in, and the reports go to whichever project that dsn names. Nothing reaches the hosted service, because the dsn is never baked into the published image.
+**Web 应用没有等价的第三个条件，因此会产生一个结果。** 没有任何 Compose 文件设置 `SENTRY_DSN`，所以自托管实例默认不报告任何内容。运营者若仍进行设置，就是主动让自己的浏览器加入报告，报告将发送到该 dsn 指定的项目。不会有内容到达托管服务，因为 dsn 绝不会被烘焙到发布镜像中。
 
-The web dsn is read at runtime and handed to the browser by `/api/health`, the same way `STATUS_PAGE_URL` reaches it. It is never baked into the image, because this repository publishes one set of images that the hosted service and every self-hoster run.
+Web dsn 在运行时读取，并由 `/api/health` 交给浏览器，方式与 `STATUS_PAGE_URL` 到达浏览器相同。它绝不会烘焙到镜像中，因为本仓库发布的一组镜像同时供托管服务和每个自托管者运行。
 
-### What is reported
+### 报告什么
 
-| Surface | Covers |
+| 表面 | 覆盖范围 |
 | --- | --- |
-| API requests | Only `5xx`. A refusal the API meant to make, such as a quota or a rate limit, is not an incident, and neither is a `502` for a store that could not be reached |
-| API queue work | A job whose retry chain is exhausted, once, tagged with the job, the queue and the store. The daily alert flush and the alert deadline are also reported at their first failure. An alert email that will not be tried again, after its last attempt or a send that crashed the API twice, is reported with a fixed message, tagged with the workspace and the email alert, never the address. A failed webhook delivery is not reported, because the owner sees it in the delivery log. A store console sync that Apple or Google refused is not reported, because the owner sees the refusal on the integrations page |
-| API process | An uncaught exception or an unhandled rejection outside any request or job |
-| Web server | Server Component, route handler and proxy failures, through `onRequestError` |
-| Web browser | A render failure that reaches a route error boundary and that AsoBeast cannot already explain. An expired session, a spent budget or a missing record is not reported, and neither is a server rendered failure, which the server already reported with a real stack |
+| API 请求 | 仅 `5xx`。API 有意作出的拒绝，例如配额或速率限制，不是事故；无法联系商店导致的 `502` 也不是事故 |
+| API 队列工作 | 重试链已耗尽的任务，仅报告一次，并标记任务、队列和商店。每日提醒刷新和提醒截止时间也会在首次失败时报告。不会再重试的提醒邮件，包括最后一次尝试后或发送导致 API 两次崩溃的情况，会以固定消息报告，并标记工作区和电子邮件提醒，绝不标记地址。Webhook 投递失败不报告，因为所有者可以在投递日志中看到。Apple 或 Google 拒绝商店控制台同步时不报告，因为所有者可以在集成页面看到拒绝信息 |
+| API 进程 | 任何请求或任务之外的未捕获异常或未处理拒绝 |
+| Web 服务器 | 通过 `onRequestError` 报告 Server Component、路由处理程序和代理失败 |
+| Web 浏览器 | 到达路由错误边界且 AsoBeast 无法自行解释的渲染失败。会话过期、额度用尽或记录缺失不报告，服务器渲染失败也不报告，因为服务器已通过真实堆栈报告 |
 
-Every report is sent, even one identical to the report before it, so a failure that repeats shows its real count instead of one event.
+每份报告都会发送，即使与前一份完全相同，因此重复失败会显示真实次数，而不是只有一个事件。
 
-Tracing is deliberately off. `GET /metrics` already answers the performance questions this instance asks, and spans from a scraping pipeline are high volume for a question nobody is asking.
+追踪有意关闭。`GET /metrics` 已能回答该实例提出的性能问题，而抓取流水线产生的 span 数量庞大，却无人提出相应问题。
 
-### What a report carries
+### 报告携带什么
 
-The error type, a secret scrubbed message, a structured stack with source lines, the workspace and correlation id, and the request method with identifiers replaced by `:id`.
+错误类型、已清洗密钥的消息、带源码行的结构化堆栈、工作区和关联 ID，以及请求方法，标识符会替换为 `:id`。
 
 <Warning>
-  Headers, cookies, query strings, request and response bodies, database query values, stack frame variables and user identity are all turned off at the SDK level rather than filtered afterwards, and a second pass over every event drops the request down to its method and masked path before it leaves the process.
+  标头、Cookie、查询字符串、请求和响应体、数据库查询值、堆栈帧变量及用户身份都在 SDK 层关闭，而不是事后过滤；发送前第二遍处理还会在事件离开进程前将请求缩减为方法和脱敏路径。
 </Warning>
 
-Breadcrumbs are turned off in both apps. A breadcrumb records the url of every outgoing request, and a store request carries the term a customer tracks in its query string, so the trail that would help debugging is the one place customer data would reach a report.
+两个应用都关闭面包屑。面包屑会记录每个传出请求的 URL，而商店请求的查询字符串包含客户跟踪的字词，因此有助于调试的轨迹恰恰是客户数据进入报告的地方。
 
-The same reasoning covers the two places a url reaches an event by another route: the path Next.js hands to `onRequestError` and the transaction name. Both are masked, so a keyword typed into the spider or the serp filter never leaves the browser's own machine.
+同样的理由适用于 URL 通过其他路径进入事件的两个位置：Next.js 交给 `onRequestError` 的路径和事务名称。两者都会脱敏，因此输入蜘蛛或 SERP 筛选器的关键词绝不会离开浏览器自身的机器。
 
-## Support tooling {#support-tooling}
+## 支持工具 {#support-tooling}
 
-`/admin/support` answers operational questions about one workspace without browsing what that workspace tracks. It is gated exactly like the queue dashboard and answers 404 to anyone else.
+`/admin/support` 回答关于一个工作区的运营问题，而无需浏览该工作区跟踪的内容。它的访问控制与队列仪表盘完全相同，对其他任何人返回 404。
 
-| Route | Does |
+| 路由 | 作用 |
 | --- | --- |
-| `GET /admin/support/workspaces` | Lists every workspace with plan, subscription state and counts |
-| `GET /admin/support/workspaces/{id}` | Adds plan limits, seven days of run history, that workspace's failed jobs and the recent audit trail. When the job queue does not answer within a second it answers without failed jobs and with `failedJobsUnavailable: true` |
-| `POST /admin/support/workspaces/{id}/reconcile` | Reconciles one workspace against Stripe |
-| `POST /admin/support/workspaces/{id}/billing-events/{eventId}/replay` | Clears how a stored billing event settled and queues it again, once its cause is fixed. Answers 404 for an event that names neither the workspace nor its Stripe customer |
-| `POST /admin/support/workspaces/{id}/suspend` | Suspends an active workspace. Answers `409` for the operator workspace, which cannot be suspended, and for a workspace already suspended, whose first reason it keeps |
-| `POST /admin/support/workspaces/{id}/restore` | Lifts a suspension. Answers `409` for a workspace that is not suspended |
-| `POST /admin/support/workspaces/{id}/run-daily` | Queues the daily run for one workspace. Answers `409` for a suspended workspace, which the scheduled run skips too |
+| `GET /admin/support/workspaces` | 列出每个工作区及套餐、订阅状态和计数 |
+| `GET /admin/support/workspaces/{id}` | 增加套餐限制、七天运行历史、该工作区的失败任务和最近审计记录。队列一秒内未响应时，返回结果不含失败任务，并带有 `failedJobsUnavailable: true` |
+| `POST /admin/support/workspaces/{id}/reconcile` | 将一个工作区与 Stripe 对账 |
+| `POST /admin/support/workspaces/{id}/billing-events/{eventId}/replay` | 原因修复后，清除已存储计费事件的最终状态并重新排队。对于既未指定该工作区也未指定其 Stripe 客户的事件返回 404 |
+| `POST /admin/support/workspaces/{id}/suspend` | 暂停有效工作区。对操作员工作区返回 `409`，因为它不能被暂停；对已暂停工作区也返回 409，并保留其第一个原因 |
+| `POST /admin/support/workspaces/{id}/restore` | 解除暂停。对未暂停的工作区返回 `409` |
+| `POST /admin/support/workspaces/{id}/run-daily` | 为一个工作区将每日运行入队。对已暂停工作区返回 `409`，计划运行也会跳过这些工作区 |
 
-Every route under `/admin/support/workspaces/{id}` answers `404` for a workspace that does not exist and `400` for an id longer than 64 characters, which no workspace has.
+`/admin/support/workspaces/{id}` 下的每条路由对不存在的工作区返回 `404`，对长度超过 64 个字符的 ID 返回 `400`，没有工作区使用这种 ID。
 
-Three read only routes describe the instance as a whole: `GET /admin/support/overview` for the totals, and `GET /admin/support/users` and `GET /admin/support/apps` for every account and every tracked app. The web app reads all three in [the admin area](/zh-Hans/security/admin-surfaces#the-admin-area). The admin area's [workspace details](/zh-Hans/security/admin-surfaces#workspace-details) read the detail route and send the suspend, restore, reconcile and run daily actions; replaying a billing event stays an API call.
+三个只读路由描述整个实例：`GET /admin/support/overview` 提供汇总，`GET /admin/support/users` 和 `GET /admin/support/apps` 分别提供每个账户和每个已跟踪应用。Web 应用在[管理后台](/zh-Hans/security/admin-surfaces#the-admin-area)读取全部三个路由。管理后台的[工作区详情](/zh-Hans/security/admin-surfaces#workspace-details)读取详情路由，并发送暂停、恢复、对账和运行每日操作；重放计费事件仍需调用 API。
 
-Three rules hold the surface honest:
+三条规则确保该界面行为正当：
 
-- **Every mutation needs `confirm: true` and a written reason** of 8 to 200 characters, counted after the spaces at its ends are removed. Both are stored. The reason for a suspension is also shown to every member of the suspended workspace, on every page and in every refused write, so write it for the customer rather than as an internal note.
-- **Every access is recorded, reads included**, in `SupportAccess` with the operator, the workspace, the action and the reason, and a failed action with its error, keys and credentials masked. The instance overview is the one exception, because it returns counts only. That table carries no foreign key, so deleting a workspace or an account leaves the audit trail intact.
-- **The operator workspace cannot be suspended.** A suspension refuses the workspace's writes and takes the support surface and the queue dashboard away from every operator credential, so suspending the bootstrap workspace would remove the way back. The request answers `409` and the refusal is recorded in the audit trail as a failed `suspend`.
+- **每次变更都需要 `confirm: true` 和书面原因**，长度为 8 至 200 个字符，按去除首尾空格后的长度计算。两者都会存储。暂停原因还会显示给被暂停工作区的每个成员，出现在每个页面和每次被拒绝的写入中，因此请为客户撰写，而不是写成内部备注。
+- **每次访问都会记录，包括读取**，记录在 `SupportAccess` 中，包含操作员、工作区、操作和原因；失败操作还会记录错误，并遮蔽键和凭据。实例概览是唯一例外，因为它只返回计数。该表没有外键，因此删除工作区或账户不会破坏审计记录。
+- **操作员工作区不能被暂停。** 暂停会拒绝该工作区的写入，并使每个操作员凭据都无法访问支持界面和队列仪表盘，因此暂停引导工作区将失去恢复途径。请求会返回 `409`，拒绝会作为失败的 `suspend` 记录在审计轨迹中。
 
-The directory names the apps a workspace tracks, with counts, and nothing more: there is deliberately no way to read a customer's keywords, rankings or reviews from this surface. A question that needs their data needs their consent first.
+目录只列出工作区跟踪的应用及计数，仅此而已：该界面有意不提供读取客户关键词、排名或评论的方式。需要这些数据的问题必须先获得客户同意。
 
-### Suspending and restoring from the command line {#suspending-and-restoring-from-the-command-line}
+### 通过命令行暂停和恢复 {#suspending-and-restoring-from-the-command-line}
 
-The API image ships a command that suspends or restores a workspace without the support surface. Use it when the API cannot answer, and to restore the operator workspace on an instance that an earlier release left suspended, because a suspended operator workspace answers `404` on every support route.
+API 镜像附带一个无需支持界面即可暂停或恢复工作区的命令。当 API 无法响应时可用它，也可用于恢复被早期版本遗留为暂停状态的操作员工作区，因为被暂停的操作员工作区在每条支持路由上都会返回 `404`。
 
 ```bash
 docker compose exec api node dist/auth/abuse/workspace-suspension.cli.js restore ws_default
 docker compose exec api node dist/auth/abuse/workspace-suspension.cli.js suspend ws_example "sustained rate limit abuse"
 ```
 
-Run it inside the `api` container, which already holds the database credentials. On a stack started from the published images, put `-f docker-compose.pull.yml` after `docker compose`.
+在 `api` 容器内运行，该容器已持有数据库凭据。对于从发布镜像启动的环境，请在 `docker compose` 后添加 `-f docker-compose.pull.yml`。
 
-The command opens a database connection and nothing else. It starts no queue workers, schedules no jobs and needs no type checker, so it fits in the container's 1024 MB memory limit beside the running API. It prints `restored` or `suspended` with the workspace id and exits `0`. A refusal or an unknown workspace id prints the reason and exits `1`.
+该命令只打开数据库连接，不做其他事情。它不启动队列工作进程、不安排任务，也不需要类型检查器，因此可在运行中的 API 旁放入容器的 1024 MB 内存限制内。它会打印 `restored` 或 `suspended` 及工作区 ID，并以 `0` 退出。拒绝或未知工作区 ID 会打印原因并以 `1` 退出。
 
-The command writes to the workspace row directly, so it is not recorded in the support audit trail. Its reason reaches every member of the workspace the same way, so write it for the customer. The operator workspace is still refused for `suspend`.
+该命令直接写入工作区行，因此不会记录在支持审计轨迹中。其原因仍会以相同方式传达给工作区的每个成员，所以请为客户撰写。`suspend` 操作员工作区仍会被拒绝。
 
-From a source checkout, build once with `pnpm --filter api build`, then run `pnpm --filter api workspace:restore ws_default`.
+从源码检出目录运行时，先使用 `pnpm --filter api build` 构建一次，然后运行 `pnpm --filter api workspace:restore ws_default`。

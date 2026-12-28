@@ -1,58 +1,58 @@
 ---
-title: Capacity exhaustion
-sidebarTitle: Capacity exhaustion
-description: Demand is approaching the pool ceiling. Gate registration rather than degrade the customers who already pay.
+title: 容量耗尽
+sidebarTitle: 容量耗尽
+description: 需求正接近代理池上限。请限制注册，而不是降低已付费客户的服务质量。
 icon: gauge
 keywords: ["capacity","registration","signup gate","pool","growth"]
 ---
 
-Capacity exhaustion is the failure that arrives disguised as success. A front page post drives hundreds of signups into a pool sized for a fraction of that, and every paying customer's collection degrades at once. First impressions do not get a retry.
+容量耗尽是一种伪装成成功的故障。首页帖子带来数百名注册者，而代理池容量只能支持其中一小部分，每个付费客户的采集质量会同时下降。第一印象没有重试机会。
 
-The decision is settled in advance: **gate registration rather than degrade paying customers.**
+决策已提前确定：**限制注册，而不是降低付费客户的服务质量。**
 
-## Symptoms
+## 症状
 
-- `capacity.headroom.low` arrives in the weekly review, with total demand past 80 percent of pool capacity.
-- `daily.run.incomplete` starts appearing for workspaces that were fine last week.
-- `asobeast_workspace_daily_requests_estimated` grows faster than `asobeast_pool_endpoints`.
-- Registrations answer `503` because the signup gate is already holding the line.
+- 每周复核收到 `capacity.headroom.low`，总需求超过代理池容量的 80%。
+- 上周还正常的工作区开始出现 `daily.run.incomplete`。
+- `asobeast_workspace_daily_requests_estimated` 的增长快于 `asobeast_pool_endpoints`。
+- 由于注册闸门已经开始拦截，注册返回 `503`。
 
-## Triage
+## 分诊
 
-The commands run on the host and read a personal API token of the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is) from `ASOBEAST_API_TOKEN`. Behind the tunnel overlay, which publishes no host port, replace `http://127.0.0.1:3001` with your public origin. See [API tokens](/zh-Hans/security/api-tokens).
+命令在主机上运行，并从 `ASOBEAST_API_TOKEN` 读取[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)的个人 API 令牌。在不发布主机端口的隧道覆盖层后，请将 `http://127.0.0.1:3001` 替换为你的公开源地址。请参阅[API 令牌](/zh-Hans/security/api-tokens)。
 
 <Steps>
-  <Step title="Measure the ceiling, do not estimate it">
+  <Step title="测量上限，不要估算">
     ```bash
     curl --silent --header "Authorization: Bearer $ASOBEAST_API_TOKEN" http://127.0.0.1:3001/api/backend/admin/capacity | jq
     ```
 
-    This reports demand against capacity for both stores. `GET /jobs/budget` gives the same view for one workspace.
+    这会报告两个商店的需求相对容量。`GET /jobs/budget` 提供单个工作区的相同视图。
   </Step>
-  <Step title="Separate growth from a store mix change">
-    The capacity estimate counts a Google Play keyword check as eight store requests against one for the App Store, so a handful of customers moving to Play can multiply demand without any change in customer count. Compare the two `store` labels on `asobeast_workspace_daily_requests_estimated` week over week.
+  <Step title="区分增长与商店组合变化">
+    容量估算将一次 Google Play 关键词检查计为八个商店请求，而 App Store 为一个，因此少数客户转向 Play 就可能使需求成倍增加，即使客户数量没有变化。按周比较 `asobeast_workspace_daily_requests_estimated` 上的两个 `store` 标签。
   </Step>
-  <Step title="Name the heaviest tenants">
-    Sort the same metric descending, then check `workspace.cost.unpaid` and `workspace.cost.exceeds-revenue`. A trial workspace taking a tenth of the pool is a different problem from healthy paid growth.
+  <Step title="找出最重的租户">
+    将同一指标降序排列，然后检查 `workspace.cost.unpaid` 和 `workspace.cost.exceeds-revenue`。占用十分之一代理池的试用工作区与健康的付费增长是不同问题。
   </Step>
 </Steps>
 
-## Containment
+## 遏制
 
-1. **Close the door before the room fills.** Set `SIGNUP_CAPACITY_MAX_UTILIZATION` so that registration is refused once tracked collection passes that share of daily capacity. It only applies when billing is enabled, so self-hosted installs are never gated.
-2. Leave existing customers untouched. Shedding work from paying tenants to admit new ones is the wrong trade in every direction.
-3. If one unpaid workspace dominates the pool, suspend it with a reason written for the customer, who sees it on every page (see [Support tooling](/zh-Hans/operations/hosted-observability#support-tooling)), rather than degrading everyone. Suspension stops collection for that workspace even on keywords another tenant also tracks, because a shared search is judged per workspace before any row is written.
-4. Do not look for savings in the depth of Google Play searches. A Play search is usually one request already, because Google usually lists about 30 apps.
+1. **在房间挤满前关门。** 设置 `SIGNUP_CAPACITY_MAX_UTILIZATION`，当已跟踪采集超过每日容量的该比例时拒绝注册。它仅在启用计费时适用，因此自托管安装绝不会受到限制。
+2. 不影响现有客户。为接纳新租户而削减付费租户的工作，从各方面看都是错误权衡。
+3. 如果一个未支付工作区主导代理池，请暂停它，并写下客户可见的原因，因为他们会在每个页面看到该原因（请参阅[支持工具](/zh-Hans/operations/hosted-observability#support-tooling)），而不是降低所有人的服务质量。暂停会停止该工作区的采集，即使关键词也被其他租户跟踪，因为共享搜索会在写入任何行之前按工作区判断。
+4. 不要试图从 Google Play 搜索深度中节省。Play 搜索通常已经只有一个请求，因为 Google 通常列出约 30 个应用。
 
-## Recovery
+## 恢复
 
-1. Buy datacenter endpoints ahead of demand. They are the cheapest input in the business by a wide margin, and the sync job adds them on its next run.
-2. Confirm capacity on **Admin, Capacity** or with `/admin/capacity` before raising the registration gate.
-3. Raise the gate in steps and watch one full daily cycle at each step.
-4. Revisit the plan limits if a single plan repeatedly reaches the pool ceiling on its own. A limit that never bites is not a limit.
+1. 提前于需求购买数据中心端点。它们是业务中成本最低的投入，同步任务会在下次运行时添加它们。
+2. 提高注册闸门前，在 **Admin、Capacity** 或通过 `/admin/capacity` 确认容量。
+3. 逐步提高闸门，并在每一步观察一个完整每日周期。
+4. 如果单个套餐反复独自达到代理池上限，请重新审视套餐限制。从不生效的限制算不上限制。
 
-## Who to tell
+## 通知谁
 
-- People who could not register, in the refusal itself. A waiting list is a better outcome than a broken product.
-- Existing customers, only if their collection was actually affected.
-- Nobody, for a gate that held. A gate doing its job is not an incident, it is the plan working.
+- 无法注册的人，在拒绝响应本身中告知。等待名单比损坏的产品更好。
+- 仅当现有客户的采集确实受到影响时通知他们。
+- 如果闸门有效拦截，则无需通知任何人。发挥作用的闸门不是事故，而是计划奏效。

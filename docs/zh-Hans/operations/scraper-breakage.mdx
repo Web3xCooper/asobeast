@@ -1,181 +1,181 @@
 ---
-title: Recover from a broken store parser
-sidebarTitle: Scraper breakage
-description: "Apple and Google can change a response shape without notice. Recognize it, tell it apart from rate limiting, contain it, and ship the one module change that fixes it."
+title: 从商店解析器损坏中恢复
+sidebarTitle: 抓取器损坏
+description: "Apple 和 Google 可能不事先通知就更改响应结构。识别问题，将其与速率限制区分，进行遏制，并发布修复它的单模块更改。"
 icon: unplug
 keywords: ["scraper","parser","store breakage","failed jobs","rate limit","incident"]
 ---
 
-AsoBeast reads two stores that never promised it a stable response. Apple and Google can change a shape whenever they like, and when they do, every installation is affected at once.
+AsoBeast 读取的两个商店从未承诺稳定响应。Apple 和 Google 可以随时更改结构，一旦更改，每个安装都会同时受到影响。
 
-The blast radius is contained on purpose. Only `apps/api/src/store-providers/` parses store responses, so a break is one module, not the application. **Historical data is never lost.** Collection pauses, it does not roll back.
+影响范围经过有意控制。只有 `apps/api/src/store-providers/` 解析商店响应，因此损坏只涉及一个模块，而不是整个应用。**历史数据绝不会丢失。** 采集会暂停，但不会回滚。
 
-This page is what to do between the break and the fix.
+本页说明在损坏发生到修复之间该怎么做。
 
-## Symptoms
+## 症状
 
-In the order they appear:
+按出现顺序：
 
-1. **The store canary reports `broken`.** A scheduled check asks each store whether it still parses on `CRON_STORE_CANARY`, four times a day by default, an hour before the daily run. It names the store before any user notices a stale number, and `store.parser.broken` pages on the first failing run.
-2. Rankings stop advancing. The most recent date on the keyword monitor stays fixed while the calendar moves.
-3. For the platform operator, the health badge in the header turns amber and names a failed job count.
-4. Failed jobs accumulate in the queue dashboard at `/admin/queues`.
-5. **The data derived alerts stay silent.** This is the most misleading symptom. Those alerts are generated from captured data, so when nothing is captured, nothing alerts. The canary is the exception precisely because it asks the store a question of its own instead of reading what was collected. Silence from the rest is not health.
+1. **商店探针报告 `broken`。** 计划检查通过 `CRON_STORE_CANARY` 询问每个商店是否仍能解析，默认每天四次，在每日运行前一小时执行。它会在任何用户注意到数字陈旧之前指出商店，并且 `store.parser.broken` 在首次失败运行时触发呼叫。
+2. 排名停止推进。日历不断变化，关键词监控上的最近日期却保持不变。
+3. 对平台操作员而言，页头健康徽章变为琥珀色，并指出失败任务数。
+4. 失败任务在 `/admin/queues` 的队列仪表盘中累积。
+5. **派生数据提醒保持沉默。** 这是最具误导性的症状。这些提醒根据已采集数据生成，因此没有采集到内容时就不会提醒。探针是例外，因为它独立向商店提出自己的问题，而不是读取已采集内容。其他方面的沉默并不代表健康。
 
-## Triage
+## 分诊
 
-The commands run on the host and read a personal API token of the [platform operator](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is) from `ASOBEAST_API_TOKEN`. Behind the tunnel overlay, which publishes no host port, replace `http://127.0.0.1:3001` with your public origin. See [API tokens](/zh-Hans/security/api-tokens).
+命令在主机上运行，并从 `ASOBEAST_API_TOKEN` 读取[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)的个人 API 令牌。在不发布主机端口的隧道覆盖层后，请将 `http://127.0.0.1:3001` 替换为你的公开源地址。请参阅[API 令牌](/zh-Hans/security/api-tokens)。
 
-Three causes look identical from the outside. This tells them apart.
+三种原因从外部看起来相同。以下方法可将它们区分。
 
 <Steps>
-  <Step title="Read the canary verdict first">
-    The canary has already classified the failure, so read it before reading the failed set:
+  <Step title="首先读取探针结论">
+    探针已对失败分类，因此在查看失败集合之前先读取它：
 
     ```bash
     curl --silent --header "Authorization: Bearer $ASOBEAST_API_TOKEN" http://127.0.0.1:3001/metrics | grep asobeast_store_canary
     ```
 
-    | Verdict | What it means | Where to go |
+    | 结论 | 含义 | 下一步 |
     | --- | --- | --- |
-    | `ok` | The store parsed on the last run, so a failure elsewhere is not a parser break | Look at the failed set for a single app |
-    | `broken` | A shape assertion failed, or search returned nothing | Continue below |
-    | `unreachable` | No request reached the store: transport, a proxy that refused the tunnel, or a pool with no free endpoint. Not the parser | [Proxy pool degradation](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
-    | `target-missing` | The canary's own fixture app was delisted. Not an incident | Change the canary target in `CANARY_TARGETS` |
+    | `ok` | 上次运行成功解析商店，因此其他位置的失败不是解析器损坏 | 查看单个应用的失败集合 |
+    | `broken` | 结构断言失败，或搜索返回空结果 | 继续阅读下文 |
+    | `unreachable` | 没有请求到达商店：传输问题、代理拒绝隧道，或没有空闲端点的代理池。不是解析器问题 | [代理池退化](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
+    | `target-missing` | 探针自己的测试应用已下架。不是事故 | 在 `CANARY_TARGETS` 中更改探针目标 |
 
-    A verdict of `unreachable` is decided by matching the underlying message against a named list, `TRANSPORT_MESSAGES` in `apps/api/src/store-providers/errors.ts`: `ECONNRESET`, `ECONNREFUSED`, `ETIMEDOUT`, `EHOSTUNREACH`, `ENETUNREACH`, `EPIPE`, `EAI_AGAIN`, `ENOTFOUND`, `UND_ERR`, `socket hang up`, `tunneling socket`, `timeout`, `fetch failed`, `network request to` (the wording Google Play gives a failed request) and `rate limited`, plus the statuses in `TRANSPORT_STATUSES`, `429` and `503`, when the message names them as a status (`status 429` or `HTTP 503`), so a parse error at position 503 is not one. Anything the list does not name is called `broken` on purpose, because a failure the code cannot name is likelier a shape it has never seen than a network error, and a false `broken` is corrected by a human within hours while a false `unreachable` hides a real outage for days.
+    `unreachable` 结论通过将底层消息与命名列表匹配来判定，列表是 `apps/api/src/store-providers/errors.ts` 中的 `TRANSPORT_MESSAGES`：`ECONNRESET`、`ECONNREFUSED`、`ETIMEDOUT`、`EHOSTUNREACH`、`ENETUNREACH`、`EPIPE`、`EAI_AGAIN`、`ENOTFOUND`、`UND_ERR`、`socket hang up`、`tunneling socket`、`timeout`、`fetch failed`、`network request to`（Google Play 对失败请求的措辞）和 `rate limited`，以及 `TRANSPORT_STATUSES` 中的状态 `429` 和 `503`，前提是消息将它们称为状态（`status 429` 或 `HTTP 503`），因此位置 503 处的解析错误不会被误判。列表未指出的任何内容都会被有意称为 `broken`，因为代码无法命名的失败更可能是从未见过的结构，而不是网络错误；错误的 `broken` 会在数小时内由人工纠正，而错误的 `unreachable` 可能将真实故障隐藏数天。
 
-    A canary run that waited for a proxy endpoint and found none free, or that stopped waiting because the API was shutting down, is `unreachable` too, because no request left the server and the parser was never tested.
+    如果探针运行等待代理端点却发现没有空闲，或因 API 正在关闭而停止等待，也属于 `unreachable`，因为没有请求离开服务器，解析器从未接受测试。
 
-    No series at all means the canary has not run yet, which is what a fresh instance looks like before its first scheduled check.
+    完全没有序列表示探针尚未运行，新实例在首次计划检查前就是这种状态。
   </Step>
-  <Step title="Read the failure count">
+  <Step title="读取失败计数">
     ```bash
     curl --silent http://127.0.0.1:3001/api/backend/health | jq '.pipeline'
     ```
 
-    `failedJobs` counts the App Store, Google Play and alert queues together. A non zero value that keeps climbing across daily runs is the signal. A single failure that clears on retry is not an incident.
+    `failedJobs` 合并计算 App Store、Google Play 和提醒队列。跨每日运行持续攀升的非零值才是信号。单次失败在重试后清除不是事故。
   </Step>
-  <Step title="Open a failed job and read its message">
-    Go to `/admin/queues`, choose the failed set, and read `failedReason`. Every store failure is wrapped the same way, which makes the message the primary evidence:
+  <Step title="打开一个失败任务并读取消息">
+    前往 `/admin/queues`，选择失败集合，并读取 `failedReason`。每个商店失败都以相同方式包装，因此消息是主要证据：
 
     ```text
     APP_STORE getApp failed: <the underlying message>
     ```
 
-    The store, the provider method and the original message are all there. Note the method: it names the parser to start from.
+    其中包含商店、提供程序方法和原始消息。请注意方法：它指出应从哪个解析器开始。
   </Step>
-  <Step title="Classify it">
-    | Pattern in the failed set | Cause | What to do |
+  <Step title="对其分类">
+    | 失败集合中的模式 | 原因 | 怎么办 |
     | --- | --- | --- |
-    | Failures across all apps, on both stores, with transport messages such as HTTP 429 or a connection reset | Rate limiting | Check `GET /jobs/budget` against recent market or keyword additions. See [The daily pipeline and rate limits](/zh-Hans/concepts/pipeline) |
-    | Failures across all apps of **one** store, with type or parse messages, while the other store keeps working | Parser breakage | Continue below |
-    | Failures for one app only | Not an incident. Usually a region restriction or a changed store id. A delisted app fails no listing refresh: the job finishes, the API log says the app is no longer listed and the app pages show a notice. See [What happens when the store stops listing an app?](/zh-Hans/concepts/pipeline#what-happens-when-the-store-stops-listing-an-app) | Check the app in the store, then remove or re-import it |
+    | 所有应用失败，两个商店都失败，并出现 HTTP 429 或连接重置等传输消息 | 速率限制 | 根据最近市场或关键词添加情况检查 `GET /jobs/budget`。请参阅[每日流水线与速率限制](/zh-Hans/concepts/pipeline) |
+    | **一个**商店的所有应用失败，出现类型或解析消息，而另一个商店继续工作 | 解析器损坏 | 继续阅读下文 |
+    | 仅一个应用失败 | 不是事故。通常是地区限制或商店 ID 更改。已下架应用不会导致商店页面刷新失败：任务完成，API 日志说明该应用不再列出，应用页面显示通知。请参阅[商店停止列出应用时会发生什么？](/zh-Hans/concepts/pipeline#what-happens-when-the-store-stops-listing-an-app) | 在商店中检查该应用，然后移除或重新导入 |
 
-    The canary answers the same question earlier and without a human reading messages: `unreachable` is the first row, `broken` is the second, and a single failing app leaves the canary on `ok` because the canary probes its own fixture rather than yours.
+    探针更早回答同一问题，且无需人工阅读消息：`unreachable` 对应第一行，`broken` 对应第二行；单个应用失败时探针保持 `ok`，因为它探测自己的测试应用，而不是你的应用。
 
-    The distinguishing signal for a parser break is that it is confined to one store and the messages are structural rather than transport. Both stores failing at once is almost always rate limiting or a network problem, because Apple and Google do not change their markup on the same night.
+    解析器损坏的区分信号是它仅限一个商店，并且消息是结构性的而非传输类。两个商店同时失败几乎总是速率限制或网络问题，因为 Apple 和 Google 不会在同一晚更改标记。
   </Step>
 </Steps>
 
 <Warning>
-  The provider layer classifies one error. An app the store does not list arrives as `StoreAppNotFoundError`, which a queued listing refresh logs and finishes on instead of retrying. A transport failure and a parse failure both arrive as `StoreRequestError`, so the message text is what you read, not the error type. The canary does this classification for you, once, in `outcomeOfError`. The failed set still needs reading by eye.
+  提供程序层只对一种错误分类。商店未列出的应用以 `StoreAppNotFoundError` 到达，排队的商店页面刷新会记录该错误并结束，而不是重试。传输失败和解析失败都以 `StoreRequestError` 到达，因此你应阅读消息文本，而不是错误类型。探针会在 `outcomeOfError` 中一次性完成此分类。失败集合仍需人工查看。
 </Warning>
 
-## What the user sees
+## 用户看到什么
 
-A confirmed break raises one banner above every page, for every signed in user, from `GET /jobs/store-health`. It names the store, states that the cause is on AsoBeast rather than on the reader's configuration, says that stored data is untouched and that collection resumes on its own, and links this page.
+确认损坏后，`GET /jobs/store-health` 会在每个已登录用户的每个页面上方显示一条横幅。它指出商店，说明原因在 AsoBeast 而不在阅读者的配置，说明已存储数据未受影响且采集会自动恢复，并链接到本页。
 
-Three things about its timing are worth knowing before somebody asks why it did not appear.
+在有人问为什么横幅没有出现之前，有三个时序问题值得了解。
 
-- **It waits for two consecutive failing canary runs.** The user facing threshold is `CANARY_CONFIRMATIONS`, so at the default schedule a break is announced within twelve hours rather than instantly. One failing run raises `store.parser.broken` for the operator and nothing for the user, which is the whole reason both signals exist.
-- **It clears on its own.** The banner polls once a minute, so it disappears within a minute of the canary returning `ok`. Nobody has to reload.
-- **It replaces the delayed run notice rather than stacking with it.** A broken parser causes a delayed run, and reading the symptom and the cause as two problems is worse than reading one. Only the highest severity notice renders.
+- **它会等待连续两次探针失败。** 面向用户的阈值是 `CANARY_CONFIRMATIONS`，因此按默认计划，损坏会在十二小时内公布，而不是立即公布。一次失败运行只会向操作员触发 `store.parser.broken`，不会向用户显示任何内容，这正是两种信号存在的原因。
+- **它会自行清除。** 横幅每分钟轮询一次，因此探针恢复 `ok` 后一分钟内就会消失。无需重新加载。
+- **它会替换延迟运行通知，而不是与其叠加。** 解析器损坏会导致运行延迟，将症状和原因读成两个问题比看成一个问题更糟。只显示最高严重级别的通知。
 
-An `unreachable` verdict deliberately renders nothing. It means the pool or the network, the delayed run notice already describes what the reader can see, and a second message about a cause nobody can act on is noise.
+`unreachable` 结论有意不显示任何内容。它意味着代理池或网络问题，延迟运行通知已经描述阅读者能看到的情况，再显示一条无人能处理原因的消息只会增加噪声。
 
-## Containment
+## 遏制
 
-What to do immediately, without waiting for a fix.
+无需等待修复，立即采取以下措施。
 
-- **Failed jobs do not block the queue.** Each app, keyword and category is its own job. A job that fails is retried with backoff and then set aside, and the rest of the run continues. If Google Play is broken, the App Store still collects that night.
-- **Nothing is lost.** Every position, review and snapshot already captured stays exactly as it was. A break pauses collection.
-- **Decide whether to pause the daily run.** Leaving it on against a broken parser spends rate limit budget on requests that cannot succeed and fills the failed set. If the break is confirmed and a fix is days away, set `CRON_DAILY` to a schedule that will not fire, restart the API, and put it back afterwards. For example `0 0 29 2 *`, which runs only on 29 February; a date that never exists, such as `0 0 31 2 *`, stops the API from starting. A paused schedule is never caught up later. If a fix is hours away, leave it alone.
-- **Clear the failed set once resolved.** Retry the failed jobs from `/admin/queues` if the day still matters, or discard them if the next daily run will cover it. Retrying a rank check for a date that has passed captures today's SERP under today's date, not the missed one.
+- **失败任务不会阻塞队列。** 每个应用、关键词和类别都是独立任务。失败任务会退避重试，然后被搁置，运行的其余部分继续。如果 Google Play 损坏，App Store 当晚仍会采集。
+- **不会丢失任何内容。** 已采集的每个排名、评论和快照都保持原样。损坏只会暂停采集。
+- **决定是否暂停每日运行。** 让它继续面对损坏的解析器，会将速率限制预算花在不可能成功的请求上，并填满失败集合。如果损坏已确认且修复还需数天，请将 `CRON_DAILY` 设置为不会触发的计划，重启 API，之后再恢复。例如 `0 0 29 2 *` 只在 2 月 29 日运行；不存在的日期，例如 `0 0 31 2 *`，会阻止 API 启动。暂停的计划之后绝不会补跑。如果修复只需数小时，则保持不变。
+- **解决后清除失败集合。** 如果当天数据仍重要，请从 `/admin/queues` 重试失败任务；如果下次每日运行会覆盖，则丢弃它们。重试已过去日期的排名检查会将今天的 SERP 记录在今天日期下，而不是错过的日期。
 
-## Recovery
+## 恢复
 
-For whoever ships the fix.
+供发布修复的人员参考。
 
 <Steps>
-  <Step title="Reproduce outside the application">
-    Confirm whether the fault is the scraper library or the integration:
+  <Step title="在应用外复现">
+    确认故障来自抓取器库还是集成层：
 
     ```bash
     pnpm --filter api run smoke:providers
     ```
 
-    It is opt in and never runs in CI. See [Check the parsers directly](#check-the-parsers-directly).
+    它需要显式启用，并且从不在 CI 中运行。请参阅[直接检查解析器](#check-the-parsers-directly)。
   </Step>
-  <Step title="Check upstream">
-    Look for an open issue or a release on the library the failing store uses. An upstream fix is usually a dependency bump rather than a code change here.
+  <Step title="检查上游">
+    查看故障商店所用库是否有未解决 issue 或新版本。上游修复通常只需提升依赖版本，而不是在此修改代码。
 
     ```text
     Apple        @perttu/app-store-scraper
     Google Play  @mradex77/google-play-scraper
     ```
   </Step>
-  <Step title="Change one module">
-    Only the provider directory needs to change. Start from the file for the failing store, and the method the failed job named.
+  <Step title="修改一个模块">
+    只需更改提供程序目录。从故障商店对应的文件以及失败任务指出的方法开始。
 
     ```text
     apps/api/src/store-providers/app-store.provider.ts
     apps/api/src/store-providers/google-play.provider.ts
     ```
   </Step>
-  <Step title="Ship it with a regression test">
-    Build the test from the captured raw payload, so it fails for the reported reason before the fix and passes after. Commit as `fix(providers)`.
+  <Step title="随回归测试一起发布">
+    根据捕获的原始载荷构建测试，使其在修复前因报告的原因失败，修复后通过。以 `fix(providers)` 提交。
   </Step>
 </Steps>
 
-### Reprocess history from stored payloads
+### 从已存储载荷重新处理历史
 
-Raw scraper responses are stored in `raw` JSON columns precisely so a corrected parser can be re-run over them. `AppSnapshot.raw` holds the full store response for every snapshot ever captured.
+原始抓取器响应存储在 `raw` JSON 列中，正是为了让修正后的解析器能够重新运行。`AppSnapshot.raw` 保存曾捕获的每个快照的完整商店响应。
 
-That means a parser bug which mapped a field wrongly, rather than one which failed outright, can be corrected retroactively. Re-read the stored payload and rewrite the derived columns. A parser that threw captured nothing, so there is nothing to reprocess for those days.
+这意味着，如果解析器错误映射了某个字段，而不是直接失败，就可以追溯纠正。重新读取已存储载荷并重写派生列。直接抛出异常的解析器没有捕获任何内容，因此那些日期没有可重新处理的数据。
 
-## Backfill
+## 回填
 
-Whether the missed days come back, honestly:
+错过的日期能否恢复，如实说明：
 
-| Data | Recoverable |
+| 数据 | 可恢复性 |
 | --- | --- |
-| Keyword positions | **No.** A store SERP is a point in time observation. Yesterday's ranking is gone |
-| Category ranks | **No.** Same reason |
-| Metadata snapshots | Current state, yes, with a refresh. The intermediate changes between the break and the fix are gone |
-| Reviews | Mostly. Reviews stay on the store, so a review sync collects what was missed |
-| Scores | Yes. Popularity and difficulty are recomputed from the data that is present |
+| 关键词排名 | **不能。** 商店 SERP 是某个时间点的观测结果。昨天的排名已经消失 |
+| 类别排名 | **不能。** 原因相同 |
+| 元数据快照 | 当前状态可以，通过刷新恢复。损坏与修复之间的中间更改已消失 |
+| 评论 | 大部分可以。评论仍留在商店，因此评论同步会收集错过的内容 |
+| 评分 | 可以。热度和难度根据现有数据重新计算 |
 
-The honest summary is that a gap in ranking history stays a gap. Charts show it as not checked. This is inherent to observing a search result rather than being handed a dataset.
+如实总结：排名历史中的缺口会一直存在。图表会将其显示为未检查。这是观测搜索结果所固有的限制，而不是接收现成数据集。
 
-## Check the parsers directly {#check-the-parsers-directly}
+## 直接检查解析器 {#check-the-parsers-directly}
 
-One command that answers "is the parser working right now" without running the pipeline or waiting for cron:
+一条命令即可回答“解析器现在是否正常工作”，无需运行流水线或等待 cron：
 
 ```bash
 SMOKE_PROVIDERS=1 pnpm --filter api run smoke:providers
 ```
 
-It performs a single live request per store and asserts the parsed shape. The assertions are the canary's own, imported from `apps/api/src/store-providers/canary/canary-checks.ts`, so a green run here and a green canary mean the same thing. It is the only thing in the repository that talks to a real store, so it is gated twice: it is not part of any test run, and it exits without doing anything unless `SMOKE_PROVIDERS=1` is set. CI never runs it, because a build must not depend on a third party.
+它对每个商店执行一次真实请求，并断言解析后的结构。这些断言就是探针自己的断言，从 `apps/api/src/store-providers/canary/canary-checks.ts` 导入，因此这里通过与探针通过含义相同。它是仓库中唯一与真实商店通信的内容，因此有双重门控：不属于任何测试运行，并且除非设置 `SMOKE_PROVIDERS=1`，否则不执行任何操作即退出。CI 从不运行它，因为构建不能依赖第三方。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="The daily pipeline and rate limits" icon="timer" href="/zh-Hans/concepts/pipeline">
-    Why both workers run at concurrency 1.
+  <Card title="每日流水线与速率限制" icon="timer" href="/zh-Hans/concepts/pipeline">
+    为什么两个工作进程都以并发 1 运行。
   </Card>
 
-  <Card title="Health checks and monitoring" icon="activity" href="/zh-Hans/operations/health-checks">
-    Where the failed job count comes from.
+  <Card title="健康检查与监控" icon="activity" href="/zh-Hans/operations/health-checks">
+    失败任务计数的来源。
   </Card>
 </CardGroup>

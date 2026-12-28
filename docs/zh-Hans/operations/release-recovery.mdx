@@ -1,26 +1,26 @@
 ---
-title: Recover a wedged release
-sidebarTitle: Release recovery
-description: "Two ways a release stops shipping: Release Please advances the version manifest without creating the tag, or no workflow starts at all. Recognize each, then finish the release by hand."
+title: 恢复卡住的发布
+sidebarTitle: 发布恢复
+description: "发布停止交付的两种情形：Release Please 推进版本清单却没有创建标签，或者根本没有工作流启动。识别每种情形，然后手动完成发布。"
 icon: package-x
 keywords: ["release please","wedged release","autorelease pending","missing tag","ghcr","spending limit","manual release"]
 ---
 
-Release automation can advance the version manifest without ever creating the tag that goes with it. The workflow still reports success, so the repository looks healthy while it publishes nothing at all. Separately, the runner itself can be unavailable, in which case no workflow starts and no release happens for a reason that has nothing to do with the code.
+发布自动化可能推进版本清单，却从未创建与之配套的标签。工作流仍报告成功，因此仓库看起来健康，实际上什么也没有发布。另一种情况是运行器本身不可用，此时没有工作流启动，发布没有发生，原因与代码完全无关。
 
-This page names both states, explains what causes them and gives the sequence that finishes a release by hand.
+本页说明这两种状态、其原因，以及手动完成发布的步骤。
 
-## Signature
+## 特征
 
-Three signals appear together. One alone is not conclusive, but all three at once mean the pipeline is wedged.
+三个信号会同时出现。单独一个并不能确定，但三个同时出现就意味着发布流水线卡住。
 
-| Where to look | What a wedged pipeline shows |
+| 查看位置 | 卡住的流水线表现 |
 | --- | --- |
-| The merged `chore: release main` pull request | Still labelled `autorelease: pending` long after the merge |
-| The Release workflow log | `Expected 1 releases, only found 0`, with the job still green |
-| `git ls-remote --tags origin` | No tag matching the version in `.release-please-manifest.json` |
+| 已合并的 `chore: release main` 拉取请求 | 合并很久后仍标记为 `autorelease: pending` |
+| Release 工作流日志 | `Expected 1 releases, only found 0`，且任务仍为绿色 |
+| `git ls-remote --tags origin` | 没有与 `.release-please-manifest.json` 中版本匹配的标签 |
 
-Confirm it in one pass:
+一次性确认：
 
 ```bash
 jq -r '."."' .release-please-manifest.json
@@ -29,30 +29,30 @@ gh release list
 gh pr list --state merged --search "chore: release main" --json number,labels
 ```
 
-A version in the manifest with no matching tag on `origin` is the whole diagnosis.
+清单中的版本在 `origin` 上没有匹配标签，这就是完整诊断。
 
-## Cause
+## 原因
 
-Release Please decides what work remains from two places: the version in `.release-please-manifest.json` and the label on the release pull request. Merging the release pull request updates the manifest in the same commit, but creating the tag and the GitHub release is a separate step that runs afterwards.
+Release Please 根据两处判断剩余工作：`.release-please-manifest.json` 中的版本和发布拉取请求上的标签。合并发布拉取请求会在同一提交中更新清单，但创建标签和 GitHub 发布是之后运行的独立步骤。
 
-When that second step does not complete, the two disagree permanently. The manifest claims a version that was never tagged, and the pull request keeps its `autorelease: pending` label. Every later run finds the same merged pull request, decides the release is still outstanding, warns and stops. It never opens the next release pull request, so the repository silently stops releasing.
+如果第二个步骤没有完成，两者会永久不一致。清单声称一个从未打标签的版本，而拉取请求保留 `autorelease: pending` 标签。之后每次运行都会找到同一个已合并拉取请求，认定发布仍未完成，记录警告并停止。它绝不会打开下一个发布拉取请求，因此仓库会悄悄停止发布。
 
-Because `docker-publish.yml` and `mcp-registry-publish.yml` run only when `release_created` is `true`, no images are built and the MCP Registry is not updated either. Documentation that tells operators to pull a published tag then points at something that does not exist.
+由于 `docker-publish.yml` 和 `mcp-registry-publish.yml` 仅在 `release_created` 为 `true` 时运行，镜像不会构建，MCP Registry 也不会更新。告诉运营者拉取已发布标签的文档随后会指向不存在的内容。
 
-## When no workflow starts at all
+## 根本没有工作流启动时
 
-A wedged pipeline is a pipeline that ran. A different failure looks similar from the release page and is not the same thing: every job in every workflow fails within a few seconds with the annotation `The job was not started because recent account payments have failed or your spending limit needs to be increased`. Nothing ran, so nothing tagged, nothing published and no test result means anything.
+卡住的流水线至少运行过。另一种故障在发布页面看起来相似，却不是同一问题：每个工作流中的每个任务都在几秒内失败，并显示注解 `The job was not started because recent account payments have failed or your spending limit needs to be increased`。没有任何内容运行，因此没有标签、没有发布，也没有任何测试结果具有意义。
 
 ```bash
 gh run list --limit 10
 gh run view <id> --json jobs --jq '.jobs[]|"\(.name) \(.conclusion) \(.startedAt)"'
 ```
 
-Jobs that conclude in two or three seconds, across unrelated workflows, are the signature. Fix the billing state first. Release Please then resumes on the next push and needs none of the recovery below.
+跨不相关工作流的任务都在两三秒内结束，就是其特征。先修复账单状态。Release Please 会在下次推送时恢复，无需进行以下恢复操作。
 
-### Releasing by hand while the runner is unavailable
+### 运行器不可用时手动发布
 
-Do this only when the release cannot wait for the billing fix, and run the full suite locally first, because no CI evidence exists for the commit.
+仅在发布不能等待账单修复时这样做，并先在本地运行完整测试套件，因为该提交没有 CI 证据。
 
 ```bash
 pnpm lint && pnpm test && pnpm build
@@ -61,23 +61,23 @@ pnpm check:rate-classes && pnpm check:compose-limits && pnpm check:env-documente
 pnpm check:image-defaults && pnpm check:release-versions && pnpm docs:mcp-tools:check
 ```
 
-Then bump the version everywhere Release Please would have. Ten files move together, and `.release-please-manifest.json` must agree with them or `verify-release-state.sh` fails the next Release run. `pnpm check:release-versions` reports any that were missed:
+然后更新 Release Please 本应更新的所有版本位置。十个文件一起变动，`.release-please-manifest.json` 必须与它们一致，否则下次 Release 运行时 `verify-release-state.sh` 会失败。`pnpm check:release-versions` 会报告任何遗漏：
 
-| File | Why |
+| 文件 | 原因 |
 | --- | --- |
-| `package.json` | The root version |
-| `apps/api/package.json` | Reported by the API and by `/health` |
-| `apps/web/package.json` | The web application version |
-| `apps/mcp/package.json` | Reported to MCP clients in the server manifest |
-| `packages/shared/package.json` | Contract package version |
-| `packages/mcp-tools/package.json` | Tool catalog package version |
-| `packages/messages/package.json` | Message catalog package version |
-| `docs/api-reference/openapi.json` | `info.version` in the captured document, which the drift check compares against the running API |
-| `docker-compose.pull.yml` | The `ASOBEAST_IMAGE_TAG` default an installation runs when it sets no tag |
-| `server.json` | The version the official MCP Registry lists for the hosted endpoint |
-| `.release-please-manifest.json` | What Release Please believes is released |
+| `package.json` | 根版本 |
+| `apps/api/package.json` | 由 API 和 `/health` 报告 |
+| `apps/web/package.json` | Web 应用版本 |
+| `apps/mcp/package.json` | 在服务器清单中报告给 MCP 客户端 |
+| `packages/shared/package.json` | 契约包版本 |
+| `packages/mcp-tools/package.json` | 工具目录包版本 |
+| `packages/messages/package.json` | 消息目录包版本 |
+| `docs/api-reference/openapi.json` | 捕获文档中的 `info.version`，漂移检查会将其与运行中的 API 比较 |
+| `docker-compose.pull.yml` | 安装时未设置标签所使用的 `ASOBEAST_IMAGE_TAG` 默认值 |
+| `server.json` | 官方 MCP Registry 为托管端点列出的版本 |
+| `.release-please-manifest.json` | Release Please 认为已发布的版本 |
 
-Write the `CHANGELOG.md` section by hand in the same shape Release Please produces, then tag the release commit directly. There is no release pull request in this path, so take the commit that carries the version bump rather than looking one up:
+按 Release Please 生成的相同格式手动编写 `CHANGELOG.md` 部分，然后直接为发布提交打标签。此路径没有发布拉取请求，因此直接取携带版本更新的提交，而不是查找拉取请求：
 
 ```bash
 git tag -a v<version> -m "v<version>"
@@ -86,15 +86,15 @@ awk '/^## \[<version>\]/{f=1} /^## \[<previous>\]/{f=0} f' CHANGELOG.md > notes.
 gh release create v<version> --title "v<version>" --notes-file notes.md --verify-tag
 ```
 
-Nothing needs relabelling, because no release pull request exists. Publishing the images cannot run until the runner is available, so they arrive late; say so in the release notes rather than leaving operators to discover that a documented tag does not resolve. Dispatch `docker-publish.yml` and `mcp-registry-publish.yml` as described in steps 4 and 5 of [Recovery](#recovery) as soon as the runner works again.
+无需重新打标签，因为不存在发布拉取请求。运行器恢复前无法发布镜像，因此镜像会迟到；请在发布说明中说明这一点，而不是让运营者发现文档中的标签无法解析。运行器恢复后，立即按照[恢复](#recovery)的第 4 和第 5 步调度 `docker-publish.yml` 和 `mcp-registry-publish.yml`。
 
-## Recovery {#recovery}
+## 恢复 {#recovery}
 
-Run these in order, from an up to date `main`. Steps 1 and 2 are public and effectively irreversible, so verify the commit before pushing.
+按顺序执行，并从最新的 `main` 开始。步骤 1 和 2 是公开且实际不可撤销的操作，因此推送前请核实提交。
 
 <Steps>
-  <Step title="Tag the commit the release pull request merged">
-    Take the merge commit of the release pull request, not the current tip of `main`. Everything after it belongs to the next release.
+  <Step title="为发布拉取请求合并的提交打标签">
+    使用发布拉取请求的合并提交，而不是 `main` 当前尖端。其后的所有内容都属于下一次发布。
 
     ```bash
     release_commit="$(gh pr view <number> --json mergeCommit --jq .mergeCommit.oid)"
@@ -103,28 +103,28 @@ Run these in order, from an up to date `main`. Steps 1 and 2 are public and effe
     git push origin v<version>
     ```
 
-    The ancestor check must print `ancestor` before you tag.
+    打标签前，祖先检查必须打印 `ancestor`。
   </Step>
-  <Step title="Create the release from the changelog section">
-    Release Please already wrote the notes. Extract them rather than retyping them, so the release and the changelog cannot disagree.
+  <Step title="根据变更日志部分创建发布">
+    Release Please 已经写好说明。提取它们而不是重新输入，这样发布说明和变更日志不会不一致。
 
     ```bash
     awk '/^## \[<version>\]/{f=1} /^## \[<previous>\]/{f=0} f' CHANGELOG.md > notes.md
     gh release create v<version> --title "v<version>" --notes-file notes.md --verify-tag
     ```
 
-    `--verify-tag` fails rather than inventing a tag if the push in step 1 did not land.
+    如果步骤 1 的推送未成功，`--verify-tag` 会失败，而不是虚构标签。
   </Step>
-  <Step title="Relabel the release pull request">
-    This is what tells Release Please the release is finished. Without it the tool keeps reprocessing the same pull request and never proposes the next version.
+  <Step title="为发布拉取请求重新设置标签">
+    这会告诉 Release Please 发布已完成。否则该工具会不断重新处理同一拉取请求，永不提议下一版本。
 
     ```bash
     gh label create "autorelease: tagged" --color ededed --description "" || true
     gh pr edit <number> --remove-label "autorelease: pending" --add-label "autorelease: tagged"
     ```
   </Step>
-  <Step title="Publish the images">
-    `docker-publish.yml` accepts a manual dispatch with a tag input.
+  <Step title="发布镜像">
+    `docker-publish.yml` 接受带 tag 输入的手动调度。
 
     ```bash
     gh workflow run docker-publish.yml -f tag=v<version>
@@ -133,10 +133,10 @@ Run these in order, from an up to date `main`. Steps 1 and 2 are public and effe
     docker buildx imagetools inspect ghcr.io/asobeast/asobeast-web:<version>
     ```
 
-    Both manifests must list `linux/amd64` and `linux/arm64`.
+    两个清单都必须列出 `linux/amd64` 和 `linux/arm64`。
   </Step>
-  <Step title="Publish to the MCP Registry">
-    `mcp-registry-publish.yml` accepts the same manual dispatch. It signs in with the `asobeast.com` domain key held in the `MCP_REGISTRY_PRIVATE_KEY` secret and refuses a tag whose `server.json` states another version, which includes every tag up to `v1.7.0` because none of them carries the file.
+  <Step title="发布到 MCP Registry">
+    `mcp-registry-publish.yml` 接受相同的手动调度。它使用 `MCP_REGISTRY_PRIVATE_KEY` 密钥中保存的 `asobeast.com` 域密钥登录，并拒绝 `server.json` 声明了其他版本的标签，包括直到 `v1.7.0` 的每个标签，因为它们都不包含该文件。
 
     ```bash
     gh workflow run mcp-registry-publish.yml -f tag=v<version>
@@ -144,33 +144,33 @@ Run these in order, from an up to date `main`. Steps 1 and 2 are public and effe
     curl -s "https://registry.modelcontextprotocol.io/v0/servers/com.asobeast%2Fasobeast/versions/<version>" | jq -r .server.version
     ```
 
-    The registry refuses a version it already lists, so a dispatch for a tag that published on its own fails without changing anything.
+    Registry 会拒绝已列出的版本，因此为已自行发布的标签调度时会失败，但不会更改任何内容。
   </Step>
-  <Step title="Confirm the tool recovers">
-    Merge any pull request into `main`, then check that a fresh release pull request opens for the next version and that the warning is gone.
+  <Step title="确认工具恢复">
+    将任意拉取请求合并到 `main`，然后检查是否为下一版本打开新的发布拉取请求，并确认警告消失。
 
     ```bash
     gh run list --workflow=release.yml --limit 1
     gh pr list --state open --search "chore: release main"
     ```
 
-    A fresh release pull request proves the tool moved on. It does not prove the next release will tag itself: while the component mismatch above stands, that release wedges too and the guardrail fails the run again.
+    新的发布拉取请求证明工具已继续运行，但不能证明下次发布会自动打标签：如果上述组件不一致仍然存在，那次发布也会卡住，防护检查会再次使运行失败。
   </Step>
 </Steps>
 
 <Warning>
-  A recovery dispatch builds the tag you pass rather than the tip of `main`, and it publishes the same tag shapes a normal release does, including `latest`. Dispatching a version older than the newest published release therefore moves `latest`, `0` and the minor tag **backwards** onto it.
+  恢复调度构建的是你传入的标签，而不是 `main` 尖端，并且会发布与正常发布相同的标签形态，包括 `latest`。因此，调度比最新已发布版本更旧的版本会将 `latest`、`0` 和次版本标签**向后移动**到该版本。
 
-  Recover the newest release first, or accept that you have to re-dispatch the newest version afterwards to put the moving tags back. Verify the version tag resolves before you tell anyone to pull it.
+  请先恢复最新发布，或者接受之后必须重新调度最新版本才能将移动标签放回原位。告诉任何人拉取版本标签前，请先验证该标签可以解析。
 
-  The MCP Registry does not move backwards. It marks the highest version as the latest one, whatever order the versions were published in.
+  MCP Registry 不会向后移动。无论版本按什么顺序发布，它都会将最高版本标记为最新。
 </Warning>
 
-## The release pull request needs its workflows approved
+## 发布拉取请求需要批准其工作流
 
-A release pull request is opened by `github-actions[bot]`, and its workflow runs land in the `action_required` state rather than starting on their own. `main` requires the `checks`, `e2e`, `web-e2e` and `compose-smoke` contexts, so until those runs are approved the release pull request reports no checks at all and cannot be merged.
+发布拉取请求由 `github-actions[bot]` 打开，其工作流运行会进入 `action_required` 状态，而不是自行启动。`main` 要求 `checks`、`e2e`、`web-e2e` 和 `compose-smoke` 上下文，因此在这些运行获得批准之前，发布拉取请求会显示完全没有检查，并且无法合并。
 
-This looks like a wedged pipeline but is not one. Approve the waiting runs, let them finish, then merge:
+这看起来像流水线卡住，其实不是。批准等待中的运行，让它们完成，然后合并：
 
 ```bash
 gh run list --branch release-please--branches--main --limit 4 \
@@ -179,24 +179,24 @@ gh run list --branch release-please--branches--main --limit 4 \
 gh api -X POST "repos/AsoBeast/asobeast/actions/runs/<id>/approve"
 ```
 
-Approving is preferable to merging with administrator privileges, because it runs the checks the branch rules ask for rather than skipping them.
+批准比使用管理员权限合并更可取，因为它会运行分支规则要求的检查，而不是跳过它们。
 
-## Prevention
+## 预防
 
-`release.yml` runs a `verify-release-state` job on every push that does not create a release. It asserts that the version in `.release-please-manifest.json` exists as a tag on `origin` and fails the workflow with an annotation when it does not. A wedged state that would otherwise report success stops the pipeline the first time it appears.
+`release.yml` 会在每次不创建发布的推送中运行 `verify-release-state` 任务。它断言 `.release-please-manifest.json` 中的版本在 `origin` 上以标签存在；如果不存在，就通过注解使工作流失败。否则会报告成功的卡住状态，会在首次出现时停止流水线。
 
-`ci.yml` reports the same invariant as a warning on every pull request, so an author sees an unhealthy release pipeline before merging rather than after.
+`ci.yml` 在每个拉取请求中以警告形式报告同一不变量，因此作者会在合并前而不是合并后看到不健康的发布流水线。
 
-A second failure shape has nothing to do with tags. Any file that states the version and is not listed in `release-please-config.json` stops moving with the release, so the release pull request carries a file that disagrees with the version it ships. The openapi document is the case that bites, because `openapi-drift` compares the captured `info.version` against the running API and reports a generic drift. `pnpm check:release-versions` runs in `checks` and names the file and the fix instead, and it fails the pull request that introduces an unregistered version rather than the release pull request months later.
+第二种失败形态与标签无关。任何声明版本但未列入 `release-please-config.json` 的文件都不会随发布更新，因此发布拉取请求携带的文件会与其发布版本不一致。OpenAPI 文档正是会造成问题的情况，因为 `openapi-drift` 会将捕获的 `info.version` 与运行中的 API 比较，并报告通用漂移。`pnpm check:release-versions` 在 `checks` 中运行，会指出文件和修复方法；它会在引入未注册版本的拉取请求中失败，而不是数月后在发布拉取请求中失败。
 
-## Next steps
+## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="Run a published release" icon="package" href="/zh-Hans/install/published-images">
-    Which tags are published for each release, and how to pin one.
+  <Card title="运行已发布版本" icon="package" href="/zh-Hans/install/published-images">
+    每次发布会提供哪些标签，以及如何固定一个标签。
   </Card>
 
-  <Card title="Troubleshooting" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
-    Symptoms a running instance produces, with causes and fixes.
+  <Card title="故障排查" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
+    运行中实例产生的症状、原因和修复方法。
   </Card>
 </CardGroup>

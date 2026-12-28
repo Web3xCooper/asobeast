@@ -1,91 +1,91 @@
 ---
-title: Uptime probes and the status page
-sidebarTitle: Uptime and status
-description: "Every alert AsoBeast evaluates runs inside AsoBeast. Something outside the machine has to watch it, and customers need somewhere to look when the answer is no."
+title: 正常运行时间探测与状态页
+sidebarTitle: 运行时间与状态
+description: "AsoBeast 评估的每条提醒都在 AsoBeast 内部运行。必须由机器外部的东西监视它，而服务不可用时客户也需要一个可查看的位置。"
 icon: activity
 keywords: ["uptime","monitoring","status page","health check","incident","probe"]
 ---
 
-Every rule in the [alert catalogue](/zh-Hans/operations/hosted-observability) is evaluated by the API, during a scrape of the API. That is the right place for a rule about keyword capture or queue memory, and the wrong place for a rule about the machine being on.
+[提醒目录](/zh-Hans/operations/hosted-observability)中的每条规则都由 API 在抓取 API 时评估。对于关键词采集或队列内存规则，这是正确位置；对于机器是否开机的规则，这是错误位置。
 
-When the mini PC is off, the connection is down, the tunnel is not running, or Docker did not come back after a kernel upgrade, there is no scrape, no evaluation and no alert. The monitoring is entirely inside the thing being monitored.
+当迷你电脑关机、连接断开、隧道未运行，或内核升级后 Docker 未恢复时，不会发生抓取、评估和提醒。监控完全位于被监控对象内部。
 
-For a single machine, those are the outages that happen.
+对于单台机器，这些正是会发生的中断。
 
-## What to watch
+## 监视什么
 
-Two endpoints, both already public and both cheap.
+两个端点都已公开，而且成本很低。
 
-| Endpoint | Answers | What a failure means |
+| 端点 | 回答的问题 | 故障含义 |
 | --- | --- | --- |
-| `https://<your host>/api/health` | The web app | Next.js is not serving. The tunnel, the container or the machine |
-| `https://<your host>/api/backend/health` | The API through the web proxy | The API, PostgreSQL, Redis or the pipeline. The body names which |
+| `https://<your host>/api/health` | Web 应用是否可用 | Next.js 未提供服务。问题可能在隧道、容器或机器 |
+| `https://<your host>/api/backend/health` | 通过 Web 代理访问的 API 是否可用 | 问题可能在 API、PostgreSQL、Redis 或流水线。响应体会指出是哪一个 |
 
-Watch the customer facing origin, not the container. A probe against `localhost` on the machine tells you the container is up while every customer sees nothing.
+监视面向客户的源地址，而不是容器。对机器上的 `localhost` 进行探测可能告诉你容器正常，而所有客户却什么也看不到。
 
-The second endpoint reports each dependency separately rather than as one boolean, so a probe that records the body distinguishes a database outage from a stalled pipeline without anyone opening a terminal.
+第二个端点分别报告每个依赖，而不是合并为一个布尔值，因此记录响应体的探测无需任何人打开终端，就能区分数据库中断和流水线停滞。
 
 ```json
 {"status":"ok","db":"up","redis":"up","pipeline":{"lastDailyRunAt":"2026-08-20T03:12:00.000Z","stale":false,"failedJobs":0}}
 ```
 
-## The interval
+## 间隔
 
-**One minute.** Both endpoints touch PostgreSQL and Redis on every request and neither is authenticated, so a five second interval from several regions is a self inflicted load test against the smallest part of the deployment.
+**一分钟。** 两个端点在每次请求时都会访问 PostgreSQL 和 Redis，而且都不需要身份验证，因此从多个地区每五秒探测一次，会对部署中最脆弱的部分造成自我施加的负载测试。
 
-One minute from two or three regions is enough to tell an outage from a blip, and cheap enough that the probe never shows up in the capacity numbers.
+从两三个地区每分钟探测一次，足以区分中断和短暂波动，而且成本足够低，绝不会出现在容量数字中。
 
-## Where the alert has to land
+## 提醒必须送达哪里
 
-**A device that is not the mini PC.** This is the part that is easy to get wrong.
+**不是迷你电脑上的设备。** 这一点很容易做错。
 
-An email alert is worthless if the SMTP relay is configured in the instance that just went down, or if the notification is delivered to a mailbox you read on a laptop that is off at 3am. Route the probe's alerts to a phone: push, SMS or a chat app that pushes.
+如果 SMTP 中继就配置在刚刚宕机的实例中，或者通知发送到你凌晨 3 点处于关机状态的笔记本电脑上的邮箱，那么电子邮件提醒毫无价值。将探测提醒路由到手机：推送、短信或会推送消息的聊天应用。
 
-The probe is a hosted service, so its alerts leave from somewhere unaffected by your outage. That is the entire point of it being outside.
+探测服务是托管服务，因此其提醒从不受你中断影响的位置发出。这正是它位于外部的全部意义。
 
-## Certificates
+## 证书
 
-With the shipped [Cloudflare Tunnel](/zh-Hans/security/hosting), the certificate is Cloudflare's and renews without you. There is nothing on the machine to expire.
+使用随附的 [Cloudflare Tunnel](/zh-Hans/security/hosting) 时，证书由 Cloudflare 提供并自动续期。机器上没有任何会过期的内容。
 
-If you brought your own reverse proxy, add a certificate expiry check to the same probe. An expired certificate is an outage that every uptime check reports as a connection failure, and every hour spent diagnosing it is an hour not spent on the one line that fixes it.
+如果使用自己的反向代理，请在同一探测中添加证书到期检查。证书过期导致的中断会被每次正常运行时间检查报告为连接失败，而诊断它所花的每一小时，都会挤占修复那一行配置的时间。
 
-## The status page
+## 状态页
 
-Host it **off the machine**. A status page that shares a power supply with the service is decoration: the outage that takes down the service takes down the page that would have explained it.
+将其托管在**机器之外**。与服务共用电源的状态页只是装饰：导致服务下线的中断也会使本应解释该中断的页面下线。
 
-Every hosted status page provider will drive the page from the same probe. Point the probe at the two endpoints above, publish the page, and put the URL in three places:
+每个托管状态页提供商都可以由同一探测驱动页面。将探测指向上述两个端点，发布页面，并将 URL 放在三个位置：
 
-1. `STATUS_PAGE_URL` in the web app environment, which links the app's own error states to it. See [Web app configuration](/zh-Hans/configuration/web).
-2. [Support](/zh-Hans/support), so somebody looking for help finds the page before they find the contact address.
-3. The terms, so the availability you promise and the availability you publish are the same document trail.
+1. Web 应用环境中的 `STATUS_PAGE_URL`，它会将应用自身的错误状态链接到该页面。请参阅[Web 应用配置](/zh-Hans/configuration/web)。
+2. [支持](/zh-Hans/support)，让寻求帮助的人先找到状态页，再找到联系地址。
+3. 条款，使你承诺的可用性与公布的可用性来自同一份文档记录。
 
-## What to write during an incident
+## 事故期间写什么
 
-Decide this before the incident, because during one you will not.
+请在事故前决定，因为事故中你不会做这件事。
 
-| Question | Answer to fix now |
+| 问题 | 现在确定的答案 |
 | --- | --- |
-| Who writes the update? | The operator. On a single host deployment there is nobody else |
-| How fast? | Within fifteen minutes of the probe alerting, even if the update is only that you are looking |
-| What goes in it? | What is broken, what still works, and when the next update comes. Never a cause you have not confirmed |
-| When does it close? | When the service is verified working, not when the fix is deployed |
+| 谁撰写更新？ | 操作员。单主机部署中没有其他人 |
+| 多快？ | 探测提醒后十五分钟内，即使更新内容只是正在查看 |
+| 写什么？ | 什么已损坏、什么仍可用，以及下次更新时间。绝不要写尚未确认的原因 |
+| 何时关闭？ | 验证服务恢复工作后，而不是修复部署后 |
 
-The first update costs nothing and is the only one that matters to somebody deciding whether to open a support ticket.
+第一次更新没有成本，而对于正在决定是否提交支持工单的人来说，这是唯一重要的更新。
 
-## Verify it
+## 验证
 
-Unplug the network on the machine.
+拔掉机器的网络。
 
-The probe must alert within its stated interval, to a device that is not on that network. That is the whole test and it takes two minutes. A probe nobody has watched fire is a belief, not a signal.
+探测必须在其声明的间隔内向不在该网络上的设备发出提醒。整个测试只需两分钟。从未有人见过其触发的探测只是一种信念，不是信号。
 
-## Related
+## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="Hosted observability" icon="radar" href="/zh-Hans/operations/hosted-observability">
-    The alerts AsoBeast evaluates about itself.
+  <Card title="托管可观测性" icon="radar" href="/zh-Hans/operations/hosted-observability">
+    AsoBeast 对自身评估的提醒。
   </Card>
 
-  <Card title="Health checks" icon="heart-pulse" href="/zh-Hans/operations/health-checks">
-    What each endpoint reports and why.
+  <Card title="健康检查" icon="heart-pulse" href="/zh-Hans/operations/health-checks">
+    每个端点报告什么以及为什么。
   </Card>
 </CardGroup>
