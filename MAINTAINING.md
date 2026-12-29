@@ -1,4 +1,4 @@
-# Maintaining AsoBeast
+# Maintaining AsoSage
 
 This page covers maintainer work and assumes everything in [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -537,7 +537,7 @@ The recipient limit counts every workspace together on purpose: it protects the 
 
 ### What an alert email looks like
 
-Every alert email uses the AsoSage layout: a header with the logo, the details of what happened, a button back into the app and a footer saying why the recipient gets it. The button opens the app page, the action for `action.opened`, or the portfolio for the weekly digest. Instant delivery sends one email per event, and batched delivery sends the daily app update and the competitor watch. Subjects start with `[asobeast]`, so a filter on the prefix keeps working. Every email also has a plain text part.
+Every alert email uses the AsoSage layout: a header with the logo, the details of what happened, a button back into the app and a footer saying why the recipient gets it. The button opens the app page, the action for `action.opened`, or the portfolio for the weekly digest. Instant delivery sends one email per event, and batched delivery sends the daily app update and the competitor watch. Subjects start with `[AsoSage]`. If you filter mail by subject prefix, use `[AsoSage]`. Every email also has a plain text part.
 
 The button, the logo, the settings link and the unsubscribe link are built from `WEB_PUBLIC_URL`. Without it the email shows text only and no link.
 

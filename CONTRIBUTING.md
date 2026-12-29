@@ -1,4 +1,4 @@
-# Contributing to AsoBeast
+# Contributing to AsoSage
 
 Thanks for helping. Read the workflow before you write code. Maintainers also read [MAINTAINING.md](MAINTAINING.md).
 
@@ -123,4 +123,4 @@ A `feat` that people can see adds one plain language line under the next version
 
 ## Licensing of contributions
 
-AsoBeast is [AGPL-3.0-only](LICENSE). The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). **There is no contributor licence agreement, and there will not be one.** Opening a pull request licenses your work under AGPL-3.0-only, and no copyright is assigned. Since nobody owns the whole copyright, the project can never be relicensed or sold under a commercial exception. Every hosted service, the maintainers' included, is bound by the same network clause. The hosted service charges for hosting, never for features.
+AsoSage is [AGPL-3.0-only](LICENSE). The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). **There is no contributor licence agreement, and there will not be one.** Opening a pull request licenses your work under AGPL-3.0-only, and no copyright is assigned. Since nobody owns the whole copyright, the project can never be relicensed or sold under a commercial exception. Every hosted service, the maintainers' included, is bound by the same network clause. The hosted service charges for hosting, never for features.
