@@ -1,3 +1,4 @@
+import { SupportBrandingController } from './support-branding.controller';
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { AppsModule } from '../apps/apps.module';
@@ -30,6 +31,7 @@ import { SupportService } from './support.service';
     JobsModule,
   ],
   controllers: [
+    SupportBrandingController,
     SupportController,
     SupportDirectoryController,
     AdminAppBulkController,

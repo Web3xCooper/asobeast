@@ -10,6 +10,11 @@ export const LATER_RELEASES: readonly Release[] = [
     changes: [
       {
         kind: "new",
+        title: "Customize your workspace branding",
+        text: "Workspace owners and administrators can change the display name and logo shown in the app or restore the default branding. Platform operators can also manage branding from a workspace’s details.",
+      },
+      {
+        kind: "new",
         title: "Build dashboards from reusable reports",
         text: "Reporting Studio lets you compare store conversion, keyword rankings, ratings and more. Arrange reports on a dashboard and reuse them across dashboards. Viewing saved AppTweak data uses no credits.",
       },

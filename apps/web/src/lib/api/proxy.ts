@@ -2,6 +2,8 @@ import type { NextRequest } from "next/server";
 import {
   APPTWEAK_CSV_BODY_BYTES,
   APPTWEAK_ROUTES,
+  isWorkspaceBrandingPath,
+  WORKSPACE_BRANDING_BODY_BYTES,
   type ApiErrorEnvelope,
 } from "@asobeast/shared";
 import { AI_ANSWER_WAIT_MS, waitsForAiAnswer } from "./ai-answer-routes";
@@ -206,19 +208,25 @@ export async function proxyToApi(
   let body: Uint8Array<ArrayBuffer> | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {
     try {
-      const csv =
+      const multipart =
         request.method === "POST" &&
         request.headers
           .get("content-type")
           ?.toLowerCase()
-          .startsWith("multipart/form-data;") &&
-        [APPTWEAK_ROUTES.csvPreview, APPTWEAK_ROUTES.csvImport].some(
-          (route) => route.path === "/" + path,
-        );
-      body = await readBoundedBody(
-        request,
-        csv ? APPTWEAK_CSV_BODY_BYTES : undefined,
-      );
+          .startsWith("multipart/form-data;");
+      let limit: number | undefined;
+      if (multipart) {
+        if (isWorkspaceBrandingPath("/" + path))
+          limit = WORKSPACE_BRANDING_BODY_BYTES;
+        else if (
+          [APPTWEAK_ROUTES.csvPreview, APPTWEAK_ROUTES.csvImport].some(
+            (route) => route.path === "/" + path,
+          )
+        ) {
+          limit = APPTWEAK_CSV_BODY_BYTES;
+        }
+      }
+      body = await readBoundedBody(request, limit);
     } catch (error) {
       if (error instanceof RequestBodyTooLargeError) {
         return payloadTooLarge(request, error);

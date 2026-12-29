@@ -12,6 +12,7 @@ export const SUPPORT_ACTIONS = [
   'replay',
   'bulk-edit-app',
   'bulk-delete-app',
+  'edit-branding',
 ] as const;
 
 export type SupportAction = (typeof SUPPORT_ACTIONS)[number];
@@ -32,6 +33,7 @@ export const SUPPORT_MUTATIONS: SupportAction[] = [
   'replay',
   'bulk-edit-app',
   'bulk-delete-app',
+  'edit-branding',
 ];
 
 export interface SupportWorkspaceSummary {

@@ -8,6 +8,7 @@ import {
   failedRead,
   InlineQueryError,
 } from "@/components/layout/InlineQueryError";
+import { WorkspaceBrandingCard } from "@/components/settings/WorkspaceBrandingCard";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -111,6 +112,9 @@ function WorkspaceDetails({
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-6">
         <WorkspaceFacts workspace={workspace} />
+        <div className="px-4 py-3">
+          <WorkspaceBrandingCard workspaceId={workspace.workspaceId} />
+        </div>
         <WorkspaceLimits workspace={workspace} />
         <WorkspaceChecks days={workspace.runHistory} />
         <WorkspaceFailedJobs

@@ -1,3 +1,5 @@
+import { WorkspaceBrandingController } from '../workspace-branding/workspace-branding.controller';
+import { WorkspaceBrandingService } from '../workspace-branding/workspace-branding.service';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
@@ -42,13 +44,18 @@ import { EntrySteps } from './entry-steps';
       }),
     }),
   ],
-  controllers: [AuthController, WorkspaceTeamController],
+  controllers: [
+    AuthController,
+    WorkspaceTeamController,
+    WorkspaceBrandingController,
+  ],
   providers: [
     AuthService,
     CredentialResolver,
     AccountPlanService,
     AccountPreferencesService,
     WorkspaceTeamService,
+    WorkspaceBrandingService,
     EmailVerificationService,
     TrialClaims,
     TrialOffers,
@@ -65,6 +72,7 @@ import { EntrySteps } from './entry-steps';
     DailyCapacity,
   ],
   exports: [
+    WorkspaceBrandingService,
     AuthService,
     CredentialResolver,
     SignupCapacityGate,

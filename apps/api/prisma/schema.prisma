@@ -44,6 +44,7 @@ model Workspace {
   dashboards                    Dashboard[]
   id                            String                   @id @default(cuid())
   name                          String                   @default("Default")
+  branding                      WorkspaceBranding?
   apps                          App[]
   appGroups                     AppGroup[]
   appFolders                    AppFolder[]
@@ -120,6 +121,13 @@ model Workspace {
   createdAt                     DateTime                 @default(now())
 
   @@index([deletionDueAt])
+}
+
+model WorkspaceBranding {
+  id        String    @id
+  workspace Workspace @relation(fields: [id], references: [id], onDelete: Cascade)
+  name      String?   @db.VarChar(80)
+  logo      Bytes?
 }
 
 model User {

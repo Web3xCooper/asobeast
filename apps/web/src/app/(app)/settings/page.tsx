@@ -1,3 +1,4 @@
+import { WorkspaceBrandingCard } from "@/components/settings/WorkspaceBrandingCard";
 import { getTranslations } from "next-intl/server";
 import { InterfaceLanguageSelect } from "@/components/layout/InterfaceLanguageSelect";
 import { Suspense } from "react";
@@ -126,6 +127,7 @@ export default async function SettingsPage({
               title={t("workspace")}
               headed={false}
             >
+              <WorkspaceBrandingCard />
               <WorkspaceDeletionCard />
             </SettingsSection>
           </div>

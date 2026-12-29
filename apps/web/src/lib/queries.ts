@@ -1,3 +1,4 @@
+import { readWorkspaceBranding } from "./api/workspace-branding";
 import type { ReportingQueryInput } from "@asobeast/shared";
 import { reportingApi } from "./api/reporting";
 import type {
@@ -2023,3 +2024,12 @@ export async function invalidateReporting(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: reportingKeys.dashboards }),
   ]);
 }
+
+export const workspaceBrandingOptions = (
+  viewerId: string,
+  workspaceId?: string,
+) =>
+  queryOptions({
+    queryKey: ["workspace-branding", viewerId, workspaceId ?? null] as const,
+    queryFn: () => readWorkspaceBranding(workspaceId),
+  });

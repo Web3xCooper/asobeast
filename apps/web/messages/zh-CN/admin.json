@@ -354,7 +354,8 @@
     "run-daily": "启动每日任务",
     "replay": "重新处理计费事件",
     "bulk-edit-app": "批量编辑应用",
-    "bulk-delete-app": "批量删除应用"
+    "bulk-delete-app": "批量删除应用",
+    "edit-branding": "修改工作区品牌"
   },
   "outcome": {
     "attempted": "进行中",

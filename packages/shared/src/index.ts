@@ -170,3 +170,5 @@ export * from './loopback';
 export * from './request-body';
 export * from './url-credentials';
 export * from './reporting';
+
+export * from './contracts/workspace-branding';

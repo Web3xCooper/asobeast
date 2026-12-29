@@ -1,6 +1,4 @@
 import { useTranslations } from "next-intl";
-import Image from "next/image";
-import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import {
   Sidebar,
@@ -12,10 +10,10 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { PRODUCT_NAME } from "@/lib/brand";
 import { latestShown } from "@/lib/whats-new/release-notes";
 import { RELEASES } from "@/lib/whats-new/releases";
 import { appVersion, appVersionLabel, releaseNotesUrl } from "./app-version";
+import { WorkspaceBrandLink } from "./WorkspaceBrandLink";
 import { AppSwitcher } from "./AppSwitcher";
 import { SidebarLegalLinks } from "./SidebarLegalLinks";
 import { SidebarNav } from "./SidebarNav";
@@ -32,25 +30,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <nav aria-label={t("mainNav")} className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader>
-          <Link
-            href="/"
-            className="flex items-center gap-2 rounded-md p-2 text-heading focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:p-1.5"
-          >
-            <Image
-              src="/brand/mark.png"
-              alt=""
-              width={24}
-              height={24}
-              priority
-              className="shrink-0 rounded-[6px]"
-            />
-            <span
-              translate="no"
-              className="truncate group-data-[collapsible=icon]:hidden"
-            >
-              {PRODUCT_NAME}
-            </span>
-          </Link>
+          <WorkspaceBrandLink />
           <AppSwitcher />
         </SidebarHeader>
 

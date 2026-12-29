@@ -3,6 +3,8 @@ import {
   AI_ANSWER_TIMEOUT_MS,
   LOCALE_HEADER,
   REQUEST_BODY_LIMIT_BYTES,
+  WORKSPACE_BRANDING_BODY_BYTES,
+  WORKSPACE_LOGO_MAX_BYTES,
   type ApiErrorEnvelope,
 } from "@asobeast/shared";
 import { NextRequest } from "next/server";
@@ -748,6 +750,49 @@ describe("proxyToApi request body limit", () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
+
+  it.each(
+    [
+      ["workspace", "branding"],
+      ["admin", "support", "workspaces", "tenant", "branding"],
+    ].map((path) => [path.join("/"), path] as const),
+  )(
+    "forwards a one MiB multipart logo only on the branding route %s",
+    async (path, segments) => {
+      stubFetch(async () => Response.json({}));
+      const { proxyToApi } = await loadProxy();
+      const headers = { "content-type": "multipart/form-data; boundary=test" };
+      const upload = (size: number) =>
+        request(`/api/backend/${path}`, {
+          method: "POST",
+          headers,
+          body: new Uint8Array(size),
+        });
+      expect(
+        (
+          await proxyToApi(upload(WORKSPACE_LOGO_MAX_BYTES + 200), [
+            ...segments,
+          ])
+        ).status,
+      ).toBe(200);
+      expect(
+        (
+          await proxyToApi(upload(WORKSPACE_BRANDING_BODY_BYTES + 1), [
+            ...segments,
+          ])
+        ).status,
+      ).toBe(413);
+      expect(
+        (
+          await proxyToApi(upload(WORKSPACE_LOGO_MAX_BYTES), [
+            ...segments,
+            "other",
+          ])
+        ).status,
+      ).toBe(413);
+      expect(fetchMock()).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("refuses a declared body over the limit without reading any of it", async () => {
     stubFetch(async () => Response.json({}));

@@ -1,4 +1,20 @@
 {
+  "branding": {
+    "title": "Workspace branding",
+    "name": "Display name",
+    "logo": "Logo",
+    "logoHelp": "PNG, JPEG or WebP, up to 1 MB. SVG is unsupported.",
+    "invalidLogo": "Choose a PNG, JPEG or WebP image.",
+    "largeLogo": "Choose an image of 1 MB or less.",
+    "emptyName": "Enter a display name.",
+    "loading": "Loading branding…",
+    "readFailed": "Workspace branding could not be loaded.",
+    "writeFailed": "Workspace branding could not be saved. Check the image and try again.",
+    "save": "Save branding",
+    "reset": "Restore defaults",
+    "saved": "Workspace branding saved.",
+    "restored": "Default workspace branding restored."
+  },
   "settings": {
     "loadFailed": "Settings could not be loaded",
     "alertReviewStarsHelp": "Reviews with these stars arrive as new reviews. When Negative review is ticked too, a low review outside these stars still arrives as a negative review.",

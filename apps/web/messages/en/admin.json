@@ -354,7 +354,8 @@
     "run-daily": "Started a daily run",
     "replay": "Replayed a billing event",
     "bulk-edit-app": "Edited an app in bulk",
-    "bulk-delete-app": "Deleted an app in bulk"
+    "bulk-delete-app": "Deleted an app in bulk",
+    "edit-branding": "Edited workspace branding"
   },
   "outcome": {
     "attempted": "In progress",

@@ -1,4 +1,20 @@
 {
+  "branding": {
+    "title": "工作区品牌",
+    "name": "显示名称",
+    "logo": "标志",
+    "logoHelp": "支持 PNG、JPEG 和 WebP，最大 1 MB。暂不支持 SVG。",
+    "invalidLogo": "请选择 PNG、JPEG 或 WebP 图片。",
+    "largeLogo": "请选择不超过 1 MB 的图片。",
+    "emptyName": "请输入显示名称。",
+    "loading": "正在加载工作区品牌…",
+    "readFailed": "无法加载工作区品牌。",
+    "writeFailed": "无法保存工作区品牌。请检查图片后重试。",
+    "save": "保存品牌设置",
+    "reset": "恢复默认",
+    "saved": "已保存工作区品牌。",
+    "restored": "已恢复默认工作区品牌。"
+  },
   "settings": {
     "loadFailed": "无法加载设置",
     "alertReviewStarsHelp": "符合所选星级的评价会作为新评价发送。如果也启用了低星评价，未选中的低星评价仍会作为低星评价发送。",

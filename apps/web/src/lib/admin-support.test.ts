@@ -149,6 +149,7 @@ describe("support labels", () => {
         "Replayed a billing event",
         "Edited an app in bulk",
         "Deleted an app in bulk",
+        "Edited workspace branding",
       ],
     );
     expect(
