@@ -18,9 +18,8 @@ COPY --from=pruner /repo/out/full/ .
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ARG CI
-RUN --mount=type=secret,id=sentry_auth_token \
-    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
-    pnpm turbo run build --filter=web
+ARG SENTRY_AUTH_TOKEN
+RUN pnpm turbo run build --filter=web
 
 FROM base AS runner
 WORKDIR /repo

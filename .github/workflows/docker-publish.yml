@@ -29,8 +29,7 @@ jobs:
         SENTRY_ORG=${{ vars.SENTRY_ORG }}
         SENTRY_PROJECT=${{ vars.SENTRY_PROJECT }}
         CI=true
-      WEB_BUILD_SECRETS: |
-        sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+        SENTRY_AUTH_TOKEN
     strategy:
       fail-fast: false
       matrix:
@@ -71,18 +70,21 @@ jobs:
             type=raw,value=sha-${{ steps.source.outputs.sha }}
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          SENTRY_AUTH_TOKEN: ${{ matrix.app == 'web' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          DOCKER_BUILD_RECORD_UPLOAD: ${{ matrix.app != 'web' }}
+          DOCKER_BUILD_SUMMARY: ${{ matrix.app != 'web' }}
         with:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
           build-args: ${{ matrix.app == 'web' && env.WEB_BUILD_ARGS || '' }}
-          secrets: ${{ matrix.app == 'web' && env.WEB_BUILD_SECRETS || '' }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
-          provenance: mode=max
+          cache-to: type=gha,mode=${{ matrix.app == 'web' && 'min' || 'max' }},scope=${{ matrix.app }}
+          provenance: ${{ matrix.app == 'web' && 'mode=min' || 'mode=max' }}
           sbom: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:

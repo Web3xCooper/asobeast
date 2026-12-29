@@ -42,6 +42,14 @@ Redis has no password and relies on the private network. Keep public networking 
 
 Railway serves the domain over HTTPS, so the secure session cookie works in every browser, Safari included.
 
+## Build the web service from source
+
+If you deploy from a repository instead of using the template image, keep the service root at the repository root and set `RAILWAY_DOCKERFILE_PATH` to `apps/web/Dockerfile`. Set the web health check path to `/api/health`. Open `/register` on the public web domain to create the first account.
+
+The web image builds without Sentry credentials. Leave `SENTRY_AUTH_TOKEN` unset on Railway and for local or self-hosted builds unless you intentionally upload source maps. The upload runs only when the builder receives `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT`.
+
+The token is an optional build argument, not a runtime variable in the final image. Build arguments can still appear in build records, intermediate layers or detailed provenance. If you supply a token in trusted CI, use minimal provenance and do not publish builder caches or build records.
+
 ## Optional variables
 
 Set optional variables on the `api` service, under its **Variables** tab. Railway stages a variable change and applies it when you deploy the staged changes. Without these the instance runs fully, with email alerts and AI assistance switched off.
