@@ -218,7 +218,7 @@ export class AscKeywordFieldSync {
     if (outcome.stopped) return partialOutcome(outcome);
     if (unmapped.length > 0) {
       this.logger.warn(
-        `App Store Connect serves the locales ${unmapped.join(', ')} for app ${app.id}; AsoBeast maps none of them, so its stored fields wait untouched`,
+        `App Store Connect serves the locales ${unmapped.join(', ')} for app ${app.id}; AsoSage maps none of them, so its stored fields wait untouched`,
       );
     } else {
       const removed = await this.removeUnserved(

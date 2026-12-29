@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { CallToAction } from '../../mail/call-to-action';
 import { FooterLine } from '../../mail/email-footer';
 import { EmailLayout } from '../../mail/email-layout';
@@ -21,7 +22,7 @@ export function InvitationEmail({
 }: InvitationEmailProps) {
   return (
     <EmailLayout
-      preview={`${inviter} invited you to their AsoBeast workspace.`}
+      preview={`${inviter} invited you to their ${PRODUCT_NAME} workspace.`}
       origin={origin}
       footer={
         <FooterLine>
@@ -29,9 +30,9 @@ export function InvitationEmail({
         </FooterLine>
       }
     >
-      <EmailHeading>Join your team on AsoBeast</EmailHeading>
+      <EmailHeading>{`Join your team on ${PRODUCT_NAME}`}</EmailHeading>
       <EmailParagraph>
-        {`${inviter} invited you to their workspace. AsoBeast tracks App Store and Google Play rankings, listings and reviews.`}
+        {`${inviter} invited you to their workspace. ${PRODUCT_NAME} tracks App Store and Google Play rankings, listings and reviews.`}
       </EmailParagraph>
       <CallToAction href={link} label="Accept invitation" />
       <Notice>
@@ -45,7 +46,7 @@ export function invitationEmail(
   props: InvitationEmailProps,
 ): Promise<EmailContent> {
   return renderEmail(
-    `${props.inviter} invited you to asobeast`,
+    `${props.inviter} invited you to ${PRODUCT_NAME}`,
     <InvitationEmail {...props} />,
   );
 }

@@ -256,7 +256,7 @@ describe("the tool catalog", () => {
 
   it("says the workspace checklist needs a newer api on a 404", () => {
     expect(toolByName("workspace_checklist")?.unavailableOn404).toContain(
-      "newer asobeast API",
+      "newer AsoSage API",
     );
   });
 
@@ -742,7 +742,7 @@ describe("peer_comparison", () => {
 
   it("names an older API that lacks the route", () => {
     expect(toolByName("peer_comparison")?.unavailableOn404).toContain(
-      "newer asobeast API",
+      "newer AsoSage API",
     );
   });
 
@@ -1137,6 +1137,6 @@ describe("the workspace_reviews tool", () => {
   });
 
   it("says it needs a newer api on a 404", () => {
-    expect(tool().unavailableOn404).toContain("newer asobeast API");
+    expect(tool().unavailableOn404).toContain("newer AsoSage API");
   });
 });

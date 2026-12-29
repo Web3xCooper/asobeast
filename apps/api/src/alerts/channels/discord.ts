@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import type {
   AlertReport,
   ReportApp,
@@ -137,7 +138,7 @@ function authorOf(app: ReportApp, withIcon: boolean): DiscordEmbed['author'] {
 }
 
 const footerOf = (report: AlertReport): DiscordEmbed['footer'] => ({
-  text: `AsoBeast · ${report.dateLabel}`,
+  text: `${PRODUCT_NAME} · ${report.dateLabel}`,
 });
 
 export function embedSize(embed: DiscordEmbed): number {

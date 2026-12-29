@@ -6,13 +6,13 @@ import {
 const LINK = 'https://aso.example.com/verify?token=0123456789abcdef';
 
 const ENGLISH_TEXT = [
-  'AsoBeast\n',
+  'AsoSage\n',
   'CONFIRM YOUR EMAIL',
   'Confirm ada@example.com to finish setting up your account.',
   `Confirm email address ${LINK}`,
-  'The link works for 24 hours. If you did not create an AsoBeast account, ignore this email and nothing happens.',
+  'The link works for 24 hours. If you did not create an AsoSage account, ignore this email and nothing happens.',
   'You received this because this address was used to sign up at aso.example.com.',
-  'Sent by AsoBeast at aso.example.com',
+  'Sent by AsoSage at aso.example.com',
 ].join('\n\n');
 
 const render = (over: Partial<VerificationEmailProps> = {}) =>
@@ -26,14 +26,14 @@ const render = (over: Partial<VerificationEmailProps> = {}) =>
 
 describe('verificationEmail', () => {
   it('keeps the subject recipients filter on', async () => {
-    expect((await render()).subject).toBe('Confirm your asobeast email');
+    expect((await render()).subject).toBe('Confirm your AsoSage email');
   });
 
   it('renders the heading, the button and the instance', async () => {
     const { html } = await render();
     expect(html).toContain('Confirm your email');
     expect(html).toContain(`href="${LINK}"`);
-    expect(html).toContain('Sent by AsoBeast at aso.example.com');
+    expect(html).toContain('Sent by AsoSage at aso.example.com');
   });
 
   it('prints the link once and the expiry in the text part', async () => {
@@ -61,7 +61,7 @@ describe('verificationEmail', () => {
   it('words the whole email in the locale it is sent in', async () => {
     const { subject, html, text } = await render({ locale: 'en-XA' });
 
-    expect(subject).toBe('[Cóñfírm yóûr ášóbéášţ émáíl one two]');
+    expect(subject).toBe('[Cóñfírm yóûr AšóŠáğé émáíl one two]');
     expect(html).toMatch(/<html[^>]*lang="en-XA"/);
     expect(text).toContain('[Cóñfírm ada@example.com ţó fíñíšh');
     expect(text).toContain('wórkš fór 24 hóûrš');

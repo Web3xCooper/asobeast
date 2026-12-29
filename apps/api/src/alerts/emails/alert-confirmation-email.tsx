@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { CallToAction } from '../../mail/call-to-action';
 import { FooterLine, FooterLink } from '../../mail/email-footer';
 import { EmailLayout } from '../../mail/email-layout';
@@ -6,7 +7,7 @@ import { EmailHeading, EmailParagraph } from '../../mail/email-text';
 import { Notice } from '../../mail/notice';
 import { renderEmail, type EmailContent } from '../../mail/render-email';
 
-export const ALERT_CONFIRMATION_SUBJECT = 'Confirm your asobeast alert email';
+export const ALERT_CONFIRMATION_SUBJECT = `Confirm your ${PRODUCT_NAME} alert email`;
 
 export interface AlertConfirmationEmailProps {
   origin: string | null;
@@ -27,7 +28,7 @@ export function AlertConfirmationEmail({
 }: AlertConfirmationEmailProps) {
   return (
     <EmailLayout
-      preview={`${requestedBy} asked to send AsoBeast alerts to ${address}.`}
+      preview={`${requestedBy} asked to send ${PRODUCT_NAME} alerts to ${address}.`}
       origin={origin}
       footer={
         <>
@@ -42,7 +43,7 @@ export function AlertConfirmationEmail({
     >
       <EmailHeading>Confirm alert emails</EmailHeading>
       <EmailParagraph>
-        {`${requestedBy} asked to send AsoBeast alerts to ${address}. AsoBeast tracks App Store and Google Play rankings, listings and reviews, and emails what changed.`}
+        {`${requestedBy} asked to send ${PRODUCT_NAME} alerts to ${address}. ${PRODUCT_NAME} tracks App Store and Google Play rankings, listings and reviews, and emails what changed.`}
       </EmailParagraph>
       <CallToAction href={link} label="Confirm email address" />
       <Notice>

@@ -32,7 +32,7 @@ type Chunk = string | Buffer | Uint8Array | null | undefined;
 function failure(status: number, detail: string): InProcessResponse {
   return {
     status,
-    body: { message: `The asobeast API could not serve this tool: ${detail}.` },
+    body: { message: `The AsoSage API could not serve this tool: ${detail}.` },
   };
 }
 

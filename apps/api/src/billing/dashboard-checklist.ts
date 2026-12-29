@@ -18,7 +18,7 @@ const SELLER = [
 
 const MANAGED_PAYMENTS = [
   'Settings, Managed Payments: activated, with the Managed Payments terms accepted',
-  'Settings, Managed Payments: ask Stripe whether the Radar free trial abuse control applies; Link sends the trial start email and no reminder for a 7 day trial, asobeast sends its own',
+  'Settings, Managed Payments: ask Stripe whether the Radar free trial abuse control applies; Link sends the trial start email and no reminder for a 7 day trial, AsoSage sends its own',
   `Settings, Business details: support email ${SUPPORT_EMAIL}; Stripe escalates there and may refund on its own after 48 hours without an answer`,
   'Settings, Public details: statement descriptor ASOBEAST, printed after LINK.COM* on every card statement',
   'Settings, Checkout: terms of service and privacy policy urls for the checkout footer',

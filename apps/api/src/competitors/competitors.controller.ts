@@ -139,7 +139,7 @@ export class CompetitorsController {
   @UseInterceptors(StoreDeadlineInterceptor)
   @ApiUnprocessableEntityResponse({
     description:
-      'The listing is not available on iPhone, so it cannot rank in the iPhone App Store search that asobeast reads',
+      'The listing is not available on iPhone, so it cannot rank in the iPhone App Store search that AsoSage reads',
   })
   add(
     @Param('id') id: string,

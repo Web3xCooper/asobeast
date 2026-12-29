@@ -470,7 +470,7 @@ describe('store failure reasons', () => {
       Store.GOOGLE_PLAY,
       'ParseError: title selector not found',
       'unreadable',
-      'Google Play answered something asobeast could not read. Try again later.',
+      'Google Play answered something AsoSage could not read. Try again later.',
     ],
   ])('%s', (_case, store, causeMessage, reason, sentence) => {
     const error = new StoreRequestError(store, 'getApp', causeMessage);

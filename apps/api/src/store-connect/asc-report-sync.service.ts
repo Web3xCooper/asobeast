@@ -38,7 +38,7 @@ const STORE = 'APP_STORE';
 
 export const MAX_INSTANCES_PER_RUN = 200;
 export const PARTIAL_SYNC =
-  'Apple answered an error for some apps or reports, or sent a report AsoBeast could not read. They are tried again on the next sync.';
+  'Apple answered an error for some apps or reports, or sent a report AsoSage could not read. They are tried again on the next sync.';
 export const ADMIN_KEY_NEEDED =
   'This key can download reports but not request them. Connect an Admin key once; a Sales and Reports key can take over afterwards.';
 export const REPORTS_ROLE_NEEDED =

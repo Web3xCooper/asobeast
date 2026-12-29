@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { CallToAction } from '../../mail/call-to-action';
 import { FooterLine } from '../../mail/email-footer';
 import { EmailLayout } from '../../mail/email-layout';
@@ -6,7 +7,7 @@ import { EmailHeading, EmailParagraph } from '../../mail/email-text';
 import { Notice } from '../../mail/notice';
 import { renderEmail, type EmailContent } from '../../mail/render-email';
 
-export const RECOVERY_SUBJECT = 'Reset your asobeast password';
+export const RECOVERY_SUBJECT = `Reset your ${PRODUCT_NAME} password`;
 
 export interface RecoveryEmailProps {
   origin: string | null;

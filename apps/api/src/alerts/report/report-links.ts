@@ -2,6 +2,7 @@ import {
   chartColumnsPath,
   chartTablePath,
   FUNNEL_SPIKE_EVENTS,
+  PRODUCT_NAME,
   type ChartMoveScope,
 } from '@asobeast/shared';
 import { appLink, webLink } from '../../mail/email-links';
@@ -71,21 +72,21 @@ export function reportLinks(origin: string | null): ReportLinks {
   const page = (path: string, label: string) =>
     labelled(webLink(origin, path), label);
   return {
-    home: page('/', 'Open AsoBeast'),
+    home: page('/', `Open ${PRODUCT_NAME}`),
     app: (appId) => labelled(appLink(origin, appId), 'Open app'),
     group: (appId, kind, total, scores) =>
       page(
         `/apps/${appId}${GROUP_PATHS[kind]}${groupQuery(kind, scores)}`,
-        `See all ${total} in AsoBeast`,
+        `See all ${total} in ${PRODUCT_NAME}`,
       ),
     funnelSpikes: (appId, total) =>
       page(
         `/alerts?app=${appId}&type=${FUNNEL_SPIKE_EVENTS.join(',')}`,
-        `See all ${total} in AsoBeast`,
+        `See all ${total} in ${PRODUCT_NAME}`,
       ),
     charts: (chart, total) =>
       chart
-        ? page(chartColumnsPath(chart), `See all ${total} in AsoBeast`)
+        ? page(chartColumnsPath(chart), `See all ${total} in ${PRODUCT_NAME}`)
         : null,
     chart: (chart, date) =>
       page(chartTablePath(chart, { date }), 'Open the chart'),

@@ -1,11 +1,11 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { Link } from 'react-email';
 import { alertSettingsLink } from '../../mail/email-links';
 import { INK_LINK } from '../../mail/email-theme';
 import { EmailParagraph } from '../../mail/email-text';
 import type { AlertEmailContext } from './alert-footer';
 
-export const ESSENTIAL_ALERTS_INTRO_TEXT =
-  'You are getting this because AsoBeast turns on the essential alerts for new apps.';
+export const ESSENTIAL_ALERTS_INTRO_TEXT = `You are getting this because ${PRODUCT_NAME} turns on the essential alerts for new apps.`;
 
 const CHANGE_THEM = 'Change or stop them in';
 

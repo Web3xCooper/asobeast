@@ -34,7 +34,7 @@ process.env.SMTP_PORT = '1';
 process.env.SMTP_SECURE = 'false';
 process.env.SMTP_USER = 'relay-user';
 process.env.SMTP_PASSWORD = RELAY_PASSWORD;
-process.env.SMTP_FROM = 'asobeast <alerts@example.test>';
+process.env.SMTP_FROM = 'AsoSage <alerts@example.test>';
 
 describe('Account email that the relay never accepted (e2e)', () => {
   let app: INestApplication<App>;

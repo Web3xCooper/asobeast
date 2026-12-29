@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { FooterLine, FooterLink } from '../../mail/email-footer';
 import { alertSettingsLink, atHost } from '../../mail/email-links';
 
@@ -8,7 +9,7 @@ export interface AlertEmailContext {
 }
 
 function subscriptionReason(origin: string | null): string {
-  return `You received this because this address subscribes to AsoBeast email alerts${atHost(origin)}.`;
+  return `You received this because this address subscribes to ${PRODUCT_NAME} email alerts${atHost(origin)}.`;
 }
 
 export function alertFooterText(context: AlertEmailContext): string {

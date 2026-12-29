@@ -47,7 +47,7 @@ describe('dashboardChecklist', () => {
 
   it('asks stripe about the free trial abuse control under managed payments', () => {
     expect(dashboardChecklist(true)).toContain(
-      'Settings, Managed Payments: ask Stripe whether the Radar free trial abuse control applies; Link sends the trial start email and no reminder for a 7 day trial, asobeast sends its own',
+      'Settings, Managed Payments: ask Stripe whether the Radar free trial abuse control applies; Link sends the trial start email and no reminder for a 7 day trial, AsoSage sends its own',
     );
   });
 });

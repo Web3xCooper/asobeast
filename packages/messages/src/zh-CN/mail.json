@@ -1,9 +1,9 @@
 {
-  "verificationSubject": "确认你的 AsoBeast 邮箱",
+  "verificationSubject": "确认你的 AsoSage 邮箱",
   "verificationHeading": "确认你的邮箱",
   "verificationMessage": "请确认邮箱 {address}，以完成账号设置。",
   "verificationButton": "确认邮箱地址",
-  "verificationNotice": "{hours, plural, one {链接在 {hours} 小时内有效。} other {链接在 {hours} 小时内有效。}} 如果你没有创建 AsoBeast 账号，可以忽略这封邮件。",
+  "verificationNotice": "{hours, plural, one {链接在 {hours} 小时内有效。} other {链接在 {hours} 小时内有效。}} 如果你没有创建 AsoSage 账号，可以忽略这封邮件。",
   "verificationFooter": "你收到这封邮件，是因为有人使用此邮箱地址注册了账号。",
   "verificationFooterAtHost": "你收到这封邮件，是因为有人使用此邮箱地址在 {host} 注册了账号。"
 }

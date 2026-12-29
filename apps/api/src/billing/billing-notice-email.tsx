@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { CallToAction } from '../mail/call-to-action';
 import { FooterLine } from '../mail/email-footer';
 import { EmailLayout } from '../mail/email-layout';
@@ -19,7 +20,7 @@ export function BillingNoticeEmail({ mail, origin }: BillingNoticeEmailProps) {
       origin={origin}
       footer={
         <FooterLine>
-          {`You received this because you own an AsoBeast workspace${atHost(origin)}. Billing and trial notices always go to the workspace owner.`}
+          {`You received this because you own an ${PRODUCT_NAME} workspace${atHost(origin)}. Billing and trial notices always go to the workspace owner.`}
         </FooterLine>
       }
     >

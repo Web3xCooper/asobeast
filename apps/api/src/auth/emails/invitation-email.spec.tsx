@@ -13,15 +13,15 @@ const render = (inviter = 'owner@example.com') =>
 describe('invitationEmail', () => {
   it('keeps the subject recipients filter on', async () => {
     expect((await render()).subject).toBe(
-      'owner@example.com invited you to asobeast',
+      'owner@example.com invited you to AsoSage',
     );
   });
 
   it('renders the heading, the button and the instance', async () => {
     const { html } = await render();
-    expect(html).toContain('Join your team on AsoBeast');
+    expect(html).toContain('Join your team on AsoSage');
     expect(html).toContain(`href="${LINK}"`);
-    expect(html).toContain('Sent by AsoBeast at aso.example.com');
+    expect(html).toContain('Sent by AsoSage at aso.example.com');
   });
 
   it('prints the link once and the expiry in the text part', async () => {

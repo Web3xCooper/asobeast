@@ -138,7 +138,7 @@ describe('Configuration guards at boot (e2e)', () => {
     it('says nothing once the mail path is configured', async () => {
       const logged = await bootWith({
         SMTP_HOST: 'smtp.example.com',
-        SMTP_FROM: 'asobeast <alerts@example.com>',
+        SMTP_FROM: 'AsoSage <alerts@example.com>',
         WEB_PUBLIC_URL: 'https://app.example.com',
       });
 

@@ -488,7 +488,7 @@ describe('Store report sync (e2e)', () => {
 
   describe('an answer apple sends that cannot be read', () => {
     const UNREADABLE =
-      'App Store Connect answered with something AsoBeast could not read';
+      'App Store Connect answered with something AsoSage could not read';
 
     const localization = (locale: string, keywords: string) => ({
       type: 'appStoreVersionLocalizations',

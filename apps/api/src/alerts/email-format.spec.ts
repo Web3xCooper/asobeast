@@ -86,7 +86,7 @@ describe('formatEmail', () => {
   it('subjects a rank drop with its positions and storefront', async () => {
     const email = await formatEmail(dropped);
     expect(email.subject).toBe(
-      '[asobeast] My App dropped from #4 to #12 for "fitness app" in US',
+      '[AsoSage] My App dropped from #4 to #12 for "fitness app" in US',
     );
     expect(email.text).toContain('From: #4');
     expect(email.text).toContain('To: #12');
@@ -95,19 +95,19 @@ describe('formatEmail', () => {
 
   it('renders a drop out using its captured depth', async () => {
     expect((await formatEmail(droppedOut)).subject).toBe(
-      '[asobeast] My App fell out of the top 100 for "fitness app" in US, from #3',
+      '[AsoSage] My App fell out of the top 100 for "fitness app" in US, from #3',
     );
   });
 
   it('subjects a rank improvement', async () => {
     expect((await formatEmail(improved)).subject).toBe(
-      '[asobeast] My App climbed from #20 to #7 for "habit tracker" in DE',
+      '[AsoSage] My App climbed from #20 to #7 for "habit tracker" in DE',
     );
   });
 
   it('lists the changed fields for a metadata change', async () => {
     const email = await formatEmail(metadata);
-    expect(email.subject).toBe('[asobeast] My App changed its title and icon');
+    expect(email.subject).toBe('[AsoSage] My App changed its title and icon');
     expect(email.text).toContain('Title: "A" → "B"');
     expect(email.text).toContain('Icon: Changed');
     expect(email.text).not.toContain('→ y');
@@ -116,7 +116,7 @@ describe('formatEmail', () => {
   it('renders stars and version for a negative review', async () => {
     const email = await formatEmail(negative);
     expect(email.subject).toBe(
-      '[asobeast] A 1 star review of My App, v2.0.0: "Crashes on <launch>"',
+      '[AsoSage] A 1 star review of My App, v2.0.0: "Crashes on <launch>"',
     );
     expect(email.text).toContain('Rating: ★☆☆☆☆');
     expect(email.text).toContain('Crashes on <launch>');
@@ -140,7 +140,7 @@ describe('formatEmail', () => {
   it('caps the weekly digest at ten apps with a more line', async () => {
     const email = await formatEmail(digest);
     expect(email.subject).toBe(
-      '[asobeast] Weekly digest: 12 apps, 6 to 13 Jul 2026',
+      '[AsoSage] Weekly digest: 12 apps, 6 to 13 Jul 2026',
     );
     expect(email.text).toContain('+2 more');
     expect(email.text).toContain('Window: 6 to 13 Jul 2026');
@@ -184,7 +184,7 @@ describe('formatBatchEmail', () => {
   it('heads the report with its counts and leads the subject with its most urgent change', async () => {
     const email = await formatBatchEmail(batch);
     expect(email.subject).toBe(
-      '[asobeast] Alpha dropped from #3 to #12 for "game" in US and 2 more changes',
+      '[AsoSage] Alpha dropped from #3 to #12 for "game" in US and 2 more changes',
     );
     expect(email.text.split('\n')[0]).toBe(
       'Daily app update: 3 changes across 2 apps',
@@ -215,7 +215,7 @@ describe('formatBatchEmail', () => {
   it('nests competitor activity under the primary app', async () => {
     const email = await formatBatchEmail(competitorBatch);
     expect(email.subject).toBe(
-      '[asobeast] Competitor watch: 1 change across 1 competitor',
+      '[AsoSage] Competitor watch: 1 change across 1 competitor',
     );
     expect(email.text).toContain('Alpha\nYour app · App Store · US');
     expect(email.text).toContain('  Charlie\n  Competitor · App Store · US');
@@ -237,7 +237,7 @@ describe('formatBatchEmail', () => {
     const email = await formatBatchEmail(legacy);
 
     expect(email.subject).toBe(
-      '[asobeast] Daily update: 4 changes across 2 apps',
+      '[AsoSage] Daily update: 4 changes across 2 apps',
     );
     expect(email.text).toContain('Rank drops');
     expect(email.text).toContain('  Charlie\n  Competitor · App Store · US');
@@ -263,7 +263,7 @@ describe('formatBatchEmail', () => {
       apps: [],
     });
     expect(empty.subject).toBe(
-      '[asobeast] Daily app update: 0 changes across 0 apps',
+      '[AsoSage] Daily app update: 0 changes across 0 apps',
     );
 
     const completeSection: AlertBatchAppSection = {
@@ -364,7 +364,7 @@ describe('formatBatchEmail', () => {
     });
 
     expect(email.subject).toBe(
-      '[asobeast] Competitor watch: 2 changes across 2 competitors',
+      '[AsoSage] Competitor watch: 2 changes across 2 competitors',
     );
     expect(email.text).toContain('  An app\n  Competitor · Google Play · DE');
     expect(email.text).toContain('Description: — → "<b>新しい 🚀</b>"');
@@ -445,7 +445,7 @@ describe('formatEmail for action.opened', () => {
     const title = ACTION_RULE_TITLES['keyword.add_uncovered'];
 
     expect(email.subject).toBe(
-      `[asobeast] High priority action for Alpha: ${title} (impact 71)`,
+      `[AsoSage] High priority action for Alpha: ${title} (impact 71)`,
     );
     expect(email.text).toContain(`Rule: ${title}`);
     expect(email.text).toContain('Priority: High');
@@ -563,7 +563,7 @@ describe('the new review alert', () => {
     const email = await formatEmail(newReview);
 
     expect(email.subject).toBe(
-      '[asobeast] A 5 star review of My App from Alex, v2.0.0: "Best habit tracker I have used"',
+      '[AsoSage] A 5 star review of My App from Alex, v2.0.0: "Best habit tracker I have used"',
     );
     expect(email.text).toContain('Author: Alex');
   });
@@ -574,7 +574,7 @@ describe('formatEmail for the new rank events', () => {
     const email = await formatEmail(milestone());
 
     expect(email.subject).toBe(
-      '[asobeast] My App entered the top 10 for "habit tracker" in US: #14 → #8',
+      '[AsoSage] My App entered the top 10 for "habit tracker" in US: #14 → #8',
     );
     expect(email.text).toContain('Milestone: entered the top 10');
     expect(email.text).toContain('From: #14');
@@ -665,7 +665,7 @@ describe('formatBatchEmail for chart moves', () => {
     });
 
     expect(email.subject).toBe(
-      '[asobeast] My App entered Top free · Productivity (US), at #7',
+      '[AsoSage] My App entered Top free · Productivity (US), at #7',
     );
     expect(email.html).toContain('Open the chart');
     expect(email.html).toContain('Top free · Productivity (US)');
@@ -703,7 +703,7 @@ describe('formatEmail in the branded layout', () => {
     );
   });
 
-  it('opens AsoBeast from an event that names no app', async () => {
+  it('opens AsoSage from an event that names no app', async () => {
     const { html } = await formatEmail(
       {
         event: 'serp.entrant',
@@ -715,13 +715,13 @@ describe('formatEmail in the branded layout', () => {
       linked,
     );
     expect(html).toContain('href="https://aso.example.com/"');
-    expect(html).toContain('Open AsoBeast');
+    expect(html).toContain('Open AsoSage');
   });
 
-  it('opens AsoBeast from the weekly digest', async () => {
+  it('opens AsoSage from the weekly digest', async () => {
     const { html } = await formatEmail(digestWithGroups, linked);
     expect(html).toContain('href="https://aso.example.com/"');
-    expect(html).toContain('Open AsoBeast');
+    expect(html).toContain('Open AsoSage');
     expect(html.indexOf('Linked apps')).toBeLessThan(html.indexOf('App 0'));
   });
 
@@ -743,7 +743,7 @@ describe('formatBatchEmail in the branded layout', () => {
     async (scope) => {
       const { html } = await formatBatchEmail(worstCaseBatch(scope), linked);
       expect(Buffer.byteLength(html)).toBeLessThan(HTML_BUDGET_BYTES);
-      expect(html).toContain('subscribes to AsoBeast email alerts');
+      expect(html).toContain('subscribes to AsoSage email alerts');
     },
   );
 
@@ -789,7 +789,7 @@ describe('formatBatchEmail in the branded layout', () => {
     expect(worst.html).not.toContain(`>${lastRow}<`);
     expect(worst.html).toContain('>meditation and sleep tracker keyword 0<');
     expect(worst.html).toMatch(
-      /href="https:\/\/aso\.example\.com\/apps\/app_0\/keywords"[^>]*>See all 25 in AsoBeast<\/a>/,
+      /href="https:\/\/aso\.example\.com\/apps\/app_0\/keywords"[^>]*>See all 25 in AsoSage<\/a>/,
     );
 
     const usual = await formatBatchEmail(batch, linked);
@@ -805,7 +805,7 @@ describe('formatBatchEmail in the branded layout', () => {
     expect(full.html).toContain('>game 4<');
     expect(full.html).not.toContain('>game 5<');
     expect(full.html).toMatch(
-      /href="https:\/\/aso\.example\.com\/apps\/a\/keywords"[^>]*>See all 25 in AsoBeast<\/a>/,
+      /href="https:\/\/aso\.example\.com\/apps\/a\/keywords"[^>]*>See all 25 in AsoSage<\/a>/,
     );
   });
 
@@ -819,7 +819,7 @@ describe('formatBatchEmail in the branded layout', () => {
       );
     }
     expect(html).toContain('href="https://aso.example.com/"');
-    expect(html).toContain('Open AsoBeast');
+    expect(html).toContain('Open AsoSage');
   });
 
   it('counts only the categories the report holds', async () => {
@@ -859,7 +859,7 @@ describe('the plain text part of an alert email', () => {
   ])('says why %s was sent and how to stop it', async (_kind, render) => {
     const { text } = await render();
     expect(text).toContain(
-      'You received this because this address subscribes to AsoBeast email alerts at aso.example.com.',
+      'You received this because this address subscribes to AsoSage email alerts at aso.example.com.',
     );
     expect(text).toContain(
       'Manage email alerts: https://aso.example.com/settings#email-alerts',
@@ -870,7 +870,7 @@ describe('the plain text part of an alert email', () => {
   it('names no link without a web origin', async () => {
     const { text } = await formatEmail(dropped);
     expect(text).toContain(
-      'You received this because this address subscribes to AsoBeast email alerts.',
+      'You received this because this address subscribes to AsoSage email alerts.',
     );
     expect(text).not.toContain('Unsubscribe:');
     expect(text).not.toContain('Manage email alerts:');
@@ -928,7 +928,7 @@ describe('the rating and review events by email', () => {
 
   it('subjects a single rating drop with its sentence', async () => {
     expect((await formatEmail(ratingDropped())).subject).toBe(
-      "[asobeast] My App's average rating fell from 4.66 to 4.44 in US over 7 days",
+      "[AsoSage] My App's average rating fell from 4.66 to 4.44 in US over 7 days",
     );
   });
 });
@@ -992,7 +992,7 @@ describe('the availability events by email', () => {
 describe('the essential alerts sentence', () => {
   const ORIGIN = 'https://aso.example.com';
   const SENTENCE =
-    'You are getting this because AsoBeast turns on the essential alerts for new apps.';
+    'You are getting this because AsoSage turns on the essential alerts for new apps.';
   const context = (intro?: boolean) => ({
     origin: ORIGIN,
     unsubscribe: null,
@@ -1062,7 +1062,7 @@ describe('the top five moves by email', () => {
 describe('the subject of a daily update', () => {
   it('keeps the competitor watch headline', async () => {
     expect((await formatBatchEmail(competitorBatch)).subject).toMatch(
-      /^\[asobeast\] Competitor watch: /,
+      /^\[AsoSage\] Competitor watch: /,
     );
   });
 
@@ -1075,7 +1075,7 @@ describe('the subject of a daily update', () => {
     });
 
     expect(email.subject).toBe(
-      '[asobeast] Daily app update: 0 changes across 0 apps',
+      '[AsoSage] Daily app update: 0 changes across 0 apps',
     );
   });
 
@@ -1092,6 +1092,6 @@ describe('the subject of a daily update', () => {
     });
 
     expect(email.subject).not.toMatch(/[\n\t]/);
-    expect(email.subject.startsWith('[asobeast] A ')).toBe(true);
+    expect(email.subject.startsWith('[AsoSage] A ')).toBe(true);
   });
 });

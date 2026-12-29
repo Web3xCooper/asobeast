@@ -135,7 +135,7 @@ describe("the keyword inspection tools", () => {
   it("points an agent from the queued inspection to the tool that reads it", () => {
     expect(inspect.description).toContain("get_keyword_inspection");
     for (const tool of INSPECTION_TOOLS) {
-      expect(tool.unavailableOn404).toContain("newer asobeast API");
+      expect(tool.unavailableOn404).toContain("newer AsoSage API");
     }
   });
 });

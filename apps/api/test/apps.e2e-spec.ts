@@ -532,7 +532,7 @@ describe('AppsController (e2e)', () => {
 
   describe('a listing that iPhone search never lists', () => {
     const MESSAGE =
-      'Fixture App is not available on iPhone, so it cannot rank in the iPhone App Store search that asobeast reads';
+      'Fixture App is not available on iPhone, so it cannot rank in the iPhone App Store search that AsoSage reads';
 
     it('is refused on import before anything is stored', async () => {
       registry.searchable = false;
@@ -1120,7 +1120,7 @@ describe('AppsController (e2e)', () => {
 
     expectEnvelope(body, 502, '/apps');
     expect(body.message).toBe(
-      'The App Store answered something asobeast could not read. Try again later.',
+      'The App Store answered something AsoSage could not read. Try again later.',
     );
     expect(body.message).not.toContain('boom');
   });

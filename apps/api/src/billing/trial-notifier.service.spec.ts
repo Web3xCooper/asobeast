@@ -113,7 +113,7 @@ describe('TrialNotifier', () => {
       'ws_1',
       'trial.day0',
       expect.objectContaining({
-        subject: 'Your asobeast trial has started',
+        subject: 'Your AsoSage trial has started',
       }) as Record<string, unknown>,
     );
     expect(update).toHaveBeenCalledWith({
@@ -133,7 +133,7 @@ describe('TrialNotifier', () => {
       { subject: string; body: string[] },
     ];
     expect(event).toBe('trial.day3');
-    expect(mail.subject).toContain('first asobeast rankings');
+    expect(mail.subject).toContain('first AsoSage rankings');
     expect(mail.body.join(' ')).toContain('action center');
   });
 
@@ -295,7 +295,7 @@ describe('TrialNotifier', () => {
       { subject: string; body: string[] },
     ];
     expect(event).toBe('trial.day5');
-    expect(mail.subject).toBe('3 days left on your asobeast trial');
+    expect(mail.subject).toBe('3 days left on your AsoSage trial');
     expect(mail.body[0]).toContain('plus any VAT or sales tax');
     expect(update).toHaveBeenCalledWith({
       where: { id: 'ws_1' },
@@ -333,7 +333,7 @@ describe('TrialNotifier', () => {
       'ws_refused',
       'trial.refused',
       expect.objectContaining({
-        subject: 'Your asobeast free trial could not start',
+        subject: 'Your AsoSage free trial could not start',
       }) as Record<string, unknown>,
     );
     expect(update).toHaveBeenCalledWith({

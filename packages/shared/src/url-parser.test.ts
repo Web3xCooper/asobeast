@@ -122,7 +122,7 @@ describe('parseStoreUrl — canonical App Store ids', () => {
     'https://apps.apple.com/us/app/anything/id0000',
     '9007199254740992',
     '99999999999999999999',
-  ])('refuses %j, which names no listing asobeast can represent', (input) => {
+  ])('refuses %j, which names no listing AsoSage can represent', (input) => {
     expect(() => parseStoreUrl(input)).toThrow(InvalidStoreUrlError);
   });
 });

@@ -258,7 +258,7 @@ describe('AlertsWorker', () => {
       { to: string; subject: string },
     ];
     expect(to).toBe('ops@example.com');
-    expect(subject).toContain('[asobeast]');
+    expect(subject).toContain('[AsoSage]');
     expect(deliveryCreate).toHaveBeenCalledWith({
       data: {
         channel: 'email',

@@ -15,7 +15,7 @@ import {
 } from "./define";
 
 const UNAVAILABLE =
-  "Keyword inspections are not available on this instance; it needs a newer asobeast API.";
+  "Keyword inspections are not available on this instance; it needs a newer AsoSage API.";
 
 const inspectionId = z
   .string()

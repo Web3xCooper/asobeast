@@ -207,7 +207,7 @@ describe('MailerService recording an account email', () => {
     SMTP_SECURE: false,
     SMTP_USER: 'relay-user',
     SMTP_PASSWORD: 'relay-password-value',
-    SMTP_FROM: 'asobeast <alerts@x.c>',
+    SMTP_FROM: 'AsoSage <alerts@x.c>',
   };
 
   const build = (values: Values = CONFIGURED): MailerService =>
@@ -216,7 +216,7 @@ describe('MailerService recording an account email', () => {
   const mail = (secrets: readonly string[] = []) => ({
     kind: 'recovery' as const,
     to: 'owner@example.com',
-    subject: 'Reset your asobeast password',
+    subject: 'Reset your AsoSage password',
     text: 'Choose a new password: https://app.example.com/reset-password?token=abc',
     html: '<p>Choose a new password.</p>',
     secrets,
@@ -346,7 +346,7 @@ describe('MailerService verifying the transport', () => {
     SMTP_HOST: 'relay.example.com',
     SMTP_PORT: 587,
     SMTP_SECURE: false,
-    SMTP_FROM: 'asobeast <alerts@x.c>',
+    SMTP_FROM: 'AsoSage <alerts@x.c>',
   };
 
   const build = (): MailerService =>

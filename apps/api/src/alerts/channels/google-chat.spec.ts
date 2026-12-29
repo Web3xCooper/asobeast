@@ -109,7 +109,7 @@ describe('googleChatBody for a batch', () => {
     });
   });
 
-  it('closes with one button to open AsoBeast', () => {
+  it('closes with one button to open AsoSage', () => {
     const { sections } = googleChatBody(buildReport(batch, ORIGIN)).cardsV2[0]
       .card;
 
@@ -119,7 +119,7 @@ describe('googleChatBody for a batch', () => {
           buttonList: {
             buttons: [
               {
-                text: 'Open AsoBeast',
+                text: 'Open AsoSage',
                 onClick: { openLink: { url: `${ORIGIN}/` } },
               },
             ],

@@ -8,9 +8,9 @@ const raw = async (
     streamTransport: true,
     buffer: true,
   }).sendMail(
-    outgoingMessage('AsoBeast <alerts@mail.example.com>', {
+    outgoingMessage('AsoSage <alerts@mail.example.com>', {
       to: 'ada@example.com',
-      subject: 'Reset your asobeast password',
+      subject: 'Reset your AsoSage password',
       text: 'Choose a new password https://aso.example.com/reset-password?token=abc',
       html: '<p>Choose a new password</p>',
       headers,

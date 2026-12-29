@@ -129,7 +129,7 @@ describe("action tools", () => {
       const result = await tools.get(name)!.handler({ appId: "app-1" });
       expect(result.isError).toBe(true);
       expect(result.content[0]).toMatchObject({
-        text: expect.stringContaining("needs a newer asobeast API"),
+        text: expect.stringContaining("needs a newer AsoSage API"),
       });
     }
   });

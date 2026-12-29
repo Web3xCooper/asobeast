@@ -35,6 +35,6 @@ export const MARKET_SIGNAL_TOOLS: ReadTool[] = [
       params: { from, to, country },
     }),
     unavailableOn404:
-      "Peer comparison is not available on this instance; it needs a newer asobeast API.",
+      "Peer comparison is not available on this instance; it needs a newer AsoSage API.",
   }),
 ];

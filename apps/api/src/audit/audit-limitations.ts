@@ -18,13 +18,13 @@ const APP_STORE_LIMITATIONS: readonly AuditLimitation[] = [
     id: 'custom-product-pages',
     label: 'Custom product pages',
     detail:
-      'Not visible to asobeast. Up to 70, and a page with assigned keywords appears in organic search for them.',
+      'Not visible to AsoSage. Up to 70, and a page with assigned keywords appears in organic search for them.',
   },
   {
     id: 'review-replies',
     label: 'Replies to reviews',
     detail:
-      'The App Store review feed asobeast reads carries no developer replies.',
+      'The App Store review feed AsoSage reads carries no developer replies.',
   },
   {
     id: 'rating-prompts',
@@ -43,19 +43,19 @@ const GOOGLE_PLAY_LIMITATIONS: readonly AuditLimitation[] = [
   {
     id: 'video-content',
     label: 'Promo video content',
-    detail: 'asobeast sees whether a video is linked, not what it shows.',
+    detail: 'AsoSage sees whether a video is linked, not what it shows.',
   },
   {
     id: 'promotional-content',
     label: 'Promotional content',
     detail:
-      'Offers and events published from Play Console are not visible to asobeast.',
+      'Offers and events published from Play Console are not visible to AsoSage.',
   },
   {
     id: 'custom-store-listings',
     label: 'Custom store listings',
     detail:
-      'Not visible to asobeast. Up to 50 variants by country, audience or campaign.',
+      'Not visible to AsoSage. Up to 50 variants by country, audience or campaign.',
   },
   {
     id: 'store-listing-experiments',
