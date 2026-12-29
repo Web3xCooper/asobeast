@@ -84,7 +84,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "A warning before you replace a newer reply",
-        text: "Before a reply is posted, AsoSage reads the review from the store again. If it holds an answer AsoSage did not know yet, such as one written in the store's own console, you see it next to yours and choose which one stays.",
+        text: "Before a reply is posted, AsoBeast reads the review from the store again. If it holds an answer AsoBeast did not know yet, such as one written in the store's own console, you see it next to yours and choose which one stays.",
       },
       {
         kind: "improved",
@@ -152,7 +152,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "Your page stays when you go offline",
-        text: "When your connection drops, AsoSage says you are offline and keeps the page you are on when you press a link, instead of handing you to the browser's error page. Once you are back online, links work again.",
+        text: "When your connection drops, AsoBeast says you are offline and keeps the page you are on when you press a link, instead of handing you to the browser's error page. Once you are back online, links work again.",
       },
       {
         kind: "fixed",
@@ -200,7 +200,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Releases on the charts",
-        text: "The rankings and visibility charts mark the day AsoSage first saw a new version of your app, and can show your competitors' releases too.",
+        text: "The rankings and visibility charts mark the day AsoBeast first saw a new version of your app, and can show your competitors' releases too.",
       },
       {
         kind: "new",
@@ -220,7 +220,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Alerts when your store numbers jump",
-        text: "With a connected store console, AsoSage can tell you when far more people than usual find or install your app, and in which countries.",
+        text: "With a connected store console, AsoBeast can tell you when far more people than usual find or install your app, and in which countries.",
       },
       {
         kind: "new",
@@ -260,7 +260,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "Coverage says when a subtitle was not read",
-        text: "When AsoSage could not read your App Store subtitle, the draft on the metadata page now lists the keywords it might hold as Subtitle not read instead of calling them not covered, a target keyword it might hold says the same, and the keyword coverage table marks the subtitle as not read instead of missing.",
+        text: "When AsoBeast could not read your App Store subtitle, the draft on the metadata page now lists the keywords it might hold as Subtitle not read instead of calling them not covered, a target keyword it might hold says the same, and the keyword coverage table marks the subtitle as not read instead of missing.",
       },
       {
         kind: "new",
@@ -270,7 +270,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "fixed",
         title: "A restart no longer skips the day's rank checks",
-        text: "When your server was off or restarting at the time the daily checks are due, AsoSage now runs them as soon as it is back the same day, and never twice in one day. Schedules lost with the job queue's data come back by themselves within minutes. A day the server was off from start to end still has no checks, because a past search result cannot be read again.",
+        text: "When your server was off or restarting at the time the daily checks are due, AsoBeast now runs them as soon as it is back the same day, and never twice in one day. Schedules lost with the job queue's data come back by themselves within minutes. A day the server was off from start to end still has no checks, because a past search result cannot be read again.",
       },
       {
         kind: "fixed",
@@ -285,17 +285,17 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "fixed",
         title: "Keyword advice that fits your listing",
-        text: "Action Center advice no longer asks you to add words the App Store already matches for you, such as app, free, to or a plural of a word you have. Raising a keyword from the keyword field into the subtitle now says which words to take out of the keyword field, and the keyword stays on your list when you do. Words like sale or new in a Google Play title are a warning instead of an error unless they sit beside a number or a price word, and no advice counts free room in a keyword field AsoSage has not seen yet.",
+        text: "Action Center advice no longer asks you to add words the App Store already matches for you, such as app, free, to or a plural of a word you have. Raising a keyword from the keyword field into the subtitle now says which words to take out of the keyword field, and the keyword stays on your list when you do. Words like sale or new in a Google Play title are a warning instead of an error unless they sit beside a number or a price word, and no advice counts free room in a keyword field AsoBeast has not seen yet.",
       },
       {
         kind: "fixed",
         title: "Actions that close and return for real",
-        text: "An Action Center action now closes only after its rule has stayed quiet on two separate days, and an action that closed on its own or was confirmed fixed comes back only after its rule fires on two days in a row, so one failed check no longer closes an action and reopens it with an alert the next day. Actions about a keyword you paused, a country AsoSage could not read or an app the store no longer lists wait as they are instead of closing as if they were fixed. A snooze that has run out ends in the next action run whatever its rule does, a dismissed action is kept while its rule keeps firing, and two pages whose names differ only in capitals no longer stop a workspace's actions from updating.",
+        text: "An Action Center action now closes only after its rule has stayed quiet on two separate days, and an action that closed on its own or was confirmed fixed comes back only after its rule fires on two days in a row, so one failed check no longer closes an action and reopens it with an alert the next day. Actions about a keyword you paused, a country AsoBeast could not read or an app the store no longer lists wait as they are instead of closing as if they were fixed. A snooze that has run out ends in the next action run whatever its rule does, a dismissed action is kept while its rule keeps firing, and two pages whose names differ only in capitals no longer stop a workspace's actions from updating.",
       },
       {
         kind: "fixed",
         title: "Advice that keeps the words your keywords need",
-        text: "Action Center advice now leaves out only articles and short joining words such as a, the, of, to and with, so every word of do not disturb or off road is advised instead of being dropped. A keyword that already ranks in the top three is no longer advised, and a keyword whose words already sit across the title and subtitle of one localization gets no push. In languages written without spaces, a word your title already holds is no longer advised again. A Google Play title that is your app's own name, such as Free Fire, is no longer marked as a policy error. For up to two weeks after AsoSage last advised moving a keyword's words out of the keyword field, the advice to add them back waits for that change to go live.",
+        text: "Action Center advice now leaves out only articles and short joining words such as a, the, of, to and with, so every word of do not disturb or off road is advised instead of being dropped. A keyword that already ranks in the top three is no longer advised, and a keyword whose words already sit across the title and subtitle of one localization gets no push. In languages written without spaces, a word your title already holds is no longer advised again. A Google Play title that is your app's own name, such as Free Fire, is no longer marked as a policy error. For up to two weeks after AsoBeast last advised moving a keyword's words out of the keyword field, the advice to add them back waits for that change to go live.",
       },
       {
         kind: "fixed",
@@ -359,7 +359,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Draft your next listing",
-        text: "The metadata page has a Draft mode: write the next title, subtitle, keyword field and description beside the live ones and see, right beside the fields while you type, how many tracked keywords the draft covers against the live listing, which ones it would newly cover, which ones it would lose, and which words are wasted. The draft is kept in your browser, and while you type its text goes to your AsoSage server to work out that coverage, never to the stores. Each changed field shows the live text under it with a Revert button, words repeated from the title or subtitle are named on one line and leave the keyword field with one press, and every reset can be undone. Copy it out for App Store Connect or Play Console, and save the keyword field through its usual editor.",
+        text: "The metadata page has a Draft mode: write the next title, subtitle, keyword field and description beside the live ones and see, right beside the fields while you type, how many tracked keywords the draft covers against the live listing, which ones it would newly cover, which ones it would lose, and which words are wasted. The draft is kept in your browser, and while you type its text goes to your AsoBeast server to work out that coverage, never to the stores. Each changed field shows the live text under it with a Revert button, words repeated from the title or subtitle are named on one line and leave the keyword field with one press, and every reset can be undone. Copy it out for App Store Connect or Play Console, and save the keyword field through its usual editor.",
       },
       {
         kind: "new",
@@ -389,12 +389,12 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Share a chart as a card",
-        text: "The rankings chart, the visibility chart and a keyword's position history now have a Share button that makes a card ready to post: your app's icon and name, a headline such as how far your average rank moved, the chart and the dates. Pick a wide, square or tall size and a paper, night, dusk or sunrise look, turn the change or the app off, then copy or download it. Every card carries a Tracked with AsoSage line with the AsoSage address.",
+        text: "The rankings chart, the visibility chart and a keyword's position history now have a Share button that makes a card ready to post: your app's icon and name, a headline such as how far your average rank moved, the chart and the dates. Pick a wide, square or tall size and a paper, night, dusk or sunrise look, turn the change or the app off, then copy or download it. Every card carries a Tracked with AsoBeast line with the AsoBeast address.",
       },
       {
         kind: "new",
         title: "Where ranking apps put the keyword",
-        text: "The search results of a keyword now say where each app puts it: in the title, the subtitle, both, split between them, or neither. On the App Store, subtitles come from the listings AsoSage captures for your apps and competitors, so any other app is judged on its title alone, and a competitor in the top 10 without the keyword in either is marked as an outlier. On Google Play the same works with the short description, which AsoSage knows for your apps and competitors from their captured listings. The summary counts how many of the top 10 hold it in the title, and in the subtitles or short descriptions AsoSage knows.",
+        text: "The search results of a keyword now say where each app puts it: in the title, the subtitle, both, split between them, or neither. On the App Store, subtitles come from the listings AsoBeast captures for your apps and competitors, so any other app is judged on its title alone, and a competitor in the top 10 without the keyword in either is marked as an outlier. On Google Play the same works with the short description, which AsoBeast knows for your apps and competitors from their captured listings. The summary counts how many of the top 10 hold it in the title, and in the subtitles or short descriptions AsoBeast knows.",
       },
       {
         kind: "new",
@@ -454,7 +454,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "fixed",
         title: "A Polish app added from Germany stays Polish",
-        text: "An app written only in a language its store country does not offer, such as a Polish app added from Germany, used to have its listing called by that country's language. After its next refresh it is called by the language it is written in. If you import your keyword fields from App Store Connect, AsoSage now also names the exact language your listing uses there, such as English (U.S.) in Germany, so your imported field is the one the editor shows first.",
+        text: "An app written only in a language its store country does not offer, such as a Polish app added from Germany, used to have its listing called by that country's language. After its next refresh it is called by the language it is written in. If you import your keyword fields from App Store Connect, AsoBeast now also names the exact language your listing uses there, such as English (U.S.) in Germany, so your imported field is the one the editor shows first.",
       },
       {
         kind: "fixed",
@@ -638,7 +638,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "A calmer, sharper look",
-        text: "AsoSage has a new typeface, warmer neutral colours and flatter panels with fine borders. Numbers line up in columns and labels are easier to read.",
+        text: "AsoBeast has a new typeface, warmer neutral colours and flatter panels with fine borders. Numbers line up in columns and labels are easier to read.",
       },
       {
         kind: "new",
@@ -811,7 +811,7 @@ export const LATER_RELEASES: readonly Release[] = [
     date: "2026-11-03",
     title: "Find new keywords and know what changed",
     summary:
-      "AsoSage now finds the keywords your app already ranks for, shows where competitors beat you and lists what the daily run noticed on one page. Each update is explained in plain words, and connecting App Store Connect or Google Play comes with a guide for every step.",
+      "AsoBeast now finds the keywords your app already ranks for, shows where competitors beat you and lists what the daily run noticed on one page. Each update is explained in plain words, and connecting App Store Connect or Google Play comes with a guide for every step.",
     changes: [
       {
         kind: "new",
@@ -821,7 +821,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Setup checklist",
-        text: "A small pill at the bottom right of every page counts what is left to set up, such as a second market, a competitor or an alert, and opens a list that links straight to each step and to features worth knowing beside it. Tell AsoSage what you want to get done and the list starts with what matters most. Hide it for your workspace and bring it back under Settings.",
+        text: "A small pill at the bottom right of every page counts what is left to set up, such as a second market, a competitor or an alert, and opens a list that links straight to each step and to features worth knowing beside it. Tell AsoBeast what you want to get done and the list starts with what matters most. Hide it for your workspace and bring it back under Settings.",
       },
       {
         kind: "new",
@@ -891,7 +891,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Essential alerts from the first day",
-        text: "When your AsoSage can send email, the owner of a new workspace gets an email alert for the changes that matter most once its first app is checked. Every email alert and webhook lists its rules with a switch for each and can set its own rank drop threshold, and the daily report starts with the biggest moves.",
+        text: "When your AsoBeast can send email, the owner of a new workspace gets an email alert for the changes that matter most once its first app is checked. Every email alert and webhook lists its rules with a switch for each and can set its own rank drop threshold, and the daily report starts with the biggest moves.",
       },
       {
         kind: "new",
@@ -916,7 +916,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "No competitor limit when you host it yourself",
-        text: "A self-hosted AsoSage follows as many competitors as you like.",
+        text: "A self-hosted AsoBeast follows as many competitors as you like.",
       },
     ],
   },
@@ -950,7 +950,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Import the keyword field from App Store Connect",
-        text: "Turn it on for an app and AsoSage reads its private keyword field from App Store Connect every time you ship a new version.",
+        text: "Turn it on for an app and AsoBeast reads its private keyword field from App Store Connect every time you ship a new version.",
       },
       {
         kind: "new",
@@ -1095,7 +1095,7 @@ export const LATER_RELEASES: readonly Release[] = [
     date: "2026-10-14",
     title: "One keyword field for every language",
     summary:
-      "Keep an App Store keyword field for every language your app ships in, and let AsoSage suggest the countries worth tracking.",
+      "Keep an App Store keyword field for every language your app ships in, and let AsoBeast suggest the countries worth tracking.",
     changes: [
       {
         kind: "new",
@@ -1105,7 +1105,7 @@ export const LATER_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Country suggestions",
-        text: "AsoSage suggests countries from the languages your app supports and fills them with keywords from your listing.",
+        text: "AsoBeast suggests countries from the languages your app supports and fills them with keywords from your listing.",
       },
       {
         kind: "improved",

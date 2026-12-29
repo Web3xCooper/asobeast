@@ -1,10 +1,10 @@
 <div align="center">
-  <a href="https://asobeast.com/?utm_source=github&utm_medium=readme&utm_campaign=asobeast-readme"><img src="docs/images/readme/logo.png" alt="AsoBeast logo" width="112" /></a>
-  <h1>AsoBeast</h1>
-  <p><strong>AsoBeast is an open-source App Store Optimization (ASO) tool and keyword rank tracker for the Apple App Store and Google Play.</strong></p>
+  <a href="https://asobeast.com/?utm_source=github&utm_medium=readme&utm_campaign=asobeast-readme"><img src="docs/images/readme/logo.png" alt="AsoSage logo" width="112" /></a>
+  <h1>AsoSage</h1>
+  <p><strong>AsoSage is an open-source App Store Optimization (ASO) tool and keyword rank tracker for the Apple App Store and Google Play.</strong></p>
   <p>See where your app ranks for every keyword each day, what each update moved and what to fix next.</p>
   <p>
-    <a href="https://app.asobeast.com/register?utm_source=github&utm_medium=readme&utm_campaign=hero"><img alt="Start a free 7-day AsoBeast trial" src="https://img.shields.io/badge/Start_free_7--day_trial-a8520a?style=for-the-badge" /></a>
+    <a href="https://app.asobeast.com/register?utm_source=github&utm_medium=readme&utm_campaign=hero"><img alt="Start a free 7-day AsoSage trial" src="https://img.shields.io/badge/Start_free_7--day_trial-a8520a?style=for-the-badge" /></a>
     <a href="#quick-start"><img alt="Self-host with Docker" src="https://img.shields.io/badge/Self--host_with_Docker-57606a?style=for-the-badge" /></a>
   </p>
 </div>
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/1c420950-d5bf-4c5d-9c58-2d65a3e1e0a1
     <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-0969da.svg" /></a>
     <a href="https://github.com/AsoBeast/asobeast/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsoBeast/asobeast?color=0969da" /></a>
     <a href="https://github.com/AsoBeast/asobeast"><img alt="GitHub stars" src="https://img.shields.io/github/stars/AsoBeast/asobeast?style=flat&color=0969da" /></a>
-    <a href="https://glama.ai/mcp/servers/AsoBeast/asobeast"><img alt="AsoBeast MCP server on Glama" src="https://glama.ai/mcp/servers/AsoBeast/asobeast/badges/score.svg" /></a>
+    <a href="https://glama.ai/mcp/servers/AsoBeast/asobeast"><img alt="AsoSage MCP server on Glama" src="https://glama.ai/mcp/servers/AsoBeast/asobeast/badges/score.svg" /></a>
   </p>
   <p>
     <a href="https://docs.asobeast.com">Docs</a> ·
@@ -30,31 +30,31 @@ https://github.com/user-attachments/assets/1c420950-d5bf-4c5d-9c58-2d65a3e1e0a1
   </p>
 </div>
 
-## What is AsoBeast?
+## What is AsoSage?
 
-**AsoBeast** is a self-hostable ASO tool for App Store and Google Play keyword research and daily rank tracking. It imports a listing, tracks its keyword rankings every day, watches competitors, reviews and listing changes, and turns that history into a prioritized list of ASO work. It is an open-source alternative to AppTweak and AppFollow for keyword research and rank tracking, built for indie developers, small studios and agencies with a portfolio measured in apps rather than hundreds.
+**AsoSage** is a self-hostable ASO tool for App Store and Google Play keyword research and daily rank tracking. It imports a listing, tracks its keyword rankings every day, watches competitors, reviews and listing changes, and turns that history into a prioritized list of ASO work. It is an open-source alternative to AppTweak and AppFollow for keyword research and rank tracking, built for indie developers, small studios and agencies with a portfolio measured in apps rather than hundreds.
 
-A self-hosted AsoBeast reads public store data with requests from your own server. You need no ASO vendor account or API key, your keyword list stays in your own database, and there is no telemetry.
+A self-hosted AsoSage reads public store data with requests from your own server. You need no ASO vendor account or API key, your keyword list stays in your own database, and there is no telemetry.
 
 ## See it work
 
 ### Every keyword, checked every day
 
-AsoBeast checks each tracked keyword daily in every country you add, and [charts its position](https://docs.asobeast.com/guides/read-rankings) over 7, 30 or 90 days.
+AsoSage checks each tracked keyword daily in every country you add, and [charts its position](https://docs.asobeast.com/guides/read-rankings) over 7, 30 or 90 days.
 
-<img src="docs/images/readme/positions.gif" alt="Keyword positions over 90 days in AsoBeast: four keywords climb on the US App Store, geography trivia from 83 to 6" width="100%" />
+<img src="docs/images/readme/positions.gif" alt="Keyword positions over 90 days in AsoSage: four keywords climb on the US App Store, geography trivia from 83 to 6" width="100%" />
 
 ### What moved after each update
 
 Each [change to your listing](https://docs.asobeast.com/guides/listing-changes) shows how positions and visibility moved after 7, 14 and 28 days.
 
-<img src="docs/images/readme/change-impact.gif" alt="Change impact of one listing update in AsoBeast: visibility goes from 17.1 to 18.3 after 7 days, 19.6 after 14 days and 22.1 after 28 days" width="100%" />
+<img src="docs/images/readme/change-impact.gif" alt="Change impact of one listing update in AsoSage: visibility goes from 17.1 to 18.3 after 7 days, 19.6 after 14 days and 22.1 after 28 days" width="100%" />
 
 ### Know what to fix next
 
 The [Action Center](https://docs.asobeast.com/guides/action-center) runs seventeen rules over your history and ranks what to fix next, each action with the numbers behind it.
 
-<img src="docs/images/readme/action-center.gif" alt="The Action Center in AsoBeast puts one fix first: add flag quiz to your metadata, with four steps and an impact of 56" width="100%" />
+<img src="docs/images/readme/action-center.gif" alt="The Action Center in AsoSage puts one fix first: add flag quiz to your metadata, with four steps and an impact of 56" width="100%" />
 
 ### Try a fix before you ship it
 
@@ -66,7 +66,7 @@ The [Action Center](https://docs.asobeast.com/guides/action-center) runs sevente
 
 [Connect Claude, Cursor or VS Code](https://docs.asobeast.com/mcp/setup) and ask about your own rankings in plain words.
 
-<img src="docs/images/readme/mcp.gif" alt="Asked which keywords are closest to the top 10 on the App Store, the assistant calls AsoBeast and answers world geography 15, geography game 16 and capitals quiz 18" width="100%" />
+<img src="docs/images/readme/mcp.gif" alt="Asked which keywords are closest to the top 10 on the App Store, the assistant calls AsoSage and answers world geography 15, geography game 16 and capitals quiz 18" width="100%" />
 
 ## Quick start
 
@@ -85,10 +85,10 @@ chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait
 ```
 
-Open http://localhost:3001, create the owner account (registration then closes) and import a store URL. AsoBeast picks keywords from the listing and runs their first rank checks right away.
+Open http://localhost:3001, create the owner account (registration then closes) and import a store URL. AsoSage picks keywords from the listing and runs their first rank checks right away.
 
 > [!NOTE]
-> Over plain HTTP, sign in at `http://localhost:3001` in Chrome or Firefox. For Safari, or to open AsoBeast from another machine, put it behind HTTPS. See [troubleshooting](https://docs.asobeast.com/operations/troubleshooting#signing-in-returns-to-the-sign-in-form).
+> Over plain HTTP, sign in at `http://localhost:3001` in Chrome or Firefox. For Safari, or to open AsoSage from another machine, put it behind HTTPS. See [troubleshooting](https://docs.asobeast.com/operations/troubleshooting#signing-in-returns-to-the-sign-in-form).
 
 <details>
 <summary>Build from source instead</summary>
@@ -103,9 +103,9 @@ docker compose up --build -d --wait
 
 </details>
 
-A default AsoBeast installation needs only `POSTGRES_PASSWORD` and `AUTH_SECRET`. The [configuration reference](https://docs.asobeast.com/configuration/reference) lists every other option, and [run a published release](https://docs.asobeast.com/install/published-images) covers image tags and pinning.
+A default AsoSage installation needs only `POSTGRES_PASSWORD` and `AUTH_SECRET`. The [configuration reference](https://docs.asobeast.com/configuration/reference) lists every other option, and [run a published release](https://docs.asobeast.com/install/published-images) covers image tags and pinning.
 
-If AsoBeast works for you, a star on this repository helps other app developers find it.
+If AsoSage works for you, a star on this repository helps other app developers find it.
 
 ### Connect an AI agent over MCP
 
@@ -128,7 +128,7 @@ Ask the agent which keywords dropped this week, which competitor entered the top
 ### Research keywords and competitors
 
 - **Keyword inspector and discovery.** Research any keyword before you track it: the [keyword inspector](https://docs.asobeast.com/guides/keyword-inspections) shows popularity, difficulty, the store's autocomplete and up to the top 50 apps in any country, and [keyword discovery](https://docs.asobeast.com/guides/keyword-discovery) finds the searches your app already ranks for.
-- **Published scoring.** AsoBeast scores every keyword for popularity, difficulty and opportunity, and each score shows its source, calculation version, capture date and confidence. Popularity estimates a keyword's search demand, and difficulty estimates how hard its current top results are to displace. The [scoring method](https://docs.asobeast.com/concepts/scoring) is published and versioned.
+- **Published scoring.** AsoSage scores every keyword for popularity, difficulty and opportunity, and each score shows its source, calculation version, capture date and confidence. Popularity estimates a keyword's search demand, and difficulty estimates how hard its current top results are to displace. The [scoring method](https://docs.asobeast.com/concepts/scoring) is published and versioned.
 - **[Competitor](https://docs.asobeast.com/guides/competitors) suggestions** come from live search results and the store's similar apps, with the keyword gaps where each one outranks you, and you can follow [top charts](https://docs.asobeast.com/guides/top-charts) by country and category.
 
 ### Improve the listing
@@ -146,9 +146,9 @@ Ask the agent which keywords dropped this week, which competitor entered the top
 
 New in AsoBeast 2.1: listing drafts with a live store preview, target keywords for each App Store language and share cards for your charts. Every version is in the [releases](https://github.com/AsoBeast/asobeast/releases), and [upgrade and roll back](https://docs.asobeast.com/install/upgrade) covers moving from 1.x.
 
-## How AsoBeast compares
+## How AsoSage compares
 
-|                            | AsoBeast (self-hosted)            | Subscription ASO platforms         |
+|                            | AsoSage (self-hosted)             | Subscription ASO platforms         |
 | -------------------------- | --------------------------------- | ---------------------------------- |
 | Where store requests run   | Your machine                      | Their infrastructure               |
 | Who sees your keyword list | You                               | The vendor                         |
@@ -157,13 +157,13 @@ New in AsoBeast 2.1: listing drafts with a live store preview, target keywords f
 | Score methodology          | Published, versioned, inspectable | Usually proprietary                |
 | Extending it               | Fork it, it is AGPL-3.0           | File a feature request             |
 
-AsoBeast has no open core: the hosted service at asobeast.com runs the same code with every feature, within the limits of your plan, so you can start on the [7-day free trial](https://app.asobeast.com/register?utm_source=github&utm_medium=readme&utm_campaign=compare) without running a server.
+AsoSage has no open core: the hosted service at asobeast.com runs the same code with every feature, within the limits of your plan, so you can start on the [7-day free trial](https://app.asobeast.com/register?utm_source=github&utm_medium=readme&utm_campaign=compare) without running a server.
 
 ## Frequently asked questions
 
-### Is AsoBeast free and open source?
+### Is AsoSage free and open source?
 
-AsoBeast is free and open source under AGPL-3.0. The hosted service at asobeast.com is paid, from \$10 a month before tax, after a 7-day free trial on a card. Cancel before day 7 and nothing is charged. See [pricing](https://docs.asobeast.com/legal/pricing). If you offer a modified version as a network service, the AGPL asks you to share that modified source with its users.
+AsoSage is free and open source under AGPL-3.0. The hosted service at asobeast.com is paid, from \$10 a month before tax, after a 7-day free trial on a card. Cancel before day 7 and nothing is charged. See [pricing](https://docs.asobeast.com/legal/pricing). If you offer a modified version as a network service, the AGPL asks you to share that modified source with its users.
 
 ### What is App Store Optimization (ASO)?
 
@@ -171,50 +171,50 @@ App Store Optimization (ASO) is the practice of improving how an app listing ran
 
 ### How do I track App Store and Google Play keyword rankings?
 
-Import the app's store URL into AsoBeast. It picks keywords from the listing, runs their first rank checks right away, then checks every tracked keyword once a day in each country you add. See [track keywords](https://docs.asobeast.com/guides/track-keywords).
+Import the app's store URL into AsoSage. It picks keywords from the listing, runs their first rank checks right away, then checks every tracked keyword once a day in each country you add. See [track keywords](https://docs.asobeast.com/guides/track-keywords).
 
-### Is AsoBeast an alternative to AppTweak or AppFollow?
+### Is AsoSage an alternative to AppTweak or AppFollow?
 
-For keyword research and daily rank tracking, yes. AsoBeast tracks App Store and Google Play rankings per country, scores keywords with a published method and imports keyword lists exported from AppFollow, Astro and Sonar. AsoBeast does not replace a large commercial ASO suite: it has no download or revenue estimates, and it checks the stores at a modest rate.
+For keyword research and daily rank tracking, yes. AsoSage tracks App Store and Google Play rankings per country, scores keywords with a published method and imports keyword lists exported from AppFollow, Astro and Sonar. AsoSage does not replace a large commercial ASO suite: it has no download or revenue estimates, and it checks the stores at a modest rate.
 
-### Does AsoBeast need an App Store Connect or Google Play Console account?
+### Does AsoSage need an App Store Connect or Google Play Console account?
 
-No. AsoBeast reads public store data, so you can track any iPhone or Google Play app, including your competitors. Connecting a console is optional. It adds impressions, page views and conversion on the App Store, and store listing visitors, conversion and installs per search term on Google Play. The key is sealed at rest. See [the store funnel](https://docs.asobeast.com/guides/store-funnel).
+No. AsoSage reads public store data, so you can track any iPhone or Google Play app, including your competitors. Connecting a console is optional. It adds impressions, page views and conversion on the App Store, and store listing visitors, conversion and installs per search term on Google Play. The key is sealed at rest. See [the store funnel](https://docs.asobeast.com/guides/store-funnel).
 
-### How often does AsoBeast check keyword rankings?
+### How often does AsoSage check keyword rankings?
 
-AsoBeast checks every tracked keyword once a day, by default at 03:00 UTC, on a schedule you can change. A position of `null` means the app was checked and not found within the depth checked, up to 200. See [positions](https://docs.asobeast.com/concepts/positions).
+AsoSage checks every tracked keyword once a day, by default at 03:00 UTC, on a schedule you can change. A position of `null` means the app was checked and not found within the depth checked, up to 200. See [positions](https://docs.asobeast.com/concepts/positions).
 
-### Which app stores does AsoBeast support?
+### Which app stores does AsoSage support?
 
-AsoBeast supports the Apple App Store and Google Play. Apple indexes the title, the subtitle and a private 100-character keyword field. Google Play indexes the title, an 80-character short description and the long description. See [stores](https://docs.asobeast.com/concepts/stores).
+AsoSage supports the Apple App Store and Google Play. Apple indexes the title, the subtitle and a private 100-character keyword field. Google Play indexes the title, an 80-character short description and the long description. See [stores](https://docs.asobeast.com/concepts/stores).
 
 ### Can I track keywords in more than one country?
 
 Yes. An app is imported once and each tracked keyword carries its own country, so one listing can track many markets. Each market adds daily store requests, and setup shows what a suggested market costs before you add it. See [countries and markets](https://docs.asobeast.com/concepts/countries).
 
-### Can I connect AsoBeast to Claude or another AI agent?
+### Can I connect AsoSage to Claude or another AI agent?
 
-Yes. Every AsoBeast instance serves a Model Context Protocol (MCP) endpoint. Each connection needs a personal API token and only reads by default. The tools that change data are listed only to a token you give the write scope. See [MCP tools](https://docs.asobeast.com/mcp/tools).
+Yes. Every AsoSage instance serves a Model Context Protocol (MCP) endpoint. Each connection needs a personal API token and only reads by default. The tools that change data are listed only to a token you give the write scope. See [MCP tools](https://docs.asobeast.com/mcp/tools).
 
 ### Can I import keywords from another ASO tool?
 
-Yes. The keyword import reads CSV exports from Astro, AppFollow and Sonar by their column headers, or any file with a keyword column. Positions and scores in the file are not imported, because AsoBeast measures them itself, so rank history starts on the day you import. See [files from other tools](https://docs.asobeast.com/guides/track-keywords#files-from-other-tools).
+Yes. The keyword import reads CSV exports from Astro, AppFollow and Sonar by their column headers, or any file with a keyword column. Positions and scores in the file are not imported, because AsoSage measures them itself, so rank history starts on the day you import. See [files from other tools](https://docs.asobeast.com/guides/track-keywords#files-from-other-tools).
 
-### Does AsoBeast send my data anywhere?
+### Does AsoSage send my data anywhere?
 
-By default, a self-hosted AsoBeast sends only store requests from your server: public searches, autocomplete, charts, reviews, listing pages and their images, from your own address or through a proxy you configure. Accurate Google Play ranks abroad need proxies in those countries; AsoBeast supports [Webshare](https://asobeast.com/webshare) out of the box (referral link). Everything else is off until you set it up: alerts, email, OpenAI assistance, Apple Ads popularity, the store status check, web error reporting and a connected App Store Connect or Google Play Console account. There is no telemetry. See [what leaves your deployment](https://docs.asobeast.com/legal/data-collection).
+By default, a self-hosted AsoSage sends only store requests from your server: public searches, autocomplete, charts, reviews, listing pages and their images, from your own address or through a proxy you configure. Accurate Google Play ranks abroad need proxies in those countries; AsoSage supports [Webshare](https://asobeast.com/webshare) out of the box (referral link). Everything else is off until you set it up: alerts, email, OpenAI assistance, Apple Ads popularity, the store status check, web error reporting and a connected App Store Connect or Google Play Console account. There is no telemetry. See [what leaves your deployment](https://docs.asobeast.com/legal/data-collection).
 
 ## Limitations
 
-- AsoBeast scores are store-specific estimates built from public evidence. They are not comparable across stores and do not replace first-party download data.
-- AsoBeast reads public store endpoints, and a store can change one without notice. When a parser breaks, its job fails and is retried with backoff. Request handling is not affected.
+- AsoSage scores are store-specific estimates built from public evidence. They are not comparable across stores and do not replace first-party download data.
+- AsoSage reads public store endpoints, and a store can change one without notice. When a parser breaks, its job fails and is retried with backoff. Request handling is not affected.
 - Store rate limits, not hardware, cap how many keyword markets one instance can track. See [capacity and limits](https://docs.asobeast.com/operations/capacity).
 - On a self-hosted instance, backups, TLS, monitoring and upgrades are yours to run.
 
 ## Documentation
 
-[Quickstart](https://docs.asobeast.com/quickstart) · [Self-host with Docker Compose](https://docs.asobeast.com/install/docker-compose) · [How AsoBeast works](https://docs.asobeast.com/concepts/architecture) · [Feature guides](https://docs.asobeast.com/guides/track-keywords) · [Backups, restore and upgrades](https://docs.asobeast.com/operations/backups) · [API reference](https://docs.asobeast.com/api-reference/introduction) · [MCP tools](https://docs.asobeast.com/mcp/tools) · [Support](https://docs.asobeast.com/support) · [Discord](https://asobeast.com/discord)
+[Quickstart](https://docs.asobeast.com/quickstart) · [Self-host with Docker Compose](https://docs.asobeast.com/install/docker-compose) · [How AsoSage works](https://docs.asobeast.com/concepts/architecture) · [Feature guides](https://docs.asobeast.com/guides/track-keywords) · [Backups, restore and upgrades](https://docs.asobeast.com/operations/backups) · [API reference](https://docs.asobeast.com/api-reference/introduction) · [MCP tools](https://docs.asobeast.com/mcp/tools) · [Support](https://docs.asobeast.com/support) · [Discord](https://asobeast.com/discord)
 
 For language models, the whole site is available as [llms.txt](https://docs.asobeast.com/llms.txt) and [llms-full.txt](https://docs.asobeast.com/llms-full.txt).
 
@@ -222,10 +222,10 @@ For language models, the whole site is available as [llms.txt](https://docs.asob
 
 Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first for the commit conventions, the compatibility promise and how to run the tests. Report bugs in [GitHub issues](https://github.com/AsoBeast/asobeast/issues), bring questions and ideas to [GitHub Discussions](https://github.com/AsoBeast/asobeast/discussions), and send security reports through [SECURITY.md](SECURITY.md), never a public issue.
 
-AsoBeast is a TypeScript monorepo: NestJS, Prisma, PostgreSQL, BullMQ and Redis on the API side, Next.js and Tailwind on the web side. [Local development](https://docs.asobeast.com/install/local-development) and [how AsoBeast works](https://docs.asobeast.com/concepts/architecture) explain the setup and the architecture.
+AsoSage is a TypeScript monorepo: NestJS, Prisma, PostgreSQL, BullMQ and Redis on the API side, Next.js and Tailwind on the web side. [Local development](https://docs.asobeast.com/install/local-development) and [how AsoSage works](https://docs.asobeast.com/concepts/architecture) explain the setup and the architecture.
 
-<a href="https://github.com/AsoBeast/asobeast/graphs/contributors"><img src="https://contrib.rocks/image?repo=AsoBeast/asobeast" alt="Contributors to AsoBeast" /></a>
+<a href="https://github.com/AsoBeast/asobeast/graphs/contributors"><img src="https://contrib.rocks/image?repo=AsoBeast/asobeast" alt="Contributors to AsoSage" /></a>
 
 ## License
 
-AsoBeast is licensed under [AGPL-3.0-only](LICENSE). The license grants no trademark rights. [TRADEMARKS.md](TRADEMARKS.md) explains how the AsoBeast name and logo may be used. AppTweak, AppFollow, Astro and Sonar are trademarks of their owners and are named only to describe compatibility and alternatives.
+AsoSage is licensed under [AGPL-3.0-only](LICENSE). The license grants no trademark rights. [TRADEMARKS.md](TRADEMARKS.md) explains how the AsoBeast name and logo may be used. AppTweak, AppFollow, Astro and Sonar are trademarks of their owners and are named only to describe compatibility and alternatives.

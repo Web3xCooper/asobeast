@@ -166,6 +166,20 @@ describe("RELEASES", () => {
     expect(RELEASES.at(-1)?.version).toBe("1.0.0");
   });
 
+  it("keeps the original wording of releases before the rebrand", () => {
+    const replyWarning = RELEASES.find(
+      (each) => each.version === "2.3.0",
+    )?.changes.find(
+      (change) => change.title === "A warning before you replace a newer reply",
+    );
+    expect(replyWarning?.text).toMatch(
+      /^Before a reply is posted, AsoBeast reads the review from the store again\./,
+    );
+    expect(RELEASES.find((each) => each.version === "1.9.0")?.summary).toBe(
+      "AsoBeast now keeps your listing for each country you track, reads the text on your screenshots and imports keywords from a spreadsheet.",
+    );
+  });
+
   it("gives every release a headline, a summary and changes", () => {
     for (const each of RELEASES) {
       expect(each.title.trim()).not.toBe("");

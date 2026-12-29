@@ -6,7 +6,7 @@ export const FIRST_RELEASES: readonly Release[] = [
     date: "2026-10-10",
     title: "Every country gets its own listing",
     summary:
-      "AsoSage now keeps your listing for each country you track, reads the text on your screenshots and imports keywords from a spreadsheet.",
+      "AsoBeast now keeps your listing for each country you track, reads the text on your screenshots and imports keywords from a spreadsheet.",
     changes: [
       {
         kind: "new",
@@ -16,7 +16,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Import keywords from a file",
-        text: "Upload a spreadsheet of keywords and AsoSage shows what it will add before anything changes.",
+        text: "Upload a spreadsheet of keywords and AsoBeast shows what it will add before anything changes.",
       },
       {
         kind: "new",
@@ -26,7 +26,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Let your AI assistant make changes",
-        text: "With a token that allows it, an AI assistant connected to AsoSage can track keywords, add competitors and update actions for you.",
+        text: "With a token that allows it, an AI assistant connected to AsoBeast can track keywords, add competitors and update actions for you.",
       },
       {
         kind: "improved",
@@ -89,7 +89,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "Keyword ideas from your listing",
-        text: "AsoSage lists the word combinations your listing already covers, and shows the extra languages each country also searches.",
+        text: "AsoBeast lists the word combinations your listing already covers, and shows the extra languages each country also searches.",
       },
     ],
   },
@@ -98,7 +98,7 @@ export const FIRST_RELEASES: readonly Release[] = [
     date: "2026-09-24",
     title: "Tables you can sort, filter and read at a glance",
     summary:
-      "Every table in AsoSage can now be sorted and filtered, and scores are coloured by how good they are.",
+      "Every table in AsoBeast can now be sorted and filtered, and scores are coloured by how good they are.",
     changes: [
       {
         kind: "improved",
@@ -132,7 +132,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Score details",
-        text: "Open a score to see the signals behind it and how confident AsoSage is.",
+        text: "Open a score to see the signals behind it and how confident AsoBeast is.",
       },
     ],
   },
@@ -156,7 +156,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "AI review of your icon and screenshots",
-        text: "With AI turned on, AsoSage looks at your icon and screenshots and tells you what it notices.",
+        text: "With AI turned on, AsoBeast looks at your icon and screenshots and tells you what it notices.",
       },
       {
         kind: "new",
@@ -175,7 +175,7 @@ export const FIRST_RELEASES: readonly Release[] = [
     date: "2026-09-13",
     title: "Know which version you run",
     summary:
-      "The bottom of the sidebar shows the version of AsoSage you are using.",
+      "The bottom of the sidebar shows the version of AsoBeast you are using.",
     changes: [
       {
         kind: "new",
@@ -194,7 +194,7 @@ export const FIRST_RELEASES: readonly Release[] = [
     date: "2026-08-29",
     title: "Know when something needs time or attention",
     summary:
-      "A new app shows what it is still waiting for, and AsoSage warns you if a store changes in a way that stops data from coming in.",
+      "A new app shows what it is still waiting for, and AsoBeast warns you if a store changes in a way that stops data from coming in.",
     changes: [
       {
         kind: "new",
@@ -204,7 +204,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Store health notice",
-        text: "If a store changes and AsoSage cannot read it for a while, a notice says so at the top of every page.",
+        text: "If a store changes and AsoBeast cannot read it for a while, a notice says so at the top of every page.",
       },
     ],
   },
@@ -218,7 +218,7 @@ export const FIRST_RELEASES: readonly Release[] = [
       {
         kind: "improved",
         title: "Your saved keyword field",
-        text: "The App Store keyword field you saved shows wherever AsoSage reads your keywords.",
+        text: "The App Store keyword field you saved shows wherever AsoBeast reads your keywords.",
       },
       {
         kind: "improved",
