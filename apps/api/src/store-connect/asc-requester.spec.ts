@@ -84,7 +84,7 @@ describe('AscRequester.page on an answer it cannot read', () => {
 
     await expect(requester.page(read.path)).rejects.toEqual(
       new AscError(
-        'App Store Connect answered with something AsoBeast could not read',
+        'App Store Connect answered with something AsoSage could not read',
         502,
         null,
       ),

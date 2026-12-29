@@ -115,7 +115,7 @@ describe('Billing through managed payments (e2e)', () => {
         button_color: CHECKOUT_BRAND.dark.buttonColor,
         border_style: 'rounded',
         font_family: 'inter',
-        display_name: 'AsoBeast',
+        display_name: 'AsoSage',
       },
     });
     expect(recorded.params).not.toHaveProperty('custom_text');

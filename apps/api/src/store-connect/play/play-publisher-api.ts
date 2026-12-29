@@ -139,7 +139,7 @@ function reviewErrorOf(response: GcsResponse, asked: string): GcsError {
 
 const UNCHECKABLE_STATUSES = new Set([400, 404]);
 const UNREADABLE_REVIEW =
-  'Google Play answered with something AsoBeast could not read';
+  'Google Play answered with something AsoSage could not read';
 
 const editedAt = (seconds: string | number | undefined): Date | null => {
   const epoch = Number(seconds);

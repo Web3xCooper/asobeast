@@ -65,7 +65,7 @@ describe('portalConfiguration', () => {
 
   it('prints the legal links, returns to settings and has no public login page', () => {
     expect(params.business_profile).toEqual({
-      headline: 'asobeast',
+      headline: 'AsoSage',
       terms_of_service_url: 'https://docs.example.test/legal/terms',
       privacy_policy_url: 'https://docs.example.test/legal/privacy',
     });

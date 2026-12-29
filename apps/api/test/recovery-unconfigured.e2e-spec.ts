@@ -34,7 +34,7 @@ process.env.BILLING_ENABLED = 'false';
 process.env.SMTP_HOST = '127.0.0.1';
 process.env.SMTP_PORT = '1';
 process.env.SMTP_SECURE = 'false';
-process.env.SMTP_FROM = 'asobeast <alerts@example.test>';
+process.env.SMTP_FROM = 'AsoSage <alerts@example.test>';
 delete process.env.WEB_PUBLIC_URL;
 
 describe('Account recovery on an instance that has a relay but no public address', () => {

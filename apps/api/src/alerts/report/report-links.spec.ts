@@ -18,7 +18,7 @@ describe('reportLinks', () => {
   it('opens the home page and the app page', () => {
     const links = reportLinks(ORIGIN);
 
-    expect(links.home).toEqual({ href: `${ORIGIN}/`, label: 'Open AsoBeast' });
+    expect(links.home).toEqual({ href: `${ORIGIN}/`, label: 'Open AsoSage' });
     expect(links.app('a')).toEqual({
       href: `${ORIGIN}/apps/a`,
       label: 'Open app',
@@ -36,14 +36,14 @@ describe('reportLinks', () => {
   ] as const)('sends the %s group to %s', (kind, path) => {
     expect(reportLinks(ORIGIN).group('a', kind, 32)).toEqual({
       href: `${ORIGIN}${path}`,
-      label: 'See all 32 in AsoBeast',
+      label: 'See all 32 in AsoSage',
     });
   });
 
   it('lists the funnel spikes of the app on the alerts page', () => {
     expect(reportLinks(ORIGIN).funnelSpikes('a', 3)).toEqual({
       href: `${ORIGIN}/alerts?app=a&type=funnel.browse_spike,funnel.install_spike,funnel.new_market`,
-      label: 'See all 3 in AsoBeast',
+      label: 'See all 3 in AsoSage',
     });
     expect(reportLinks(null).funnelSpikes('a', 3)).toBeNull();
   });
@@ -102,7 +102,7 @@ describe('reportLinks', () => {
 
     expect(links.charts(productivityChart, 3)).toEqual({
       href: `${ORIGIN}/charts?store=APP_STORE&country=us&genre=6007&device=iphone`,
-      label: 'See all 3 in AsoBeast',
+      label: 'See all 3 in AsoSage',
     });
     expect(links.charts(null, 3)).toBeNull();
   });

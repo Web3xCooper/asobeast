@@ -314,7 +314,7 @@ describe('AscKeywordFieldSync.run', () => {
     expect(writer.remove).not.toHaveBeenCalled();
   });
 
-  it('skips the removals while Apple serves a locale AsoBeast cannot map', async () => {
+  it('skips the removals while Apple serves a locale AsoSage cannot map', async () => {
     const { service, writer } = build({
       stored: [
         { localization: 'en-US', phrases: ['focus'] },
@@ -457,7 +457,7 @@ describe('AscKeywordFieldSync.run', () => {
     );
   });
 
-  it('drops phrases AsoBeast cannot track', async () => {
+  it('drops phrases AsoSage cannot track', async () => {
     const { service, writer } = build({
       served: [
         {

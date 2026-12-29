@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@asobeast/shared';
 import { CallToAction } from '../call-to-action';
 import { FooterLine, FooterLink } from '../email-footer';
 import { EmailLayout } from '../email-layout';
@@ -11,7 +12,7 @@ const LONG_VALUE = `https://example.com/${'a1b2c3d4e5'.repeat(12)}`;
 export default function ComponentsPreview() {
   return (
     <EmailLayout
-      preview="Every building block of the AsoBeast email layout."
+      preview={`Every building block of the ${PRODUCT_NAME} email layout.`}
       origin={PREVIEW_ORIGIN}
       footer={
         <FooterLine>

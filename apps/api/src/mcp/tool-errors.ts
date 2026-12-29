@@ -19,7 +19,7 @@ function messageOf(
 ): string {
   return typeof envelope.message === 'string'
     ? envelope.message
-    : `The asobeast API answered ${status}.`;
+    : `The AsoSage API answered ${status}.`;
 }
 
 function describeFailure(tool: McpTool, response: InProcessResponse): string {

@@ -1,4 +1,4 @@
-import { SETTINGS_PATH, UPGRADE_PATH } from '@asobeast/shared';
+import { PRODUCT_NAME, SETTINGS_PATH, UPGRADE_PATH } from '@asobeast/shared';
 import type { DeclineReminderDay } from './dunning';
 import type { TrialNoticeDay } from './trial-notices';
 
@@ -50,7 +50,7 @@ function legacyTrialNotice(
 ): AccountMail {
   const notices: Record<TrialNoticeDay, AccountMail> = {
     0: {
-      subject: 'Your asobeast trial has started',
+      subject: `Your ${PRODUCT_NAME} trial has started`,
       heading: 'Your trial has started',
       body: [
         `Your trial runs until ${endsOn}, with the full Indie limits.`,
@@ -60,7 +60,7 @@ function legacyTrialNotice(
       action: IMPORT_FIRST_APP,
     },
     3: {
-      subject: 'Your first asobeast rankings are in',
+      subject: `Your first ${PRODUCT_NAME} rankings are in`,
       heading: 'Your first rankings are in',
       body: [
         'Three days of positions are recorded, which is enough for the keyword monitor to show movement rather than a single point.',
@@ -70,7 +70,7 @@ function legacyTrialNotice(
       action: { label: 'Open the Action Center', path: '/actions' },
     },
     5: {
-      subject: `${timeLeftHeading(timeLeft)} on your asobeast trial`,
+      subject: `${timeLeftHeading(timeLeft)} on your ${PRODUCT_NAME} trial`,
       heading: `${timeLeftHeading(timeLeft)} on your trial`,
       body: [
         `Your trial ends on ${endsOn}.`,
@@ -80,11 +80,11 @@ function legacyTrialNotice(
       action: CHOOSE_A_PLAN,
     },
     8: {
-      subject: 'Your asobeast trial has ended',
+      subject: `Your ${PRODUCT_NAME} trial has ended`,
       heading: 'Your trial has ended',
       body: [
         'Daily collection has stopped, and nothing has been deleted.',
-        'You can still read and export everything AsoBeast collected during the trial.',
+        `You can still read and export everything ${PRODUCT_NAME} collected during the trial.`,
         'Choose a plan to start collecting again.',
       ],
       action: { label: 'Pick up where you left off', path: UPGRADE_PATH },
@@ -161,7 +161,7 @@ function cardTrialNotice(
   const firstStep = firstStepOf(firstAppId);
   const notices: Record<CardTrialDay, () => AccountMail> = {
     0: () => ({
-      subject: 'Your asobeast trial has started',
+      subject: `Your ${PRODUCT_NAME} trial has started`,
       heading: 'Your trial has started',
       body: [
         `Your ${days} day trial of ${plan} runs until ${endsOn}.`,
@@ -172,7 +172,7 @@ function cardTrialNotice(
     }),
     3: () => legacyTrialNotice(3, endsOn, timeLeft),
     5: () => ({
-      subject: `${timeLeftHeading(timeLeft)} on your asobeast trial`,
+      subject: `${timeLeftHeading(timeLeft)} on your ${PRODUCT_NAME} trial`,
       heading: `${timeLeftHeading(timeLeft)} on your trial`,
       body: cancelling
         ? [
@@ -191,11 +191,11 @@ function cardTrialNotice(
 
 function cardTrialEnded(chargeFailed: boolean): AccountMail {
   return {
-    subject: 'Your asobeast trial has ended',
+    subject: `Your ${PRODUCT_NAME} trial has ended`,
     heading: 'Your trial has ended',
     body: [
       'Your trial has ended and collection has stopped. Nothing has been deleted.',
-      'You can still read and export everything AsoBeast collected during the trial.',
+      `You can still read and export everything ${PRODUCT_NAME} collected during the trial.`,
       chargeFailed
         ? `The first charge did not go through. ${HOW_TO_FINISH_PAYMENT}`
         : 'Choose a plan to start collecting again.',
@@ -206,7 +206,7 @@ function cardTrialEnded(chargeFailed: boolean): AccountMail {
 
 export function trialRefused(): AccountMail {
   return {
-    subject: 'Your asobeast free trial could not start',
+    subject: `Your ${PRODUCT_NAME} free trial could not start`,
     heading: 'Your free trial could not start',
     body: [
       'This card or email has already had a free trial, so this one did not start and nothing was charged.',
@@ -218,7 +218,7 @@ export function trialRefused(): AccountMail {
 
 export function signupReminder(days: number): AccountMail {
   return {
-    subject: 'One step left to start your asobeast trial',
+    subject: `One step left to start your ${PRODUCT_NAME} trial`,
     heading: 'One step left to start your trial',
     body: [
       `Your account is ready. Choose a plan and add a card to start your ${days} day free trial.`,
@@ -232,7 +232,7 @@ export function signupReminder(days: number): AccountMail {
 
 export function paymentFailed(): AccountMail {
   return {
-    subject: 'Your asobeast payment did not go through',
+    subject: `Your ${PRODUCT_NAME} payment did not go through`,
     heading: 'Your payment did not go through',
     body: [
       'The last charge for your subscription was declined, which is usually an expired card.',
@@ -257,7 +257,7 @@ function firstChargeLine(charge: OwedCharge | null): string {
 
 export function trialChargeFailed(charge: OwedCharge | null): AccountMail {
   return {
-    subject: 'Your asobeast trial ended, but the payment did not go through',
+    subject: `Your ${PRODUCT_NAME} trial ended, but the payment did not go through`,
     heading: 'Your trial ended, but the payment did not go through',
     body: [
       firstChargeLine(charge),
@@ -272,7 +272,7 @@ export function trialChargeFailed(charge: OwedCharge | null): AccountMail {
 export function declinedChargeReminder(day: DeclineReminderDay): AccountMail {
   const reminders: Record<DeclineReminderDay, AccountMail> = {
     3: {
-      subject: 'Your asobeast plan is waiting for its first payment',
+      subject: `Your ${PRODUCT_NAME} plan is waiting for its first payment`,
       heading: 'Your plan is waiting for its first payment',
       body: [
         'The first charge of your plan has not gone through yet, so collection is still paused.',
@@ -282,7 +282,7 @@ export function declinedChargeReminder(day: DeclineReminderDay): AccountMail {
       action: FINISH_PAYMENT,
     },
     7: {
-      subject: 'Last reminder: your asobeast plan is still unpaid',
+      subject: `Last reminder: your ${PRODUCT_NAME} plan is still unpaid`,
       heading: 'Your plan is still unpaid',
       body: [
         'The first charge of your plan has not gone through, so collection stays paused.',
@@ -302,7 +302,7 @@ export function downgradeWarning(
   over: { resource: string; used: number; limit: number }[],
 ): AccountMail {
   return {
-    subject: `Your asobeast plan changes to ${plan} on ${effectiveOn}`,
+    subject: `Your ${PRODUCT_NAME} plan changes to ${plan} on ${effectiveOn}`,
     heading: `Your plan changes to ${plan} on ${effectiveOn}`,
     body: [
       `You are over the ${plan} limits on ${over.map((entry) => entry.resource).join(' and ')}.`,

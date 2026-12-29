@@ -67,7 +67,7 @@ describe('toolErrorText', () => {
 
   it('describes a response that carried no envelope', () => {
     expect(toolErrorText(tool, { status: 502, body: 'gateway' })).toBe(
-      'The asobeast API answered 502.',
+      'The AsoSage API answered 502.',
     );
   });
 });
@@ -141,7 +141,7 @@ describe('toolErrorText for a write tool', () => {
     (status) => {
       const text = toolErrorText(write, {
         status,
-        body: { message: 'The asobeast API could not serve this tool.' },
+        body: { message: 'The AsoSage API could not serve this tool.' },
       });
 
       expect(text).toContain('may or may not have been applied');

@@ -177,7 +177,7 @@ async function subscribe(
   const metadata = { [WORKSPACE_METADATA_KEY]: workspaceId };
   const clock = await stripe.testHelpers.testClocks.create({
     frozen_time: Math.floor(Date.now() / 1000),
-    name: `asobeast ${plan} for ${workspaceId}`,
+    name: `AsoSage ${plan} for ${workspaceId}`,
   });
   const customer = await stripe.customers.create({
     email: 'simulation@example.com',

@@ -53,7 +53,7 @@ describe('buildReport', () => {
       headline: 'Daily app update: 3 changes across 2 apps',
       dateLabel: '22 Jul 2026',
       window: batch.window,
-      link: { href: `${ORIGIN}/`, label: 'Open AsoBeast' },
+      link: { href: `${ORIGIN}/`, label: 'Open AsoSage' },
       omittedApps: 0,
       facts: [],
     });
@@ -154,7 +154,7 @@ describe('buildReport', () => {
     expect(group.total).toBe(25);
     expect(group.link).toEqual({
       href: `${ORIGIN}/apps/a/reviews?score=5`,
-      label: 'See all 25 in AsoBeast',
+      label: 'See all 25 in AsoSage',
     });
   });
 
@@ -194,7 +194,7 @@ describe('buildReport', () => {
     expect(drops.total).toBe(25);
     expect(drops.link).toEqual({
       href: `${ORIGIN}/apps/app_0/keywords`,
-      label: 'See all 25 in AsoBeast',
+      label: 'See all 25 in AsoSage',
     });
   });
 
@@ -227,7 +227,7 @@ describe('buildReport', () => {
         total: 1,
         link: {
           href: `${ORIGIN}/apps/a/changes`,
-          label: 'See all 1 in AsoBeast',
+          label: 'See all 1 in AsoSage',
         },
       },
     ]);
@@ -371,7 +371,7 @@ describe('buildReport with chart moves', () => {
   it('links the group to the chart page only with an origin', () => {
     expect(chartGroup(moves, ORIGIN)?.link).toEqual({
       href: `${ORIGIN}/charts?store=APP_STORE&country=us&genre=6007&device=iphone`,
-      label: 'See all 1 in AsoBeast',
+      label: 'See all 1 in AsoSage',
     });
     expect(chartGroup(moves, null)?.link).toBeNull();
   });
@@ -437,7 +437,7 @@ describe('buildReport with rating drops and review spikes', () => {
       total: 2,
       link: {
         href: `${ORIGIN}/apps/a/reviews`,
-        label: 'See all 2 in AsoBeast',
+        label: 'See all 2 in AsoSage',
       },
     });
     expect(spikes?.rows).toHaveLength(1);
@@ -473,7 +473,7 @@ describe('buildReport with store funnel spikes', () => {
         total: 1,
         link: {
           href: `${ORIGIN}/alerts?app=a&type=funnel.browse_spike,funnel.install_spike,funnel.new_market`,
-          label: 'See all 1 in AsoBeast',
+          label: 'See all 1 in AsoSage',
         },
         rows: [
           {

@@ -1,4 +1,8 @@
-import type { AlertBatchPayload, AlertPayload } from '@asobeast/shared';
+import {
+  PRODUCT_NAME,
+  type AlertBatchPayload,
+  type AlertPayload,
+} from '@asobeast/shared';
 import type { ReactElement } from 'react';
 import { renderEmail, type EmailContent } from '../mail/render-email';
 import { AlertEmail } from './emails/alert-email';
@@ -64,7 +68,7 @@ export async function formatEmail(
   }
   const report = buildAlert(payload, context.origin, false);
   return renderEmail(
-    `[asobeast] ${report.headline}`,
+    `[${PRODUCT_NAME}] ${report.headline}`,
     <AlertEmail report={report} context={context} />,
     withFooter(reportText(report), context),
   );
@@ -172,7 +176,7 @@ async function fittingReport(
 }
 
 const subjectOf = (line: string): string =>
-  `[asobeast] ${line.replace(/\s+/g, ' ').trim()}`;
+  `[${PRODUCT_NAME}] ${line.replace(/\s+/g, ' ').trim()}`;
 
 export function formatBatchEmail(
   payload: AlertBatchPayload,

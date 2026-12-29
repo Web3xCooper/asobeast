@@ -5,7 +5,7 @@ import type { SecretBox } from '../common/crypto/secret-box';
 import { PrismaService } from '../prisma/prisma.service';
 
 export const STORE_FIELD_MANAGED =
-  'The keyword field of this app is imported from App Store Connect. Edit it in App Store Connect, and AsoBeast imports it again with every release.';
+  'The keyword field of this app is imported from App Store Connect. Edit it in App Store Connect, and AsoSage imports it again with every release.';
 
 export const STORE_IMPORT_NEEDED =
   'Importing the keyword fields needs an active App Store Connect connection. Connect or verify the key in Integrations first.';

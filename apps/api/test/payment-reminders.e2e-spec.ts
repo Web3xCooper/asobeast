@@ -119,8 +119,8 @@ describe('Payment reminders', () => {
       await expect(reminders.sweep(later(30))).resolves.toBe(0);
 
       expect(send.mock.calls.map(([mail]) => mail.subject)).toEqual([
-        'Your asobeast plan is waiting for its first payment',
-        'Last reminder: your asobeast plan is still unpaid',
+        'Your AsoSage plan is waiting for its first payment',
+        'Last reminder: your AsoSage plan is still unpaid',
       ]);
     });
 
@@ -266,8 +266,8 @@ describe('Payment reminders', () => {
         expect(send.mock.calls.map(([mail]) => mail.subject)).toEqual([
           subject,
           subject,
-          'Your asobeast plan is waiting for its first payment',
-          'Last reminder: your asobeast plan is still unpaid',
+          'Your AsoSage plan is waiting for its first payment',
+          'Last reminder: your AsoSage plan is still unpaid',
         ]);
       });
 

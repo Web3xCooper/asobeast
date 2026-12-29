@@ -143,7 +143,7 @@ describe('rank drop threshold per subscription (e2e)', () => {
     const tracked = await seedApp();
     const essential = await subscribe('owner@example.com', null, true);
     const sentence =
-      'You are getting this because AsoBeast turns on the essential alerts for new apps.';
+      'You are getting this because AsoSage turns on the essential alerts for new apps.';
     const deliver = async (keywordId: string) => {
       await queueDrop(tracked.id, keywordId);
       await api.post('/alerts/flush').expect(201);

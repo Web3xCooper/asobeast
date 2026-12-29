@@ -19,7 +19,7 @@ import {
 
 const OWNER_EMAIL = 'essential-owner@example.com';
 const SENTENCE =
-  'You are getting this because AsoBeast turns on the essential alerts for new apps.';
+  'You are getting this because AsoSage turns on the essential alerts for new apps.';
 
 describe('essential alerts after the daily run (e2e)', () => {
   jest.setTimeout(30_000);
@@ -156,7 +156,7 @@ describe('essential alerts after the daily run (e2e)', () => {
     expect(mails()).toHaveLength(1);
     expect(mails()[0].to).toBe(OWNER_EMAIL);
     expect(mails()[0].subject).toMatch(
-      /^\[asobeast\] .+ dropped from #4 to #15 for "essential keyword" in US$/,
+      /^\[AsoSage\] .+ dropped from #4 to #15 for "essential keyword" in US$/,
     );
     expect(mails()[0].text).toContain(SENTENCE);
 
