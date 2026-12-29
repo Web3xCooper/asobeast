@@ -1,4 +1,4 @@
-export const PRODUCT_NAME = 'AsoBeast';
+export const PRODUCT_NAME = 'AsoSage';
 
 export const SUPPORT_EMAIL = 'hello@asobeast.com';
 

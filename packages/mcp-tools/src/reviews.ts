@@ -130,7 +130,7 @@ export const REVIEW_TOOLS: ReadTool[] = [
     title: "Workspace reviews",
     description: [
       "Store reviews of every app you track, competitors left out, in one paged list.",
-      "Each review names its app (id, name, store and country) and carries the reply the store shows (replyText) and the one saved in asobeast (reply), null when there is none.",
+      "Each review names its app (id, name, store and country) and carries the reply the store shows (replyText) and the one saved in AsoSage (reply), null when there is none.",
       "To find what needs an answer, pass replyState with needs_reply and updated.",
       "counts says how many reviews are in each state (needsReply, drafted, replied and updated) under every filter except replyState, so it answers how many wait without paging.",
       "Pass the nextCursor of an answer as cursor, with every other input unchanged, to read the next page; it is null on the last page.",
@@ -193,6 +193,6 @@ export const REVIEW_TOOLS: ReadTool[] = [
       },
     }),
     unavailableOn404:
-      "Reviews of the whole workspace are not available on this instance; it needs a newer asobeast API.",
+      "Reviews of the whole workspace are not available on this instance; it needs a newer AsoSage API.",
   }),
 ];

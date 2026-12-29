@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { EMAIL_MARK_PATH, PRODUCT_NAME, SUPPORT_EMAIL } from './brand';
 
 describe('brand', () => {
-  it('names the product AsoBeast', () => {
-    expect(PRODUCT_NAME).toBe('AsoBeast');
+  it('names the product AsoSage', () => {
+    expect(PRODUCT_NAME).toBe('AsoSage');
   });
 
   it('answers support at the asobeast.com mailbox', () => {
