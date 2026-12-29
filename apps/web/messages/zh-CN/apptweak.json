@@ -1,7 +1,7 @@
 {
   "section": "外部数据源",
   "name": "AppTweak",
-  "intro": "连接自己的 AppTweak 账户。只有您确认刷新后，AsoBeast 才会消耗积分。",
+  "intro": "连接自己的 AppTweak 账户。只有您确认刷新后，AsoSage 才会消耗积分。",
   "owner": "只有工作区所有者可以更改设置或请求 AppTweak 数据。",
   "unavailable": "当前实例不支持 AppTweak。",
   "loading": "正在检查 AppTweak 是否可用…",
@@ -45,7 +45,7 @@
   "remainingMonth": "执行后本月预算余量",
   "countNote": "同一对象若涉及多个端点，可能会被重复计数。",
   "warning": "AppTweak 今日用量已达到或执行后将达到预警线。",
-  "taskCheck": "正在查询本次刷新在 AsoBeast 中的状态…",
+  "taskCheck": "正在查询本次刷新在 AsoSage 中的状态…",
   "queued": "排队中",
   "running": "执行中",
   "completed": "已完成",

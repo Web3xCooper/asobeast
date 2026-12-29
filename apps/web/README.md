@@ -1,6 +1,6 @@
-# asobeast web
+# AsoSage web
 
-The Next.js App Router frontend of asobeast. It reaches the NestJS API through the runtime proxy at `/api/backend/*`, which forwards to `API_INTERNAL_URL`, and types every response with `@asobeast/shared`.
+The Next.js App Router frontend of AsoSage. It reaches the NestJS API through the runtime proxy at `/api/backend/*`, which forwards to `API_INTERNAL_URL`, and types every response with `@asobeast/shared`.
 
 ## Develop
 

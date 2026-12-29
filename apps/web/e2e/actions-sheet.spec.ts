@@ -81,7 +81,7 @@ test("the sheet writes out the steps and ends with the confirmation", async ({
     .locator("xpath=..")
     .locator("ol > li");
   expect(await steps.count()).toBeGreaterThanOrEqual(3);
-  await expect(steps.last()).toHaveText(/^AsoBeast confirms the fix/);
+  await expect(steps.last()).toHaveText(/^AsoSage confirms the fix/);
 });
 
 test("the steps end with a reminder to check them first", async ({ page }) => {
@@ -117,7 +117,7 @@ test("the steps name the field a keyword goes into, or why none takes it", async
     "Open the metadata workbench",
     'Add "pomodoro timer" to the full description',
     "Publish the listing change in Play Console",
-    /^AsoBeast confirms the fix/,
+    /^AsoSage confirms the fix/,
   ]);
 
   await page.goto("/actions?action=act-placed-held");

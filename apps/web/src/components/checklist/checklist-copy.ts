@@ -52,7 +52,7 @@ export const GOAL_COPY: Record<WorkspaceGoal, GoalCopy> = {
       "Compare competitors and markets before you commit to keywords.",
   },
   use_with_ai: {
-    label: "Use AsoBeast from my AI",
+    label: "Use AsoSage from my AI",
     description: "Connect an MCP client and let your agent read your data.",
   },
 };

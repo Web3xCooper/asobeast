@@ -266,7 +266,7 @@ describe("paywallStatusLine for a paid plan that lapsed", () => {
         { ...lapsed, subscribed: true, cancelAtPeriodEnd: false },
         CLOCK,
       ),
-    ).toBe("Choose a plan to unlock AsoBeast.");
+    ).toBe("Choose a plan to unlock AsoSage.");
   });
 
   it("says a cancelled subscription ended before its deletion is recorded", () => {
@@ -277,7 +277,7 @@ describe("paywallStatusLine for a paid plan that lapsed", () => {
 
   it("asks for a plan when nothing was ever paid for", () => {
     expect(paywallStatusLine({ ...lapsed, renewsAt: null }, CLOCK)).toBe(
-      "Choose a plan to unlock AsoBeast.",
+      "Choose a plan to unlock AsoSage.",
     );
   });
 });
@@ -311,7 +311,7 @@ describe("paywallStatusLine for a customer who paid after the trial", () => {
         { ...churned, subscribed: true, cancelAtPeriodEnd: false },
         CLOCK,
       ),
-    ).toBe("Choose a plan to unlock AsoBeast.");
+    ).toBe("Choose a plan to unlock AsoSage.");
   });
 
   it("still says the trial ended for a customer who never paid", () => {
@@ -326,7 +326,7 @@ describe("paywallStatusLine for a customer who paid after the trial", () => {
         { ...churned, everPaid: false, trialEndsAt: null, renewsAt: null },
         CLOCK,
       ),
-    ).toBe("Choose a plan to unlock AsoBeast.");
+    ).toBe("Choose a plan to unlock AsoSage.");
   });
 });
 

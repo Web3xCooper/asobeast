@@ -1,17 +1,18 @@
+import { PRODUCT_NAME } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import manifest from "./manifest";
 
 describe("manifest", () => {
-  it("does not describe asobeast as self-hosted", () => {
+  it("does not describe AsoSage as self-hosted", () => {
     expect(manifest().description).not.toMatch(/self[ -]hosted/i);
   });
 
-  it("names the installed app AsoBeast", () => {
+  it("names the installed app after the product", () => {
     const { name, short_name } = manifest();
 
     expect({ name, short_name }).toEqual({
-      name: "AsoBeast",
-      short_name: "AsoBeast",
+      name: PRODUCT_NAME,
+      short_name: PRODUCT_NAME,
     });
   });
 });

@@ -291,7 +291,7 @@ describe("mcp snippets", () => {
       expect(file().inputs[0]).toEqual({
         type: "promptString",
         id: "asobeast-token",
-        description: "AsoBeast personal API token",
+        description: "AsoSage personal API token",
         password: true,
       });
       expect(file().servers.asobeast.headers.Authorization).toBe(

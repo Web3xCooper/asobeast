@@ -290,7 +290,7 @@ test.describe("confirming on a device that is not signed in", () => {
     await routeSignedOut(page, () => false);
     await page.goto("/verify?token=link");
     await (await hydrated(confirmButton(page))).click();
-    const home = page.getByRole("link", { name: "AsoBeast" });
+    const home = page.getByRole("link", { name: "AsoSage" });
     await home.focus();
 
     await expect(cardTitle(page)).toBeVisible();

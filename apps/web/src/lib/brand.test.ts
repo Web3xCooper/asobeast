@@ -1,13 +1,16 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { EMAIL_MARK_PATH } from "@asobeast/shared";
+import {
+  EMAIL_MARK_PATH,
+  PRODUCT_NAME as SHARED_PRODUCT_NAME,
+} from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "./brand";
 
 const SOURCE_ROOT = join(import.meta.dirname, "..");
 const PUBLIC_ROOT = join(import.meta.dirname, "..", "..", "public");
 const PNG_SIGNATURE = "89504e470d0a1a0a";
-const LOWERCASE_NAME = /(?<![\w@/.[-])asobeast(?![\w:\]-]|\.\w)/;
+const LOWERCASE_NAME = /(?<![\w@/.[-])(?:asosage|asobeast)(?![\w:\]-]|\.\w)/;
 const CLI_SERVER_ARGUMENT = /\bmcp add(?:-json)?\b/;
 const OPEN_COMPOUND_MODIFIER =
   /\bself\s+hosted\b|\bopen\s+source\b(?!\s*(?:[;:,.!?"'`)]|$))/i;
@@ -48,8 +51,8 @@ function openCompoundModifiers(file: string): string[] {
 describe("product name", () => {
   const files = sourceFiles();
 
-  it("is AsoBeast", () => {
-    expect(PRODUCT_NAME).toBe("AsoBeast");
+  it("uses the shared product name", () => {
+    expect(PRODUCT_NAME).toBe(SHARED_PRODUCT_NAME);
   });
 
   it("is never written in lowercase in interface text", () => {

@@ -266,7 +266,7 @@ test.describe("rankings", () => {
     ]);
 
     expect(file.suggestedFilename()).toBe(
-      `asobeast-rankings-card-focus-timer-${headline.from}-${headline.to}-square.png`,
+      `asosage-rankings-card-focus-timer-${headline.from}-${headline.to}-square.png`,
     );
     const bytes = readFileSync((await file.path()) ?? "");
     expect(isPng(bytes)).toBe(true);
@@ -323,7 +323,7 @@ test.describe("rankings", () => {
     ]);
 
     expect(file.suggestedFilename()).toMatch(
-      /^asobeast-rankings-card-focus-timer-.*-landscape\.png$/,
+      /^asosage-rankings-card-focus-timer-.*-landscape\.png$/,
     );
     await expect(
       page.getByText("Clipboard unavailable, downloaded instead"),
@@ -483,7 +483,7 @@ test.describe("visibility", () => {
     ]);
 
     expect(file.suggestedFilename()).toMatch(
-      /^asobeast-visibility-card-focus-timer-.*-landscape\.png$/,
+      /^asosage-visibility-card-focus-timer-.*-landscape\.png$/,
     );
   });
 

@@ -47,7 +47,7 @@ describe("headerKey", () => {
 });
 
 describe("detectColumns", () => {
-  it("finds the columns of asobeast's own export and ignores the rest", () => {
+  it("finds the columns of AsoSage's own export and ignores the rest", () => {
     expect(detectColumns(EXPORT_HEADER)).toEqual({
       keyword: 0,
       country: 29,

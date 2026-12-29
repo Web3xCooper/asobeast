@@ -26,9 +26,9 @@ const STANDING_ITEMS: readonly FaqItem[] = [
     href: CANCELLATION_GUIDE,
   },
   {
-    question: "Is my card safe with AsoBeast?",
+    question: "Is my card safe with AsoSage?",
     answer:
-      "The card fields are Stripe's and the number never reaches AsoBeast. AsoBeast is open source; the code behind this page is on GitHub.",
+      "The card fields are Stripe's and the number never reaches AsoSage. AsoSage is open source; the code behind this page is on GitHub.",
     href: "https://github.com/AsoBeast/asobeast",
   },
   {

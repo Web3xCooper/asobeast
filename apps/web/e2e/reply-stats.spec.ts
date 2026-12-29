@@ -152,7 +152,7 @@ test.describe("the reviews of an app", () => {
       [
         "About the usual time to reply",
         "Usual time to reply",
-        "The time between a review and its first reply, in the middle: half were faster, half slower. Reviews you only marked as replied are left out. The stores tell when a reply was last changed, so a reply edited before AsoBeast first saw it counts from that change.",
+        "The time between a review and its first reply, in the middle: half were faster, half slower. Reviews you only marked as replied are left out. The stores tell when a reply was last changed, so a reply edited before AsoSage first saw it counts from that change.",
       ],
     ] as const) {
       const about = page.getByRole("button", { name: label });

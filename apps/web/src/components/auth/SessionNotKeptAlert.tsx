@@ -18,8 +18,8 @@ export function SessionNotKeptAlert({
       <AlertTitle>Your browser did not keep the session cookie</AlertTitle>
       <AlertDescription className="[&_p:not(:last-child)]:mb-1">
         <p>
-          {outcome} Open AsoBeast over https or allow cookies for this site,
-          then sign in again.
+          {outcome} Open AsoSage over https or allow cookies for this site, then
+          sign in again.
         </p>
         <p>
           The{" "}

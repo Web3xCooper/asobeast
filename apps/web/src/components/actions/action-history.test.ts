@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@asobeast/shared";
 import { ACTION_DISMISS_REASONS, type ActionEventItem } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import { ACTION_DISMISS_REASON_LABEL, historyEntries } from "./action-history";
@@ -84,7 +85,7 @@ describe("historyEntries", () => {
     expect(dismissal.detail).toBe("Already handled elsewhere");
   });
 
-  it("credits system changes to asobeast and user changes to the person", () => {
+  it("credits system changes to the product and user changes to the person", () => {
     const [done, opened] = historyEntries(
       [
         event({ id: "a" }),
@@ -94,7 +95,7 @@ describe("historyEntries", () => {
     );
 
     expect(opened).toMatchObject({
-      actor: "AsoBeast",
+      actor: PRODUCT_NAME,
       detail: "High · impact 71",
     });
     expect(done.actor).toBe("Anna");

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import {
   SCREENSHOT_CAPTION_STATUSES,
@@ -89,7 +90,7 @@ describe("screenshotSummary", () => {
       "Reading screenshot text is switched off on this instance.",
     );
     expect(screenshotSummary(screenshots("unsupported", []))).toBe(
-      "Google Play does not index screenshot text, so AsoBeast does not read it.",
+      `Google Play does not index screenshot text, so ${PRODUCT_NAME} does not read it.`,
     );
   });
 

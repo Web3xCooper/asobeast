@@ -48,7 +48,7 @@ test("Download PNG saves a picture in this engine", async ({ page }) => {
   ]);
 
   expect(file.suggestedFilename()).toMatch(
-    /^asobeast-rankings-focus-timer-.*\.png$/,
+    /^asosage-rankings-focus-timer-.*\.png$/,
   );
 });
 
@@ -88,6 +88,6 @@ test("Download PNG saves the opportunity map in this engine", async ({
   ]);
 
   expect(file.suggestedFilename()).toMatch(
-    /^asobeast-opportunity-map-opportunity-map-lab-.*\.png$/,
+    /^asosage-opportunity-map-opportunity-map-lab-.*\.png$/,
   );
 });

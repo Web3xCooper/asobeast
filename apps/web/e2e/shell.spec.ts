@@ -142,9 +142,7 @@ test("the sidebar footer names the version the build shipped", async ({
   await expect(footer).toBeHidden();
 });
 
-test("the sidebar describes asobeast without a deployment", async ({
-  page,
-}) => {
+test("the sidebar describes AsoSage without a deployment", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/settings");
 
@@ -159,7 +157,7 @@ test("the sidebar describes asobeast without a deployment", async ({
   );
 });
 
-test("the sidebar wordmark and the tab title name the product AsoBeast", async ({
+test("the sidebar wordmark and the tab title name the product AsoSage", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -167,9 +165,23 @@ test("the sidebar wordmark and the tab title name the product AsoBeast", async (
 
   const nav = page.getByRole("navigation", { name: "Main" });
   await expect(
-    nav.getByRole("link", { name: "AsoBeast", exact: true }),
+    nav.getByRole("link", { name: "AsoSage", exact: true }),
   ).toBeVisible();
-  await expect(page).toHaveTitle("AsoBeast");
+  await expect(page).toHaveTitle("AsoSage");
+  await expect(page.locator('meta[name="application-name"]')).toHaveAttribute(
+    "content",
+    "AsoSage",
+  );
+  await expect(
+    page.locator('meta[name="apple-mobile-web-app-title"]'),
+  ).toHaveAttribute("content", "AsoSage");
+
+  const manifest = await page.request.get("/manifest.webmanifest");
+  await expect(manifest).toBeOK();
+  expect(await manifest.json()).toMatchObject({
+    name: "AsoSage",
+    short_name: "AsoSage",
+  });
 });
 
 test("the collapsed sidebar survives a reload", async ({ page }) => {

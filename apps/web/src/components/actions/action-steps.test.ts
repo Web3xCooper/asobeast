@@ -12,9 +12,9 @@ const LONG_KEYWORD =
   "pomodoro timer for deep focus sessions and study breaks with ambient sounds";
 
 const COVERED_STEP =
-  "AsoBeast confirms the fix when your listing holds the keyword";
+  "AsoSage confirms the fix when your listing holds the keyword";
 const HELD_AGAIN_STEP =
-  "AsoBeast confirms the fix when the keyword is back at the position it held";
+  "AsoSage confirms the fix when the keyword is back at the position it held";
 
 const WITH_EVIDENCE = ACTIONS.filter((item) => item.evidence !== null);
 
@@ -36,7 +36,7 @@ describe("actionSteps", () => {
       const steps = actionSteps(item);
 
       expect(steps.length).toBeGreaterThanOrEqual(3);
-      expect(steps.at(-1)).toMatch(/^AsoBeast /);
+      expect(steps.at(-1)).toMatch(/^AsoSage /);
     },
   );
 
@@ -67,7 +67,7 @@ describe("actionSteps", () => {
   it("moves a keyword near the top 10 into a strong field on each store", () => {
     const push = ACTIONS.find((item) => item.id === "act-push")!;
     const confirmation =
-      "AsoBeast confirms the fix when the keyword reaches the top 10 or your strongest fields hold it";
+      "AsoSage confirms the fix when the keyword reaches the top 10 or your strongest fields hold it";
 
     expect(actionSteps(push)).toEqual([
       `Move "${LONG_KEYWORD}" into the subtitle or the title`,
@@ -193,7 +193,7 @@ describe("actionSteps", () => {
           evidence: { ...evidence, blockedBy: ["repeats-planned-words"] },
         })[0],
       ).toBe(
-        'Make the other keyword changes first: "night sky" shares words with them, so AsoBeast places it once they are live',
+        'Make the other keyword changes first: "night sky" shares words with them, so AsoSage places it once they are live',
       );
     });
 
@@ -249,7 +249,7 @@ describe("actionSteps", () => {
           evidence: { ...evidence, blockedBy: ["move-unreleased"] },
         }),
       ).toEqual([
-        'Wait for the listing change that moves "habit tracker" out of the keyword field to go live; AsoBeast can advise it again if the change never goes out and the keyword still needs it',
+        'Wait for the listing change that moves "habit tracker" out of the keyword field to go live; AsoSage can advise it again if the change never goes out and the keyword still needs it',
         COVERED_STEP,
       ]);
     });
@@ -340,7 +340,7 @@ describe("actionSteps", () => {
         'Add "best photo editor" to the title',
         "Keep the words together and in this order",
         "Publish the listing change in Play Console",
-        "AsoBeast confirms the fix when the keyword reaches the top 10 or your strongest fields hold it",
+        "AsoSage confirms the fix when the keyword reaches the top 10 or your strongest fields hold it",
       ]);
     });
 
@@ -482,8 +482,8 @@ describe("actionSteps", () => {
     expect(actionSteps(reply)).toEqual([
       "Open the reviews that need a reply, lowest first",
       "Draft or write each reply, copy it and paste it in Play Console",
-      "Mark the review as replied; AsoBeast also sees the reply on the store the next day",
-      "AsoBeast confirms the fix when the low reviews it found have a reply",
+      "Mark the review as replied; AsoSage also sees the reply on the store the next day",
+      "AsoSage confirms the fix when the low reviews it found have a reply",
     ]);
   });
 
@@ -494,7 +494,7 @@ describe("actionSteps", () => {
       'Read the low reviews that mention "crashes on launch"',
       "Check what changed in version 4.2.0",
       "Reply from the reviews page where a fix is coming",
-      "AsoBeast never confirms this fix by itself, because a complaint nobody repeats is not proof that it was fixed",
+      "AsoSage never confirms this fix by itself, because a complaint nobody repeats is not proof that it was fixed",
     ]);
   });
 
@@ -515,7 +515,7 @@ describe("actionSteps", () => {
     expect(actionSteps(stale)).toEqual([
       "Plan a release, even a small one",
       "Write release notes that say what changed",
-      "AsoBeast confirms the fix when the store shows the new update",
+      "AsoSage confirms the fix when the store shows the new update",
     ]);
   });
 

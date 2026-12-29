@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RankingSeriesItem } from "@asobeast/shared";
+import { PRODUCT_NAME, type RankingSeriesItem } from "@asobeast/shared";
 import { buildRankingChart } from "@/components/charts/pivot";
 import { rankingImageSpec, type ImageApp } from "./ranking-image";
 
@@ -38,7 +38,7 @@ describe("rankingImageSpec", () => {
     });
 
     expect(spec?.filename).toBe(
-      "asobeast-rankings-focus-timer-2026-10-25-2026-10-28.png",
+      `${PRODUCT_NAME.toLowerCase()}-rankings-focus-timer-2026-10-25-2026-10-28.png`,
     );
     expect(spec?.caption.title).toBe("Keyword rank positions");
     expect(spec?.caption.subtitle).toBe(
@@ -76,7 +76,7 @@ describe("rankingImageSpec", () => {
     });
 
     expect(spec?.filename).toBe(
-      "asobeast-position-history-focus-timer-focus-timer-2026-10-25-2026-10-28.png",
+      `${PRODUCT_NAME.toLowerCase()}-position-history-focus-timer-focus-timer-2026-10-25-2026-10-28.png`,
     );
   });
 

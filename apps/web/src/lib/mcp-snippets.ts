@@ -185,7 +185,7 @@ export function hostedSnippets(
           {
             type: "promptString",
             id: VSCODE_TOKEN_INPUT,
-            description: "AsoBeast personal API token",
+            description: "AsoSage personal API token",
             password: true,
           },
         ],

@@ -6873,7 +6873,7 @@ const PLAY_LIMITATIONS = [
   {
     id: "video-content",
     label: "Promo video content",
-    detail: "asobeast sees whether a video is linked, not what it shows.",
+    detail: "AsoSage sees whether a video is linked, not what it shows.",
   },
   {
     id: "android-vitals",

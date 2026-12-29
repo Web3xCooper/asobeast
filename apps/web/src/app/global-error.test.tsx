@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@asobeast/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import GlobalError from "./global-error";
@@ -16,7 +17,7 @@ describe("the global error page", () => {
 
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("<h1>Something went wrong</h1>");
-    expect(html).toContain("AsoBeast could not render this page.");
+    expect(html).toContain(`${PRODUCT_NAME} could not render this page.`);
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toContain("Try again");
   });

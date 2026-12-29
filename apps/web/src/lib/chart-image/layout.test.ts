@@ -53,7 +53,7 @@ describe("layoutImage", () => {
   const caption: ChartCaption = {
     title: "Keyword rank positions",
     subtitle: "Focus Timer · App Store",
-    brand: "AsoBeast",
+    brand: "AsoSage",
     series: [series("a"), series("b")],
   };
   const measures = {
@@ -78,7 +78,7 @@ describe("layoutImage", () => {
     const layout = layoutImage({ width: 300, height: 100 }, caption, measures);
     expect(layout.title.text.endsWith("…")).toBe(true);
     expect(tenPerCharacter(layout.title.text)).toBeLessThanOrEqual(
-      300 - 80 - 16,
+      300 - tenPerCharacter(caption.brand) - 16,
     );
   });
 

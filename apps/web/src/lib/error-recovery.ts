@@ -28,7 +28,7 @@ const GENERIC: Recovery = {
 };
 
 const LOST_REQUEST: Recovery = {
-  title: "AsoBeast could not be reached",
+  title: "AsoSage could not be reached",
   body: "The connection dropped before the request finished. Check your connection, then try again.",
   action: { kind: "retry" },
   expected: true,
@@ -64,7 +64,7 @@ const BY_STATUS: Record<number, Explanation> = {
   },
   504: {
     title: "This took too long",
-    body: "AsoBeast did not answer in time. Try again in a minute.",
+    body: "AsoSage did not answer in time. Try again in a minute.",
     action: { kind: "retry" },
   },
 };

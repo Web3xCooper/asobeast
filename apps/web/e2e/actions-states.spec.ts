@@ -36,7 +36,7 @@ test("start here names the top action, its steps and where to fix it", async ({
     "1Open the metadata workbench",
     /^2Put "habit tracker" in the subtitle, or in the keyword field/,
     "3Ship the change with your next release",
-    /^4AsoBeast confirms the fix/,
+    /^4AsoSage confirms the fix/,
   ]);
   await expect(
     start.getByRole("link", { name: "Fix it in Metadata" }),

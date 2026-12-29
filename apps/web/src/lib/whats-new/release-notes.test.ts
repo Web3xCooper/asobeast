@@ -217,7 +217,7 @@ describe("RELEASES", () => {
       ].map(looksLikeCode),
     ).toEqual([true, true, true, true]);
     expect(
-      ["Works on iPhone, iPad and iOS.", "Runs on macOS.", "AsoBeast."].map(
+      ["Works on iPhone, iPad and iOS.", "Runs on macOS.", "AsoSage."].map(
         looksLikeCode,
       ),
     ).toEqual([false, false, false]);

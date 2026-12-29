@@ -171,7 +171,7 @@
   "localizationItem": {
     "draftWithAI": "Draft with AI: {name}",
     "draftWithAI228": "Draft with AI",
-    "theStorefrontDoesNotList": "The {code} storefront does not list {name}. It shows this listing by default, so AsoBeast reads it as the {code} default."
+    "theStorefrontDoesNotList": "The {code} storefront does not list {name}. It shows this listing by default, so AsoSage reads it as the {code} default."
   },
   "localizationMatrix": {
     "notRead": "Not read",

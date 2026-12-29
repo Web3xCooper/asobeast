@@ -14,7 +14,7 @@ import { expect, test } from "./session.mts";
 const PAGE = "/apps/app-1/rankings";
 const RANKINGS = /\/api\/backend\/apps\/app-1\/rankings\?/;
 const FILENAME = new RegExp(
-  `^asobeast-rankings-focus-timer-${utcDaysAgo(7)}-${utcDaysAgo(0)}\\.png$`,
+  `^asosage-rankings-focus-timer-${utcDaysAgo(7)}-${utcDaysAgo(0)}\\.png$`,
 );
 
 const chart = (page: Page) =>
@@ -260,7 +260,7 @@ test.describe("the opportunity map image", () => {
     expect(
       [dayBefore, dayAfter].map(
         (day) =>
-          `asobeast-opportunity-map-opportunity-map-lab-${day}-${day}.png`,
+          `asosage-opportunity-map-opportunity-map-lab-${day}-${day}.png`,
       ),
     ).toContain(file.suggestedFilename());
     const path = await file.path();

@@ -98,11 +98,11 @@ test("names a search change and a missed run in the tooltip", async ({
   ]) {
     const changed = await tooltipOn(page, daysAgo);
     await expect(changed).toContainText(
-      "This day's step may compare two ways AsoBeast read this store's search",
+      "This day's step may compare two ways AsoSage read this store's search",
     );
   }
   const before = await tooltipOn(page, PEERS_SEARCH_CHANGE_DAYS_AGO + 1);
-  await expect(before).not.toContainText("AsoBeast read this store's search");
+  await expect(before).not.toContainText("AsoSage read this store's search");
 
   const missed = await tooltipOn(page, MISSED_DAYS_AGO);
   await expect(missed).toContainText("No daily run that day");

@@ -206,7 +206,7 @@
   "goalRankingsDescription": "填写关键词字段、添加竞品，并观察排名变化。",
   "goalResearch": "研究一个应用创意",
   "goalResearchDescription": "在确定关键词之前，先比较竞品和市场。",
-  "goalAi": "通过我的 AI 使用 AsoBeast",
+  "goalAi": "通过我的 AI 使用 AsoSage",
   "goalAiDescription": "连接 MCP 客户端，让你的智能体读取数据。",
   "goalSaving": "正在保存你的目标…",
   "competitorSearchPlaceholderAppStore": "输入应用名称，或粘贴 https://apps.apple.com/us/app/name/id123456789",
@@ -227,7 +227,7 @@
   "firstResultsFailed": "无法加载首批结果。",
   "firstResultsReady": "首批结果已就绪",
   "firstResultsLooking": "正在寻找与你的商店页面相关的关键词",
-  "firstResultsCollecting": "AsoBeast 正在检查你的应用在商店页面相关关键词下的排名，首批结果将在几分钟内显示。",
+  "firstResultsCollecting": "AsoSage 正在检查你的应用在商店页面相关关键词下的排名，首批结果将在几分钟内显示。",
   "notCheckedYet": "尚未检查",
   "noAppsForSearch": "应用商店没有返回此搜索的相关应用",
   "foundKeywordsRanked": "{count, plural, other {找到 {countText} 个与你的商店页面相关的关键词，你的应用已在其中 {ranked} 个关键词下获得排名。}}",
@@ -359,7 +359,7 @@
     "goal": {
       "improve_rankings": "目标：提升排名",
       "research_idea": "目标：调研创意",
-      "use_with_ai": "目标：通过 AI 使用 AsoBeast"
+      "use_with_ai": "目标：通过 AI 使用 AsoSage"
     },
     "progress": "已完成 {done}/{total} 项",
     "announce": "设置清单已完成 {done}/{total} 项",

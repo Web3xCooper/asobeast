@@ -49,7 +49,7 @@ describe("recoveryFor a lost request", () => {
     "explains a request %s lost on the way and offers a retry",
     (_engine, message) => {
       expect(recoveryFor(new TypeError(message))).toEqual({
-        title: "AsoBeast could not be reached",
+        title: "AsoSage could not be reached",
         body: "The connection dropped before the request finished. Check your connection, then try again.",
         action: { kind: "retry" },
         expected: true,
@@ -89,7 +89,7 @@ describe("recoveryFor", () => {
   it("says a read that timed out took too long and when to try again", () => {
     expect(recoveryFor(apiError(504, "upstream timed out", 30))).toEqual({
       title: "This took too long",
-      body: "AsoBeast did not answer in time. Try again in a minute.",
+      body: "AsoSage did not answer in time. Try again in a minute.",
       action: { kind: "retry" },
       expected: true,
     });

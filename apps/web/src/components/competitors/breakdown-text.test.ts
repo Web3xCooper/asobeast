@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import type {
   KeywordBreakdownApp,
@@ -185,7 +186,7 @@ describe("insightText", () => {
         "none",
       ),
     ).toBe(
-      "None of the words show in what AsoBeast read, and its Spanish (Mexico) listing has not been captured.",
+      `None of the words show in what ${PRODUCT_NAME} read, and its Spanish (Mexico) listing has not been captured.`,
     );
     expect(
       insightText(
@@ -194,7 +195,7 @@ describe("insightText", () => {
         "none",
       ),
     ).toBe(
-      "None of the words show in what AsoBeast read, and its Spanish (Mexico) and French listings have not been captured.",
+      `None of the words show in what ${PRODUCT_NAME} read, and its Spanish (Mexico) and French listings have not been captured.`,
     );
   });
 
@@ -206,7 +207,7 @@ describe("insightText", () => {
     );
 
     expect(text).toBe(
-      "Only some of the words show in what AsoBeast read, and its Arabic listing has not been captured.",
+      `Only some of the words show in what ${PRODUCT_NAME} read, and its Arabic listing has not been captured.`,
     );
     expect(text).not.toContain("No visible match");
   });

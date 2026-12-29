@@ -298,11 +298,11 @@ test.describe("the what's new releases", () => {
       .filter({ hasText: "Setup checklist" });
     const change = row.getByRole("button", { name: "Setup checklist." });
     await expect(change).toHaveAttribute("aria-expanded", "false");
-    await expect(row).not.toContainText("Tell AsoBeast what you want");
+    await expect(row).not.toContainText("Tell AsoSage what you want");
 
     await change.click();
     await expect(change).toHaveAttribute("aria-expanded", "true");
-    await expect(row).toContainText("Tell AsoBeast what you want");
+    await expect(row).toContainText("Tell AsoSage what you want");
   });
 
   test("shows every change of a group on request", async ({ page }) => {

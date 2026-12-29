@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@asobeast/shared";
 import { describe, expect, it } from "vitest";
 import { buildChartCaption, dayRangeLabel } from "./caption";
 
@@ -35,7 +36,7 @@ describe("buildChartCaption", () => {
       title: "Keyword rank positions",
       subtitle:
         "Focus Timer · App Store · United States and Germany · Sep 28, 2026 to Oct 28, 2026 UTC",
-      brand: "AsoBeast",
+      brand: PRODUCT_NAME,
       series: SERIES,
     });
   });

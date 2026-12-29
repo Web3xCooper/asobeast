@@ -45,7 +45,7 @@ export const LIVE_REPLY =
 export const LATER_LIVE_REPLY =
   "Hi Jordan, Sam again. The fix is in review at the store now.";
 export const STORE_REPLY_REFUSAL =
-  "The reply in the store is not the one AsoBeast knew, so nothing was posted.";
+  "The reply in the store is not the one AsoSage knew, so nothing was posted.";
 export const PLAY_NO_WITHDRAW =
   "Google Play offers no way to remove a reply through its API. Edit or remove it in Play Console.";
 

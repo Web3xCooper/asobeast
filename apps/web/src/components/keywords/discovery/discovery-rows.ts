@@ -63,11 +63,11 @@ function neverRunBody({
   nextRunAt,
 }: KeywordDiscoveryList["checks"]): string {
   if (pending > 0) {
-    return "AsoBeast has queued checks of the keywords near your listing. Any it finds in this market appear here.";
+    return "AsoSage has queued checks of the keywords near your listing. Any it finds in this market appear here.";
   }
   return nextRunAt === null
-    ? "AsoBeast has not looked for keywords near your listing yet. Press Refresh to look now."
-    : "AsoBeast looks for keywords near your listing once a week. Press Refresh to look now.";
+    ? "AsoSage has not looked for keywords near your listing yet. Press Refresh to look now."
+    : "AsoSage looks for keywords near your listing once a week. Press Refresh to look now.";
 }
 
 export function emptyStateOf(

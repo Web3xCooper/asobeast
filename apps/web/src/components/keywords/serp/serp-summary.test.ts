@@ -356,7 +356,7 @@ describe("KEYWORD_IN_TIPS", () => {
 
   it("says subtitles come only from your captured listings", () => {
     expect(KEYWORD_IN_TIPS.APP_STORE).toContain(
-      "AsoBeast knows subtitles only for your apps and competitors, from their captured listings",
+      "AsoSage knows subtitles only for your apps and competitors, from their captured listings",
     );
   });
 });
