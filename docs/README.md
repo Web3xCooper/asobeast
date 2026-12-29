@@ -1,4 +1,4 @@
-# AsoBeast documentation
+# AsoSage documentation
 
 Source for `https://docs.asobeast.com`, built with Mintlify.
 

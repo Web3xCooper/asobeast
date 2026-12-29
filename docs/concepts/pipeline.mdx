@@ -38,7 +38,7 @@ A position is recorded on the UTC day its check runs, because a search result ca
 | Redis lost its data | The API puts every schedule back within 10 minutes and starts the day's run if it is due |
 | Upgraded from a version before 2.2.0 on a day it already ran, with Redis started empty | The day counts as run once a check was recorded after its `CRON_DAILY` time, so it is not run again |
 
-Days before the first daily run after the update are not marked, because AsoBeast did not record whether a run happened then.
+Days before the first daily run after the update are not marked, because AsoSage did not record whether a run happened then.
 
 Charts draw a day without checks in one of three ways. The rankings chart, the keyword charts and a keyword's position history break the line there. An app's visibility chart draws the area through it, and still draws a note or a listing change on that day. The portfolio charts carry each app's latest check forward, so their lines stay whole. The rank bands chart of an app's overview leaves the day off its axis and adds no line.
 
@@ -80,13 +80,13 @@ Downloading store console reports runs in a fourth queue, `store-connect`, with 
 
 ## What is the store index?
 
-Each night AsoBeast scores how much the top 10 of every keyword it checks moved since the day before, weighting the top places most, and compares that with how much the same keyword usually moves. One figure per store, country and day is kept: the share of keywords that moved more than nine days in ten of their own recent days. A calm day sits at about 10 at most, usually lower. The figure is collected quietly while it builds the weeks of history that honest thresholds need; nothing in the app shows it yet.
+Each night AsoSage scores how much the top 10 of every keyword it checks moved since the day before, weighting the top places most, and compares that with how much the same keyword usually moves. One figure per store, country and day is kept: the share of keywords that moved more than nine days in ten of their own recent days. A calm day sits at about 10 at most, usually lower. The figure is collected quietly while it builds the weeks of history that honest thresholds need; nothing in the app shows it yet.
 
 A day is not scored when fewer than nine in ten of the keywords checked the day before were checked again, or when fewer than 20 keywords have two weeks of history in that country. When the store was searched in two different ways across a day (an upgrade that changes how a store is searched, or switching the proxy pool on or off), that day records how far the change itself moved the results instead, and for the next two weeks keywords are judged against their history from before the change, which the row counts. A day that is not scored keeps its counts and the reason. The job reads only the search results the daily run stored, so it spends no store request. It needs `RETENTION_SERP_DAYS` of at least 30, or 0, to build its baselines.
 
 ## Why are the limits conservative?
 
-The iTunes endpoints informally tolerate roughly 20 requests per minute per IP address. Google Play is more sensitive still. Neither store publishes a limit or an error you can negotiate with, so AsoBeast stays well underneath by default.
+The iTunes endpoints informally tolerate roughly 20 requests per minute per IP address. Google Play is more sensitive still. Neither store publishes a limit or an error you can negotiate with, so AsoSage stays well underneath by default.
 
 Raising `SCRAPE_ITUNES_RPM` or `SCRAPE_GPLAY_RPM` puts the host IP address at risk of being throttled or blocked by the store, which stops collection for every app on that host. Do not point several instances at the stores from one IP address.
 

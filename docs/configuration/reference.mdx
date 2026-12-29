@@ -1,7 +1,7 @@
 ---
 title: Configuration reference
 sidebarTitle: Reference
-description: "Every environment variable the AsoBeast API reads, with its default and its effect. AUTH_SECRET is required and must be at least 32 characters."
+description: "Every environment variable the AsoSage API reads, with its default and its effect. AUTH_SECRET is required and must be at least 32 characters."
 icon: sliders
 keywords: ["environment variables","configuration","AUTH_SECRET","DATABASE_URL","cron","retention","SMTP","defaults"]
 boost: 3
@@ -69,7 +69,7 @@ Raising either value risks the host IP address being throttled by the store. See
 
 Optional. With `PROXY_PROVIDER` left at `none` every store request leaves from the host address, which is what a self-hosted instance wants. Point it at a provider when one address cannot carry the collection volume, or when you track Google Play keywords outside the host's country, because Google Play ranks a search by the country it comes from.
 
-Webshare is the supported provider. Get its proxies through [the AsoBeast referral link](https://asobeast.com/webshare).
+Webshare is the supported provider. Get its proxies through [the AsoSage referral link](https://asobeast.com/webshare).
 
 | Variable | Default | Required | Effect |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Webshare is the supported provider. Get its proxies through [the AsoBeast referr
 
 A job holds its endpoint for its whole run, so two requests to the same store never leave through one address at once, unless a job outlives the five minute hold. When the job ends, the endpoint stays paced until the requests it made fit `PROXY_ENDPOINT_RPM`, counted from the moment the job took it, and never less than one request interval after the last request it sent. A job that failed is paced the same way.
 
-Google Play orders its search results by the country of the address a request comes from, so a queued Google Play job for a storefront waits for a healthy pool endpoint in that country instead of leaving through one abroad, and borrows another country's endpoint only while every endpoint in its own country is cooling down. Anything someone waits for takes a free endpoint abroad rather than wait for a busy one in its own country: a name search, the keyword and competitor suggestion lookups, an import, a new competitor, a listing refresh and a market check. A Google Play listing, its price and its availability follow the storefront AsoBeast asks for, not the address the request leaves from, so these answers are the same through any endpoint. Queued work also leaves `PROXY_INTERACTIVE_RESERVE` healthy endpoints free, so a request someone waits for finds one while the daily run keeps the rest busy, and it stops looking 8 seconds into its 20 second deadline, keeping the rest for the store. If none came free by then it answers `503` with `Retry-After` instead of waiting out the deadline. The App Store answers the same from any address and takes whichever endpoint is free first. Google Play collection for a storefront is therefore bounded by the endpoints in that country: place them where your Google Play keywords are, because a job that finds its country's endpoints busy for longer than `PROXY_ACQUIRE_TIMEOUT_MS` goes back to the queue and waits its turn again. Give such a country at least two endpoints: with one, every daily check and weekly score of that country waits for the same address.
+Google Play orders its search results by the country of the address a request comes from, so a queued Google Play job for a storefront waits for a healthy pool endpoint in that country instead of leaving through one abroad, and borrows another country's endpoint only while every endpoint in its own country is cooling down. Anything someone waits for takes a free endpoint abroad rather than wait for a busy one in its own country: a name search, the keyword and competitor suggestion lookups, an import, a new competitor, a listing refresh and a market check. A Google Play listing, its price and its availability follow the storefront AsoSage asks for, not the address the request leaves from, so these answers are the same through any endpoint. Queued work also leaves `PROXY_INTERACTIVE_RESERVE` healthy endpoints free, so a request someone waits for finds one while the daily run keeps the rest busy, and it stops looking 8 seconds into its 20 second deadline, keeping the rest for the store. If none came free by then it answers `503` with `Retry-After` instead of waiting out the deadline. The App Store answers the same from any address and takes whichever endpoint is free first. Google Play collection for a storefront is therefore bounded by the endpoints in that country: place them where your Google Play keywords are, because a job that finds its country's endpoints busy for longer than `PROXY_ACQUIRE_TIMEOUT_MS` goes back to the queue and waits its turn again. Give such a country at least two endpoints: with one, every daily check and weekly score of that country waits for the same address.
 
 With `PROXY_PROVIDER` at `none` the store workers keep concurrency 1 behind `SCRAPE_ITUNES_RPM` and `SCRAPE_GPLAY_RPM`. Those two variables never change meaning: they describe the budget of a single egress address, which is exactly what a self-hosted instance has.
 
@@ -140,7 +140,7 @@ Email is optional on a self-hosted instance and mandatory on a metered one. With
 | `SMTP_SECURE` | `false` | No | `true` wraps the connection in TLS from the start, which port 465 expects. Warns in production when `true` on any other port |
 | `SMTP_USER` | Empty | No | Leave empty for an unauthenticated relay |
 | `SMTP_PASSWORD` | Empty | No | Paired with `SMTP_USER` |
-| `SMTP_FROM` | Empty | No | From address such as `asobeast <alerts@example.com>`. Required to enable email |
+| `SMTP_FROM` | Empty | No | From address such as `AsoSage <alerts@example.com>`. Required to enable email |
 | `SMTP_DKIM_DOMAIN` | Empty | No | Signs every email with DKIM for this domain, which should be the `SMTP_FROM` domain or its parent so DMARC aligns. The three `SMTP_DKIM_` variables are set together or not at all, and the API refuses to boot when only some are set |
 | `SMTP_DKIM_SELECTOR` | Empty | No | DKIM selector. Publish the public key at `<selector>._domainkey.<domain>` |
 | `SMTP_DKIM_PRIVATE_KEY_PATH` | Empty | No | RSA private key in PEM, for example `keys/dkim-private.pem`. A relative path resolves against `apps/api`, which both Compose stacks mount read only at `apps/api/keys`. The API refuses to boot when the three are set and the file cannot be read. Its contents are never logged |
@@ -252,7 +252,7 @@ See [Enable the optional AI features](/guides/ai-features).
 
 ## Apple search popularity
 
-Optional, off by default. With an Apple Ads API key, AsoBeast reads Apple's own weekly search popularity for the App Store terms it covers instead of estimating them. See [Keyword scoring](/concepts/scoring).
+Optional, off by default. With an Apple Ads API key, AsoSage reads Apple's own weekly search popularity for the App Store terms it covers instead of estimating them. See [Keyword scoring](/concepts/scoring).
 
 | Variable | Default | Required | Effect |
 | --- | --- | --- | --- |

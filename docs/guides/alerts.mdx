@@ -1,6 +1,6 @@
 ---
 title: Send alerts
-description: "AsoBeast delivers rank, chart, SERP, metadata, review and action events by signed webhook or SMTP email. Batched delivery is resumable and deduplicated."
+description: "AsoSage delivers rank, chart, SERP, metadata, review and action events by signed webhook or SMTP email. Batched delivery is resumable and deduplicated."
 icon: bell
 keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALERT_DELIVERY","milestone","first ranking","overtake","unsubscribe","List-Unsubscribe","DKIM","confirm recipient","double opt in","chart.entered","chart.left","chart.milestone","top charts","new review","review stars","rating.dropped","review.spike","rating drop","review spike","app.delisted","app.unlisted_market","delisted","unlisted market","essential alerts","alert rules","rank drop threshold","subject line","alerts page","alert feed","alert_events","funnel.browse_spike","funnel.install_spike","funnel.new_market","featuring alert","store funnel spike","competitor.rating_spike","competitor ratings"]
 ---
@@ -30,7 +30,7 @@ There is no separate alert schedule. `CRON_DAILY` controls when processing start
 
 ### When the run is late
 
-A slow store does not hold back every report, and a report does not go out with half of a day. When the daily run is still going `ALERT_DEADLINE_HOURS` after it started, four hours by default, AsoBeast looks at each workspace:
+A slow store does not hold back every report, and a report does not go out with half of a day. When the daily run is still going `ALERT_DEADLINE_HOURS` after it started, four hours by default, AsoSage looks at each workspace:
 
 - When every active keyword is checked, for your apps and their competitors, it generates the actions and sends the full report.
 - Otherwise it sends nothing yet. The report goes out when the whole run completes, so it can be hours late while a store is slow. A keyword whose check failed, one over the plan limit, or no active keyword at all also leaves the report to the end of the run.
@@ -43,7 +43,7 @@ At the deadline and at the cutoff the instance logs one error each that names th
 
 ## Essential alerts
 
-A new workspace gets one email alert without opening Settings. After the first daily run that checks a primary app of the workspace, or at its deadline when it is late, and before that run's report is sent, AsoBeast creates an email alert to the workspace owner with the essential events, a rank drop threshold of 10, [confirmed drops](#report-drops-only-when-they-hold) and the batched report. The first email can therefore already hold that run's changes.
+A new workspace gets one email alert without opening Settings. After the first daily run that checks a primary app of the workspace, or at its deadline when it is late, and before that run's report is sent, AsoSage creates an email alert to the workspace owner with the essential events, a rank drop threshold of 10, [confirmed drops](#report-drops-only-when-they-hold) and the batched report. The first email can therefore already hold that run's changes.
 
 The essential events are `rank.dropped`, `rank.milestone`, `rank.first`, `metadata.changed`, `chart.entered`, `chart.left`, `rating.dropped`, `review.spike`, `review.negative`, `app.delisted` and `app.unlisted_market`. `rank.milestone` covers the top 10, the top 3 and first place, and `metadata.changed` covers your own listing as well as your competitors'. One alert covers every app of the workspace.
 
@@ -55,11 +55,11 @@ The essential events are `rank.dropped`, `rank.milestone`, `rank.first`, `metada
 | The workspace is entitled and not suspended | Nothing is created, and the next daily run tries again |
 | The owner's address is verified, where the instance requires verification | Nothing is created, and the next daily run tries again |
 
-On an instance that verifies sign ups the alert is confirmed at once. A self-hosted instance never verifies an account, so there the alert is created waiting for confirmation and the owner receives the usual confirmation email, sent by AsoBeast. The Compose stacks default `WEB_PUBLIC_URL` to `http://localhost:3001`, so a stack without a public `https` address gets no essential alerts.
+On an instance that verifies sign ups the alert is confirmed at once. A self-hosted instance never verifies an account, so there the alert is created waiting for confirmation and the owner receives the usual confirmation email, sent by AsoSage. The Compose stacks default `WEB_PUBLIC_URL` to `http://localhost:3001`, so a stack without a public `https` address gets no essential alerts.
 
 It happens once per workspace. Deleting the alert, pausing it or unsubscribing from it never brings it back, and creating any email alert or webhook by hand settles the workspace too. A workspace that existed before this release is left as it was. The same starting point is one click away: **Add email alert** opens with the essential rules on and a rank drop value of 10.
 
-The first email the alert sends opens with one sentence, and only the first does: "You are getting this because AsoBeast turns on the essential alerts for new apps. Change or stop them in Settings."
+The first email the alert sends opens with one sentence, and only the first does: "You are getting this because AsoSage turns on the essential alerts for new apps. Change or stop them in Settings."
 
 ## The nudge on the overview
 
@@ -84,7 +84,7 @@ The list shows what was detected, not what was sent. An event on the page does n
 
 ### Read the events over the API and MCP
 
-`GET /alerts/events` answers the same list with `appId`, `type`, `since`, `cursor` and `limit`, newest first, and pages with `nextCursor`. See [AsoBeast API](/api-reference/introduction). An agent reads it as the `alert_events` tool; see [MCP tool reference](/mcp/tools).
+`GET /alerts/events` answers the same list with `appId`, `type`, `since`, `cursor` and `limit`, newest first, and pages with `nextCursor`. See [AsoSage API](/api-reference/introduction). An agent reads it as the `alert_events` tool; see [MCP tool reference](/mcp/tools).
 
 ## Subscribe to events
 
@@ -123,7 +123,7 @@ Over the API the rank drop value is `rankDropThreshold`, an integer from 1 to 20
 
 ### Choose the stars of new reviews
 
-`review.negative` fires for reviews at or below `ALERT_REVIEW_SCORE_MAX`, one cutoff for the whole instance. `review.new` fires for every review AsoBeast stores for the first time, and each channel decides which stars it wants. In **Settings**, tick **New review** on a webhook or an email alert and a row of five stars appears. All five are ticked by default, which sends every review. Untick the stars you do not want, for example everything but 1 and 2 for a channel that only needs the complaints, or 4 and 5 for a channel that celebrates.
+`review.negative` fires for reviews at or below `ALERT_REVIEW_SCORE_MAX`, one cutoff for the whole instance. `review.new` fires for every review AsoSage stores for the first time, and each channel decides which stars it wants. In **Settings**, tick **New review** on a webhook or an email alert and a row of five stars appears. All five are ticked by default, which sends every review. Untick the stars you do not want, for example everything but 1 and 2 for a channel that only needs the complaints, or 4 and 5 for a channel that celebrates.
 
 The filter belongs to the channel and applies to `review.new` only. Over the API it is `reviewScores`, an optional array of the stars 1 to 5 on a webhook or an email alert. An empty or omitted array means every star, the values are sorted and deduplicated, and a value outside 1 to 5 answers `400`. A `PATCH` without `reviewScores` leaves it as it is.
 
@@ -188,13 +188,13 @@ In batched delivery the facts are deduplicated per app, chart and day, and each 
 
 ## Rating drops and review spikes
 
-Both events report a fact about one owned app and one day, read from what AsoBeast already stored. Neither asks the store for anything, and competitors raise neither. A competitor has its own event, described in [Competitor rating jumps](#competitor-rating-jumps).
+Both events report a fact about one owned app and one day, read from what AsoSage already stored. Neither asks the store for anything, and competitors raise neither. A competitor has its own event, described in [Competitor rating jumps](#competitor-rating-jumps).
 
 ### Rating drops
 
 `rating.dropped` compares the average rating the store shows for the home listing of an owned app, as stored with each snapshot, with the newest snapshot taken seven to ten days earlier. Both snapshots need at least 20 ratings, because below that one review moves the average by more than a tenth. The drop is counted in whole tenths of a star, so a fall from 4.64 to 4.55 is nine hundredths and raises nothing, while 4.66 to 4.55 is one tenth. The alert is stored with the snapshot that shows the drop, so it fires once per deeper drop even when the first attempt to send it fails.
 
-The alert names the release the drop followed. It walks back through the releases since the earlier snapshot, newest first, and names the newest one the drop was not already visible before. A release is dated by the day the store reports, or by the day AsoBeast first captured it. A release counts as visible before when the last rating captured after the earlier snapshot and before the release was already a tenth below the earlier average, because a release after the drop started did not cause it. A dip that recovered before the release does not count. So a hotfix shipped after the rating started to fall is passed over for the release before it. Nothing is named when the drop was visible before every release, or when the app is back on the version the earlier snapshot showed. The rating decline action in the [Action Center](/guides/action-center) walks back through releases the same way, but over its own 14 days rather than the seven to ten days since the earlier snapshot, so the action can name a release that shipped 12 days ago when the alert names none. On the App Store, ratings are counted per country, so the alert also lists the other markets whose displayed average fell by at least a tenth over the same days, each with at least 20 ratings at both ends and a reading within two days of each end, the five deepest falls at most. AsoBeast captures a market listing only where the app tracks keywords, so markets appear only there. Google Play shows one rating worldwide and names the release only. The rating decline action in the [Action Center](/guides/action-center) lists the markets the same way over its own 14 days.
+The alert names the release the drop followed. It walks back through the releases since the earlier snapshot, newest first, and names the newest one the drop was not already visible before. A release is dated by the day the store reports, or by the day AsoSage first captured it. A release counts as visible before when the last rating captured after the earlier snapshot and before the release was already a tenth below the earlier average, because a release after the drop started did not cause it. A dip that recovered before the release does not count. So a hotfix shipped after the rating started to fall is passed over for the release before it. Nothing is named when the drop was visible before every release, or when the app is back on the version the earlier snapshot showed. The rating decline action in the [Action Center](/guides/action-center) walks back through releases the same way, but over its own 14 days rather than the seven to ten days since the earlier snapshot, so the action can name a release that shipped 12 days ago when the alert names none. On the App Store, ratings are counted per country, so the alert also lists the other markets whose displayed average fell by at least a tenth over the same days, each with at least 20 ratings at both ends and a reading within two days of each end, the five deepest falls at most. AsoSage captures a market listing only where the app tracks keywords, so markets appear only there. Google Play shows one rating worldwide and names the release only. The rating decline action in the [Action Center](/guides/action-center) lists the markets the same way over its own 14 days.
 
 Each channel chooses how big a drop it wants with the **Rating drop threshold** control in Settings, which appears while **Rating dropped** is ticked. Over the API it is `ratingDropTenths`, an integer from 1 to 10 on a webhook or an email alert. Omitted means 1, a tenth of a star, and a `PATCH` without it leaves it as it is.
 
@@ -230,7 +230,7 @@ It uses the rule of the [Competitors since yesterday](/guides/competitors#see-wh
 
 ## Store funnel spikes
 
-`funnel.browse_spike`, `funnel.install_spike` and `funnel.new_market` tell you that far more people than usual found or installed an owned app, which is often how a featuring first shows. They need a [connected store console](/guides/store-funnel#connect-a-store-console) and use the levels and the final days described in [Spike days](/guides/store-funnel#spike-days). AsoBeast judges the total and every country after each report sync and sends one alert per event, app and day.
+`funnel.browse_spike`, `funnel.install_spike` and `funnel.new_market` tell you that far more people than usual found or installed an owned app, which is often how a featuring first shows. They need a [connected store console](/guides/store-funnel#connect-a-store-console) and use the levels and the final days described in [Spike days](/guides/store-funnel#spike-days). AsoSage judges the total and every country after each report sync and sends one alert per event, app and day.
 
 - A featuring that spreads over several countries is one alert. A browse or install spike stays quiet when the total or any country had one in the seven days before. A new country alerts each time.
 - The sentence names the total when the total jumped, or the country when exactly one country jumped with it; the total then stays in the webhook payload. The alert also lists up to five countries with the highest numbers, each with its usual level.
@@ -245,7 +245,7 @@ In batched delivery the three wait for the next daily report and are folded into
 `app.delisted` and `app.unlisted_market` tell you the store stopped listing an app, the moment a listing capture first finds out. They fire once when the state begins: never while it holds and never when it clears. An app that comes back and is removed again alerts again.
 
 - `app.delisted` fires when a capture of the home storefront answers that the app does not exist, the same answer that records `delistedAt`.
-- `app.unlisted_market` fires when a capture of another storefront answers the same, but only when AsoBeast stored a listing of the app in that storefront before. An app that was never sold in a storefront was not taken down there, so tracking a keyword in a market the app never had raises nothing.
+- `app.unlisted_market` fires when a capture of another storefront answers the same, but only when AsoSage stored a listing of the app in that storefront before. An app that was never sold in a storefront was not taken down there, so tracking a keyword in a market the app never had raises nothing.
 
 Both fire for your own apps and for competitors. Your own app's alerts arrive in the owned app report under **Store availability**, first among its groups; a competitor's arrive in the competitor report next to its listing changes, with a neutral tone, because a rival leaving the store is not bad news for you. The unlisted market alert counts the keywords still tracked in that storefront, `trackedKeywords`, because their daily checks keep running there; for a competitor it counts the keywords of the app it is a competitor of.
 
@@ -499,7 +499,7 @@ Email stays disabled until both `SMTP_HOST` and `SMTP_FROM` are set. Neither one
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `SMTP_HOST` | Empty | Required to enable email |
-| `SMTP_FROM` | Empty | Required to enable email, for example `asobeast <alerts@example.com>` |
+| `SMTP_FROM` | Empty | Required to enable email, for example `AsoSage <alerts@example.com>` |
 | `SMTP_PORT` | 587 | Use 465 with `SMTP_SECURE=true`, otherwise 587 or 25 |
 | `SMTP_SECURE` | `false` | `true` wraps the connection in TLS from the start, which is what port 465 expects |
 | `SMTP_USER` | Empty | Leave empty for an unauthenticated relay |
@@ -537,19 +537,19 @@ The recipient limit counts every workspace together on purpose: it protects the 
 
 ### What an alert email looks like
 
-Every alert email uses the AsoBeast layout: a header with the logo, the details of what happened, a button back into the app and a footer saying why the recipient gets it. The button opens the app page, the action for `action.opened`, or the portfolio for the weekly digest. Instant delivery sends one email per event, and batched delivery sends the daily app update and the competitor watch. Subjects start with `[asobeast]`, so a filter on the prefix keeps working. Every email also has a plain text part.
+Every alert email uses the AsoSage layout: a header with the logo, the details of what happened, a button back into the app and a footer saying why the recipient gets it. The button opens the app page, the action for `action.opened`, or the portfolio for the weekly digest. Instant delivery sends one email per event, and batched delivery sends the daily app update and the competitor watch. Subjects start with `[asobeast]`, so a filter on the prefix keeps working. Every email also has a plain text part.
 
 The button, the logo, the settings link and the unsubscribe link are built from `WEB_PUBLIC_URL`. Without it the email shows text only and no link.
 
 A daily update lists the five biggest rank moves of each group and up to 20 rows in every other section. A longer section ends with a link to the page that lists every row, `See all 32`, or with the count of the rows left out when `WEB_PUBLIC_URL` is unset. When the report would grow past what Gmail shows before clipping, the HTML part shows fewer rows per section and fewer competitors per app, while the plain text part keeps its rows. Listing changes name each field the way App Store Connect and the Play Console do, and an icon change reads `Icon changed` instead of printing the image address.
 
-Each card opens with the app icon, the app name linking to its page in AsoBeast, and its store and storefront, so a competitor card reads `Competitor · App Store · US`. A rank move lines up as the keyword, the move and what it crossed. An icon change shows the previous and the new icon side by side, and the plain text part reads `Icon changed`. Dates read like `24 Oct 2026` in UTC, and an instant alert adds the minute, `24 Oct 2026, 03:10 UTC`. Alert and digest emails state times in UTC, whatever time zone you chose.
+Each card opens with the app icon, the app name linking to its page in AsoSage, and its store and storefront, so a competitor card reads `Competitor · App Store · US`. A rank move lines up as the keyword, the move and what it crossed. An icon change shows the previous and the new icon side by side, and the plain text part reads `Icon changed`. Dates read like `24 Oct 2026` in UTC, and an instant alert adds the minute, `24 Oct 2026, 03:10 UTC`. Alert and digest emails state times in UTC, whatever time zone you chose.
 
 ### Report order
 
 Rank moves in each app are ordered by their impact: the keyword's traffic times the change in position weight, the same weight the visibility score uses, so a top 3 exit on a niche keyword can outrank a small hop on a popular one. Each app lists the five biggest moves of each group and ends the group with a line such as "and 23 smaller moves" and the link to the rest. The JSON webhook still carries every move, ordered the same way, and its flat `events` array keeps the order the facts arrived in.
 
-The subject of a daily update is its most important sentence, for example `[asobeast] Where Am I? lost 2 top 10 spots in US and 3 more changes`. A delisting comes first, then lost milestones, rank drops, rating drops, review spikes and negative reviews. The competitor watch keeps its own subject.
+The subject of a daily update is its most important sentence, for example `[AsoSage] Where Am I? lost 2 top 10 spots in US and 3 more changes`. A delisting comes first, then lost milestones, rank drops, rating drops, review spikes and negative reviews. The competitor watch keeps its own subject.
 
 ### Unsubscribe from an email
 

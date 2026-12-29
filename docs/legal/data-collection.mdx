@@ -1,12 +1,12 @@
 ---
-title: How AsoBeast collects data
+title: How AsoSage collects data
 sidebarTitle: Data collection posture
 description: "What the service reads from Apple and Google, what it refuses to do, why the self-hosted and hosted cases differ, and what happens if a store objects."
 icon: telescope
 keywords: ["scraping","posture","rate limits","captcha","apple","google play"]
 ---
 
-AsoBeast is built on public store data. A product built that way and unwilling to discuss how looks evasive, so this page states the position plainly and in advance. The code is open, so anyone can check that the position matches the behaviour.
+AsoSage is built on public store data. A product built that way and unwilling to discuss how looks evasive, so this page states the position plainly and in advance. The code is open, so anyone can check that the position matches the behaviour.
 
 ## What the service does
 
@@ -27,7 +27,7 @@ When it is set, what leaves the deployment is a bare `GET` of that url. No reque
 These are commitments, not aspirations, and each is visible in the code.
 
 - **No authenticated access.** Nothing signs in to a store, uses a developer account, or reads anything behind a login.
-- **No private data.** The one private field AsoBeast handles, the iOS keyword field, is typed in by the app's owner because it cannot be read from anywhere. That is the exception that proves the rule.
+- **No private data.** The one private field AsoSage handles, the iOS keyword field, is typed in by the app's owner because it cannot be read from anywhere. That is the exception that proves the rule.
 - **No circumvention of access controls.** No paywall bypass, no token forging, no undocumented internal endpoint that a store protects.
 - **No CAPTCHA solving.** If a store challenges a request, the request fails and the job retries later. There is no solver, no third party solving service and no plan to add either.
 - **No republishing.** Collected data is shown to the customer who asked for it. It is not sold, syndicated or offered as a dataset, and the terms forbid customers doing so.

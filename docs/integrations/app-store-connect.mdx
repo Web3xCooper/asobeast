@@ -1,6 +1,6 @@
 ---
 title: "Connect App Store Connect"
-description: "Create an App Store Connect team key, connect it in AsoBeast and check that it works, step by step: which role to choose, where the issuer ID and the key ID are, what the card shows afterwards and how to fix every message it can show."
+description: "Create an App Store Connect team key, connect it in AsoSage and check that it works, step by step: which role to choose, where the issuer ID and the key ID are, what the card shows afterwards and how to fix every message it can show."
 icon: "tablet-smartphone"
 keywords:
   - "App Store Connect"
@@ -20,8 +20,8 @@ Connecting App Store Connect gives every App Store app the key can see a **Store
 
 - You need the **Account Holder** or **Admin** role in App Store Connect. Only those roles can create a team key.
 - It takes about five minutes. Apple lets you download the key file only once, so keep it somewhere safe until it is connected.
-- You must be the owner of the AsoBeast workspace, and the **Store connections** section of Integrations must show a **Connect App Store Connect** button. If it says that store connections are off, the instance needs `STORE_CONNECT_ENCRYPTION_KEY` first, see [the overview](/integrations/overview#what-the-instance-needs-first).
-- The first numbers appear one or two days after you connect, because Apple prepares the first report after AsoBeast asks for it.
+- You must be the owner of the AsoSage workspace, and the **Store connections** section of Integrations must show a **Connect App Store Connect** button. If it says that store connections are off, the instance needs `STORE_CONNECT_ENCRYPTION_KEY` first, see [the overview](/integrations/overview#what-the-instance-needs-first).
+- The first numbers appear one or two days after you connect, because Apple prepares the first report after AsoSage asks for it.
 
 ## Choose the key role
 
@@ -35,7 +35,7 @@ A team key carries its own role, separate from the role of the person who create
 | Sales and Reports | Reads them once an Admin key asked for them | No | No | No |
 | Customer Support | No | Reads, posts and withdraws them | No | No |
 
-Choose **Admin**. Apple lets only an Admin key ask for the reports, so this one key does everything AsoBeast offers. A key with the **Developer** role can read review replies too, and none of the rest.
+Choose **Admin**. Apple lets only an Admin key ask for the reports, so this one key does everything AsoSage offers. A key with the **Developer** role can read review replies too, and none of the rest.
 
 <Note>
   For least privilege, connect the Admin key first, let the first sync ask Apple for the reports, then replace it with a **Sales and Reports** key. An App Store app imported after the switch needs the Admin key again, because its reports have not been asked for yet, and a Sales and Reports key can neither read nor post review replies. The featuring nominations and in-app events of the audit readiness panel need the Admin, App Manager or Marketing role too, and its promotional text needs the Admin or App Manager role, so a Sales and Reports key answers those rows Not measured, Event freshness among them. The connection, the funnel and the report downloads keep working with that key.
@@ -54,7 +54,7 @@ Choose **Admin**. Apple lets only an Admin key ask for the reports, so this one 
     If the page shows **Request Access**, the Account Holder presses it and accepts the terms. Apple turns the API on for the team at once, and the page then shows the team keys.
   </Step>
   <Step title="Generate the key">
-    Press the **\+** button above the list, or **Generate API Key** when the list is empty. Name the key, for example AsoBeast, choose **Admin** under **Access** and press **Generate**. The key appears in the list.
+    Press the **\+** button above the list, or **Generate API Key** when the list is empty. Name the key, for example AsoSage, choose **Admin** under **Access** and press **Generate**. The key appears in the list.
   </Step>
   <Step title="Copy the issuer ID and the key ID">
     The **Issuer ID** is shown above the list, a long value such as `57246542-96fe-1a63-e053-0824d011072a`. The **Key ID** is the ten letters and digits in the key's row. Copy both.
@@ -68,11 +68,11 @@ Choose **Admin**. Apple lets only an Admin key ask for the reports, so this one 
   The **In App Purchase** tab of the same page shows a different issuer ID and its own keys. Use the issuer ID and a key of **App Store Connect API**.
 </Warning>
 
-## Connect it in AsoBeast
+## Connect it in AsoSage {#connect-it-in-asobeast}
 
 <Steps>
   <Step title="Open Store connections">
-    In AsoBeast, open **Integrations** in the sidebar. The **App Store Connect** card is the first one under **Store connections**.
+    In AsoSage, open **Integrations** in the sidebar. The **App Store Connect** card is the first one under **Store connections**.
   </Step>
   <Step title="Open the dialog">
     Press **Connect App Store Connect**.
@@ -84,7 +84,7 @@ Choose **Admin**. Apple lets only an Admin key ask for the reports, so this one 
     Choose the `.p8` file under **Private key**, or open it in a text editor and paste all of it, including the `BEGIN PRIVATE KEY` and `END PRIVATE KEY` lines.
   </Step>
   <Step title="Connect">
-    Press **Connect App Store Connect**. AsoBeast asks Apple whether the key works before it stores anything, so a mistyped ID or a revoked key is refused in the dialog. When Apple accepts it, the dialog closes with **App Store Connect connected** and the card shows the connection.
+    Press **Connect App Store Connect**. AsoSage asks Apple whether the key works before it stores anything, so a mistyped ID or a revoked key is refused in the dialog. When Apple accepts it, the dialog closes with **App Store Connect connected** and the card shows the connection.
   </Step>
 </Steps>
 
@@ -112,11 +112,11 @@ The card lists the issuer ID, the key ID, the key's fingerprint and the day it w
 | **Replace key** | Connects another key in place of this one |
 | **Disconnect** | Deletes the stored key and stops the downloads. The numbers already stored are kept, hidden while no key reports them, and appear again once you connect a key |
 
-AsoBeast downloads new files and reads the published review replies every day at 05:30 UTC. What the replies cover is under [Developer replies](/concepts/stores#developer-replies). What the numbers mean is in [Read impressions and conversion from your console](/guides/store-funnel). An alert can tell you when they jump; see [Store funnel spikes](/guides/alerts#store-funnel-spikes). To import an app's private keyword field through this key, see [When App Store Connect imports the field](/guides/metadata-workbench#when-app-store-connect-imports-the-field).
+AsoSage downloads new files and reads the published review replies every day at 05:30 UTC. What the replies cover is under [Developer replies](/concepts/stores#developer-replies). What the numbers mean is in [Read impressions and conversion from your console](/guides/store-funnel). An alert can tell you when they jump; see [Store funnel spikes](/guides/alerts#store-funnel-spikes). To import an app's private keyword field through this key, see [When App Store Connect imports the field](/guides/metadata-workbench#when-app-store-connect-imports-the-field).
 
 ## Troubleshooting
 
-| What AsoBeast says | What it means | What to do |
+| What AsoSage says | What it means | What to do |
 | --- | --- | --- |
 | Paste the issuer ID shown above the team keys in App Store Connect. | The issuer ID is not in the expected format | Copy the **Issuer ID** above the team keys again, the whole value |
 | The key ID is ten letters and digits. | The key ID is too short, too long or has other characters | Copy the **Key ID** from the key's row |
@@ -128,7 +128,7 @@ AsoBeast downloads new files and reads the published review replies every day at
 | This key cannot read reviews. Connect a key with the Admin, App Manager, Customer Support, Developer or Marketing role. | The key's role covers reports and no reviews | Nothing, if reports are all you need. Replace the key with one of those roles to show the replies you write in App Store Connect |
 | This App Store Connect key cannot respond to reviews. Connect a key with the Admin or Customer Support role. | Apple refused a reply because of the key's role | Replace the key with an Admin or Customer Support key. If the key already has one of those roles, press **Verify** and post again |
 | The connected App Store Connect key cannot see this app: it belongs to another team. Connect a key from the app's team to reply from here. | The app is not in the key's App Store Connect team. Replies to the apps of that team still work | Post the reply in App Store Connect, or track the app in a workspace connected with a key from its team. **Replace key** swaps the key for every app of the workspace |
-| Apple answered an error for some apps or reports, or sent a report AsoBeast could not read. They are tried again on the next sync. | One app or report failed on every try today | Nothing. The next sync tries it again; the other apps are up to date |
+| Apple answered an error for some apps or reports, or sent a report AsoSage could not read. They are tried again on the next sync. | One app or report failed on every try today | Nothing. The next sync tries it again; the other apps are up to date |
 | The stored key can no longer be decrypted, usually because STORE_CONNECT_ENCRYPTION_KEY changed without STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS. Connect the key again. | The instance's encryption key changed | Connect the key again, or ask the operator to [rotate the key properly](/operations/rotate-secrets) |
 | App Store Connect asked to slow down. | Apple's hourly limit for the key was reached | Wait an hour and try again |
 

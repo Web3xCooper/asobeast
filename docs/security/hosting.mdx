@@ -8,9 +8,9 @@ keywords: ["TLS","cloudflare tunnel","reverse proxy","AUTH_COOKIE_SECURE","TRUST
 
 One setting decides whether a public deployment is safe: `AUTH_COOKIE_SECURE` must be `true` on any instance reachable over TLS, so the session cookie is never sent over plain HTTP.
 
-## Put AsoBeast behind TLS
+## Put AsoSage behind TLS {#put-asobeast-behind-tls}
 
-AsoBeast does not terminate TLS itself. The shipped path is a Cloudflare Tunnel, which terminates TLS at Cloudflare's edge and reaches the stack over an outbound connection.
+AsoSage does not terminate TLS itself. The shipped path is a Cloudflare Tunnel, which terminates TLS at Cloudflare's edge and reaches the stack over an outbound connection.
 
 That choice is about the host, not about certificates. A tunnel needs **no inbound port at all**, so a machine behind CGNAT or an ISP that blocks port 80 works unchanged, there is no certificate to obtain or renew on the host, and nothing on the machine is reachable from the internet except through the tunnel.
 
@@ -65,7 +65,7 @@ nginx and Traefik work the same way. If your proxy limits how long it waits for 
 
 ### Refuse TRACE at the proxy
 
-The web app does not process an HTTP `TRACE` request. The framework builds a standard `Request` object for each request it renders or forwards, and Node.js refuses to build one for `TRACE`, so a dynamic page, the API proxy under `/api/backend` and the other route handlers answer `500 Internal Server Error` with the body `Internal Server Error` before any AsoBeast code runs. A page prerendered at build time, such as the sign in page, is served from the build as for `GET` and answers `200` with the page, and a few other static pages answer `405` or a redirect. In every case nothing from the request is echoed back, which is what makes `TRACE` dangerous elsewhere, and the server answers the next request normally. The only effect of the `500` is one error entry in the web log per request.
+The web app does not process an HTTP `TRACE` request. The framework builds a standard `Request` object for each request it renders or forwards, and Node.js refuses to build one for `TRACE`, so a dynamic page, the API proxy under `/api/backend` and the other route handlers answer `500 Internal Server Error` with the body `Internal Server Error` before any AsoSage code runs. A page prerendered at build time, such as the sign in page, is served from the build as for `GET` and answers `200` with the page, and a few other static pages answer `405` or a redirect. In every case nothing from the request is echoed back, which is what makes `TRACE` dangerous elsewhere, and the server answers the next request normally. The only effect of the `500` is one error entry in the web log per request.
 
 A deployment without a proxy keeps these answers, which are harmless. If your scanner or policy expects a `405 Method Not Allowed` on every path, refuse the method at the proxy, where you already terminate TLS.
 

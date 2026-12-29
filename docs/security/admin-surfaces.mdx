@@ -6,7 +6,7 @@ icon: shield
 keywords: ["admin","admin area","queue dashboard","Bull Board","API_DOCS","Swagger","404","platform operator"]
 ---
 
-Five administrative surfaces ship with AsoBeast: the admin area of the web app at `/admin`, the queue dashboard at `/admin/queues`, the OpenAPI surface at `/docs`, the metrics scrape at `/metrics` and the support tooling at `/admin/support`. Two more operator endpoints sit beside the support tooling: `/admin/capacity` and `/admin/proxy-pool`. Anyone who is not the platform operator is refused all of them, and what the caller sees depends on the kind of address.
+Five administrative surfaces ship with AsoSage: the admin area of the web app at `/admin`, the queue dashboard at `/admin/queues`, the OpenAPI surface at `/docs`, the metrics scrape at `/metrics` and the support tooling at `/admin/support`. Two more operator endpoints sit beside the support tooling: `/admin/capacity` and `/admin/proxy-pool`. Anyone who is not the platform operator is refused all of them, and what the caller sees depends on the kind of address.
 
 | Address | What a caller who is not the operator gets |
 | --- | --- |
@@ -36,7 +36,7 @@ The operator's own workspace is the one exception to scheduling a deletion. Whil
 
 The instance is allowed to reset itself. When the operator's account is the only one, deletion works as for any workspace, and the next registration becomes the operator, because an instance with no accounts bootstraps again. The web app explains the restriction in **Settings**, under **Workspace**.
 
-The retention run checks again when the grace period ends. A deletion scheduled while the operator was alone is cancelled, not erased, if an account has registered since, and the log records `its scheduled deletion was cancelled instead of erased`. AsoBeast has no way to hand the operator role to another account, so to clear your own data delete its apps and keywords. If an instance has already lost its operator, see [Every admin surface answers 404 and no account is the operator](/operations/troubleshooting#every-admin-surface-answers-404-and-no-account-is-the-operator).
+The retention run checks again when the grace period ends. A deletion scheduled while the operator was alone is cancelled, not erased, if an account has registered since, and the log records `its scheduled deletion was cancelled instead of erased`. AsoSage has no way to hand the operator role to another account, so to clear your own data delete its apps and keywords. If an instance has already lost its operator, see [Every admin surface answers 404 and no account is the operator](/operations/troubleshooting#every-admin-surface-answers-404-and-no-account-is-the-operator).
 
 ## Views only the operator sees
 
