@@ -2,17 +2,26 @@ import type { Release } from "./release-notes";
 
 export const LATER_RELEASES: readonly Release[] = [
   {
-    version: "2.4.0",
-    date: "2026-12-28",
-    title: "Fill gaps with AppTweak",
+    version: "2.5.0",
+    date: "2026-12-29",
+    title: "A new name for the same app",
     summary:
-      "Compare keyword data from two sources and decide when to spend credits.",
+      "AsoBeast is now AsoSage. Your workspace and tracked apps stay the same.",
     changes: [
       {
         kind: "improved",
         title: "AsoBeast is now AsoSage",
         text: "The app, docs and emails now use the name AsoSage. Your workspace and tracked apps stay the same.",
       },
+    ],
+  },
+  {
+    version: "2.4.0",
+    date: "2026-12-28",
+    title: "Fill gaps with AppTweak",
+    summary:
+      "Compare keyword data from two sources and decide when to spend credits.",
+    changes: [
       {
         kind: "new",
         title: "Customize your workspace branding",

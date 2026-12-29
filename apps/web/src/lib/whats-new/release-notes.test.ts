@@ -139,6 +139,23 @@ describe("hasUnseenRelease", () => {
 });
 
 describe("RELEASES", () => {
+  it("shows the rebrand as a new release to viewers who read the previous releases", () => {
+    const rebrand = "AsoBeast is now AsoSage";
+    expect(RELEASES[0]).toMatchObject({ version: "2.5.0", date: "2026-12-29" });
+    expect(RELEASES[0]?.changes.map((change) => change.title)).toContain(
+      rebrand,
+    );
+    expect(RELEASES[1]?.version).toBe("2.4.0");
+    expect(RELEASES[1]?.changes.map((change) => change.title)).not.toContain(
+      rebrand,
+    );
+
+    const latest = latestShown(RELEASES, "2.5.0");
+    expect(latest).toBe("2.5.0");
+    expect(hasUnseenRelease(latest, "2.4.0")).toBe(true);
+    expect(hasUnseenRelease(latest, "2.3.0")).toBe(true);
+  });
+
   it("lists versions newest first without repeats", () => {
     RELEASES.slice(1).forEach((each, index) => {
       expect(
