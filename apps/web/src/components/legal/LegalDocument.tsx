@@ -32,55 +32,37 @@ export async function LegalDocument({ kind }: { kind: DocumentKind }) {
   const { title, sections } = documents[kind][locale];
   const other = kind === "terms" ? "privacy" : "terms";
   const chinese = locale === "zh";
-  const docs = `https://docs.asosage.com${chinese ? "/zh-Hans" : ""}`;
-  const resources = [
-    [
-      `${docs}/legal/data-retention`,
-      chinese ? "数据导出、删除和保留" : "Data export, deletion and retention",
-    ],
-    [
-      "https://github.com/Web3xCooper/ASOSage/blob/main/SECURITY.md",
-      chinese ? "安全政策" : "Security policy",
-    ],
-    ["https://link.com/terms", chinese ? "Link 条款" : "Link terms"],
-    [
-      "https://link.com/privacy",
-      chinese ? "Link 隐私政策" : "Link privacy policy",
-    ],
-    ...(kind === "terms"
+  const operator =
+    process.env.ASOBEAST_LEGAL_OPERATOR_NAME?.trim() ||
+    (chinese ? "[运营者未配置]" : "[Operator not configured]");
+  const contact =
+    process.env.ASOBEAST_LEGAL_CONTACT_EMAIL?.trim() || SUPPORT_EMAIL;
+  const effectiveDate =
+    process.env.ASOBEAST_LEGAL_EFFECTIVE_DATE?.trim() ||
+    (chinese ? "[生效日期未配置]" : "[Effective date not configured]");
+  const details =
+    kind === "terms"
       ? [
           [
-            `${docs}/legal/pricing`,
-            chinese ? "定价与限额" : "Pricing and limits",
+            chinese ? "适用法律" : "Governing law",
+            process.env.ASOBEAST_LEGAL_GOVERNING_LAW?.trim() ||
+              (chinese ? "[适用法律未配置]" : "[Governing law not configured]"),
           ],
           [
-            `${docs}/api-reference/rate-limits`,
-            chinese ? "速率限制" : "Rate limits",
-          ],
-          [
-            `${docs}/security/store-credentials`,
-            chinese ? "商店后台凭据" : "Store credentials",
-          ],
-          [
-            `${docs}/legal/data-collection`,
-            chinese ? "数据采集" : "Data collection",
-          ],
-          ["https://link.com", chinese ? "Link 账户" : "Link account"],
-          [
-            "https://support.link.com/topics/sold-through-link",
-            chinese ? "Link 支持" : "Link support",
-          ],
-          [
-            "https://support.link.com/questions/sold-through-link-refunds",
-            chinese ? "Link 退款政策" : "Link refund policy",
-          ],
-          [
-            "https://github.com/Web3xCooper/ASOSage/blob/main/LICENSE",
-            chinese ? "开源许可证" : "Open-source licence",
+            chinese ? "管辖法院" : "Jurisdiction",
+            process.env.ASOBEAST_LEGAL_JURISDICTION?.trim() ||
+              (chinese ? "[管辖法院未配置]" : "[Jurisdiction not configured]"),
           ],
         ]
-      : []),
-  ];
+      : [
+          [
+            chinese ? "数据保护监管机构" : "Data protection authority",
+            process.env.ASOBEAST_LEGAL_DPA?.trim() ||
+              (chinese
+                ? "[数据保护监管机构未配置]"
+                : "[Data protection authority not configured]"),
+          ],
+        ];
 
   return (
     <article
@@ -92,7 +74,7 @@ export async function LegalDocument({ kind }: { kind: DocumentKind }) {
         <p className="text-muted-foreground">
           {chinese
             ? "审核草稿，尚未生效。"
-            : "Draft for review; not yet in effect."}
+            : "Draft for review. Not yet in effect."}
         </p>
         <Link
           href={other === "terms" ? TERMS_OF_SERVICE_URL : PRIVACY_POLICY_URL}
@@ -115,18 +97,31 @@ export async function LegalDocument({ kind }: { kind: DocumentKind }) {
         <h2 className="text-lg font-semibold">
           {chinese ? "联系与参考" : "Contact and references"}
         </h2>
-        <a href={`mailto:${SUPPORT_EMAIL}`} className={LINK_STYLE}>
-          {SUPPORT_EMAIL}
-        </a>
-        <ul className="list-disc space-y-1 pl-6">
-          {resources.map(([href, label]) => (
-            <li key={href}>
-              <a href={href} className={LINK_STYLE}>
-                {label}
-              </a>
-            </li>
+        <dl className="space-y-2">
+          {[
+            [chinese ? "运营者" : "Operator", operator],
+            [chinese ? "生效日期" : "Effective date", effectiveDate],
+            ...details,
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="font-medium">{label}</dt>
+              <dd>{value}</dd>
+            </div>
           ))}
-        </ul>
+          <div>
+            <dt className="font-medium">
+              {chinese ? "联系邮箱" : "Contact email"}
+            </dt>
+            <dd>
+              <a href={`mailto:${contact}`} className={LINK_STYLE}>
+                {contact}
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <a href="https://github.com/Web3xCooper/ASOSage" className={LINK_STYLE}>
+          {chinese ? "ASO Sage 源代码" : "ASO Sage source code"}
+        </a>
       </footer>
     </article>
   );

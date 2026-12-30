@@ -1,4 +1,8 @@
-import { LOCALE_COOKIE, SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
+import {
+  LOCALE_COOKIE,
+  SIMPLIFIED_CHINESE_LOCALE,
+  SUPPORT_EMAIL,
+} from "@asobeast/shared";
 import { expect, test } from "./reporting.mts";
 import { fulfillJson, seedSession } from "./plan-helpers.mts";
 import { OFFERED_PLAN, openBilling, openRegistration } from "./trial-plans.mts";
@@ -22,15 +26,15 @@ test.describe("public legal documents", () => {
       "/terms",
       "Terms of Service",
       "服务条款",
-      "9. Cancellation, refunds and withdrawal",
-      "9. 取消、退款与撤回",
+      "5. Changes and availability",
+      "5. 变更与可用性",
     ],
     [
       "/privacy",
       "Privacy Policy",
       "隐私政策",
-      "8. Export and deletion",
-      "8. 导出和删除",
+      "6. Retention, export and deletion",
+      "6. 保留、导出和删除",
     ],
   ]) {
     test(`${path} serves the English and Chinese body without a session`, async ({
@@ -46,7 +50,52 @@ test.describe("public legal documents", () => {
       await expect(
         page.getByRole("heading", { level: 2, name: englishSection }),
       ).toBeVisible();
-      await expect(page.locator("article")).toContainText("【待 Jett 确认：");
+      const article = page.locator("article");
+      const expectedFields = [
+        [process.env.ASOBEAST_LEGAL_OPERATOR_NAME, "Operator", "运营者"],
+        [
+          process.env.ASOBEAST_LEGAL_EFFECTIVE_DATE,
+          "Effective date",
+          "生效日期",
+        ],
+        ...(path === "/terms"
+          ? [
+              [
+                process.env.ASOBEAST_LEGAL_GOVERNING_LAW,
+                "Governing law",
+                "适用法律",
+              ],
+              [
+                process.env.ASOBEAST_LEGAL_JURISDICTION,
+                "Jurisdiction",
+                "管辖法院",
+              ],
+            ]
+          : [
+              [
+                process.env.ASOBEAST_LEGAL_DPA,
+                "Data protection authority",
+                "数据保护监管机构",
+              ],
+            ]),
+      ];
+      const email =
+        process.env.ASOBEAST_LEGAL_CONTACT_EMAIL?.trim() || SUPPORT_EMAIL;
+      await expect(
+        article.getByRole("link", { name: email, exact: true }),
+      ).toHaveAttribute("href", `mailto:${email}`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
+      await expect(article).toContainText(
+        "Draft for review. Not yet in effect.",
+      );
+      for (const [value, label] of expectedFields) {
+        await expect(article).toContainText(
+          value?.trim() || `[${label} not configured]`,
+        );
+      }
 
       const base = new URL(page.url());
       await context.addCookies([
@@ -65,10 +114,16 @@ test.describe("public legal documents", () => {
       await expect(
         page.getByRole("heading", { level: 2, name: chineseSection }),
       ).toBeVisible();
-      await expect(page.locator("article")).toHaveAttribute(
-        "lang",
-        SIMPLIFIED_CHINESE_LOCALE,
-      );
+      await expect(article).toContainText("审核草稿，尚未生效。");
+      await expect(
+        article.getByRole("link", { name: email, exact: true }),
+      ).toHaveAttribute("href", `mailto:${email}`);
+      for (const [value, , label] of expectedFields) {
+        await expect(article).toContainText(
+          value?.trim() || `[${label}未配置]`,
+        );
+      }
+      await expect(article).toHaveAttribute("lang", SIMPLIFIED_CHINESE_LOCALE);
     });
   }
 });
