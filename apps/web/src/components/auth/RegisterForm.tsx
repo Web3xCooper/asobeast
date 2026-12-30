@@ -32,7 +32,7 @@ import { SessionNotKeptAlert } from "./SessionNotKeptAlert";
 import { useSessionEntry } from "./use-session-entry";
 import { useSingleFlight } from "@/lib/single-flight";
 
-export function RegisterForm({ billing }: { billing: boolean }) {
+export function RegisterForm() {
   const t = useTranslations("common");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -127,7 +127,7 @@ export function RegisterForm({ billing }: { billing: boolean }) {
             {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
             {t("createAccount")}
           </Button>
-          {billing ? <LegalConsent /> : null}
+          <LegalConsent />
         </form>
       </AuthPanel>
     </AuthCard>

@@ -6,6 +6,8 @@ icon: compass
 keywords: ["API scope","bulk lookup","import","app slots","requests","app record","Retry-After","Google Play","App Store"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 You import the apps you want to follow, ASO Sage collects their data every day, and the API reads that history back. No route looks up apps in a store in bulk. Read this page before you design a client around it.
 
 ## What the API is for
@@ -29,7 +31,7 @@ It is not a bulk store lookup. No route takes a list of store ids and answers wi
 - **Tracking means daily collection.** ASO Sage reads each tracked app from the store on its own schedule and answers your request from what it stored. A read is not a request to the store, and `capturedAt` on the listing says when the store was last asked.
 - **The routes that do ask a store on the spot are limited separately.** Refreshing a listing and searching a store by name each spend a store allowance of their own. They help you find and update what you track, not list a store. See [Three request classes](/api-reference/rate-limits#three-request-classes).
 
-The numbers for each plan are in [What each plan allows](/api-reference/rate-limits#what-each-plan-allows) and [Pricing](/legal/pricing#plans). A self-hosted instance sets none of these plan limits; see [Self-hosted instances are unlimited](/api-reference/rate-limits#self-hosted-instances-are-unlimited).
+Instances with optional billing use [plan limits](/api-reference/rate-limits#what-each-plan-allows). The official free instance and self-hosted deployments with billing disabled [have no plan limits](/api-reference/rate-limits#self-hosted-instances-are-unlimited).
 
 ## Requests are not apps
 
@@ -38,7 +40,7 @@ Two different things are counted, and neither tells you the other.
 | Allowance | What it counts | Where it is set |
 | --- | --- | --- |
 | Requests | How often you call the API, per minute and per day | [What each plan allows](/api-reference/rate-limits#what-each-plan-allows) |
-| Apps | How many apps the workspace tracks at once, and how many it may import in a day | The apps row of [Pricing](/legal/pricing#plans), and the app imports row of [What each plan allows](/api-reference/rate-limits#what-each-plan-allows) |
+| Apps | How many apps the workspace tracks at once, and how many it may import in a day | The app imports row of [What each plan allows](/api-reference/rate-limits#what-each-plan-allows) |
 
 A daily request allowance is not a number of apps. Reading a stored app again costs a request each time and never a slot. A large request allowance buys many reads of the apps you track, not a longer list of them. To read more apps, you need more app slots.
 

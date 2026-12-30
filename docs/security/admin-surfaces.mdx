@@ -6,6 +6,8 @@ icon: shield
 keywords: ["admin","admin area","queue dashboard","Bull Board","API_DOCS","Swagger","404","platform operator"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 Five administrative surfaces ship with ASO Sage: the admin area of the web app at `/admin`, the queue dashboard at `/admin/queues`, the OpenAPI surface at `/docs`, the metrics scrape at `/metrics` and the support tooling at `/admin/support`. Two more operator endpoints sit beside the support tooling: `/admin/capacity` and `/admin/proxy-pool`. Anyone who is not the platform operator is refused all of them, and what the caller sees depends on the kind of address.
 
 | Address | What a caller who is not the operator gets |
@@ -98,7 +100,7 @@ With billing on, each workspace is in one stage, read from its plan and subscrip
 | Churned | no plan now, paid before |
 | No plan | never started a trial or paid |
 
-A card trial holds the paid plan it will renew into, so the plan column of the Workspaces and Users tabs still names that plan while the stage says the workspace is on trial. The Overview splits the Paying stage by the plan each workspace holds and whether it renews monthly or yearly; a paying workspace whose interval was never recorded gets a row of its own. On a self-hosted instance every workspace is **Self-hosted**.
+A card trial holds the paid plan it will renew into, so the plan column of the Workspaces and Users tabs still names that plan while the stage says the workspace is on trial. The Overview splits the Paying stage by the plan each workspace holds and whether it renews monthly or yearly; a paying workspace whose interval was never recorded gets a row of its own. With billing disabled, every workspace is **Self-hosted**.
 
 ### Conversion and departures {#conversion}
 

@@ -6,6 +6,8 @@ icon: radar
 keywords: ["observability","metrics","alerts","logs","support","multi tenant"]
 ---
 
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
+
 自托管实例只有一个租户和一个影响范围。托管实例有许多租户，凌晨 03:00 需要回答的问题都是按租户提出的：每日运行是否对所有人都完成，谁在消耗代理池，是否有人遇到数据质量下降，是否有人的成本超过其付款，以及是否有任何数据跨越工作区边界。
 
 以下所有内容都内置于 API。无需运行单独的指标流水线、日志栈或仪表盘。
@@ -107,7 +109,7 @@ keywords: ["observability","metrics","alerts","logs","support","multi tenant"]
 | `queue.memory.high` | Redis 超过其内存上限的 80% |
 | `mail.failures.clustered` | 过去一天至少尝试五封账户邮件，其中五分之一或更多被拒绝 |
 
-两条 `workspace.cost` 规则比较工作区在代理池需求中的份额与其付款，因此仅在 `BILLING_ENABLED` 为 `true` 时评估。自托管实例没有可比较的价格；如果没有这一门控，其唯一工作区会在每次抓取时都显示为未支付。
+两条 `workspace.cost` 规则比较工作区在代理池需求中的份额与其付款，因此仅在 `BILLING_ENABLED` 为 `true` 时评估。关闭计费的实例没有可比较的价格，因此这些规则不适用于其工作区。
 
 ### 每周复核
 
@@ -127,7 +129,7 @@ keywords: ["observability","metrics","alerts","logs","support","multi tenant"]
 
 门控关闭时，SDK 永远不会初始化，因此不会插桩，也不会发送任何内容。
 
-**API 绝不会报告自托管部署的错误。** 这些部署中 `BILLING_ENABLED` 为 `false`，因此即使有人设置 `ERROR_TRACKING_DSN` 也会被忽略；端到端测试还断言，没有云配置的部署除自己的数据库和队列外不会打开任何连接。
+**关闭计费时，API 错误上报也会关闭。** 此时即使配置了 `ERROR_TRACKING_DSN` 也会被忽略；端到端测试还断言，没有云配置的部署除自己的数据库和队列外不会打开任何连接。
 
 **Web 应用没有等价的第三个条件，因此会产生一个结果。** 没有任何 Compose 文件设置 `SENTRY_DSN`，所以自托管实例默认不报告任何内容。运营者若仍进行设置，就是主动让自己的浏览器加入报告，报告将发送到该 dsn 指定的项目。不会有内容到达托管服务，因为 dsn 绝不会被烘焙到发布镜像中。
 

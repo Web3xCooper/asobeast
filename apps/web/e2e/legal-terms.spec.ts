@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import {
   LOCALE_COOKIE,
   SIMPLIFIED_CHINESE_LOCALE,
@@ -246,15 +247,24 @@ test.describe("the terms on a billing instance", () => {
   });
 });
 
+async function expectLegalLinks(container: Locator) {
+  const terms = container.getByRole("link", { name: "Terms of Service" });
+  const privacy = container.getByRole("link", { name: "Privacy Policy" });
+  await expect(terms).toBeVisible();
+  await expect(terms).toHaveAttribute("href", TERMS_OF_SERVICE_URL);
+  await expect(privacy).toBeVisible();
+  await expect(privacy).toHaveAttribute("href", PRIVACY_POLICY_URL);
+}
+
 test.describe("without billing", () => {
-  test("sign up and the sidebar carry no legal links", async ({ page }) => {
+  test("sign up and the sidebar show legal links", async ({ page }) => {
     await openRegistration(page);
 
     await page.goto("/register");
     await expect(
       page.getByRole("button", { name: "Create account" }),
     ).toBeVisible();
-    await expect(page.getByText(CONSENT)).toHaveCount(0);
+    await expectLegalLinks(page.getByText(CONSENT));
 
     await seedSession(page);
     await page.goto("/settings");
@@ -263,20 +273,15 @@ test.describe("without billing", () => {
         name: "Documentation",
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Terms of Service" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("link", { name: "Privacy Policy" }),
-    ).toHaveCount(0);
+    await expectLegalLinks(page.getByRole("navigation", { name: "Main" }));
   });
 
-  test("an invitation carries no legal links", async ({ page }) => {
+  test("an invitation shows legal links", async ({ page }) => {
     await page.goto("/invite?token=invitation-token-value");
 
     await expect(
       page.getByRole("button", { name: "Accept invitation" }),
     ).toBeVisible();
-    await expect(page.getByText(CONSENT)).toHaveCount(0);
+    await expectLegalLinks(page.getByText(CONSENT));
   });
 });

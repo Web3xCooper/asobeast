@@ -1,14 +1,16 @@
 ---
 title: 容量耗尽
 sidebarTitle: 容量耗尽
-description: 需求正接近代理池上限。请限制注册，而不是降低已付费客户的服务质量。
+description: 当需求接近代理池上限时，管理注册以保护现有工作区的采集能力。
 icon: gauge
 keywords: ["capacity","registration","signup gate","pool","growth"]
 ---
 
-容量耗尽是一种伪装成成功的故障。首页帖子带来数百名注册者，而代理池容量只能支持其中一小部分，每个付费客户的采集质量会同时下降。第一印象没有重试机会。
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
 
-决策已提前确定：**限制注册，而不是降低付费客户的服务质量。**
+容量耗尽是一种伪装成成功的故障。首页帖子带来数百名注册者，而代理池容量只能支持其中一小部分，现有工作区的采集质量会同时下降。第一印象没有重试机会。
+
+决策已提前确定：**管理注册以保护现有工作区的采集能力。**
 
 ## 症状
 
@@ -33,14 +35,14 @@ keywords: ["capacity","registration","signup gate","pool","growth"]
     容量估算将一次 Google Play 关键词检查计为八个商店请求，而 App Store 为一个，因此少数客户转向 Play 就可能使需求成倍增加，即使客户数量没有变化。按周比较 `asobeast_workspace_daily_requests_estimated` 上的两个 `store` 标签。
   </Step>
   <Step title="找出最重的租户">
-    将同一指标降序排列，然后检查 `workspace.cost.unpaid` 和 `workspace.cost.exceeds-revenue`。占用十分之一代理池的试用工作区与健康的付费增长是不同问题。
+    将同一指标降序排列，如果启用了可选计费，再检查 `workspace.cost.unpaid` 和 `workspace.cost.exceeds-revenue`。占用十分之一代理池的试用工作区与健康的付费增长是不同问题。
   </Step>
 </Steps>
 
 ## 遏制
 
 1. **在房间挤满前关门。** 设置 `SIGNUP_CAPACITY_MAX_UTILIZATION`，当已跟踪采集超过每日容量的该比例时拒绝注册。它仅在启用计费时适用，因此自托管安装绝不会受到限制。
-2. 不影响现有客户。为接纳新租户而削减付费租户的工作，从各方面看都是错误权衡。
+2. 保留现有工作区的采集容量。
 3. 如果一个未支付工作区主导代理池，请暂停它，并写下客户可见的原因，因为他们会在每个页面看到该原因（请参阅[支持工具](/zh-Hans/operations/hosted-observability#support-tooling)），而不是降低所有人的服务质量。暂停会停止该工作区的采集，即使关键词也被其他租户跟踪，因为共享搜索会在写入任何行之前按工作区判断。
 4. 不要试图从 Google Play 搜索深度中节省。Play 搜索通常已经只有一个请求，因为 Google 通常列出约 30 个应用。
 

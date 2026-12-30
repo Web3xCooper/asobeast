@@ -19,7 +19,7 @@ import { PasswordField } from "./PasswordField";
 import { SessionNotKeptAlert } from "./SessionNotKeptAlert";
 import { useSessionEntry } from "./use-session-entry";
 
-export function AcceptInviteForm({ billing }: { billing: boolean }) {
+export function AcceptInviteForm() {
   const token = useSearchParams().get("token") ?? "";
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -108,7 +108,7 @@ export function AcceptInviteForm({ billing }: { billing: boolean }) {
             {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
             Accept invitation
           </Button>
-          {billing ? <LegalConsent /> : null}
+          <LegalConsent />
         </form>
       </AuthPanel>
     </AuthCard>

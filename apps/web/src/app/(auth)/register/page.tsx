@@ -19,7 +19,7 @@ export default async function RegisterPage() {
   return (
     <SignUpStepsAbove steps={steps}>
       <Suspense fallback={<AuthCardSkeleton />}>
-        <RegisterForm billing={status.billing} />
+        <RegisterForm />
       </Suspense>
     </SignUpStepsAbove>
   );

@@ -8,6 +8,8 @@ boost: 3
 mode: wide
 ---
 
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
+
 以下每个变量都由 API 从 `apps/api/.env` 或 API 容器的环境中读取。除 `DATABASE_URL` 和 `AUTH_SECRET` 外，所有变量都有可用的默认值。
 
 在这些文件中，请将注释单独写在一行。Compose 会将 `KEY=   # note` 读取为值 `# note`，因为只有当值内部的 `#` 前有空格时，它才将其视为注释，因此带行尾注释的空变量会带着该注释进入容器。
@@ -111,7 +113,7 @@ App Store 产品页携带副标题和页面摘要，截图则来自查询响应�
 | `PROXY_RESIDENTIAL_MONTHLY_CAP_USD` | `0` | 否 | 月度硬上限。每个住宅请求在发出前都会占用额度，因此展开为许多请求的作业会在上限处停止，而不会突破上限。为 `0` 时拒绝所有回退，因此大范围封禁不会变成无上限账单 |
 | `PROXY_RESIDENTIAL_COST_PER_GB` | `3` | 否 | 提供方目录价格，用于计算上限 |
 | `PROXY_RESIDENTIAL_MB_PER_REQUEST` | `1.2` | 否 | 测得的平均响应大小。结合每 GB 价格估算月初至今的支出 |
-| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | 否 | `0` 禁用门槛。高于 `0` 时，一旦已跟踪采集超过每日容量的该比例，注册会以 `503` 拒绝。仅在 `BILLING_ENABLED` 为 `true` 时应用，因此自托管实例绝不会受到此限制 |
+| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | 否 | `0` 禁用门槛。高于 `0` 时，一旦已跟踪采集超过每日容量的该比例，注册会以 `503` 拒绝。仅在 `BILLING_ENABLED` 为 `true` 时应用，因此关闭计费的实例不受此门槛限制 |
 
 ## 提醒
 

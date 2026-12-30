@@ -5,6 +5,8 @@ icon: bell
 keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALERT_DELIVERY","milestone","first ranking","overtake","unsubscribe","List-Unsubscribe","DKIM","confirm recipient","double opt in","chart.entered","chart.left","chart.milestone","top charts","new review","review stars","rating.dropped","review.spike","rating drop","review spike","app.delisted","app.unlisted_market","delisted","unlisted market","essential alerts","alert rules","rank drop threshold","subject line","alerts page","alert feed","alert_events","funnel.browse_spike","funnel.install_spike","funnel.new_market","featuring alert","store funnel spike","competitor.rating_spike","competitor ratings"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 Alerts fan out to two channel types, webhooks and email, and both carry the same events. Every attempt is recorded in a delivery log so a failing endpoint is visible instead of retrying silently.
 
 ## Choose a delivery mode
@@ -55,7 +57,7 @@ The essential events are `rank.dropped`, `rank.milestone`, `rank.first`, `metada
 | The workspace is entitled and not suspended | Nothing is created, and the next daily run tries again |
 | The owner's address is verified, where the instance requires verification | Nothing is created, and the next daily run tries again |
 
-On an instance that verifies sign ups the alert is confirmed at once. A self-hosted instance never verifies an account, so there the alert is created waiting for confirmation and the owner receives the usual confirmation email, sent by ASO Sage. The Compose stacks default `WEB_PUBLIC_URL` to `http://localhost:3001`, so a stack without a public `https` address gets no essential alerts.
+On an instance that verifies sign ups the alert is confirmed at once. With billing disabled, the alert is created waiting for confirmation and the owner receives the usual confirmation email, sent by ASO Sage. The Compose stacks default `WEB_PUBLIC_URL` to `http://localhost:3001`, so a stack without a public `https` address gets no essential alerts.
 
 It happens once per workspace. Deleting the alert, pausing it or unsubscribing from it never brings it back, and creating any email alert or webhook by hand settles the workspace too. A workspace that existed before this release is left as it was. The same starting point is one click away: **Add email alert** opens with the essential rules on and a rank drop value of 10.
 
@@ -509,7 +511,7 @@ Email stays disabled until both `SMTP_HOST` and `SMTP_FROM` are set. Neither one
 
 Adding an email alert sends one confirmation email to the recipient, naming the account that added the address. The alert shows **Awaiting confirmation** in **Settings**, **Alerts**, under **Email**, and receives nothing, not even a test email, until the recipient presses **Confirm email address** on the page the link opens. That page asks before it acts, so a mail scanner that opens the link confirms nothing.
 
-A recipient is confirmed at once only when the address is the verified account email of a member of the workspace. Account emails are verified only where billing and SMTP are both on, so on a self-hosted instance every recipient, the owner included, confirms through the mailbox.
+A recipient is confirmed at once only when the address is the verified account email of a member of the workspace. Account emails are verified only where billing and SMTP are both on, so with billing disabled every recipient, the owner included, confirms through the mailbox.
 
 The confirmation link points at the web app, so it needs `WEB_PUBLIC_URL`. Without it no confirmation email can be sent, the recipient stays **Awaiting confirmation** and receives nothing, and the API logs a warning at startup in production. When a confirmation email cannot be sent, for that reason or because the SMTP relay refused it, **Settings** says so when you add the recipient, and **Resend confirmation** tries again.
 

@@ -6,6 +6,8 @@ icon: radar
 keywords: ["observability","metrics","alerts","logs","support","multi tenant"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 A self-hosted instance has one tenant and one blast radius. A hosted instance has many, and the questions that need answering at 03:00 are per tenant: is the daily run completing for everyone, who is consuming the pool, is anyone losing data quality, is anyone costing more than they pay, and did anything cross a workspace boundary.
 
 Everything below is built into the API. There is no separate metrics pipeline, log stack or dashboard to run.
@@ -107,7 +109,7 @@ The database being unreachable does not need an alert rule. The scrape itself fa
 | `queue.memory.high` | Redis passed 80 percent of its memory ceiling |
 | `mail.failures.clustered` | A fifth or more of at least five account emails attempted in the last day were refused |
 
-The two `workspace.cost` rules compare a workspace's share of pool demand with what it pays, so they are evaluated only when `BILLING_ENABLED` is `true`. A self-hosted instance has no prices to compare against, and without that gate its only workspace would read as unpaid on every scrape.
+The two `workspace.cost` rules compare a workspace's share of pool demand with what it pays, so they are evaluated only when `BILLING_ENABLED` is `true`. An instance with billing disabled has no prices to compare against, and without that gate its only workspace would read as unpaid on every scrape.
 
 ### Review weekly
 
@@ -127,7 +129,7 @@ Both apps report through the official Sentry SDK, each behind its own gate.
 
 When a gate is closed the SDK is never initialized, so nothing is instrumented and nothing is sent.
 
-**The API never reports from a self-hosted deployment.** `BILLING_ENABLED` is `false` there, so `ERROR_TRACKING_DSN` is ignored even if somebody sets it, and the end to end suite asserts that a deployment with no cloud configuration opens no connection beyond its own database and queue.
+**API error reporting is off when billing is disabled.** In this mode `ERROR_TRACKING_DSN` is ignored even if somebody sets it, and the end to end suite asserts that a deployment with no cloud configuration opens no connection beyond its own database and queue.
 
 **The web app has no equivalent third condition, and one thing follows from that.** No Compose file sets `SENTRY_DSN`, so a self-hosted deployment reports nothing by default. An operator who sets it anyway is opting their own browsers in, and the reports go to whichever project that dsn names. Nothing reaches the hosted service, because the dsn is never baked into the published image.
 

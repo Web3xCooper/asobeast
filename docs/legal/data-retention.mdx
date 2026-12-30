@@ -16,7 +16,7 @@ Your data is yours. This page says exactly how to take it out, how to erase it, 
 curl --silent --location \
   --header 'Authorization: Bearer asob_your_token' \
   --output asobeast-export.ndjson \
-  https://app.asosage.com/api/backend/account/export
+  https://instance.example/api/backend/account/export
 ```
 
 The first line is a manifest naming every table and its row count. Every line after it is one row:
@@ -34,10 +34,10 @@ What the archive contains:
 | Apps, groups, snapshots, tracked keywords with their phrases | Personal API token hashes |
 | Rankings, category ranks, followed top charts, reviews, listing changes | Webhook signing secrets |
 | Audits, audit scores, action items | Password recovery and email confirmation state of every member |
-| Webhooks, email alerts, delivery log, alert events | Session versions and billing checkout identifiers |
+| Webhooks, email alerts, delivery log and alert events | Internal operational state such as session versions |
 |  | Anything owned by another workspace |
 
-Credential material and the state that goes with it stays in the database. A member's pending recovery link, its expiry, the counter that signs their sessions out, and the identifiers of an open billing checkout are never written to the archive, whoever asks for it and whichever credential they use. The archive is the workspace's data; a parser should not expect those columns on the `user` and `workspace` rows.
+The export excludes credentials, account recovery state and internal operational records.
 
 Export stays available while a workspace is suspended, unentitled or scheduled for deletion. Losing access to capacity never means losing access to your data.
 
@@ -58,13 +58,13 @@ Deletion is confirmed, delayed and reversible. An immediate irreversible delete 
     As the workspace owner, open **Settings**, go to **Workspace** and press **Delete workspace**. The dialog asks, optionally, why you are leaving (Prefer not to say is the default) and enables its action only once you type `DELETE`. From the API, send `POST /account/deletion` with `{"confirm":"DELETE"}`. Anything other than the literal `DELETE` is refused. An optional `reason` takes one value from a fixed list (`too-expensive`, `missing-feature`, `not-using`, `switched-tool` or `other`) and never free text, so it cannot carry personal data past the erasure. The workspace of the platform operator answers `409 Conflict` while other accounts exist, as [Deleting the operator workspace](/security/admin-surfaces#deleting-the-operator-workspace) explains.
   </Step>
   <Step title="Nothing happens yet">
-    The workspace keeps running for the grace period, seven days by default and set by `ACCOUNT_DELETION_GRACE_DAYS`. The subscription is set to end with its period, so no further charge lands during the wait. Every member sees a banner on every page naming the earliest erasure date, and **Settings** shows who asked and when. `GET /account/deletion` reports the same.
+    The workspace keeps running during the configured grace period. Members see the earliest erasure date. **Settings** and `GET /account/deletion` show the request status.
   </Step>
   <Step title="Change your mind">
-    The owner presses **Cancel deletion** in **Settings**, or sends `DELETE /account/deletion`. Nothing was removed, so nothing needs restoring, and a subscription the deletion stopped renews again. A member sees the status but cannot cancel it. Once the retention run has started releasing the workspace at Stripe, cancelling answers `409 Conflict`: the subscription may already be gone, so erasure finishes. If Stripe could not be reached, the run lets go and cancelling works again.
+    During the grace period, the owner can press **Cancel deletion** in **Settings** or send `DELETE /account/deletion`. Members can view the status.
   </Step>
   <Step title="Erasure">
-    On the first retention run after the grace period ends, the workspace row is deleted and every tenant owned table cascades with it. The due date is therefore the earliest erasure, not an exact time. A workspace that pays is released at Stripe first: its Stripe customer is deleted, which cancels every subscription so nothing is charged again. If Stripe cannot be reached, the workspace waits for the next run rather than being erased while its subscription still bills.
+    The retention job removes the workspace and its associated data after the grace period. The request status gives the earliest erasure date. Actual timing depends on the job schedule.
   </Step>
 </Steps>
 
@@ -76,30 +76,8 @@ An end to end test seeds a row in **every** tenant owned table, deletes the work
 
 ### What erasure does not remove
 
-Seven things survive a deletion.
-
-| Survives | Why | For how long |
-| --- | --- | --- |
-| Stored billing events | The link to your workspace is removed, but the payment provider's event record is kept for accounting and idempotency | 90 days, then pruned |
-| Support access records | An audit trail of operator access that expired with the account would not be an audit trail | Indefinitely. It holds an operator email, an action and a reason, never your data |
-| Keyword rows | One search serves every workspace tracking that phrase and market. The row is shared and carries no owner | While anyone tracks it |
-| Top chart captures | One capture of a public store chart serves every workspace reading it. The rows are shared and carry no owner | `RETENTION_CHARTS_DAYS`, 365 days by default |
-| You Might Also Like rows | One App Store product page's list serves every workspace that tracks the app. The rows are shared and carry no owner | `RETENTION_SHELF_DAYS`, 365 days by default |
-| Trial claims | One free trial per mailbox and per card is only enforceable if the record outlives the workspace that took it. The row is a keyed hash of the mailbox or of the card fingerprint (an HMAC under the instance secret), not the address or any card data, and it holds no workspace or account reference | Until the instance secret is rotated. Hosted retention is stated in the privacy policy |
-| A departure record | So the operator can see how many workspaces leave, at which stage and why. The row has a random id and holds the days the workspace was created, asked to leave and was erased, its stage and plan when it asked, whether it ever paid, how many apps, keyword markets and members it had, and the optional reason. It holds no workspace id, name, email or anything else that names a person, and the dates are days, not times, so it cannot be matched to a log line. The operator workspace is never recorded | Indefinitely |
-
-Beyond the application:
-
-- **Your payment provider keeps its own records.** Stripe retains payment and invoice data under its own legal obligations, and we cannot delete what a subprocessor is required to keep. When a plan was paid through Link, Link keeps the receipt and invoice as the merchant of record. Ask them directly.
-- **Backups contain deleted data until they rotate.** This is the real deletion horizon. Erasure removes your data from the live database immediately, and from backups after the backup retention window passes. The shipped schedule keeps 14 daily and 8 weekly archives, and the offsite copies default to the same window, so that window is 56 days. See [Backups](/operations/backups), which is where a deployment records its own window if it changed it.
-- **Server logs** carry workspace identifiers, never your keywords or listings, and rotate with the hosting platform.
+Shared public store data can remain. Limited records may also be kept for security, troubleshooting or legal requirements, including support access audit records and anonymous workspace departure records. Deletion removes applicable data from live systems. Backup copies expire as backups rotate.
 
 ## Retention while the workspace is alive
 
-Every retention window is listed in the [privacy policy](https://asosage.com/privacy#how-long-we-keep-it) and configured by the `RETENTION_*` variables in the [configuration reference](/configuration/reference). A daily job prunes rows past their window.
-
-Retention prunes by age. Deletion removes everything at once. They are separate paths, and neither one rewrites history: a pruned day is gone, never replaced by an estimate.
-
-## Self-hosted
-
-Everything above describes the code, so it applies to your own installation too. The endpoints are the same, the grace period is your `ACCOUNT_DELETION_GRACE_DAYS`, and the backup horizon is whatever your own backup schedule makes it. Nobody else holds a copy, because a self-hosted deployment reports to nobody.
+Retention depends on deployment settings, the type of data, and security and legal requirements. Self-hosted operators can review the `RETENTION_*` cleanup settings and `ACCOUNT_DELETION_GRACE_DAYS` in the [configuration reference](/configuration/reference) and manage their own backup and log retention. For the official instance and privacy requests, see the [Privacy Policy](https://asosage.com/privacy).

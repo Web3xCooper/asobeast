@@ -8,6 +8,8 @@ boost: 3
 mode: wide
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 Every variable below is read by the API from `apps/api/.env`, or from the environment of the API container. Everything except `DATABASE_URL` and `AUTH_SECRET` has a working default.
 
 Write a comment on its own line in these files. Compose reads `KEY=   # note` as the value `# note`, because it treats `#` as a comment only when a space precedes it inside the value, so an empty variable with a trailing comment reaches the container holding that comment.
@@ -111,7 +113,7 @@ Datacenter addresses carry the traffic. A residential gateway is an emergency pa
 | `PROXY_RESIDENTIAL_MONTHLY_CAP_USD` | `0` | No | Hard monthly ceiling. Every residential request is claimed against it before it leaves, so a job that fans out to many requests stops at the ceiling rather than crossing it. At `0` every fallback is refused, so a broad block cannot turn into an unbounded bill |
 | `PROXY_RESIDENTIAL_COST_PER_GB` | `3` | No | Provider list price, used to price the cap |
 | `PROXY_RESIDENTIAL_MB_PER_REQUEST` | `1.2` | No | Measured average response size. With the price per gigabyte this estimates month to date spend |
-| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | No | `0` disables the gate. Above `0`, registration is refused with `503` once tracked collection passes this share of daily capacity. Applied only when `BILLING_ENABLED` is `true`, so a self-hosted instance is never gated |
+| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | No | `0` disables the gate. Above `0`, registration is refused with `503` once tracked collection passes this share of daily capacity. Applied only when `BILLING_ENABLED` is `true`, so instances with billing disabled skip this gate |
 
 ## Alerts
 

@@ -6,6 +6,8 @@ icon: sparkles
 keywords: ["OpenAI","OPENAI_API_KEY","OPENAI_BASE_URL","AI_MODEL","OpenAI compatible","OpenRouter","Ollama","local model","metadata drafts","creative analysis","review replies","review translation","optional"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 AI in ASO Sage is garnish, not foundation. Every score, rule and recommendation is deterministic and works with no key configured, which is the default.
 
 ## What does the key enable?
@@ -26,7 +28,7 @@ The other four features answer while you wait. A short text takes seconds and a 
 
 ## How many AI calls can a workspace make?
 
-Every AI call spends one call from a monthly allowance that the whole workspace shares. The allowance of each plan is listed on [Pricing](/legal/pricing#rate-limits). It renews at 00:00 UTC on the 1st of every month, and unused calls do not carry over. The app shows that moment in your time zone, so west of UTC it reads as the evening of the last day of the month.
+With optional billing enabled, every AI call spends one call from a monthly allowance shared by the workspace. It renews on the first of the month at 00:00 UTC. Unused calls expire.
 
 | Counts as one call | Costs nothing |
 | --- | --- |
@@ -45,7 +47,7 @@ Upgrading applies the larger allowance at once and keeps what was already used. 
 
 ### Self-hosted
 
-A self-hosted instance has no allowance unless you set `AI_CALLS_PER_MONTH`, which applies to every workspace on the instance. Set it if registration is open, because each account that registers gets a workspace of its own and spends your provider key. See [Configuration](/configuration/reference).
+With billing disabled, an instance has no monthly allowance unless you set `AI_CALLS_PER_MONTH`, which applies to every workspace on the instance. Set it if registration is open, because each account that registers gets a workspace of its own and spends your provider key. See [Configuration](/configuration/reference).
 
 ## What happens without a key?
 

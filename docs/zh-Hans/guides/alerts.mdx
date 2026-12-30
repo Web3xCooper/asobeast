@@ -5,6 +5,8 @@ icon: bell
 keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALERT_DELIVERY","milestone","first ranking","overtake","unsubscribe","List-Unsubscribe","DKIM","confirm recipient","double opt in","chart.entered","chart.left","chart.milestone","top charts","new review","review stars","rating.dropped","review.spike","rating drop","review spike","app.delisted","app.unlisted_market","delisted","unlisted market","essential alerts","alert rules","rank drop threshold","subject line","alerts page","alert feed","alert_events","funnel.browse_spike","funnel.install_spike","funnel.new_market","featuring alert","store funnel spike","competitor.rating_spike","competitor ratings"]
 ---
 
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
+
 提醒通过 webhook 和电子邮件两种渠道分发，两者携带相同事件。每次尝试都会记录在发送日志中，因此端点故障会清晰可见，而不是在静默中不断重试。
 
 ## 选择发送模式 {#choose-a-delivery-mode}
@@ -55,7 +57,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 | 工作区享有相应权限且未被暂停 | 不创建，下次每日运行会重试 |
 | 实例要求验证时，所有者地址已验证 | 不创建，下次每日运行会重试 |
 
-在会验证注册的实例上，提醒会立即确认。自托管实例从不验证账号，因此提醒创建时等待确认，所有者会收到由 ASO Sage 发送的常规确认邮件。Compose 栈默认 `WEB_PUBLIC_URL` 为 `http://localhost:3001`，因此没有公开 `https` 地址的栈不会获得基础提醒。
+在会验证注册的实例上，提醒会立即确认。关闭计费时，提醒创建后会等待确认，所有者会收到由 ASO Sage 发送的常规确认邮件。Compose 栈默认 `WEB_PUBLIC_URL` 为 `http://localhost:3001`，因此没有公开 `https` 地址的栈不会获得基础提醒。
 
 每个工作区只发生一次。删除、暂停提醒或取消订阅都不会让它恢复；手动创建任意邮件提醒或 webhook 也会使工作区完成该起点设置。在此版本之前已存在的工作区保持原样。只需一次点击即可获得相同起点：**添加邮件提醒**打开时会启用基础规则，排名下降值为 10。
 
@@ -509,7 +511,7 @@ Discord、Slack、Microsoft Teams、Telegram 和 Google Chat 的 URL 会收到�
 
 添加邮件提醒会向收件人发送一封确认邮件，其中点名添加该地址的账号。该提醒在**设置**、**提醒**的**电子邮件**下显示**等待确认**；在收件人打开链接进入的页面并按下**确认电子邮件地址**之前，它不会收到任何内容，连测试邮件也没有。该页面在操作前会询问，因此打开链接的邮件扫描器不会完成确认。
 
-只有当地址是工作区成员已验证的账号邮箱时，收件人才会立即确认。账号邮箱仅在计费和 SMTP 同时启用时验证，因此在自托管实例上，包括所有者在内的每个收件人都需要通过邮箱确认。
+只有当地址是工作区成员已验证的账号邮箱时，收件人才会立即确认。账号邮箱仅在计费和 SMTP 同时启用时验证，因此在关闭计费的实例上，包括所有者在内的每个收件人都需要通过邮箱确认。
 
 确认链接指向 Web 应用，因此需要 `WEB_PUBLIC_URL`。没有它就无法发送确认邮件，收件人会一直显示**等待确认**且收不到任何内容，API 在生产环境启动时会记录警告。如果因此原因或 SMTP 中继拒绝而无法发送确认邮件，**设置**会在你添加收件人时说明，**重新发送确认邮件**可再次尝试。
 

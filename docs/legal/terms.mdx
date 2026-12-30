@@ -1,45 +1,11 @@
 ---
-title: Terms of service
+title: "Terms of service"
+description: "The ASO Sage Terms of Service for the official hosted service."
 sidebarTitle: Terms of service
-description: "The terms of the hosted ASO Sage service are published at asosage.com/terms. A self-hosted installation is governed by AGPL-3.0-only alone."
 icon: scale
 keywords: ["terms","acceptable use","sla","suspension","hosted","refunds"]
 ---
 
-The terms that apply to the hosted service, its REST API and its MCP server are published on the ASO Sage website. That page is the only version, so this documentation keeps no copy that could drift from it.
+[Read the ASO Sage Terms of Service](https://asosage.com/terms). They cover access to, acceptable use of and availability of the free official hosted service. The source code and self-hosting are governed by the [AGPL-3.0-only licence](https://github.com/Web3xCooper/ASOSage/blob/main/LICENSE).
 
-<Card title="Terms of Service" icon="scale" href="https://asosage.com/terms" horizontal>
-  Accounts, the trial, billing, cancellation and refunds, acceptable use, limits, suspension, data ownership, availability and governing law.
-</Card>
-
-## A self-hosted installation
-
-A copy you run on your own server is governed by [AGPL-3.0-only](https://github.com/Web3xCooper/ASOSage/blob/main/LICENSE) alone. The terms do not apply to it, because there is no service between you and your own deployment.
-
-## What the terms rely on
-
-The terms state their promises in plain words and leave the exact figures to these pages:
-
-- [Pricing](/legal/pricing) lists every plan limit and rate limit. The terms make those limits part of the agreement.
-- [Rate limits](/api-reference/rate-limits) describes the headers and the `429`, `403` and `402` answers.
-- [Data export, deletion and retention](/legal/data-retention) describes what deletion reaches and when.
-- [How ASO Sage collects data](/legal/data-collection) sets out the dependence on Apple and Google in full.
-
-## The hosted service in numbers
-
-The terms promise best effort availability from a single server. This is what that means:
-
-| Promise | Value | What it means |
-| --- | --- | --- |
-| Availability target | None | Best effort. We publish what happens rather than a percentage we have not earned |
-| Planned downtime | Minutes, announced | Upgrades stop the stack, apply migrations and start it again |
-| Recovery point objective | Up to 24 hours | One backup a day. Losing the machine loses at most a day of collection, and never your account or your app list, which change rarely |
-| Recovery time objective from the local archive | Minutes | Restoring on the same machine is a database restore and a restart |
-| Recovery time objective from the offsite archive | Hours | Rebuilding on another machine is bounded by transferring the archive, not by the restore |
-| Backup retention | 56 days | 14 daily and 8 weekly archives, encrypted, held both on the machine and offsite |
-
-Incidents that affect collection are posted on a status page hosted away from the service at [status.asosage.com](https://status.asosage.com). See [Backups](/operations/backups) for how the archives are taken and restored.
-
-## Contact
-
-Questions about the terms belong in [support](/support). Security reports follow [SECURITY.md](https://github.com/Web3xCooper/ASOSage/blob/main/SECURITY.md).
+See the [Privacy Policy](https://asosage.com/privacy) for how the official hosted service handles data.

@@ -6,6 +6,8 @@ icon: shield
 keywords: ["admin","admin area","queue dashboard","Bull Board","API_DOCS","Swagger","404","platform operator"]
 ---
 
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
+
 ASO Sage 提供五个管理界面：位于 `/admin` 的 Web 应用管理后台、位于 `/admin/queues` 的队列控制台、位于 `/docs` 的 OpenAPI 界面、位于 `/metrics` 的指标抓取，以及位于 `/admin/support` 的支持工具。支持工具旁还有两个运营者端点：`/admin/capacity` 和 `/admin/proxy-pool`。非平台运营者会被拒绝访问所有这些界面，调用者看到的内容取决于地址类型。
 
 | 地址 | 非运营者调用者得到的结果 |
@@ -98,7 +100,7 @@ Activation 磁贴统计过去 30 天内所有工作区导入的应用中，有�
 | Churned | 当前无套餐，此前曾付费 |
 | No plan | 从未开始试用或付款 |
 
-银行卡试用会保留其将续订的付费套餐，因此 Workspaces 和 Users 标签的套餐列仍显示该套餐，而阶段显示工作区处于试用中。Overview 按每个工作区持有的套餐以及按月或按年续订拆分 Paying 阶段；从未记录计费间隔的付费工作区会单独占一行。自托管实例上每个工作区均为 **Self-hosted**。
+银行卡试用会保留其将续订的付费套餐，因此 Workspaces 和 Users 标签的套餐列仍显示该套餐，而阶段显示工作区处于试用中。Overview 按每个工作区持有的套餐以及按月或按年续订拆分 Paying 阶段；从未记录计费间隔的付费工作区会单独占一行。关闭计费时，每个工作区均为 **Self-hosted**。
 
 ### 转化和离开 {#conversion}
 

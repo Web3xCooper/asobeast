@@ -6,6 +6,8 @@ icon: rocket
 keywords: ["billing","stripe","go live","live mode","checklist","stripe tax","webhook"]
 ---
 
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
+
 API 能够设置的所有 Stripe 内容都由 `pnpm --filter api stripe:catalog` 完成：产品、价格、税务行为、产品税收代码和客户门户。剩下的设置只存在于 Stripe 仪表盘中。本页是这些设置的检查清单，也是从沙盒切换到线上模式的顺序。计费运行后的行为请参阅[计费](/zh-Hans/operations/billing)。请先选择税务模式：[通过 Stripe Managed Payments 销售](/zh-Hans/operations/billing#selling-through-stripe-managed-payments)后，以下步骤不再需要任何税务注册。Managed Payments 还决定计费墙可以展示哪些内容，请参阅 [Checkout](/zh-Hans/operations/billing#checkout)。
 
 ## 仪表盘设置
@@ -32,7 +34,7 @@ API 能够设置的所有 Stripe 内容都由 `pnpm --filter api stripe:catalog`
 
 <Steps>
   <Step title="选择由谁代收税款">
-    在 Managed Payments 下，Stripe 是记录商户，无需注册。否则，请在仪表盘中添加 Stripe Tax 注册，包括波兰、欧盟 OSS，以及任何达到征税门槛的美国州；在注册完成前保持 `STRIPE_TAX_ENABLED` 为 `false`。
+    使用 Managed Payments 时，Stripe 担任登记商户。自行收款时，请按自托管运营者实际适用的税务辖区完成 Stripe Tax 登记，再启用 `STRIPE_TAX_ENABLED`。
   </Step>
   <Step title="激活 Managed Payments">
     仅适用于 Managed Payments。在线上模式中打开 Settings、Managed Payments，激活并接受其条款。Stripe 会先审核资格；请等待批准后再开启该变量。

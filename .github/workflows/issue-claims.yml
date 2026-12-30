@@ -58,7 +58,7 @@ jobs:
       - uses: takanome-dev/assign-issue-action@c7086b052ac0039e7192085e82de2f9d74080f0b # v3.1.0
         if: github.event_name != 'issue_comment' || steps.command.outputs.found == 'true'
         with:
-          maintainers: MrAdex77
+          maintainers: Web3xCooper
           self_assign_cmd: /take
           self_unassign_cmd: /drop
           required_label: help wanted
@@ -116,7 +116,7 @@ jobs:
       COMMUNITY_LABEL: community
       MAX_ASSIGNED: 2
       EXEMPT_LABEL: no issue needed
-      MAINTAINERS: MrAdex77
+      MAINTAINERS: Web3xCooper
       BOT_LOGIN: github-actions[bot]
     steps:
       - name: Claim the issue, pin the claim or flag the pull request

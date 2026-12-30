@@ -6,6 +6,8 @@ icon: rocket
 keywords: ["billing","stripe","go live","live mode","checklist","stripe tax","webhook"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 Everything the API can set about Stripe is set by `pnpm --filter api stripe:catalog`: the products, the prices, their tax behaviour, the product tax code and the customer portal. What is left lives only in the Stripe dashboard. This page is the checklist for it and the order to switch from a sandbox to live mode. How billing behaves once it runs is on [Billing](/operations/billing). Choose the tax mode first: [selling through Stripe Managed Payments](/operations/billing#selling-through-stripe-managed-payments) removes every tax registration from the steps below. Managed Payments also decides what the billing wall can draw, see [Checkout](/operations/billing#checkout).
 
 ## Dashboard settings
@@ -32,7 +34,7 @@ Set every row in every sandbox and again in live mode. The catalog script prints
 
 <Steps>
   <Step title="Choose who collects the tax">
-    Under Managed Payments, Stripe is the merchant of record and nothing needs registering. Otherwise add the Stripe Tax registrations in the dashboard, Poland, OSS for the EU and any US state past its nexus threshold, and keep `STRIPE_TAX_ENABLED` at `false` until they exist.
+    Under Managed Payments, Stripe is the merchant of record. If you collect payments directly, complete Stripe Tax registrations for the jurisdictions that apply to your self-hosted operation before enabling `STRIPE_TAX_ENABLED`.
   </Step>
   <Step title="Activate Managed Payments">
     Only for Managed Payments. In live mode open Settings, Managed Payments, activate it and accept its terms. Stripe reviews eligibility first; wait for the approval before switching the variable on.

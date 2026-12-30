@@ -6,6 +6,8 @@ icon: compass
 keywords: ["API scope","bulk lookup","import","app slots","requests","app record","Retry-After","Google Play","App Store"]
 ---
 
+本页涉及的计费和套餐限额属于可选的自托管计费功能，ASO Sage 官方实例不收费。
+
 你导入想要关注的应用，ASO Sage 每天采集其数据，API 再读取这些历史记录。没有任何路由会批量查询商店中的应用。围绕此 API 设计客户端之前，请先阅读本页。
 
 ## API 的用途
@@ -29,7 +31,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 - **跟踪意味着每日采集。** ASO Sage 按自己的计划从商店读取每个已跟踪应用，并根据已存储内容回答你的请求。读取不是向商店发出请求，商店页面上的 `capturedAt` 表示上次询问商店的时间。
 - **确实会即时询问商店的路由有单独限制。** 刷新商店页面和按名称搜索商店各自消耗独立的商店额度。它们用于帮助你查找和更新跟踪内容，而不是列出商店。参见 [三种请求类别](/zh-Hans/api-reference/rate-limits#three-request-classes)。
 
-各套餐的数字见 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 和 [定价](/zh-Hans/legal/pricing#plans)。自托管实例不设置这些套餐限制；参见 [自托管实例不受限制](/zh-Hans/api-reference/rate-limits#self-hosted-instances-are-unlimited)。
+启用可选计费的实例适用[各套餐的限额](/zh-Hans/api-reference/rate-limits#what-each-plan-allows)。官方免费实例和关闭计费的自托管实例[不设套餐限额](/zh-Hans/api-reference/rate-limits#self-hosted-instances-are-unlimited)。
 
 ## 请求数不是应用数
 
@@ -38,7 +40,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 | 额度 | 统计内容 | 设置位置 |
 | --- | --- | --- |
 | 请求数 | 你调用 API 的频率，按分钟和按天计算 | [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) |
-| 应用数 | 工作区同时跟踪多少应用，以及每天可导入多少应用 | [定价](/zh-Hans/legal/pricing#plans) 的应用行，以及 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 的应用导入行 |
+| 应用数 | 工作区同时跟踪多少应用，以及每天可导入多少应用 | [各套餐的限额](/zh-Hans/api-reference/rate-limits#what-each-plan-allows)中的应用导入行 |
 
 每日请求额度不是应用数量。再次读取已存储应用每次消耗一个请求，但绝不占用名额。较大的请求额度允许你多次读取已跟踪应用，而不是允许更长的应用列表。若要读取更多应用，需要更多应用名额。
 

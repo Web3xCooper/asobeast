@@ -5,6 +5,8 @@ icon: key
 keywords: ["keywords","keyword monitor","market","keyword field","suggestions","bulk","budget","import","CSV","spreadsheet","tags","Astro","AppFollow","Sonar","switch","opportunity map","scatterplot","zones","quick wins"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 The keyword monitor is where you decide what ASO Sage checks every day. Each keyword you add belongs to one storefront, and every keyword in every market adds one store search to the daily run.
 
 ## Before you start
@@ -106,7 +108,7 @@ Imported keywords start tracking today. Positions, popularity and difficulty in 
 | Invalid | Refused, with the reason: empty, longer than 100 characters, more than five words, not a storefront of this store, a tag that breaks the tag rules, more than 8 tags, or a note over 500 characters. Fix the row and import the file again |
 | Over limit | Importing it would pass the keyword limit of your plan. Skipped |
 
-The import tracks the new and resumed rows together, or none of them. Rows that are skipped or refused never stop the others, and the dialog says how many were skipped. When rows are over the limit, the review states how many keyword markets your plan uses out of its limit and, on a hosted plan with a larger tier, links to the plans. Importing the same file twice is safe: the second time every row is already tracked.
+The import tracks the new and resumed rows together, or none of them. Rows that are skipped or refused never stop the others, and the dialog says how many were skipped. When rows are over the limit, the review states how many keyword markets your plan uses out of its limit and, on an instance with optional billing and a larger available tier, links to the plans. Importing the same file twice is safe: the second time every row is already tracked.
 
 Imported keywords are tracked like keywords you typed (source `MANUAL`). The paused state of a keyword in the file is not imported, and the tags and note of a keyword that is already tracked are never overwritten; change those on the row menu. See [Tag keywords and keep notes](#tag-keywords-and-keep-notes).
 
@@ -400,7 +402,7 @@ Every keyword and every market adds daily requests against a fixed capacity set 
 
 The [platform operator](/security/admin-surfaces#who-the-platform-operator-is) sees a daily request budget card in the **Capacity** section of the settings page, with the estimate broken down by kind, the capacity and a utilization meter, and the dashboard warns them at 85 percent of capacity. `GET /jobs/budget` returns the same numbers.
 
-A customer of a hosted instance watches their keyword markets on the plan card instead. It counts the keyword markets the workspace tracks against its plan, and says since when the workspace has been over its keyword limit.
+With optional billing enabled, workspace members can check their keyword markets on the plan card. It counts the keyword markets the workspace tracks against its plan, and says since when the workspace has been over its keyword limit.
 
 ## Troubleshooting
 

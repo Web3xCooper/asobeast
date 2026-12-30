@@ -80,7 +80,7 @@ chmod 600 .env
 docker compose up --build -d --wait
 ```
 
-See the [Railway deployment guide](https://docs.asosage.com/install/railway) for a source build on Railway. No hosted trial or paid plan is required for the self-hosted edition.
+See the [Railway deployment guide](https://docs.asosage.com/install/railway) for a source build on Railway. The official ASO Sage instance is free of charge, and the software is available for self-hosting.
 
 Alternatively, run the upstream published images with [Docker](https://docs.docker.com/get-docker/) Compose:
 

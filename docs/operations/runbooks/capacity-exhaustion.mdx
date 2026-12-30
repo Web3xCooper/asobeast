@@ -6,9 +6,11 @@ icon: gauge
 keywords: ["capacity","registration","signup gate","pool","growth"]
 ---
 
-Capacity exhaustion is the failure that arrives disguised as success. A front page post drives hundreds of signups into a pool sized for a fraction of that, and every paying customer's collection degrades at once. First impressions do not get a retry.
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
 
-The decision is settled in advance: **gate registration rather than degrade paying customers.**
+Capacity exhaustion is the failure that arrives disguised as success. A front page post drives hundreds of signups into a pool sized for a fraction of that, and existing workspaces’ collection degrades at once. First impressions do not get a retry.
+
+The decision is settled in advance: **control registration to protect existing workspaces.**
 
 ## Symptoms
 
@@ -33,15 +35,15 @@ The commands run on the host and read a personal API token of the [platform oper
     The capacity estimate counts a Google Play keyword check as eight store requests against one for the App Store, so a handful of customers moving to Play can multiply demand without any change in customer count. Compare the two `store` labels on `asobeast_workspace_daily_requests_estimated` week over week.
   </Step>
   <Step title="Name the heaviest tenants">
-    Sort the same metric descending, then check `workspace.cost.unpaid` and `workspace.cost.exceeds-revenue`. A trial workspace taking a tenth of the pool is a different problem from healthy paid growth.
+    Sort the same metric descending. If optional billing is enabled, also check `workspace.cost.unpaid` and `workspace.cost.exceeds-revenue`. A trial workspace taking a tenth of the pool is a different problem from healthy paid growth.
   </Step>
 </Steps>
 
 ## Containment
 
 1. **Close the door before the room fills.** Set `SIGNUP_CAPACITY_MAX_UTILIZATION` so that registration is refused once tracked collection passes that share of daily capacity. It only applies when billing is enabled, so self-hosted installs are never gated.
-2. Leave existing customers untouched. Shedding work from paying tenants to admit new ones is the wrong trade in every direction.
-3. If one unpaid workspace dominates the pool, suspend it with a reason written for the customer, who sees it on every page (see [Support tooling](/operations/hosted-observability#support-tooling)), rather than degrading everyone. Suspension stops collection for that workspace even on keywords another tenant also tracks, because a shared search is judged per workspace before any row is written.
+2. Leave existing customers untouched. Preserve collection capacity for existing workspaces.
+3. If one workspace dominates the pool, suspend it with a reason written for the customer, who sees it on every page (see [Support tooling](/operations/hosted-observability#support-tooling)), rather than degrading everyone. Suspension stops collection for that workspace even on keywords another tenant also tracks, because a shared search is judged per workspace before any row is written.
 4. Do not look for savings in the depth of Google Play searches. A Play search is usually one request already, because Google usually lists about 30 apps.
 
 ## Recovery

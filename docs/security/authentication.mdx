@@ -6,6 +6,8 @@ icon: lock
 keywords: ["authentication","owner account","registration","session cookie","AUTH_SECRET","entitlement","password rules"]
 ---
 
+Billing and plan limits on this page apply to optional self-hosted billing. The official ASO Sage instance is free of charge.
+
 Authentication is always on and cannot be disabled. The same image runs on `localhost` and on a public host, so a disable switch would be a setting somebody forgets to change on the day the instance becomes reachable.
 
 ## First run
@@ -39,7 +41,7 @@ Opening registration decides who may create an account. `AUTH_REGISTRATION_WORKS
 
 Pick `shared` only when everyone who can reach the registration form is already trusted with the data on the instance. Anyone who finds an internet reachable instance with open registration and `shared` can read and edit the whole workspace, so the safe combination for a public host is open registration on `own`, or registration closed.
 
-A hosted instance refuses to start on `shared`, because `BILLING_ENABLED=true` opens registration to strangers by design.
+An instance with optional billing enabled refuses to start on `shared`, because `BILLING_ENABLED=true` opens registration to strangers by design.
 
 ### Add somebody to your own workspace
 
