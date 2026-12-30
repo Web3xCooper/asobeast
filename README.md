@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/1c420950-d5bf-4c5d-9c58-2d65a3e1e0a1
     <a href="https://docs.asosage.com/api-reference/introduction">API</a> ·
     <a href="https://github.com/Web3xCooper/ASOSage/releases">Releases</a> ·
     <a href="https://docs.asosage.com/support">Support</a> ·
-    <a href="mailto:mailto:support@asosage.com">Support email</a>
+    <a href="mailto:support@asosage.com">Support email</a>
   </p>
 </div>
 

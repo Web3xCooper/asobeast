@@ -1,3 +1,4 @@
+import { LOCALE_COOKIE, SIMPLIFIED_CHINESE_LOCALE } from "@asobeast/shared";
 import { expect, test } from "./reporting.mts";
 import { fulfillJson, seedSession } from "./plan-helpers.mts";
 import { OFFERED_PLAN, openBilling, openRegistration } from "./trial-plans.mts";
@@ -8,6 +9,69 @@ import { TRIAL_REFUSED } from "../src/lib/plan-choice";
 const CONSENT = /By creating an account you agree to the/;
 
 test.use({ timezoneId: "UTC" });
+
+test.describe("public legal documents", () => {
+  for (const [
+    path,
+    englishTitle,
+    chineseTitle,
+    englishSection,
+    chineseSection,
+  ] of [
+    [
+      "/terms",
+      "Terms of Service",
+      "服务条款",
+      "9. Cancellation, refunds and withdrawal",
+      "9. 取消、退款与撤回",
+    ],
+    [
+      "/privacy",
+      "Privacy Policy",
+      "隐私政策",
+      "8. Export and deletion",
+      "8. 导出和删除",
+    ],
+  ]) {
+    test(`${path} serves the English and Chinese body without a session`, async ({
+      page,
+      context,
+    }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      expect(response?.request().redirectedFrom()).toBeNull();
+      await expect(
+        page.getByRole("heading", { level: 1, name: englishTitle }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 2, name: englishSection }),
+      ).toBeVisible();
+      await expect(page.locator("article")).toContainText("【待 Jett 确认：");
+
+      const base = new URL(page.url());
+      await context.addCookies([
+        {
+          name: LOCALE_COOKIE,
+          value: SIMPLIFIED_CHINESE_LOCALE,
+          url: base.origin,
+        },
+      ]);
+      const localized = await page.reload();
+      expect(localized?.status()).toBe(200);
+      expect(localized?.request().redirectedFrom()).toBeNull();
+      await expect(
+        page.getByRole("heading", { level: 1, name: chineseTitle }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 2, name: chineseSection }),
+      ).toBeVisible();
+      await expect(page.locator("article")).toHaveAttribute(
+        "lang",
+        SIMPLIFIED_CHINESE_LOCALE,
+      );
+    });
+  }
+});
 
 test.describe("the terms on a billing instance", () => {
   test("sign up names and links the terms and the age", async ({ page }) => {
@@ -20,10 +84,10 @@ test.describe("the terms on a billing instance", () => {
     await expect(consent).toContainText("and confirm you are 18 or over.");
     await expect(
       consent.getByRole("link", { name: "Terms of Service" }),
-    ).toHaveAttribute("href", TERMS_OF_SERVICE_URL);
+    ).toHaveAttribute("href", "/terms");
     await expect(
       consent.getByRole("link", { name: "Privacy Policy" }),
-    ).toHaveAttribute("href", PRIVACY_POLICY_URL);
+    ).toHaveAttribute("href", "/privacy");
   });
 
   test("an invitation names the terms too", async ({ page }) => {

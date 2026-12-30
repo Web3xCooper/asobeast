@@ -23,6 +23,8 @@ describe("the proxy matcher", () => {
     "/apps/abc",
     "/apps/%zz",
     "/settings",
+    "/terms-preview",
+    "/privacy/settings",
     "/api/backend/x%zz",
     "/api/backend/%",
     "/api/backend/%E0%A4%A",
@@ -48,6 +50,9 @@ describe("the proxy matcher", () => {
     "/.well-known/oauth-protected-resource",
     "/metrics",
     "/login",
+    "/terms",
+    "/privacy",
+    "/terms?from=register",
     "/login/%zz",
     "/_next/static/%zz",
   ])("does not run for %s", (pathname) => {

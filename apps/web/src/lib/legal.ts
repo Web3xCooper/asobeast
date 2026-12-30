@@ -1,10 +1,10 @@
 export const TERMS_OF_SERVICE = "Terms of Service";
 
-export const TERMS_OF_SERVICE_URL = "https://asosage.com/terms";
+export const TERMS_OF_SERVICE_URL = "/terms";
 
 export const PRIVACY_POLICY = "Privacy Policy";
 
-export const PRIVACY_POLICY_URL = "https://asosage.com/privacy";
+export const PRIVACY_POLICY_URL = "/privacy";
 
 export const NEW_TAB_LINK = {
   rel: "noreferrer noopener",
