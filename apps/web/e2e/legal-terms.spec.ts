@@ -85,11 +85,11 @@ test.describe("public legal documents", () => {
       await expect(
         article.getByRole("link", { name: email, exact: true }),
       ).toHaveAttribute("href", `mailto:${email}`);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-        "content",
-        /noindex/,
-      );
-      await expect(article).toContainText(
+      expect(response?.headers()["x-robots-tag"] ?? "").not.toMatch(/noindex/i);
+      await expect(
+        page.locator('meta[name="robots"][content*="noindex" i]'),
+      ).toHaveCount(0);
+      await expect(article).not.toContainText(
         "Draft for review. Not yet in effect.",
       );
       for (const [value, label] of expectedFields) {
@@ -115,7 +115,13 @@ test.describe("public legal documents", () => {
       await expect(
         page.getByRole("heading", { level: 2, name: chineseSection }),
       ).toBeVisible();
-      await expect(article).toContainText("审核草稿，尚未生效。");
+      expect(localized?.headers()["x-robots-tag"] ?? "").not.toMatch(
+        /noindex/i,
+      );
+      await expect(
+        page.locator('meta[name="robots"][content*="noindex" i]'),
+      ).toHaveCount(0);
+      await expect(article).not.toContainText("审核草稿，尚未生效。");
       await expect(
         article.getByRole("link", { name: email, exact: true }),
       ).toHaveAttribute("href", `mailto:${email}`);

@@ -21,7 +21,6 @@ async function documentLocale() {
 export async function legalMetadata(kind: DocumentKind) {
   return {
     title: documents[kind][await documentLocale()].title,
-    robots: { index: false, follow: false },
   };
 }
 
@@ -71,11 +70,6 @@ export async function LegalDocument({ kind }: { kind: DocumentKind }) {
     >
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-muted-foreground">
-          {chinese
-            ? "审核草稿，尚未生效。"
-            : "Draft for review. Not yet in effect."}
-        </p>
         <Link
           href={other === "terms" ? TERMS_OF_SERVICE_URL : PRIVACY_POLICY_URL}
           className={LINK_STYLE}
