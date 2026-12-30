@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import manifest from "./manifest";
 
 describe("manifest", () => {
-  it("does not describe AsoSage as self-hosted", () => {
+  it("does not describe ASO Sage as self-hosted", () => {
     expect(manifest().description).not.toMatch(/self[ -]hosted/i);
   });
 

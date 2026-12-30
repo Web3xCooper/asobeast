@@ -6,7 +6,7 @@ Only the latest published asobeast release receives security updates.
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities through [GitHub private security advisories](https://github.com/AsoBeast/asobeast/security/advisories/new). Never disclose a vulnerability in a public issue, pull request, discussion, or other public channel.
+Report suspected vulnerabilities through [GitHub private security advisories](https://github.com/Web3xCooper/ASOSage/security/advisories/new). Never disclose a vulnerability in a public issue, pull request, discussion, or other public channel.
 
 You can expect an acknowledgement within 72 hours and an initial assessment within seven days. Please include the affected version, deployment model, reproduction steps, impact, and any proposed mitigation. Maintainers will coordinate validation, remediation, and disclosure with you through the private advisory.
 

@@ -37,7 +37,7 @@ interface Page<T> {
 }
 
 const UNREADABLE_ANSWER =
-  'App Store Connect answered with something AsoSage could not read';
+  'App Store Connect answered with something ASO Sage could not read';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

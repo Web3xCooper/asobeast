@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { ClosedAdminAccess } from "@/lib/admin-access";
 
 const GUIDE_URL =
-  "https://docs.asobeast.com/security/admin-surfaces#when-the-operators-workspace-has-no-plan";
+  "https://docs.asosage.com/security/admin-surfaces#when-the-operators-workspace-has-no-plan";
 
 export function AdminAccessNotice({ access }: { access: ClosedAdminAccess }) {
   const t = useTranslations("admin");

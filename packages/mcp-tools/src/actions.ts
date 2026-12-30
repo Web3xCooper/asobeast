@@ -11,7 +11,7 @@ import {
 import { defineReadTool, seg, type ReadTool } from "./define";
 
 const UNAVAILABLE =
-  "The Action Center is not available on this instance — it needs a newer AsoSage API.";
+  "The Action Center is not available on this instance — it needs a newer ASO Sage API.";
 
 const DOMAIN = [
   "Recommendations are computed deterministically from stored data: the typed evidence on each",
@@ -186,7 +186,7 @@ export const ACTION_TOOLS: ReadTool[] = [
     }),
     request: ({ actionId }) => ({ path: `/actions/${seg(actionId)}` }),
     unavailableOn404:
-      "The action detail is not available on this instance — it needs a newer AsoSage API.",
+      "The action detail is not available on this instance — it needs a newer ASO Sage API.",
   }),
 
   defineReadTool({

@@ -46,7 +46,7 @@
     "payment": "Choose a plan, or start your free trial, to keep tracking keywords and running the daily pipeline.",
     "forbidden": "This account does not have access to the requested resource.",
     "closed": "The admin endpoints answer not found unless your own workspace has a plan in force and is not suspended. Check the plan on the settings page, then reload.",
-    "timeout": "AsoSage did not answer in time. Try again in a minute.",
+    "timeout": "ASO Sage did not answer in time. Try again in a minute.",
     "budget": "This workspace has used the API requests its plan allows. Try again in a moment.",
     "rate": "The API refused this request because too many arrived in a short time. Try again in a moment.",
     "budgetWait": "This workspace has used the API requests its plan allows. Try again {when}.",

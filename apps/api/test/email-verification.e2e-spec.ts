@@ -21,7 +21,7 @@ import {
   pauseQueues,
 } from './obliterate-queues';
 
-const ENGLISH_SUBJECT = 'Confirm your AsoSage email';
+const ENGLISH_SUBJECT = 'Confirm your ASO Sage email';
 const PSEUDO_SUBJECT = '[Cóñfírm yóûr AšóŠáğé émáíl one two]';
 
 interface SentMail {

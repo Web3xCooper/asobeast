@@ -4,11 +4,14 @@ import { appVersion, RELEASES_URL } from "@/components/layout/app-version";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ReleaseTimeline } from "@/components/whats-new/ReleaseTimeline";
 import { releasesUpTo } from "@/lib/whats-new/release-notes";
-import { RELEASES } from "@/lib/whats-new/releases";
+import {
+  OPEN_SOURCE_RELEASES,
+  UPSTREAM_RELEASES,
+} from "@/lib/whats-new/releases";
 
 export default function WhatsNewPage() {
   const t = useTranslations("navigation");
-  const releases = releasesUpTo(RELEASES, appVersion());
+  const releases = releasesUpTo(OPEN_SOURCE_RELEASES, appVersion());
 
   return (
     <div className="page-reading flex flex-col gap-6">
@@ -26,7 +29,11 @@ export default function WhatsNewPage() {
           </a>
         }
       />
-      <ReleaseTimeline releases={releases} />
+      <ReleaseTimeline
+        releases={releases}
+        archivedReleases={UPSTREAM_RELEASES}
+        archiveLabel={t("upstreamHistory")}
+      />
     </div>
   );
 }

@@ -32,7 +32,7 @@ import { ShareCardControls } from "./ShareCardControls";
 import { type ShareCardSource, useShareCard } from "./use-share-card";
 
 const SHARE_CARD_GUIDE =
-  "https://docs.asobeast.com/guides/read-rankings#share-a-card";
+  "https://docs.asosage.com/guides/read-rankings#share-a-card";
 
 function ShareCardPreview({
   spec,

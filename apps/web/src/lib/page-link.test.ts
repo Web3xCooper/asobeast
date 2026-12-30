@@ -34,7 +34,7 @@ describe("opensPageHere", () => {
 
   it.each([
     ["a section of this page", link(`${CURRENT}#main`)],
-    ["another site", link("https://docs.asobeast.com/guides")],
+    ["another site", link("https://docs.asosage.com/guides")],
     ["an email address", link("mailto:help@example.com")],
     ["a link without an address", link("")],
     ["a new tab", { ...PAGE, target: "_blank" }],

@@ -50,7 +50,7 @@ docker compose logs --no-color --tail=200 api web
 
 The API applies every pending migration on boot, so `--wait` returning success means the schema is current and both services are healthy. When it fails instead, see [If a migration fails](/operations/upgrades#if-a-migration-fails).
 
-When you run pinned images instead of building from source, upgrade with `docker-compose.pull.yml`. Set the new tag from the [releases page](https://github.com/AsoBeast/asobeast/releases) and bring the stack up; the API applies every pending migration on boot exactly as it does from source.
+When you run pinned images instead of building from source, upgrade with `docker-compose.pull.yml`. Set the new tag from the [releases page](https://github.com/Web3xCooper/ASOSage/releases) and bring the stack up; the API applies every pending migration on boot exactly as it does from source.
 
 ```bash
 ASOBEAST_IMAGE_TAG=<version> docker compose -f docker-compose.pull.yml up -d --wait
@@ -107,4 +107,4 @@ Every major version promises compatibility for three surfaces throughout its lin
 
 The promise started at `1.0.0`. Additive change is allowed inside a line, so a new endpoint, a new optional response field or a new MCP tool can arrive in a minor release. A response field that holds one of a fixed set of values, such as an event, a kind or a status, can gain a value the same way, so a client skips a value it does not know. Removal, renaming and narrowing cannot.
 
-Release Please owns tags, versions and `CHANGELOG.md`. Read the [release notes](https://github.com/AsoBeast/asobeast/releases) before every upgrade, because an operator facing change appears in a commit subject or a breaking change footer.
+Release Please owns tags, versions and `CHANGELOG.md`. Read the [release notes](https://github.com/Web3xCooper/ASOSage/releases) before every upgrade, because an operator facing change appears in a commit subject or a breaking change footer.

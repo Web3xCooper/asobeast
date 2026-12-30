@@ -685,7 +685,7 @@ test("a 402 response redirects to the upgrade page", async ({ page }) => {
       fulfillJson(402, {
         statusCode: 402,
         error: "Payment Required",
-        message: "Trial expired — upgrade to keep using AsoSage",
+        message: "Trial expired — upgrade to keep using ASO Sage",
         path: "/actions/summary",
         timestamp: new Date().toISOString(),
       }),
@@ -1563,7 +1563,7 @@ test("a member who hits the paywall lands on a page that explains who can act", 
       fulfillJson(402, {
         statusCode: 402,
         error: "Payment Required",
-        message: "Choose a plan to start using AsoSage",
+        message: "Choose a plan to start using ASO Sage",
         path: "/actions/summary",
         timestamp: new Date().toISOString(),
       }),

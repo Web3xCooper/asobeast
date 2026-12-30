@@ -1,5 +1,5 @@
-export const PRODUCT_NAME = 'AsoSage';
+export const PRODUCT_NAME = 'ASO Sage';
 
-export const SUPPORT_EMAIL = 'hello@asobeast.com';
+export const SUPPORT_EMAIL = 'support@asosage.com';
 
 export const EMAIL_MARK_PATH = '/brand/email-mark.png';

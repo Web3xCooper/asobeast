@@ -8,7 +8,7 @@ export const STRIPE_MAX_NETWORK_RETRIES = 2;
 
 export const STRIPE_APP_INFO = {
   name: 'asobeast',
-  url: 'https://github.com/AsoBeast/asobeast',
+  url: 'https://github.com/Web3xCooper/ASOSage',
 };
 
 export const STRIPE_CLIENT = 'STRIPE_CLIENT';

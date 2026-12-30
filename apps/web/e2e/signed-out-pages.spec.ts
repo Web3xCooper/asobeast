@@ -139,7 +139,7 @@ test("a signed out page shows a skeleton while it loads", async ({
   ).toBeVisible({ timeout: 15_000 });
 });
 
-test("a dead link sends a signed out visitor back to AsoSage", async ({
+test("a dead link sends a signed out visitor back to ASO Sage", async ({
   page,
 }) => {
   const response = await page.goto("/invite/expired-link");
@@ -149,7 +149,7 @@ test("a dead link sends a signed out visitor back to AsoSage", async ({
     page.getByRole("heading", { level: 1, name: "Page not found" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Back to AsoSage" }),
+    page.getByRole("link", { name: "Back to ASO Sage" }),
   ).toHaveAttribute("href", "/");
   await expect(
     page.getByRole("link", { name: "Back to the dashboard" }),
@@ -328,7 +328,7 @@ for (const { request, path, fill, press, claims } of ANSWERED_REQUESTS) {
       await page.getByLabel(label, { exact: true }).fill(value);
     }
     const home = page.getByRole("banner").getByRole("link", {
-      name: "AsoSage",
+      name: "ASO Sage",
     });
 
     await pressFromKeyboard(page.getByRole("button", { name: press }));

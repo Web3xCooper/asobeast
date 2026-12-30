@@ -5,15 +5,15 @@ icon: container
 keywords: ["docker compose","self-host","install","POSTGRES_PASSWORD","AUTH_SECRET"]
 ---
 
-Docker Compose 是运行 AsoBeast 的受支持方式。三条命令即可从克隆进入运行中的实例，因为 API 启动时会自行应用数据库迁移并初始化默认工作区。
+Docker Compose 是运行 ASO Sage 的受支持方式。三条命令即可从克隆进入运行中的实例，因为 API 启动时会自行应用数据库迁移并初始化默认工作区。
 
-## 安装 AsoBeast
+## 安装 ASO Sage
 
 <Steps>
   <Step title="克隆仓库">
     ```bash
-    git clone https://github.com/AsoBeast/asobeast.git
-    cd asobeast
+    git clone https://github.com/Web3xCooper/ASOSage.git
+    cd ASOSage
     ```
   </Step>
   <Step title="生成两个必需密钥">
@@ -41,7 +41,7 @@ Docker Compose 是运行 AsoBeast 的受支持方式。三条命令即可从克�
 `docker compose up --build` 会从你的克隆编译两个应用。`docker-compose.pull.yml` 改为运行每个版本发布的镜像，既不需要克隆，也不需要构建：
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+curl -fsSLO https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/docker-compose.pull.yml
 printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
 chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait

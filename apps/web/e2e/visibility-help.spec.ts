@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { THEMES } from "./contrast-check.mts";
 import { expect, test } from "./session.mts";
 
-const VISIBILITY_GUIDE = "https://docs.asobeast.com/concepts/visibility";
+const VISIBILITY_GUIDE = "https://docs.asosage.com/concepts/visibility";
 
 const openHelp = async (page: Page, scope: Locator) => {
   await scope.getByRole("button", { name: "About visibility" }).click();

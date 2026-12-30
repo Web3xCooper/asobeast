@@ -16,7 +16,7 @@ Your data is yours. This page says exactly how to take it out, how to erase it, 
 curl --silent --location \
   --header 'Authorization: Bearer asob_your_token' \
   --output asobeast-export.ndjson \
-  https://app.asobeast.com/api/backend/account/export
+  https://app.asosage.com/api/backend/account/export
 ```
 
 The first line is a manifest naming every table and its row count. Every line after it is one row:
@@ -96,7 +96,7 @@ Beyond the application:
 
 ## Retention while the workspace is alive
 
-Every retention window is listed in the [privacy policy](https://asobeast.com/privacy#how-long-we-keep-it) and configured by the `RETENTION_*` variables in the [configuration reference](/configuration/reference). A daily job prunes rows past their window.
+Every retention window is listed in the [privacy policy](https://asosage.com/privacy#how-long-we-keep-it) and configured by the `RETENTION_*` variables in the [configuration reference](/configuration/reference). A daily job prunes rows past their window.
 
 Retention prunes by age. Deletion removes everything at once. They are separate paths, and neither one rewrites history: a pruned day is gone, never replaced by an estimate.
 

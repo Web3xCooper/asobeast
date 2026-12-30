@@ -17,7 +17,7 @@
   "choosePlan": "选择套餐",
   "manageBilling": "管理账单",
   "upgrade": "升级",
-  "paused": "数据采集已暂停，仍可查看和导出 AsoSage 已采集的所有数据。",
+  "paused": "数据采集已暂停，仍可查看和导出 ASO Sage 已采集的所有数据。",
   "suspended": "此工作区已停用。你仍可查看和导出数据、管理账单，但无法修改数据或运行每日任务。请联系实例管理员恢复工作区。",
   "suspendedReason": "此工作区已停用，原因是“{reason}”。你仍可查看和导出数据、管理账单，但无法修改数据或运行每日任务。请联系实例管理员恢复工作区。",
   "trialEnd": "试用将于 {day} 结束，不会扣费。",
@@ -25,7 +25,7 @@
   "trialPaid": "{count, plural, other {试用还剩 {days} 天，之后将按 {plan} 套餐收费，{price}。}}",
   "month": "每月 {amount}",
   "year": "每年 {amount}",
-  "pausedMember": "数据采集已暂停，仍可查看和导出 AsoSage 已采集的所有数据。请联系工作区所有者选择套餐。",
+  "pausedMember": "数据采集已暂停，仍可查看和导出 ASO Sage 已采集的所有数据。请联系工作区所有者选择套餐。",
   "trialEndMember": "试用将于 {day} 结束，不会扣费。请联系工作区所有者选择套餐。",
   "trialDaysMember": "{count, plural, other {试用还剩 {days} 天。请联系工作区所有者选择套餐。}}",
   "trialPaidMember": "{count, plural, other {试用还剩 {days} 天，之后将按 {plan} 套餐收费，{price}。请联系工作区所有者选择套餐。}}"

@@ -1,13 +1,13 @@
 ---
 title: 系统要求
-description: "AsoBeast 需要带 Compose 的 Docker、约 2.5 GB 内存和出站互联网连接。PostgreSQL 18 和 Redis 8 随栈提供。"
+description: "ASO Sage 需要带 Compose 的 Docker、约 2.5 GB 内存和出站互联网连接。PostgreSQL 18 和 Redis 8 随栈提供。"
 icon: server
 keywords: ["requirements","docker","memory","postgresql","redis","self-hosted"]
 ---
 
 带 Compose 插件的 Docker 是唯一硬性要求。PostgreSQL、Redis、API 和 Web 应用都随栈提供，因此无需安装其他内容。
 
-## 运行 AsoBeast 需要什么？
+## 运行 ASO Sage 需要什么？
 
 | 要求 | 值 | 原因 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ keywords: ["requirements","docker","memory","postgresql","redis","self-hosted"]
 | `api` | 从 `apps/api/Dockerfile` 构建 | NestJS API、队列工作进程和每日流水线 |
 | `web` | 从 `apps/web/Dockerfile` 构建 | Next.js 仪表盘和到 API 的同源代理 |
 
-已发布版本用 `ghcr.io/asobeast/asobeast-api` 和 `ghcr.io/asobeast/asobeast-web` 替代两个构建镜像。请参阅[运行已发布版本](/zh-Hans/install/published-images)。
+上游已发布版本用 `ghcr.io/asobeast/asobeast-api` 和 `ghcr.io/asobeast/asobeast-web` 替代两个构建镜像，但它们不是 ASO Sage 构建。ASO Sage 修改请在本地构建。请参阅[运行已发布版本](/zh-Hans/install/published-images)。
 
 ## 仅开发时需要什么？
 
@@ -56,9 +56,9 @@ keywords: ["requirements","docker","memory","postgresql","redis","self-hosted"]
 
 请参阅[设置开发环境](/zh-Hans/install/local-development)。
 
-## AsoBeast 会访问哪些主机？
+## ASO Sage 会访问哪些主机？
 
-每个商店请求都在托管 AsoBeast 的机器上运行，因此该机器需要能通过出站 HTTPS 访问 Apple 和 Google 端点。路径中没有 AsoBeast 云服务，也没有遥测。
+每个商店请求都在托管 ASO Sage 的机器上运行，因此该机器需要能通过出站 HTTPS 访问 Apple 和 Google 端点。路径中没有 ASO Sage 云服务，也没有遥测。
 
 处于严格出站策略后的主机需要允许 Apple iTunes 端点和 Google Play 端点。没有这些访问时，导入、排名检查和评分任务会失败，而应用其余部分仍继续处理请求。
 
@@ -66,7 +66,7 @@ keywords: ["requirements","docker","memory","postgresql","redis","self-hosted"]
 
 只有配置 SMTP 中继、自己的 webhook 端点和 OpenAI API，或 `OPENAI_BASE_URL` 指定的兼容 OpenAI API 等可选功能时，才会建立到这些服务的出站连接。
 
-## AsoBeast 发布哪些端口？ {#which-ports-does-asobeast-publish}
+## ASO Sage 发布哪些端口？ {#which-ports-does-asobeast-publish}
 
 只有一个。Web 容器发布主机端口 `3001` 或 `ASOBEAST_PORT` 指定的端口，映射到其 `3000` 端口，Docker 网络外部无法访问其他任何内容。
 

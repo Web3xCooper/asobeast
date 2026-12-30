@@ -403,7 +403,8 @@ describe('BillingWebhookService', () => {
       WORKSPACE,
       'billing.trial_charge_failed',
       expect.objectContaining({
-        subject: 'Your AsoSage trial ended, but the payment did not go through',
+        subject:
+          'Your ASO Sage trial ended, but the payment did not go through',
       }) as Record<string, unknown>,
     );
     const [, , mail] = notify.mock.calls[0] as [
@@ -487,7 +488,7 @@ describe('BillingWebhookService', () => {
       WORKSPACE,
       'billing.payment_failed',
       expect.objectContaining({
-        subject: 'Your AsoSage payment did not go through',
+        subject: 'Your ASO Sage payment did not go through',
       }) as Record<string, unknown>,
     );
     const [args] = workspaceUpdate.mock.calls[0] as [

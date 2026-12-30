@@ -95,7 +95,7 @@ Run a throwaway SMTP sink and point the API at it.
 docker run -p 1025:1025 -p 8025:8025 axllent/mailpit
 ```
 
-Then set `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_FROM="AsoSage <alerts@localhost>"` and `WEB_PUBLIC_URL=http://localhost:3000` in `apps/api/.env`, so the logo and buttons appear, add an email alert on the settings page, and read the messages at `http://localhost:8025`. Mailpit's HTML check tab reports client support for a delivered message. Set `WEB_PUBLIC_URL` to an `https` address, for example `https://aso.localhost`, to see the essential alerts turn on after the first daily run.
+Then set `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_FROM="ASO Sage <alerts@localhost>"` and `WEB_PUBLIC_URL=http://localhost:3000` in `apps/api/.env`, so the logo and buttons appear, add an email alert on the settings page, and read the messages at `http://localhost:8025`. Mailpit's HTML check tab reports client support for a delivered message. Set `WEB_PUBLIC_URL` to an `https` address, for example `https://aso.localhost`, to see the essential alerts turn on after the first daily run.
 
 ## Preview email templates
 
@@ -131,4 +131,4 @@ All store traffic crosses the `StoreProvider` boundary in `apps/api/src/store-pr
 
 Commits follow Conventional Commits in the form `type(scope): subject`, enforced by a `commit-msg` hook. Feature work is open on the current release line, and the compatibility promise constrains it: the HTTP contract, the `@asobeast/shared` contract types and the MCP tool surface stay compatible throughout a major version. See [Upgrade and roll back](/install/upgrade) for what that covers.
 
-Read [CONTRIBUTING.md](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md) before opening a pull request.
+Read [CONTRIBUTING.md](https://github.com/Web3xCooper/ASOSage/blob/main/CONTRIBUTING.md) before opening a pull request.

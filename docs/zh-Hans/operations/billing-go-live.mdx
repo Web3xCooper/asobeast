@@ -16,7 +16,7 @@ API 能够设置的所有 Stripe 内容都由 `pnpm --filter api stripe:catalog`
 | --- | --- | --- | --- |
 | 将客户限制为一个订阅 | Settings、Checkout and Payment Links、Subscriptions | 开启 | 这是阻止两个结账标签页同时完成付款的唯一措施 |
 | 管理失败付款 | Settings、Billing、Subscriptions and emails | 开启 Smart Retries，然后将订阅标记为未支付 | Stripe 重试期间，`past_due` 仍保留使用权限；`unpaid` 会停止收款，但不会丢失订阅，客户可以从门户恢复订阅 |
-| 客户邮件 | Settings、Billing、Subscriptions and emails | 开启付款失败、银行卡即将到期和付款需要身份验证的邮件，并附带托管发票链接 | 续费失败时 AsoBeast 发送一次邮件，试用后的首次扣款失败时发送三次，续费需要身份验证时不发送；Stripe 的邮件会携带链接 |
+| 客户邮件 | Settings、Billing、Subscriptions and emails | 开启付款失败、银行卡即将到期和付款需要身份验证的邮件，并附带托管发票链接 | 续费失败时 ASO Sage 发送一次邮件，试用后的首次扣款失败时发送三次，续费需要身份验证时不发送；Stripe 的邮件会携带链接 |
 | 试用结束行为 | Settings、Billing、Subscriptions and emails | 如果没有付款方式则取消 | Checkout 会在每次试用时收集银行卡，并在代码中设置相同行为，因此此选项只是与之保持一致 |
 | 试用参数 | 一个沙盒 Checkout 会话 | 打开一次计费墙，在 Stripe 嵌入式 Checkout 中确认两种主题下会话都显示今天需支付 \$0，并显示首次扣款日期 | Stripe 页面并未说明 Managed Payments 下所有试用参数都会被接受，因此要在首位客户之前于沙盒中检查 |
 | 付款方式 | Settings、Payment methods | 开启 Card、Link、Apple Pay 和 Google Pay；关闭 SEPA Direct Debit 和 Cash App Pay | 延迟到账的付款方式会让订阅连续数天处于待处理状态 |
@@ -24,7 +24,7 @@ API 能够设置的所有 Stripe 内容都由 `pnpm --filter api stripe:catalog`
 | Checkout 品牌设置 | Settings、Branding、Checkout | 图标、深色背景和橙色按钮 | 每个会话都会发送自己的背景和按钮，仪表盘值会填补会话遗漏的字段。在 Managed Payments 下只应用背景；Link 保留自己的付款面板和按钮 |
 | Checkout 链接 | Settings、Checkout and Payment Links | 服务条款和隐私政策链接 | Managed Payments 会将它们打印在表单页脚 |
 | 本地付款方式 | 向 Stripe Support 提交请求 | 使用不含本地付款方式的配置 | 在 Managed Payments 下，会话无法选择自己的付款方式，因此只有在 Support 移除本地付款方式后，表单才会提供银行卡、Link、Apple Pay 和 Google Pay |
-| 公开业务信息 | Settings、Public details | 法定名称、支持邮箱 `hello@asobeast.com`、服务条款和隐私政策 URL | Checkout 和门户会打印这些信息 |
+| 公开业务信息 | Settings、Public details | 法定名称、支持邮箱 `support@asosage.com`、服务条款和隐私政策 URL | Checkout 和门户会打印这些信息 |
 | Radar | Radar、Rules | 默认规则，并针对为以后使用而保存的付款方式启用 Radar 免费试用滥用控制 | 只有 Stripe 提供银行卡指纹时才会检查该指纹；Radar 可跨所有商户识别银行卡。在 Managed Payments 下，请向 Stripe 确认该控制是否适用 |
 | Webhook 端点 | Developers、Webhooks | 每个环境一个端点，在固定 API 版本上接收十个已处理事件 | 请参阅[计费](/zh-Hans/operations/billing#the-webhook-endpoint) |
 
@@ -44,7 +44,7 @@ API 能够设置的所有 Stripe 内容都由 `pnpm --filter api stripe:catalog`
     在线上模式中设置上表的每一行；如果使用 Managed Payments，则设置目录脚本打印的检查清单中的每一项。
   </Step>
   <Step title="创建线上端点">
-    在固定 API 版本上注册 `https://app.asobeast.com/api/backend/billing/webhook`，使其接收十个已处理事件，并复制其签名密钥。
+    在固定 API 版本上注册 `https://app.asosage.com/api/backend/billing/webhook`，使其接收十个已处理事件，并复制其签名密钥。
   </Step>
   <Step title="切换密钥">
     在主机上替换 `STRIPE_SECRET_KEY` 和 `STRIPE_WEBHOOK_SECRET`，移除四个 `STRIPE_PRICE_*` 变量，并根据第一步允许的条件设置 `STRIPE_MANAGED_PAYMENTS=true` 或 `STRIPE_TAX_ENABLED`，二者绝不能同时启用，然后重新部署。启动日志会报告已通过查找键解析四个价格，并且不再警告使用沙盒密钥。

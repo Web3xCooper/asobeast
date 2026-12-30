@@ -11,7 +11,7 @@ function EstimateTip() {
       summary={translate("cutNotes.measuredWithTheStoreS")}
     >
       <a
-        href="https://docs.asobeast.com/guides/metadata-workbench#preview-the-listing-in-the-store"
+        href="https://docs.asosage.com/guides/metadata-workbench#preview-the-listing-in-the-store"
         target="_blank"
         rel="noreferrer"
         className="font-medium text-foreground link-underline"

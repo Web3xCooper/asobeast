@@ -1,4 +1,4 @@
-# Contributing to AsoSage
+# Contributing to ASO Sage
 
 Thanks for helping. Read the workflow before you write code. Maintainers also read [MAINTAINING.md](MAINTAINING.md).
 
@@ -6,7 +6,7 @@ Thanks for helping. Read the workflow before you write code. Maintainers also re
 
 Every change goes from issue to triage, claim, draft pull request, review and merge.
 
-1. **Issue first.** Every pull request closes an accepted issue with `Closes #123`, or says `Part of #123` when it is one step of a larger issue assigned to you. Only typo and broken link fixes, and pull requests opened by Dependabot or Release Please, need no issue. Search before you open one. Questions go to [Q&A](https://github.com/AsoBeast/asobeast/discussions/categories/q-a), rough ideas to [Ideas](https://github.com/AsoBeast/asobeast/discussions/categories/ideas).
+1. **Issue first.** Every pull request closes an accepted issue with `Closes #123`, or says `Part of #123` when it is one step of a larger issue assigned to you. Only typo and broken link fixes, and pull requests opened by Dependabot or Release Please, need no issue. Search before you open one. Questions go to [Q&A](https://github.com/Web3xCooper/ASOSage/discussions/categories/q-a), rough ideas to [Ideas](https://github.com/Web3xCooper/ASOSage/discussions/categories/ideas).
 2. **Wait for triage.** A new issue gets `needs triage`. Usually within a week, a maintainer labels it `help wanted` (open to you), keeps it for the maintainers, asks a question, or closes it. A `help wanted` issue says what done looks like, where to start and how to verify. A milestone is the planned release, and its pull requests are reviewed first.
 3. **Claim it.** Start a comment with `/take` on a `help wanted` issue with no assignee. If you are new, pick one labelled `good first issue`; for any other, add one line on how you will do it. The issue is yours only once your name shows under **Assignees**. You can have two open issues assigned to you at a time; comment only `/drop` to give one back. After a `/drop`, only a maintainer can assign you that issue again. A pull request that closes a free `help wanted` issue claims it for you when the bot can assign you.
 4. **Open a draft pull request early.** An open pull request against `main` that closes the issue, or says `Part of #123` for it, keeps your claim; a draft keeps it only while it has had activity in the last 21 days. Without one, a claim expires after 14 days with no activity on the issue, and after that only a maintainer can reassign you. Any comment on the issue restarts the count.
@@ -28,8 +28,8 @@ You may use AI tools, but you must understand, run and test every line you submi
 You need Node.js 24.9 or newer, pnpm 12, and Docker with Docker Compose.
 
 ```bash
-git clone https://github.com/AsoBeast/asobeast.git
-cd asobeast
+git clone https://github.com/Web3xCooper/ASOSage.git
+cd ASOSage
 pnpm install
 pnpm env:dev
 docker compose -f docker-compose.dev.yml up -d
@@ -123,4 +123,4 @@ A `feat` that people can see adds one plain language line under the next version
 
 ## Licensing of contributions
 
-AsoSage is [AGPL-3.0-only](LICENSE). The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). **There is no contributor licence agreement, and there will not be one.** Opening a pull request licenses your work under AGPL-3.0-only, and no copyright is assigned. Since nobody owns the whole copyright, the project can never be relicensed or sold under a commercial exception. Every hosted service, the maintainers' included, is bound by the same network clause. The hosted service charges for hosting, never for features.
+ASO Sage is [AGPL-3.0-only](LICENSE). The name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md). **There is no contributor licence agreement, and there will not be one.** Opening a pull request licenses your work under AGPL-3.0-only, and no copyright is assigned. Since nobody owns the whole copyright, the project can never be relicensed or sold under a commercial exception. Every hosted service, the maintainers' included, is bound by the same network clause. The hosted service charges for hosting, never for features.

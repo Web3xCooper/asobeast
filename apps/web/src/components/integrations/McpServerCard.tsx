@@ -49,7 +49,7 @@ import { useAuth } from "@/components/auth/use-auth";
 import { useSingleFlight } from "@/lib/single-flight";
 import { mcpTokenNoticeKey, mcpTokenScope } from "@/lib/mcp-token-scope";
 
-const DOCS_URL = "https://docs.asobeast.com/mcp/setup";
+const DOCS_URL = "https://docs.asosage.com/mcp/setup";
 
 function CopyBlock({ snippet }: { snippet: ConnectSnippet }) {
   const translate = useTranslations("workspace.integrations");

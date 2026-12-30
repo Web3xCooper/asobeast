@@ -375,6 +375,6 @@ test("explains the rules behind the lists", async ({ page }) => {
     popover.getByRole("link", { name: "Read how the lists are chosen" }),
   ).toHaveAttribute(
     "href",
-    /^https:\/\/docs\.asobeast\.com\/guides\/competitors(#gap-analysis)?$/,
+    /^https:\/\/docs\.asosage\.com\/guides\/competitors(#gap-analysis)?$/,
   );
 });

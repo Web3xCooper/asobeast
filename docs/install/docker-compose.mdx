@@ -5,15 +5,15 @@ icon: container
 keywords: ["docker compose","self-host","install","POSTGRES_PASSWORD","AUTH_SECRET"]
 ---
 
-Docker Compose is the supported way to run AsoSage. Three commands take you from a clone to a running instance, because the API applies its own database migrations and seeds the default workspace when it boots.
+Docker Compose is the supported way to run ASO Sage. Three commands take you from a clone to a running instance, because the API applies its own database migrations and seeds the default workspace when it boots.
 
-## Install AsoSage {#install-asobeast}
+## Install ASO Sage {#install-asobeast}
 
 <Steps>
   <Step title="Clone the repository">
     ```bash
-    git clone https://github.com/AsoBeast/asobeast.git
-    cd asobeast
+    git clone https://github.com/Web3xCooper/ASOSage.git
+    cd ASOSage
     ```
   </Step>
   <Step title="Generate the two required secrets">
@@ -41,7 +41,7 @@ Docker Compose is the supported way to run AsoSage. Three commands take you from
 `docker compose up --build` compiles both applications from your clone. `docker-compose.pull.yml` runs the images published for each release instead, which needs neither a clone nor a build:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+curl -fsSLO https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/docker-compose.pull.yml
 printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
 chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait

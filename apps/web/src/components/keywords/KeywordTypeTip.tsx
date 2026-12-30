@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { InfoTip } from "@/components/ui/info-tip";
 
-const KEYWORD_TYPES_GUIDE = "https://docs.asobeast.com/concepts/keyword-types";
+const KEYWORD_TYPES_GUIDE = "https://docs.asosage.com/concepts/keyword-types";
 
 export function KeywordTypeTip() {
   const translate = useTranslations("keywords");

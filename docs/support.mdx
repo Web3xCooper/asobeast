@@ -8,45 +8,37 @@ keywords: ["support","help","issues","discussions","security","bug report","disc
 
 Start with [Troubleshooting](/operations/troubleshooting). Most reports are answered by one of the twenty symptoms listed there, and checking it first is the fastest route to an answer.
 
-## Is the hosted service down?
+## How do I check my own instance?
 
-Check the status page before anything else. It is hosted off the machine AsoSage runs on, so it stays up when the service does not.
+Self-hosted installations have no central hosted-service status page or incident feed. Monitor the API and Web health endpoints on your own deployment and configure the optional status integrations described in the operations guides.
 
-<Card title="AsoSage status" icon="activity" href="https://status.asobeast.com">
-  Current state, open incidents and the history behind them.
-</Card>
-
-An open incident already carries what is broken, what still works and when the next update lands, so there is nothing to report and nothing to wait for. A first update is published within fifteen minutes of the outage being detected, even when it says only that we are looking, and an incident closes when the service is verified working rather than when a fix is deployed.
-
-If the status page is green and AsoSage is not working for you, that is a bug report rather than an incident, and it belongs below.
-
-Self-hosted installations have no status page and no incident feed, because they have no operator but you. The same endpoints are yours to watch. See [Uptime probes and the status page](/operations/uptime).
+See [health checks and monitoring](/operations/health-checks) and [uptime probes and the status page](/operations/uptime). If your own monitoring is green but ASO Sage is not working for you, report a bug below.
 
 ## Where do you report what?
 
 <CardGroup cols={2}>
-  <Card title="Bugs" icon="bug" href="https://github.com/AsoBeast/asobeast/issues/new/choose">
+  <Card title="Bugs" icon="bug" href="https://github.com/Web3xCooper/ASOSage/issues/new/choose">
     Something behaves differently than this documentation says. Open a GitHub issue.
   </Card>
 
-  <Card title="Questions" icon="messages-square" href="https://github.com/AsoBeast/asobeast/discussions/categories/q-a">
+  <Card title="Questions" icon="messages-square" href="https://github.com/Web3xCooper/ASOSage/discussions/categories/q-a">
     How do I, should I, what does. Ask in Q&A, where an accepted answer helps the next person.
   </Card>
 
-  <Card title="Security vulnerabilities" icon="shield-alert" href="https://github.com/AsoBeast/asobeast/blob/main/SECURITY.md">
+  <Card title="Security vulnerabilities" icon="shield-alert" href="https://github.com/Web3xCooper/ASOSage/blob/main/SECURITY.md">
     Follow the security policy. Never open a public issue for a vulnerability.
   </Card>
 
-  <Card title="Ideas" icon="lightbulb" href="https://github.com/AsoBeast/asobeast/discussions/categories/ideas">
+  <Card title="Ideas" icon="lightbulb" href="https://github.com/Web3xCooper/ASOSage/discussions/categories/ideas">
     Would you consider. Share it in Ideas and vote on what others asked for. An idea the maintainers agree on becomes a feature request issue.
   </Card>
 
-  <Card title="Chat" icon="message-circle" href="https://asobeast.com/discord">
-    Talk ASO with other app makers and share your app on Discord. It's a community, with no promised reply time.
+  <Card title="Direct support" icon="mail" href="mailto:support@asosage.com">
+    Contact the maintainers directly for account, legal or trademark questions. Do not send secrets in email.
   </Card>
 </CardGroup>
 
-Built something on AsoSage, such as an MCP workflow, a dashboard on the API or a deployment recipe? Post it in [Show and tell](https://github.com/AsoBeast/asobeast/discussions/categories/show-and-tell).
+Built something on ASO Sage, such as an MCP workflow, a dashboard on the API or a deployment recipe? Post it in [Show and tell](https://github.com/Web3xCooper/ASOSage/discussions/categories/show-and-tell).
 
 ## Before you open an issue
 
@@ -67,4 +59,4 @@ Four details turn a report into something reproducible.
 
 A page that is wrong is a bug like any other. Open an issue naming the page and the incorrect statement, or open a pull request against `/docs` directly. Both are welcome.
 
-If an AI assistant answered a question about AsoSage incorrectly, that usually means a page is ambiguous rather than that the assistant is broken. Say which question you asked, and it becomes a fixable documentation issue.
+If an AI assistant answered a question about ASO Sage incorrectly, that usually means a page is ambiguous rather than that the assistant is broken. Say which question you asked, and it becomes a fixable documentation issue.

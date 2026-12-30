@@ -206,7 +206,7 @@
   "goalRankingsDescription": "Fill the keyword field, add competitors and watch your positions move.",
   "goalResearch": "Research an idea",
   "goalResearchDescription": "Compare competitors and markets before you commit to keywords.",
-  "goalAi": "Use AsoSage from my AI",
+  "goalAi": "Use ASO Sage from my AI",
   "goalAiDescription": "Connect an MCP client and let your agent read your data.",
   "goalSaving": "Saving your goal…",
   "competitorSearchPlaceholderAppStore": "Focus Timer or https://apps.apple.com/us/app/name/id123456789",
@@ -227,7 +227,7 @@
   "firstResultsFailed": "Could not load the first results.",
   "firstResultsReady": "Your first results are ready",
   "firstResultsLooking": "Looking for keywords near your listing",
-  "firstResultsCollecting": "AsoSage is checking where your app ranks for the phrases of your listing. The first results appear here within minutes.",
+  "firstResultsCollecting": "ASO Sage is checking where your app ranks for the phrases of your listing. The first results appear here within minutes.",
   "notCheckedYet": "not checked yet",
   "noAppsForSearch": "the store lists no apps for this search",
   "foundKeywordsRanked": "Found {count, plural, one {{countText} keyword} other {{countText} keywords}} near your listing. Your app already ranks for {ranked} of them.",
@@ -359,7 +359,7 @@
     "goal": {
       "improve_rankings": "Goal: Improve my rankings",
       "research_idea": "Goal: Research an idea",
-      "use_with_ai": "Goal: Use AsoSage from my AI"
+      "use_with_ai": "Goal: Use ASO Sage from my AI"
     },
     "progress": "{done} of {total} done",
     "announce": "Setup checklist: {done} of {total} done",

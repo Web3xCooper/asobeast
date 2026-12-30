@@ -52,8 +52,8 @@ keywords: ["errors","400","401","402","404","409","413","415","501","error envel
 | `413` | 请求正文大于 API 读取的 100 KB（102400 字节），在解码任何 `Content-Encoding` 后计算；或表单正文包含超过 1000 个参数。正文在身份验证之前读取，因此即使没有有效凭据，超大请求也会被拒绝。`/api/backend` 的 Web 代理对接收到的字节应用相同的 102400 字节限制，无论其内容类型或 `Content-Encoding` 如何；它会转发该头，让 API 解码正文并按解码后的大小计入自身限制；一旦正文超过限制，代理会立即以相同结构响应，不再读取剩余内容，并关闭连接 |
 | `415` | 正文标明 API 无法读取的字符集，或 `Content-Encoding` 不是 `gzip`、`deflate` 或 `br` |
 | `500` | 未处理的异常。消息为通用内容，堆栈记录在服务器端 |
-| `501` | AsoBeast 不支持的商店。目前两个线上商店均受支持，因此保留此路径是为将来的商店准备 |
-| `502` | 上游商店请求失败，或 Web 代理无法连接 API。商店失败会返回一句说明商店和原因的话：耗时超过 20 秒、暂时拒绝请求、无法连接，或返回 AsoBeast 无法读取的内容。底层错误以 warn 级别记录在 API 日志中。`502` 不携带 `Retry-After`，因为商店没有给出等待时间。导入、刷新、新竞品或关键词建议等待商店响应超过 20 秒时也会返回此状态，因此这句话会在 Web 代理放弃之前到达。等待服务器自身的代理容量不属于商店失败，而是返回 `503`。等待如此之久的市场检查会将该市场报告为未知 |
+| `501` | ASO Sage 不支持的商店。目前两个线上商店均受支持，因此保留此路径是为将来的商店准备 |
+| `502` | 上游商店请求失败，或 Web 代理无法连接 API。商店失败会返回一句说明商店和原因的话：耗时超过 20 秒、暂时拒绝请求、无法连接，或返回 ASO Sage 无法读取的内容。底层错误以 warn 级别记录在 API 日志中。`502` 不携带 `Retry-After`，因为商店没有给出等待时间。导入、刷新、新竞品或关键词建议等待商店响应超过 20 秒时也会返回此状态，因此这句话会在 Web 代理放弃之前到达。等待服务器自身的代理容量不属于商店失败，而是返回 `503`。等待如此之久的市场检查会将该市场报告为未知 |
 | `503` | 健康检查端点无法连接数据库，或登录以及必须先计数的商店操作无法连接 Redis。`Retry-After` 说明何时重试。在具有出口代理池的实例上，当 8 秒内没有空闲端点时，有人等待的商店操作会返回 `503`，内容为“This server is busy reaching Google Play.”（或 App Store）；`Retry-After` 为 2 至 10 秒，且没有向商店发出任何请求，因此等待后可安全再次发送。Web 应用会在之后自行重新发送一次导入或竞品添加；API 或 MCP 客户端自行决定重试。数据库无法服务的请求也会返回 `503`：PostgreSQL 停止或重启时显示“The database cannot be reached”并携带 `Retry-After: 5`；10 秒内没有空闲数据库连接或事务超时时显示“The database is busy with other requests”并携带 `Retry-After: 10`；语句运行超过 `REQUEST_STATEMENT_TIMEOUT_MS` 时显示“The database took too long to answer”并携带 `Retry-After: 30`（参见 [配置参考](/zh-Hans/configuration/reference)）。Web 应用会在该等待后自行重试一次读取。正在关闭的实例也会以相同方式返回 `503`“The API is restarting.”。健康检查的 `503` 还携带 `status`、`db`、`redis` 和 `pipeline`，如 [健康检查](/zh-Hans/operations/health-checks#what-does-a-database-outage-look-like) 所述。参见 [Redis 不可达时](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable) |
 | `504` | Web 代理等待 API 开始响应超时，上限由 `API_PROXY_TIMEOUT_MS` 控制 |
 

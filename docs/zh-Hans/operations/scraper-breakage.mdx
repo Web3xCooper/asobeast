@@ -6,7 +6,7 @@ icon: unplug
 keywords: ["scraper","parser","store breakage","failed jobs","rate limit","incident"]
 ---
 
-AsoBeast 读取的两个商店从未承诺稳定响应。Apple 和 Google 可以随时更改结构，一旦更改，每个安装都会同时受到影响。
+ASO Sage 读取的两个商店从未承诺稳定响应。Apple 和 Google 可以随时更改结构，一旦更改，每个安装都会同时受到影响。
 
 影响范围经过有意控制。只有 `apps/api/src/store-providers/` 解析商店响应，因此损坏只涉及一个模块，而不是整个应用。**历史数据绝不会丢失。** 采集会暂停，但不会回滚。
 
@@ -84,7 +84,7 @@ AsoBeast 读取的两个商店从未承诺稳定响应。Apple 和 Google 可以
 
 ## 用户看到什么
 
-确认损坏后，`GET /jobs/store-health` 会在每个已登录用户的每个页面上方显示一条横幅。它指出商店，说明原因在 AsoBeast 而不在阅读者的配置，说明已存储数据未受影响且采集会自动恢复，并链接到本页。
+确认损坏后，`GET /jobs/store-health` 会在每个已登录用户的每个页面上方显示一条横幅。它指出商店，说明原因在 ASO Sage 而不在阅读者的配置，说明已存储数据未受影响且采集会自动恢复，并链接到本页。
 
 在有人问为什么横幅没有出现之前，有三个时序问题值得了解。
 

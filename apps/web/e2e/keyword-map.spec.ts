@@ -772,7 +772,7 @@ test.describe("zones and thresholds", () => {
       const link = tip.getByRole("link", { name: "Read the opportunity map" });
       await expect(link).toHaveAttribute(
         "href",
-        "https://docs.asobeast.com/guides/track-keywords#read-the-opportunity-map",
+        "https://docs.asosage.com/guides/track-keywords#read-the-opportunity-map",
       );
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", /noreferrer/);

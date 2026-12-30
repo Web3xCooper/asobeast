@@ -3,7 +3,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { PRODUCT_NAME } from "@/lib/brand";
 
 export const RATINGS_BY_MARKET_GUIDE =
-  "https://docs.asobeast.com/guides/reviews#compare-ratings-across-markets";
+  "https://docs.asosage.com/guides/reviews#compare-ratings-across-markets";
 
 export function RatingsByMarketHelp() {
   const t = useTranslations("appManagement.overview");

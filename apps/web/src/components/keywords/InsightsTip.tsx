@@ -11,7 +11,7 @@ import {
 } from "@/lib/keyword-insights";
 
 export const INSIGHTS_GUIDE =
-  "https://docs.asobeast.com/guides/track-keywords#insights-and-totals";
+  "https://docs.asosage.com/guides/track-keywords#insights-and-totals";
 
 const RULES = [
   {

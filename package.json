@@ -1,15 +1,15 @@
 {
   "name": "asobeast",
-  "version": "2.3.0",
+  "version": "0.0.1",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AsoBeast/asobeast.git"
+    "url": "git+https://github.com/Web3xCooper/ASOSage.git"
   },
-  "homepage": "https://docs.asobeast.com",
+  "homepage": "https://github.com/Web3xCooper/ASOSage",
   "bugs": {
-    "url": "https://github.com/AsoBeast/asobeast/issues"
+    "url": "https://github.com/Web3xCooper/ASOSage/issues"
   },
   "packageManager": "pnpm@12.4.1",
   "engines": {

@@ -85,7 +85,7 @@ export function createClient(config: McpConfig): ApiClient {
       return {
         ok: false,
         status: 0,
-        message: `Could not reach the AsoSage API at ${config.apiUrl}. Check ASOBEAST_API_URL and that the instance is running.`,
+        message: `Could not reach the ASO Sage API at ${config.apiUrl}. Check ASOBEAST_API_URL and that the instance is running.`,
       };
     }
 
@@ -118,7 +118,7 @@ export function createClient(config: McpConfig): ApiClient {
       return {
         ok: false,
         status: res.status,
-        message: `ASOBEAST_API_URL answered with ${contentType} instead of the AsoSage API. If it is your web address, append /api/backend.`,
+        message: `ASOBEAST_API_URL answered with ${contentType} instead of the ASO Sage API. If it is your web address, append /api/backend.`,
       };
     }
     try {
@@ -127,7 +127,7 @@ export function createClient(config: McpConfig): ApiClient {
       return {
         ok: false,
         status: res.status,
-        message: `The AsoSage API returned a ${res.status} response that was not valid JSON.`,
+        message: `The ASO Sage API returned a ${res.status} response that was not valid JSON.`,
       };
     }
   }

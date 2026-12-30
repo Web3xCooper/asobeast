@@ -15,7 +15,7 @@ keywords: ["MCP setup","Claude Code","Claude Desktop","Codex","Cursor","VS Code"
 
 工具目录是两者共用的一套定义，因此没有仅托管端点提供的工具，也没有仅自托管提供的工具。请参阅[MCP 工具参考](/zh-Hans/mcp/tools)。
 
-两种传输都提供 MCP `2026-07-28` 和 2025 各修订版，以下命令都不携带协议版本，因此不会随客户端选择的修订版而变化。请参阅[AsoBeast MCP 服务器](/zh-Hans/mcp/introduction)。
+两种传输都提供 MCP `2026-07-28` 和 2025 各修订版，以下命令都不携带协议版本，因此不会随客户端选择的修订版而变化。请参阅[ASO Sage MCP 服务器](/zh-Hans/mcp/introduction)。
 
 无论采用哪种方式，集成页面中的 MCP 服务器卡片都会为你写入配置。手动路径只是亲手输入同样的内容。
 
@@ -136,7 +136,7 @@ keywords: ["MCP setup","Claude Code","Claude Desktop","Codex","Cursor","VS Code"
     ```
   </Tab>
   <Tab title="Gemini CLI">
-    Gemini CLI 将 streamable HTTP 命名为 `httpUrl`。`url` 键会选择较旧的 SSE 传输，永远无法连接 AsoBeast。
+    Gemini CLI 将 streamable HTTP 命名为 `httpUrl`。`url` 键会选择较旧的 SSE 传输，永远无法连接 ASO Sage。
 
     ```json ~/.gemini/settings.json
     {
@@ -193,7 +193,7 @@ keywords: ["MCP setup","Claude Code","Claude Desktop","Codex","Cursor","VS Code"
     先登录你的实例。
   </Step>
   <Step title="点击连接智能体并为令牌命名">
-    AsoBeast 会签发令牌，并显示两个可直接粘贴的片段，即 Claude Code 命令和 Claude Desktop 配置，其中预先填入你正在浏览的源。
+    ASO Sage 会签发令牌，并显示两个可直接粘贴的片段，即 Claude Code 命令和 Claude Desktop 配置，其中预先填入你正在浏览的源。
   </Step>
   <Step title="将入口点替换为绝对路径">
     片段无法知道你的代码检出位于何处。请替换为 `apps/mcp/dist/index.js` 的绝对路径。
@@ -290,7 +290,7 @@ keywords: ["MCP setup","Claude Code","Claude Desktop","Codex","Cursor","VS Code"
 | 与实例在同一主机 | `http://localhost:4000` |
 | 其他任何位置 | 你的公开 Web 源加上 `/api/backend` |
 
-代理路径不是备用方案。在 Compose 部署中，API 位于私有网络且从不公开，因此 `https://your-host/api/backend` 是从另一台机器访问的唯一路径。代理会将 bearer 请求头原样转发给 API。请参阅[AsoBeast 的工作原理](/zh-Hans/concepts/architecture)。
+代理路径不是备用方案。在 Compose 部署中，API 位于私有网络且从不公开，因此 `https://your-host/api/backend` 是从另一台机器访问的唯一路径。代理会将 bearer 请求头原样转发给 API。请参阅[ASO Sage 的工作原理](/zh-Hans/concepts/architecture)。
 
 默认值为 `http://localhost:4000`，空值也视为未设置，因此模板留空时仍会使用默认值。令牌没有默认值。
 

@@ -1,12 +1,12 @@
 ---
-title: AsoBeast 的工作原理
+title: ASO Sage 的工作原理
 sidebarTitle: 架构
 description: "Next.js 前端通过 HTTP 与 NestJS API 通信。商店采集在数据提供方接口之后的 BullMQ 工作进程中运行，PostgreSQL 保存状态。"
 icon: workflow
 keywords: ["architecture","NestJS","Next.js","BullMQ","Redis","PostgreSQL","store provider"]
 ---
 
-AsoBeast 由 Next.js 前端、NestJS API、用于持久化状态的 PostgreSQL 和用于队列的 Redis 组成。每个商店请求都由承载部署的机器发出，绝不会由你的浏览器发出，也不会由 AsoBeast 运营的服务发出。
+ASO Sage 由 Next.js 前端、NestJS API、用于持久化状态的 PostgreSQL 和用于队列的 Redis 组成。每个商店请求都由承载部署的机器发出，绝不会由你的浏览器发出，也不会由 ASO Sage 运营的服务发出。
 
 ## 请求路径是什么？
 
@@ -30,7 +30,7 @@ AsoBeast 由 Next.js 前端、NestJS API、用于持久化状态的 PostgreSQL �
 | 本地 MCP 服务器 | 通过 HTTP API 运行的 stdio 进程，除非令牌具有写入权限范围，否则为只读 | 你机器上的智能体 |
 | 管理后台入口 | 管理后台、队列仪表盘和 OpenAPI 入口 | 仅平台运营者 |
 
-两个 MCP 入口注册同一套工具定义目录，并在支持 2025 各修订版本的同时支持 MCP `2026-07-28`。远程端点为每个请求构建一个服务器实例，请求之间不保留任何内容；这不再是传输层设置，而是协议的特性：`2026-07-28` 没有需要保持的会话。请参阅 [AsoBeast MCP 服务器](/zh-Hans/mcp/introduction)。
+两个 MCP 入口注册同一套工具定义目录，并在支持 2025 各修订版本的同时支持 MCP `2026-07-28`。远程端点为每个请求构建一个服务器实例，请求之间不保留任何内容；这不再是传输层设置，而是协议的特性：`2026-07-28` 没有需要保持的会话。请参阅 [ASO Sage MCP 服务器](/zh-Hans/mcp/introduction)。
 
 ## 为什么要隔离商店采集？
 

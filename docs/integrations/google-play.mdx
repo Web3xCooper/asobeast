@@ -1,6 +1,6 @@
 ---
 title: "Connect Google Play"
-description: "Connect the Google Play Console to AsoSage step by step, by signing in with Google or with a service account key: where the bucket id is, which Play Console permission to grant, what the card shows afterwards, how to fix every message it can show and how an operator turns on sign in with Google."
+description: "Connect the Google Play Console to ASO Sage step by step, by signing in with Google or with a service account key: where the bucket id is, which Play Console permission to grant, what the card shows afterwards, how to fix every message it can show and how an operator turns on sign in with Google."
 icon: "play"
 keywords:
   - "Google Play Console"
@@ -15,13 +15,13 @@ keywords:
   - "troubleshooting"
 ---
 
-Connecting the Google Play Console gives every Google Play app it can read a **Store funnel** card on its overview, with store listing visitors, acquisitions and conversion by market, a **Play installs** column on the keywords page with the installs each search term brought, and **Post to Google Play** for review replies. Google publishes no daily analytics API for store listings, so AsoSage reads the monthly report files Play Console writes to a Cloud Storage bucket of your developer account. A workspace holds one Google Play connection.
+Connecting the Google Play Console gives every Google Play app it can read a **Store funnel** card on its overview, with store listing visitors, acquisitions and conversion by market, a **Play installs** column on the keywords page with the installs each search term brought, and **Post to Google Play** for review replies. Google publishes no daily analytics API for store listings, so ASO Sage reads the monthly report files Play Console writes to a Cloud Storage bucket of your developer account. A workspace holds one Google Play connection.
 
 ## Before you start
 
 - You need the **Owner** or an **Admin** of the Play Console developer account, to open **Download reports** and to invite a service account.
 - It takes about ten minutes. Google can take up to two days to apply a permission given to a new service account, so the connection may be refused until then.
-- You must be the owner of the AsoSage workspace, and the **Store connections** section of Integrations must show a **Connect Google Play** button. If it says that store connections are off, the instance needs `STORE_CONNECT_ENCRYPTION_KEY` first, see [the overview](/integrations/overview#what-the-instance-needs-first).
+- You must be the owner of the ASO Sage workspace, and the **Store connections** section of Integrations must show a **Connect Google Play** button. If it says that store connections are off, the instance needs `STORE_CONNECT_ENCRYPTION_KEY` first, see [the overview](/integrations/overview#what-the-instance-needs-first).
 - Google writes a day into the files three to seven days after it ends, so the newest days of the card fill in over the following week.
 
 ## Choose how to connect
@@ -45,7 +45,7 @@ The dialog opens on **Sign in with Google** when the instance offers it. Both wa
     The page shows the **Cloud Storage URI** of your reports near the top; copy it. It reads `gs://pubsite_prod_rev_` followed by digits, or `gs://pubsite_prod_` followed by digits on older accounts.
   </Step>
   <Step title="Keep the bucket id">
-    The bucket id is the part after `gs://`, for example `pubsite_prod_rev_01234567890987654321`. AsoSage also accepts the whole URI and removes the `gs://` itself.
+    The bucket id is the part after `gs://`, for example `pubsite_prod_rev_01234567890987654321`. ASO Sage also accepts the whole URI and removes the `gs://` itself.
   </Step>
 </Steps>
 
@@ -53,23 +53,23 @@ The dialog opens on **Sign in with Google** when the instance offers it. Both wa
 
 <Steps>
   <Step title="Open the dialog">
-    In AsoSage, open **Integrations**, find the **Google Play Console** card under **Store connections** and press **Connect Google Play**. Keep **Sign in with Google** selected.
+    In ASO Sage, open **Integrations**, find the **Google Play Console** card under **Store connections** and press **Connect Google Play**. Keep **Sign in with Google** selected.
   </Step>
   <Step title="Paste the bucket id">
-    Paste it into **Bucket id** and press **Sign in with Google**. AsoSage sends you to Google.
+    Paste it into **Bucket id** and press **Sign in with Google**. ASO Sage sends you to Google.
   </Step>
   <Step title="Choose the account">
     Choose the Google account that owns the Play Console developer account, or one that has **View app information and download bulk reports** on the **Account permissions** tab of **Users and permissions**.
   </Step>
-  <Step title="Allow the access AsoSage asks for">
-    Keep **View your data in Google Cloud Storage** ticked: it is read only and lets AsoSage read the report files. AsoSage also asks to manage your Play Console, which it uses only to post the review replies you send from the reviews page. Leave that unticked and the connection still reads reports, but cannot post replies. Press **Continue**.
+  <Step title="Allow the access ASO Sage asks for">
+    Keep **View your data in Google Cloud Storage** ticked: it is read only and lets ASO Sage read the report files. ASO Sage also asks to manage your Play Console, which it uses only to post the review replies you send from the reviews page. Leave that unticked and the connection still reads reports, but cannot post replies. Press **Continue**.
   </Step>
-  <Step title="Return to AsoSage">
-    Google sends you back to AsoSage, which reads the bucket with your account before it stores anything, then shows the card on **Store connections**.
+  <Step title="Return to ASO Sage">
+    Google sends you back to ASO Sage, which reads the bucket with your account before it stores anything, then shows the card on **Store connections**.
   </Step>
 </Steps>
 
-AsoSage keeps only the refresh token Google issues, sealed like every console key. To revoke it, remove AsoSage under **Third party connections** in your [Google account](https://myaccount.google.com/connections); the connection is then marked refused until you sign in again.
+ASO Sage keeps only the refresh token Google issues, sealed like every console key. To revoke it, remove ASO Sage under **Third party connections** in your [Google account](https://myaccount.google.com/connections); the connection is then marked refused until you sign in again.
 
 Posting replies through a sign in also needs **Reply to reviews** for your account in Play Console. A sign in that left Play Console access unticked shows **Review replies** as refused on the card; sign in with Google again and allow it.
 
@@ -94,8 +94,8 @@ Posting replies through a sign in also needs **Reply to reviews** for your accou
   <Step title="Grant the report permission on the account">
     Open the **Account permissions** tab of the invitation and tick **View app information and download bulk reports (read only)**. Tick **Reply to reviews** as well to post replies. Press **Invite user** and confirm. Google grants the bucket only from the **Account permissions** tab, never from the permissions of single apps.
   </Step>
-  <Step title="Connect it in AsoSage">
-    In **Integrations**, press **Connect Google Play**, choose **Service account key**, paste the bucket id and choose the JSON key file, or paste its contents. Press **Connect Google Play**. AsoSage reads the bucket with the key before it stores anything, so a refused account or a wrong bucket id is answered in the dialog. If Google refuses an account you invited in the last two days, wait and try again.
+  <Step title="Connect it in ASO Sage">
+    In **Integrations**, press **Connect Google Play**, choose **Service account key**, paste the bucket id and choose the JSON key file, or paste its contents. Press **Connect Google Play**. ASO Sage reads the bucket with the key before it stores anything, so a refused account or a wrong bucket id is answered in the dialog. If Google refuses an account you invited in the last two days, wait and try again.
   </Step>
 </Steps>
 
@@ -117,7 +117,7 @@ The card lists the service account or the Google account, the bucket, the key ID
 
 ## Troubleshooting
 
-| What AsoSage says | What it means | What to do |
+| What ASO Sage says | What it means | What to do |
 | --- | --- | --- |
 | Copy the bucket id that starts with pubsite_prod from Download reports in Play Console. | The bucket id is not in the expected format | Copy the Cloud Storage URI again from **Download reports** |
 | Choose the JSON key file Google Cloud downloaded for the service account, or paste its contents. | The key field does not hold a service account key | Choose the JSON file from the **Keys** tab, not another credential |
@@ -150,4 +150,4 @@ An operator turns sign in with Google on once for a self-hosted instance. The ho
 
 ## Replace or remove the connection
 
-Press **Reconnect** to connect another key or sign in in its place. Press **Disconnect** to delete the stored key or sign in; the numbers already stored stay hidden until you connect again. Disconnecting does not delete the key at Google: delete it on the service account's **Keys** tab, or remove AsoSage under **Third party connections** in your Google account.
+Press **Reconnect** to connect another key or sign in in its place. Press **Disconnect** to delete the stored key or sign in; the numbers already stored stay hidden until you connect again. Disconnecting does not delete the key at Google: delete it on the service account's **Keys** tab, or remove ASO Sage under **Third party connections** in your Google account.

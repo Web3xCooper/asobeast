@@ -1,5 +1,6 @@
 import {
   compareVersions,
+  hasUnseenRelease,
   parseVersion,
   type Release,
   type ReleaseKind,
@@ -34,18 +35,26 @@ export function unreadOnArrival(
     return new Set(releases.slice(0, 1).map((release) => release.version));
   }
   const opened = parseVersion(seen);
-  return new Set(
-    releases
-      .filter((release) => {
-        const version = parseVersion(release.version);
-        return (
-          opened !== null &&
-          version !== null &&
-          compareVersions(version, opened) > 0
-        );
-      })
-      .map((release) => release.version),
-  );
+  const first = releases[0];
+  const unread = new Set<string>();
+  if (
+    first &&
+    (seen === null ||
+      (opened !== null && hasUnseenRelease(first.version, seen)))
+  ) {
+    unread.add(first.version);
+  }
+  releases.slice(1).forEach((release) => {
+    const version = parseVersion(release.version);
+    if (
+      opened !== null &&
+      version !== null &&
+      compareVersions(version, opened) > 0
+    ) {
+      unread.add(release.version);
+    }
+  });
+  return unread;
 }
 
 export function openOnArrival(

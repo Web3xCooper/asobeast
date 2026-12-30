@@ -1608,7 +1608,7 @@ test.describe("a customer who paid after the trial and lapsed", () => {
     await page.goto("/upgrade");
 
     await expect(
-      page.getByText("Choose a plan to unlock AsoSage."),
+      page.getByText("Choose a plan to unlock ASO Sage."),
     ).toBeVisible();
     await expect(page.getByText(/plan has ended/)).toHaveCount(0);
   });

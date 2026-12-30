@@ -97,7 +97,7 @@ apps/mcp/src/        stdio MCP server; tools/ registers the shared catalog
 packages/shared/     contract types, Store union, URL parser, constants, setup contract
 packages/mcp-tools/  the one MCP tool catalog both transports register
 packages/messages/   message catalogs the API words its prose from, one folder per locale
-docs/                Mintlify site published at docs.asobeast.com
+docs/                Mintlify site published at docs.asosage.com
 docker-compose*.yml  dev services, the built stack, the published image stack, the tunnel and Portainer overlays
 ```
 
@@ -176,7 +176,7 @@ Decompose by responsibility, not by syntactic kind: the target is fewer concepts
 - Every page has a `title` and a `description`; headings are sentence case. Docs and `README.md` use no dash punctuation (no em dash, en dash or spaced hyphen standing in for a comma or colon; hyphenated compounds stay), enforced by `Dashes.yml` and `pnpm check:readme-prose`.
 - A fact lives on exactly one page. `docs/concepts/` owns the domain rules, `docs/integrations/` the console connections, `docs/guides/screenshot-captions.mdx` and `docs/concepts/stores.mdx` the caption rules, the Store funnel guide what the funnel numbers mean. `README.md` stays short and links to the docs instead of repeating them. Commit the site with the `docs` scope and `README.md`, `CONTRIBUTING.md`, `MAINTAINING.md`, `AGENTS.md` and `.claude/rules/` with `repo`.
 - A change to a controller, a DTO or a response shape re-runs `pnpm docs:openapi`; Release Please bumps its `info.version`, so a release needs no recapture. `pnpm check:release-versions` keeps every versioned file on the release version.
-- Every `https://docs.asobeast.com` link in `apps/web/src` is one literal URL, checked by `apps/web/src/lib/docs-links.test.ts`; renaming a heading updates its links in the same commit.
+- Every `https://docs.asosage.com` link in `apps/web/src` is one literal URL, checked by `apps/web/src/lib/docs-links.test.ts`; renaming a heading updates its links in the same commit.
 - Pins Dependabot cannot see are bumped by hand: `MINT_VERSION` in `scripts/mint.sh`, `VALE_VERSION`, `MCP_PUBLISHER_VERSION`, `RCLONE_VERSION` and `AGE_VERSION` in the workflows (each with its checksum), `cloudflared` in `docker-compose.tunnel.yml`, the `ASOBEAST_IMAGE_TAG` default in `docker-compose.pull.yml` (the current release) and the `mcr.microsoft.com/playwright` tag in `ci.yml`, which `pnpm check:playwright-image` holds to `@playwright/test`. CI fails any Compose image on `latest`.
 - `overrides` in `pnpm-workspace.yaml` hold only transitive pins a direct dependency cannot deliver yet; drop one as soon as its parent ships the fix, and validate a new one with `pnpm build`, `prisma validate` and a from scratch `prisma migrate deploy`.
 - Dependabot patch and minor updates merge on their own behind the required checks; majors wait for a person. `pmOnFail: ignore` keeps `pnpm-lock.yaml` one YAML document, so run pnpm through corepack.

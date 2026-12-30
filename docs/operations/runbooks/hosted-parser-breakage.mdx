@@ -36,7 +36,7 @@ One workspace failing is not this incident. Every workspace on one store failing
 
 ## Containment
 
-1. **Announce it to every opted in installation first.** Edit `docs/status.json` and push. The docs deployment publishes it at `https://docs.asobeast.com/status.json`, and every installation that set `STORE_STATUS_URL` picks it up within the hour, on `CRON_STORE_STATUS`. Set the affected store to `broken`, give it a `since` and a `summary` a person can read, and leave the healthy store on `ok`:
+1. **Announce it to every opted in installation first.** Edit `docs/status.json` and push. The docs deployment publishes it at `https://docs.asosage.com/status.json`, and every installation that set `STORE_STATUS_URL` picks it up within the hour, on `CRON_STORE_STATUS`. Set the affected store to `broken`, give it a `since` and a `summary` a person can read, and leave the healthy store on `ok`:
 
     ```json
     {
@@ -55,7 +55,7 @@ One workspace failing is not this incident. Every workspace on one store failing
 
     Keep `summary` under 280 characters, because installations truncate it there. Do not add a `url` or a version field: the schema carries neither on purpose, and an installation that receives one ignores it. Setting the store back to `ok` when the fix ships clears the announcement within one poll interval, so remember to make that second edit.
 
-    Confirm the document is actually served before relying on it, and again after any change to the docs deployment: `curl https://docs.asobeast.com/status.json` must return the file rather than a 404, because an installation that receives one changes nothing and says nothing.
+    Confirm the document is actually served before relying on it, and again after any change to the docs deployment: `curl https://docs.asosage.com/status.json` must return the file rather than a 404, because an installation that receives one changes nothing and says nothing.
 
 2. **Tell customers within the hour.** Post the incident, and say which store is affected and that stored data is untouched.
 3. Pause that store's queue. Failed jobs retry with backoff and add load to a pool that cannot use it.

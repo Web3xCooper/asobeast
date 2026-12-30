@@ -6,11 +6,11 @@ icon: mail-check
 keywords: ["email","deliverability","SPF","DKIM","DMARC","List-Unsubscribe","RFC 8058","Gmail","Outlook","spam"]
 ---
 
-Mailbox providers decide where a message lands from two things: whether the sending domain proves the message is its own, and whether the message itself looks like careful automated mail. AsoSage takes care of the message. The domain is yours to set up.
+Mailbox providers decide where a message lands from two things: whether the sending domain proves the message is its own, and whether the message itself looks like careful automated mail. ASO Sage takes care of the message. The domain is yours to set up.
 
-## What AsoSage does for you {#what-asobeast-does-for-you}
+## What ASO Sage does for you {#what-asobeast-does-for-you}
 
-Every email AsoSage sends carries the following.
+Every email ASO Sage sends carries the following.
 
 | Property | Why it matters |
 | --- | --- |
@@ -55,9 +55,9 @@ A managed relay such as Amazon SES, Postmark, Resend, Mailgun or SendGrid signs 
 
 Running your own Postfix means you sign the mail, keep the reverse DNS of the sending address matching its hostname, and watch the reputation of that address yourself.
 
-## Sign in AsoSage instead {#sign-in-asobeast-instead}
+## Sign in ASO Sage instead {#sign-in-asobeast-instead}
 
-When the relay does not sign, AsoSage can. Generate a key in the folder both Compose stacks mount:
+When the relay does not sign, ASO Sage can. Generate a key in the folder both Compose stacks mount:
 
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out apps/api/keys/dkim-private.pem
@@ -73,7 +73,7 @@ Publish that value as `p=` in the DKIM record above, then set `SMTP_DKIM_DOMAIN`
 
 ## Set the sender name
 
-Use a display name with an address on the authenticated domain, for example `SMTP_FROM="AsoSage <alerts@mail.example.com>"`. Providers judge the display name too, and an address on another domain breaks alignment.
+Use a display name with an address on the authenticated domain, for example `SMTP_FROM="ASO Sage <alerts@mail.example.com>"`. Providers judge the display name too, and an address on another domain breaks alignment.
 
 ## Check a message
 

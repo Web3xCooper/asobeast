@@ -18,7 +18,7 @@ export function NotSearchedLabel({ field }: { field: MetadataField }) {
         summary={translate("notSearchedLabel.theAppStoreDoesNot")}
       >
         <a
-          href="https://docs.asobeast.com/concepts/stores#what-does-each-store-index"
+          href="https://docs.asosage.com/concepts/stores#what-does-each-store-index"
           target="_blank"
           rel="noreferrer"
           className="font-medium text-foreground link-underline"

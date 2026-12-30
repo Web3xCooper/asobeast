@@ -8,9 +8,9 @@ keywords: ["TLS","cloudflare tunnel","reverse proxy","AUTH_COOKIE_SECURE","TRUST
 
 一项设置决定公开部署是否安全：任何可通过 TLS 访问的实例都必须将 `AUTH_COOKIE_SECURE` 设为 `true`，确保会话 Cookie 绝不会通过普通 HTTP 发送。
 
-## 将 AsoBeast 置于 TLS 后
+## 将 ASO Sage 置于 TLS 后
 
-AsoBeast 本身不终止 TLS。官方提供的路径是 Cloudflare Tunnel，它在 Cloudflare 边缘终止 TLS，并通过出站连接访问整套服务。
+ASO Sage 本身不终止 TLS。官方提供的路径是 Cloudflare Tunnel，它在 Cloudflare 边缘终止 TLS，并通过出站连接访问整套服务。
 
 这一选择关乎主机，而不是证书。隧道**完全不需要开放入站端口**，因此位于 CGNAT 后或 ISP 封锁 80 端口的机器也能照常工作；主机上无需获取或续期证书，除通过隧道外，机器上也没有任何服务可从互联网访问。
 
@@ -65,7 +65,7 @@ nginx 和 Traefik 的工作方式相同。如果代理限制等待响应的时�
 
 ### 在代理处拒绝 TRACE
 
-Web 应用不处理 HTTP `TRACE` 请求。框架会为它渲染或转发的每个请求构建标准 `Request` 对象，而 Node.js 拒绝为 `TRACE` 构建该对象，因此动态页面、`/api/backend` 下的 API 代理和其他路由处理器会在任何 AsoBeast 代码运行前返回 `500 Internal Server Error`，正文为 `Internal Server Error`。构建时预渲染的页面，例如登录页，会像 `GET` 一样从构建产物提供并返回 `200`；其他一些静态页面返回 `405` 或重定向。无论哪种情况，都不会回显请求中的任何内容，而回显正是 `TRACE` 在其他环境中的危险之处；服务器对下一个请求仍会正常响应。`500` 的唯一影响是 Web 日志中每个请求产生一条错误记录。
+Web 应用不处理 HTTP `TRACE` 请求。框架会为它渲染或转发的每个请求构建标准 `Request` 对象，而 Node.js 拒绝为 `TRACE` 构建该对象，因此动态页面、`/api/backend` 下的 API 代理和其他路由处理器会在任何 ASO Sage 代码运行前返回 `500 Internal Server Error`，正文为 `Internal Server Error`。构建时预渲染的页面，例如登录页，会像 `GET` 一样从构建产物提供并返回 `200`；其他一些静态页面返回 `405` 或重定向。无论哪种情况，都不会回显请求中的任何内容，而回显正是 `TRACE` 在其他环境中的危险之处；服务器对下一个请求仍会正常响应。`500` 的唯一影响是 Web 日志中每个请求产生一条错误记录。
 
 没有代理的部署会保留这些无害响应。如果你的扫描器或策略要求每个路径都返回 `405 Method Not Allowed`，请在已终止 TLS 的代理处拒绝该方法。
 

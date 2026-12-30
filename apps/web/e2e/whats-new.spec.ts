@@ -10,6 +10,22 @@ const SEEN = "asobeast.whatsNew.seen";
 const releases = (page: Page) =>
   page.getByRole("list", { name: "Releases" }).getByRole("article");
 
+const archive = (page: Page) =>
+  page.getByRole("list", { name: "Upstream releases" });
+
+async function openArchive(page: Page) {
+  const details = page
+    .locator("details")
+    .filter({ has: archive(page) })
+    .first();
+  if (
+    !(await details.evaluate((element) => (element as HTMLDetailsElement).open))
+  ) {
+    await details.locator("summary").click();
+  }
+  await expect(archive(page)).toBeVisible();
+}
+
 const storedSeen = (page: Page) =>
   page.evaluate((key) => window.localStorage.getItem(key), SEEN);
 
@@ -47,9 +63,7 @@ async function expectQuiet(page: Page) {
 }
 
 test.describe("the what's new page", () => {
-  test("lists the releases up to the running version, newest first", async ({
-    page,
-  }) => {
+  test("lists the current open-source release line", async ({ page }) => {
     await page.goto("/whats-new");
 
     await expect(
@@ -74,7 +88,16 @@ test.describe("the what's new page", () => {
         (previous[2] ?? 0) - (current[2] ?? 0);
       expect(order).toBeGreaterThan(0);
     });
-    expect(names.at(-1)).toBe("1.0.0");
+    expect(names).toEqual([version]);
+
+    await openArchive(page);
+    await expect(archive(page)).toHaveCount(1);
+    await expect(
+      archive(page).getByRole("article", { name: "Version 2.5.0" }),
+    ).toHaveCount(1);
+    await expect(
+      archive(page).getByRole("article", { name: "Version 1.0.0" }),
+    ).toHaveCount(1);
   });
 
   test("names the page in the breadcrumb", async ({ page }) => {
@@ -197,7 +220,7 @@ test.describe("the what's new page", () => {
     const link = page.getByRole("link", { name: "Technical release notes" });
     await expect(link).toHaveAttribute(
       "href",
-      "https://github.com/AsoBeast/asobeast/releases",
+      "https://github.com/Web3xCooper/ASOSage/releases",
     );
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", /noopener/);
@@ -232,6 +255,7 @@ test.describe("the what's new releases", () => {
   }) => {
     await seedSeen(context, "1.15.0");
     await page.goto("/whats-new");
+    await openArchive(page);
 
     await expect(toggle(page, version)).toHaveAttribute(
       "aria-expanded",
@@ -264,16 +288,21 @@ test.describe("the what's new releases", () => {
     await expect(toggle(page, "1.15.0")).toBeFocused();
   });
 
-  test("opens every release newer than the one last read", async ({
+  test("keeps archived releases folded unless their deep link is opened", async ({
     context,
     page,
   }) => {
     await seedSeen(context, "1.14.0");
     await page.goto("/whats-new");
+    await openArchive(page);
 
-    await expect(toggle(page, "1.15.0")).toHaveAttribute(
+    await expect(toggle(page, version)).toHaveAttribute(
       "aria-expanded",
       "true",
+    );
+    await expect(toggle(page, "1.15.0")).toHaveAttribute(
+      "aria-expanded",
+      "false",
     );
     await expect(toggle(page, "1.14.0")).toHaveAttribute(
       "aria-expanded",
@@ -282,6 +311,7 @@ test.describe("the what's new releases", () => {
   });
 
   const openRelease = async (page: Page, shown: string) => {
+    if (shown !== version) await openArchive(page);
     if ((await toggle(page, shown).getAttribute("aria-expanded")) === "false") {
       await toggle(page, shown).click();
     }
@@ -298,11 +328,11 @@ test.describe("the what's new releases", () => {
       .filter({ hasText: "Setup checklist" });
     const change = row.getByRole("button", { name: "Setup checklist." });
     await expect(change).toHaveAttribute("aria-expanded", "false");
-    await expect(row).not.toContainText("Tell AsoSage what you want");
+    await expect(row).not.toContainText("Tell ASO Sage what you want");
 
     await change.click();
     await expect(change).toHaveAttribute("aria-expanded", "true");
-    await expect(row).toContainText("Tell AsoSage what you want");
+    await expect(row).toContainText("Tell ASO Sage what you want");
   });
 
   test("shows every change of a group on request", async ({ page }) => {
@@ -357,6 +387,18 @@ test.describe("the what's new sidebar item", () => {
       "What's New",
       "Documentation",
     ]);
+  });
+
+  test("links the source tree for the running version", async ({ page }) => {
+    await page.goto("/");
+
+    const link = footer(page).getByRole("link", { name: "Source Code" });
+    await expect(link).toHaveAttribute(
+      "href",
+      `https://github.com/Web3xCooper/ASOSage/tree/v${version}`,
+    );
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
   });
 
   test("shows the dot to a viewer who never opened the page", async ({

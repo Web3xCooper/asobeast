@@ -1,8 +1,16 @@
 {
   "name": "@asobeast/typescript-config",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Web3xCooper/ASOSage.git"
+  },
+  "homepage": "https://github.com/Web3xCooper/ASOSage",
+  "bugs": {
+    "url": "https://github.com/Web3xCooper/ASOSage/issues"
+  },
   "files": [
     "*.json"
   ]

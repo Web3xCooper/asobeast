@@ -162,7 +162,7 @@ describe("the checklist tips", () => {
       .flat()
       .filter((tip) => tip.external);
     expect(external.map((tip) => tip.href(null))).toEqual([
-      "https://docs.asobeast.com/concepts/stores#how-are-auto-tracked-keywords-chosen",
+      "https://docs.asosage.com/concepts/stores#how-are-auto-tracked-keywords-chosen",
     ]);
   });
 });

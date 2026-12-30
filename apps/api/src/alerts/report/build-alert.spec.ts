@@ -264,7 +264,7 @@ describe('buildAlert', () => {
       { label: '#3', value: 'Rival (competitor)' },
     ]);
     expect(report.apps).toEqual([]);
-    expect(report.link).toEqual({ href: `${ORIGIN}/`, label: 'Open AsoSage' });
+    expect(report.link).toEqual({ href: `${ORIGIN}/`, label: 'Open ASO Sage' });
   });
 
   it('names an action by its rule title and opens the action', () => {
@@ -376,7 +376,7 @@ describe('buildAlert', () => {
       value: 'vis 40 (+2.5) · 0 changes · Audit 78 (+3)',
     });
     expect(report.facts.at(-1)).toEqual({ label: '', value: '+2 more' });
-    expect(report.link).toEqual({ href: `${ORIGIN}/`, label: 'Open AsoSage' });
+    expect(report.link).toEqual({ href: `${ORIGIN}/`, label: 'Open ASO Sage' });
   });
 
   it('tones each event', () => {

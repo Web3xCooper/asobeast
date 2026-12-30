@@ -6,7 +6,7 @@ icon: shield
 keywords: ["admin","admin area","queue dashboard","Bull Board","API_DOCS","Swagger","404","platform operator"]
 ---
 
-AsoBeast 提供五个管理界面：位于 `/admin` 的 Web 应用管理后台、位于 `/admin/queues` 的队列控制台、位于 `/docs` 的 OpenAPI 界面、位于 `/metrics` 的指标抓取，以及位于 `/admin/support` 的支持工具。支持工具旁还有两个运营者端点：`/admin/capacity` 和 `/admin/proxy-pool`。非平台运营者会被拒绝访问所有这些界面，调用者看到的内容取决于地址类型。
+ASO Sage 提供五个管理界面：位于 `/admin` 的 Web 应用管理后台、位于 `/admin/queues` 的队列控制台、位于 `/docs` 的 OpenAPI 界面、位于 `/metrics` 的指标抓取，以及位于 `/admin/support` 的支持工具。支持工具旁还有两个运营者端点：`/admin/capacity` 和 `/admin/proxy-pool`。非平台运营者会被拒绝访问所有这些界面，调用者看到的内容取决于地址类型。
 
 | 地址 | 非运营者调用者得到的结果 |
 | --- | --- |
@@ -36,7 +36,7 @@ AsoBeast 提供五个管理界面：位于 `/admin` 的 Web 应用管理后台�
 
 实例允许重置自身。当运营者账号是唯一账号时，删除会像其他工作区一样执行；下一次注册将成为运营者，因为没有账号的实例会重新引导。Web 应用会在 **Settings** 的 **Workspace** 下说明这一限制。
 
-宽限期结束时，保留任务会再次检查。如果安排删除运营者时它是唯一账号，但此后已有账号注册，则删除会被取消而不是清除，日志会记录 `its scheduled deletion was cancelled instead of erased`。AsoBeast 无法将运营者角色移交给其他账号，因此若要清除自己的数据，请删除其中的应用和关键词。如果实例已经失去运营者，请参阅[所有管理界面都返回 404 且没有账号是运营者](/zh-Hans/operations/troubleshooting#every-admin-surface-answers-404-and-no-account-is-the-operator)。
+宽限期结束时，保留任务会再次检查。如果安排删除运营者时它是唯一账号，但此后已有账号注册，则删除会被取消而不是清除，日志会记录 `its scheduled deletion was cancelled instead of erased`。ASO Sage 无法将运营者角色移交给其他账号，因此若要清除自己的数据，请删除其中的应用和关键词。如果实例已经失去运营者，请参阅[所有管理界面都返回 404 且没有账号是运营者](/zh-Hans/operations/troubleshooting#every-admin-surface-answers-404-and-no-account-is-the-operator)。
 
 ## 只有运营者可见的视图 {#views-only-the-operator-sees}
 

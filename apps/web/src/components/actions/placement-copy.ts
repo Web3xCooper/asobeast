@@ -126,19 +126,19 @@ export function blockedStep(
   reasons: readonly PlacementBlock[],
 ): string {
   if (reasons.includes(MOVE_UNRELEASED)) {
-    return `Wait for the listing change that moves ${quoted(keyword)} out of the keyword field to go live; AsoSage can advise it again if the change never goes out and the keyword still needs it`;
+    return `Wait for the listing change that moves ${quoted(keyword)} out of the keyword field to go live; ASO Sage can advise it again if the change never goes out and the keyword still needs it`;
   }
   if (reasons.includes(FIELD_UNSAVED)) {
-    return `Save this market's keyword field in AsoSage first: no other field has room for ${quoted(keyword)}, and AsoSage cannot see what the keyword field holds`;
+    return `Save this market's keyword field in ASO Sage first: no other field has room for ${quoted(keyword)}, and ASO Sage cannot see what the keyword field holds`;
   }
   if (reasons.includes(FIELD_TAKEN)) {
-    return `Make the other keyword changes first: they take the space in your listing, so AsoSage places ${quoted(keyword)} once they are live`;
+    return `Make the other keyword changes first: they take the space in your listing, so ASO Sage places ${quoted(keyword)} once they are live`;
   }
   if (
     reasons.length > 0 &&
     reasons.every((reason) => reason === PLANNED_WORDS)
   ) {
-    return `Make the other keyword changes first: ${quoted(keyword)} shares words with them, so AsoSage places it once they are live`;
+    return `Make the other keyword changes first: ${quoted(keyword)} shares words with them, so ASO Sage places it once they are live`;
   }
   const phrases = [
     ...new Set(reasons.map((reason) => BLOCK_REASON[reason] ?? LISTING_CHECK)),

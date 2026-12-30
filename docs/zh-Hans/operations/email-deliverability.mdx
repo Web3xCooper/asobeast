@@ -6,11 +6,11 @@ icon: mail-check
 keywords: ["email","deliverability","SPF","DKIM","DMARC","List-Unsubscribe","RFC 8058","Gmail","Outlook","spam"]
 ---
 
-邮箱提供商根据两点决定邮件的去向：发信域名能否证明邮件来自自己，以及邮件本身是否像谨慎发送的自动邮件。AsoBeast 负责邮件内容，域名则由你配置。
+邮箱提供商根据两点决定邮件的去向：发信域名能否证明邮件来自自己，以及邮件本身是否像谨慎发送的自动邮件。ASO Sage 负责邮件内容，域名则由你配置。
 
-## AsoBeast 为你做了什么
+## ASO Sage 为你做了什么
 
-AsoBeast 发送的每封邮件都具备以下内容。
+ASO Sage 发送的每封邮件都具备以下内容。
 
 | 属性 | 重要原因 |
 | --- | --- |
@@ -55,9 +55,9 @@ Amazon SES、Postmark、Resend、Mailgun 或 SendGrid 等托管中继会替你�
 
 如果自行运行 Postfix，则需要自己为邮件签名、保持发送地址的反向 DNS 与其主机名匹配，并自行监视该地址的信誉。
 
-## 改为在 AsoBeast 中签名
+## 改为在 ASO Sage 中签名
 
-如果中继不签名，AsoBeast 可以代劳。在两个 Compose 环境都挂载的文件夹中生成密钥：
+如果中继不签名，ASO Sage 可以代劳。在两个 Compose 环境都挂载的文件夹中生成密钥：
 
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out apps/api/keys/dkim-private.pem
@@ -73,7 +73,7 @@ openssl pkey -in apps/api/keys/dkim-private.pem -pubout -outform DER | openssl b
 
 ## 设置发件人名称
 
-使用显示名称，并携带已通过身份验证域名上的地址，例如 `SMTP_FROM="AsoBeast <alerts@mail.example.com>"`。提供商也会评估显示名称，而其他域名上的地址会破坏对齐。
+使用显示名称，并携带已通过身份验证域名上的地址，例如 `SMTP_FROM="ASO Sage <alerts@mail.example.com>"`。提供商也会评估显示名称，而其他域名上的地址会破坏对齐。
 
 ## 检查邮件
 

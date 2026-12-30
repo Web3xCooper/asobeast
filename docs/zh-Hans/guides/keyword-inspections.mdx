@@ -35,13 +35,13 @@ keywords: ["keyword inspection","keyword research","inspect keyword","search res
 
 此处的机会是关键词自身的机会，不包含任何应用的相关性，因为分析不属于任何应用。
 
-来源信息会注明热度的来源及其置信度。`APPLE_ADS_POPULARITY` 是 Apple 自身提供的数字，在实例配置 Apple Ads 连接后可用；其他所有来源都是根据公开信号得出的估算。请参阅[分数携带哪些证据？](/zh-Hans/concepts/scoring#what-evidence-does-a-score-carry)和[AsoBeast 可以使用 Apple 自己的数字吗？](/zh-Hans/concepts/scoring#can-asobeast-use-apples-own-numbers)。
+来源信息会注明热度的来源及其置信度。`APPLE_ADS_POPULARITY` 是 Apple 自身提供的数字，在实例配置 Apple Ads 连接后可用；其他所有来源都是根据公开信号得出的估算。请参阅[分数携带哪些证据？](/zh-Hans/concepts/scoring#what-evidence-does-a-score-carry)和[ASO Sage 可以使用 Apple 自己的数字吗？](/zh-Hans/concepts/scoring#can-asobeast-use-apples-own-numbers)。
 
 ### 搜索结果和自动补全
 
 结果按顺序列出商店返回的前 50 个应用，并显示标题、开发者、评分、评分数，以及商店提供的最后更新日期。在 Google Play 上，前 10 名会进行详情查询，因此会填入评分数和日期；第 10 名以下保持为空，因为搜索本身不报告这些信息。每个标题都会按照与已跟踪关键词搜索结果相同的方式，针对词组进行分级：`phrase` 表示包含完整词组，`words` 表示以任意顺序包含所有单词，`partial` 表示包含部分单词，`none` 表示不包含任何单词。词组中的单词会在每个标题中标出。位置从 1 开始。请参阅[排名与采集深度](/zh-Hans/concepts/positions)。
 
-在 Google Play 上，前 10 名中的每个应用还会在标题下显示简短描述，并标出词组中的单词以及 AsoBeast 读取该描述的日期。它来自 AsoBeast 已为关键词评分和分析执行的详情查询，因此显示它不会产生额外商店请求。读取结果的使用时长请参阅[一行显示什么](/zh-Hans/guides/read-rankings#what-a-row-shows)。简短描述的保留时间短于分析，因此旧分析可能不再显示这些描述。请参阅[配置参考](/zh-Hans/configuration/reference)。
+在 Google Play 上，前 10 名中的每个应用还会在标题下显示简短描述，并标出词组中的单词以及 ASO Sage 读取该描述的日期。它来自 ASO Sage 已为关键词评分和分析执行的详情查询，因此显示它不会产生额外商店请求。读取结果的使用时长请参阅[一行显示什么](/zh-Hans/guides/read-rankings#what-a-row-shows)。简短描述的保留时间短于分析，因此旧分析可能不再显示这些描述。请参阅[配置参考](/zh-Hans/configuration/reference)。
 
 建议是商店自动补全针对该词组提供的内容，最多十条，并保持商店顺序。自动补全提供的词组是用户实际会输入的内容，其中较长的建议可以作为独立分析的候选词。
 

@@ -75,4 +75,4 @@ export const creativeSentLine = (
     : `Sends the icon and screenshots to OpenAI with ${model}.`;
 };
 
-export const AI_FEATURES_GUIDE = "https://docs.asobeast.com/guides/ai-features";
+export const AI_FEATURES_GUIDE = "https://docs.asosage.com/guides/ai-features";

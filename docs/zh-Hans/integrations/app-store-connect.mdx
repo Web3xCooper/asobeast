@@ -1,6 +1,6 @@
 ---
 title: "连接 App Store Connect"
-description: "创建 App Store Connect 团队密钥，在 AsoBeast 中连接并验证是否可用，逐步说明应选择哪种角色、签发者 ID 和密钥 ID 在哪里、连接后卡片会显示什么，以及如何修复可能出现的每条消息。"
+description: "创建 App Store Connect 团队密钥，在 ASO Sage 中连接并验证是否可用，逐步说明应选择哪种角色、签发者 ID 和密钥 ID 在哪里、连接后卡片会显示什么，以及如何修复可能出现的每条消息。"
 icon: "tablet-smartphone"
 keywords:
   - "App Store Connect"
@@ -20,8 +20,8 @@ keywords:
 
 - 你需要 App Store Connect 中的 **Account Holder** 或 **Admin** 角色。只有这些角色可以创建团队密钥。
 - 大约需要五分钟。Apple 只允许下载一次密钥文件，因此在连接完成前请将其保存在安全位置。
-- 你必须是 AsoBeast 工作区的所有者，并且“集成”中的**商店集成**部分必须显示**连接 App Store Connect**按钮。如果提示商店集成已关闭，则实例需要先配置 `STORE_CONNECT_ENCRYPTION_KEY`，请参阅[概览](/zh-Hans/integrations/overview#what-the-instance-needs-first)。
-- 首批数字会在连接后一两天出现，因为 Apple 会在 AsoBeast 提出请求后准备第一份报告。
+- 你必须是 ASO Sage 工作区的所有者，并且“集成”中的**商店集成**部分必须显示**连接 App Store Connect**按钮。如果提示商店集成已关闭，则实例需要先配置 `STORE_CONNECT_ENCRYPTION_KEY`，请参阅[概览](/zh-Hans/integrations/overview#what-the-instance-needs-first)。
+- 首批数字会在连接后一两天出现，因为 Apple 会在 ASO Sage 提出请求后准备第一份报告。
 
 ## 选择密钥角色 {#choose-the-key-role}
 
@@ -35,7 +35,7 @@ keywords:
 | Sales and Reports | Admin 密钥请求后可读取 | 无 | 无 | 无 |
 | Customer Support | 无 | 读取、发布和撤回 | 无 | 无 |
 
-请选择 **Admin**。Apple 只允许 Admin 密钥请求报告，因此这一个密钥可以完成 AsoBeast 提供的所有操作。具有 **Developer** 角色的密钥也可以读取评价回复，除此之外无法执行其他操作。
+请选择 **Admin**。Apple 只允许 Admin 密钥请求报告，因此这一个密钥可以完成 ASO Sage 提供的所有操作。具有 **Developer** 角色的密钥也可以读取评价回复，除此之外无法执行其他操作。
 
 <Note>
   若要遵循最小权限，请先连接 Admin 密钥，让首次同步请求 Apple 提供报告，然后将其更换为 **Sales and Reports** 密钥。之后导入的 App Store 应用需要再次使用 Admin 密钥，因为其报告尚未被请求；而且 Sales and Reports 密钥既不能读取也不能发布评价回复。审核准备面板的推荐提名和 App 内活动还需要 Admin、App Manager 或 Marketing 角色，其推广文本需要 Admin 或 App Manager 角色，因此 Sales and Reports 密钥会使这些行显示“未评估”，其中包括活动新鲜度。连接、漏斗和报告下载在该密钥下会继续工作。
@@ -54,7 +54,7 @@ keywords:
     如果页面显示 **请求访问**，由 Account Holder 按下并接受条款。Apple 会立即为团队启用 API，随后页面显示团队密钥。
   </Step>
   <Step title="生成密钥">
-    按列表上方的 **\+** 按钮；列表为空时按 **生成 API 密钥**。为密钥命名，例如 AsoBeast，在 **访问权限**下选择 **Admin**，然后按 **生成**。密钥会出现在列表中。
+    按列表上方的 **\+** 按钮；列表为空时按 **生成 API 密钥**。为密钥命名，例如 ASO Sage，在 **访问权限**下选择 **Admin**，然后按 **生成**。密钥会出现在列表中。
   </Step>
   <Step title="复制签发者 ID 和密钥 ID">
     **签发者 ID** 显示在列表上方，是一个长值，例如 `57246542-96fe-1a63-e053-0824d011072a`。**密钥 ID** 是密钥所在行中的十个字母和数字。复制两者。
@@ -68,11 +68,11 @@ keywords:
   同一页面的 **App 内购买**标签页显示不同的签发者 ID 和另一组密钥。请使用 **App Store Connect API** 的签发者 ID 和密钥。
 </Warning>
 
-## 在 AsoBeast 中连接
+## 在 ASO Sage 中连接
 
 <Steps>
   <Step title="打开商店集成">
-    在 AsoBeast 中打开侧边栏的 **集成**。**App Store Connect** 卡片是 **商店集成**下的第一张卡片。
+    在 ASO Sage 中打开侧边栏的 **集成**。**App Store Connect** 卡片是 **商店集成**下的第一张卡片。
   </Step>
   <Step title="打开对话框">
     按 **连接 App Store Connect**。
@@ -84,7 +84,7 @@ keywords:
     在 **私钥**下选择 `.p8` 文件，或在文本编辑器中打开它并粘贴全部内容，包括 `BEGIN PRIVATE KEY` 和 `END PRIVATE KEY` 行。
   </Step>
   <Step title="连接">
-    按 **连接 App Store Connect**。AsoBeast 会先询问 Apple 密钥是否有效，然后才存储任何内容，因此 ID 输入错误或密钥已撤销都会在对话框中被拒绝。Apple 接受后，对话框关闭并显示 **App Store Connect 已连接**，卡片会显示连接状态。
+    按 **连接 App Store Connect**。ASO Sage 会先询问 Apple 密钥是否有效，然后才存储任何内容，因此 ID 输入错误或密钥已撤销都会在对话框中被拒绝。Apple 接受后，对话框关闭并显示 **App Store Connect 已连接**，卡片会显示连接状态。
   </Step>
 </Steps>
 
@@ -112,11 +112,11 @@ keywords:
 | **更换密钥** | 连接另一个密钥来替换当前密钥 |
 | **断开连接** | 删除已存储密钥并停止下载。已存储的数字会保留，但在没有密钥报告它们时隐藏；再次连接密钥后会重新出现 |
 
-AsoBeast 每天 05:30 UTC 下载新文件并读取已发布的评价回复。回复覆盖范围请参阅[开发者回复](/zh-Hans/concepts/stores#developer-replies)。数字的含义请参阅[从控制台读取展示次数和转化率](/zh-Hans/guides/store-funnel)。数字突然变化时提醒可以通知你，请参阅[商店转化漏斗激增](/zh-Hans/guides/alerts#store-funnel-spikes)。若要通过此密钥导入应用的私有关键词字段，请参阅[App Store Connect 何时导入该字段](/zh-Hans/guides/metadata-workbench#when-app-store-connect-imports-the-field)。
+ASO Sage 每天 05:30 UTC 下载新文件并读取已发布的评价回复。回复覆盖范围请参阅[开发者回复](/zh-Hans/concepts/stores#developer-replies)。数字的含义请参阅[从控制台读取展示次数和转化率](/zh-Hans/guides/store-funnel)。数字突然变化时提醒可以通知你，请参阅[商店转化漏斗激增](/zh-Hans/guides/alerts#store-funnel-spikes)。若要通过此密钥导入应用的私有关键词字段，请参阅[App Store Connect 何时导入该字段](/zh-Hans/guides/metadata-workbench#when-app-store-connect-imports-the-field)。
 
 ## 故障排查 {#troubleshooting}
 
-| AsoBeast 显示的消息 | 含义 | 怎么办 |
+| ASO Sage 显示的消息 | 含义 | 怎么办 |
 | --- | --- | --- |
 | 请粘贴 App Store Connect 中团队密钥上方显示的签发者 ID。 | 签发者 ID 格式不正确 | 重新完整复制团队密钥上方的 **签发者 ID** |
 | 密钥 ID 由十个字母和数字组成。 | 密钥 ID 过短、过长或包含其他字符 | 从密钥所在行复制 **密钥 ID** |
@@ -128,7 +128,7 @@ AsoBeast 每天 05:30 UTC 下载新文件并读取已发布的评价回复。回
 | 此密钥无法读取评价。请连接具有 Admin、App Manager、Customer Support、Developer 或 Marketing 角色的密钥。 | 密钥角色涵盖报告，但不涵盖评价 | 如果只需要报告，则无需操作。将密钥更换为具有上述角色之一的密钥，以显示你在 App Store Connect 中撰写的回复 |
 | 此 App Store Connect 密钥无法回复评价。请连接具有 Admin 或 Customer Support 角色的密钥。 | Apple 因密钥角色拒绝回复 | 将密钥更换为 Admin 或 Customer Support 密钥。如果密钥已有其中一个角色，请按 **验证**并再次发布 |
 | 已连接的 App Store Connect 密钥看不到此应用：它属于另一个团队。请连接该应用团队的密钥，以便从此处回复。 | 应用不在密钥所属的 App Store Connect 团队中。对该团队应用的回复仍可使用 | 在 App Store Connect 中发布回复，或在使用其团队密钥连接的工作区中跟踪该应用。**更换密钥**会替换工作区中每个应用使用的密钥 |
-| Apple 对某些应用或报告返回错误，或发送了 AsoBeast 无法读取的报告。下次同步会再次尝试。 | 某个应用或报告今天每次尝试都失败 | 无需操作。下次同步会再次尝试；其他应用已是最新 |
+| Apple 对某些应用或报告返回错误，或发送了 ASO Sage 无法读取的报告。下次同步会再次尝试。 | 某个应用或报告今天每次尝试都失败 | 无需操作。下次同步会再次尝试；其他应用已是最新 |
 | 已存储密钥无法再解密，通常是因为更改了 STORE_CONNECT_ENCRYPTION_KEY 但未设置 STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS。请重新连接密钥。 | 实例的加密密钥已更改 | 重新连接密钥，或请操作员[正确轮换密钥](/zh-Hans/operations/rotate-secrets) |
 | App Store Connect 要求降低请求频率。 | 已达到 Apple 对该密钥的每小时限制 | 等待一小时后重试 |
 

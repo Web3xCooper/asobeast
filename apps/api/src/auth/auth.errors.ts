@@ -9,10 +9,10 @@ export class EntitlementRequiredError extends Error {
 
 function reasonFor(detail: EntitlementDetail): string {
   if (detail.planExpiresAt !== null) {
-    return 'Your subscription ended — renew to keep using AsoSage';
+    return 'Your subscription ended — renew to keep using ASO Sage';
   }
   if (detail.trialEndsAt !== null) {
-    return 'Trial expired — upgrade to keep using AsoSage';
+    return 'Trial expired — upgrade to keep using ASO Sage';
   }
-  return 'Choose a plan to start using AsoSage';
+  return 'Choose a plan to start using ASO Sage';
 }

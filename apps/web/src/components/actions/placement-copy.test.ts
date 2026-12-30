@@ -247,7 +247,7 @@ describe("roomNote", () => {
 describe("blockedStep", () => {
   it("asks to wait for a move that is not live yet", () => {
     expect(blockedStep("habit tracker", ["move-unreleased"])).toBe(
-      'Wait for the listing change that moves "habit tracker" out of the keyword field to go live; AsoSage can advise it again if the change never goes out and the keyword still needs it',
+      'Wait for the listing change that moves "habit tracker" out of the keyword field to go live; ASO Sage can advise it again if the change never goes out and the keyword still needs it',
     );
   });
 
@@ -257,15 +257,15 @@ describe("blockedStep", () => {
     );
   });
 
-  it("says the keyword field is not saved in AsoSage", () => {
+  it("says the keyword field is not saved in ASO Sage", () => {
     expect(blockedStep("habit journal", ["keyword-field-unsaved"])).toBe(
-      'Save this market\'s keyword field in AsoSage first: no other field has room for "habit journal", and AsoSage cannot see what the keyword field holds',
+      'Save this market\'s keyword field in ASO Sage first: no other field has room for "habit journal", and ASO Sage cannot see what the keyword field holds',
     );
   });
 
   it("asks to make the changes that take the space first", () => {
     expect(blockedStep("habit journal", ["field-taken"])).toBe(
-      'Make the other keyword changes first: they take the space in your listing, so AsoSage places "habit journal" once they are live',
+      'Make the other keyword changes first: they take the space in your listing, so ASO Sage places "habit journal" once they are live',
     );
   });
 

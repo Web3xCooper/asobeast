@@ -29,7 +29,7 @@ const ENV = {
   SMTP_SECURE: false,
   SMTP_USER: 'api',
   SMTP_PASSWORD: RELAY_PASSWORD,
-  SMTP_FROM: 'AsoSage <alerts@example.test>',
+  SMTP_FROM: 'ASO Sage <alerts@example.test>',
   WEB_PUBLIC_URL: 'https://app.example.test',
 };
 

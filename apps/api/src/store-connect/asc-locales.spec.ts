@@ -79,7 +79,7 @@ describe('localizationOfAscLocale', () => {
     expect(localizationOfAscLocale('es')).toBeNull();
   });
 
-  it('answers every AsoSage localization from exactly one Apple localization', () => {
+  it('answers every ASO Sage localization from exactly one Apple localization', () => {
     const mapped = new Set(Object.values(APPLE_APP_STORE_LOCALIZATIONS));
     expect([...mapped].sort()).toEqual([...APP_STORE_LOCALIZATION_IDS].sort());
   });

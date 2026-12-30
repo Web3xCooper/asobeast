@@ -5,7 +5,7 @@ icon: git-compare
 keywords: ["changes","metadata changed","diff","competitor changes","change events","change impact"]
 ---
 
-变更记录回答的是“他们改了什么，以及何时改的”。它记录 AsoBeast 采集的快照之间的字段级差异，涵盖你的应用以及你跟踪的每个竞品。对于你自己的变化，**Change impact** 面板还会显示此后你的排名如何变化。
+变更记录回答的是“他们改了什么，以及何时改的”。它记录 ASO Sage 采集的快照之间的字段级差异，涵盖你的应用以及你跟踪的每个竞品。对于你自己的变化，**Change impact** 面板还会显示此后你的排名如何变化。
 
 ## 查看变更记录
 
@@ -13,7 +13,7 @@ keywords: ["changes","metadata changed","diff","competitor changes","change even
 
 **Listing changes** 面板按检测到变化的 UTC 日期列出变化，并在标题旁显示 **Days in UTC**。每行给出应用、字段、旧值和新值。**All**、**Yours** 和 **Competitors** 可筛选行，列表旁的 **What changed** 会按字段统计变化数量；选择某个字段可将列表筛选为该字段。
 
-检测基于快照，因此日期是 AsoBeast 注意到变化的时间，而不是商店发布变化的时间。你主动触发刷新可以缩短这一间隔。请参阅[导入应用](/zh-Hans/guides/import-an-app)。
+检测基于快照，因此日期是 ASO Sage 注意到变化的时间，而不是商店发布变化的时间。你主动触发刷新可以缩短这一间隔。请参阅[导入应用](/zh-Hans/guides/import-an-app)。
 
 Apple Arcade 游戏没有自己的价格，因此不会显示价格。只有商店在变化前后都列出价格时，才会记录价格变化。
 
@@ -51,7 +51,7 @@ Apple Arcade 游戏没有自己的价格，因此不会显示价格。只有商�
 
 ### 什么算一项变化
 
-AsoBeast 在同一 UTC 日期检测到的你商店页面的每次编辑都算一项变化，无论涉及哪些字段：同一天发现新标题和新副标题会一起评估，卡片也会同时列出两者。版本、价格、截图、截图图片、截图文案、图标、What's New 和应用内活动也计入。精选推荐和 Editors' Choice 徽章是商店自身的决定，因此卡片会排除它们，避免将功劳归于页面编辑；应用内活动由你创建，因此保留。图标仅在图片本身变化时计数：商店可能在图标图片未变的情况下更改其地址，因此无论是否开启 `SCREENSHOT_OCR`，AsoBeast 都会下载两个版本并比较像素，然后才记录变化。在 App Store 上，新关键词字段只有随新版本发布才会生效，因此关键词字段编辑会落在版本变化上。仪表盘磁贴则统计每个已记录变化，每个应用每个 UTC 日期一次，竞品变化也包括在内。
+ASO Sage 在同一 UTC 日期检测到的你商店页面的每次编辑都算一项变化，无论涉及哪些字段：同一天发现新标题和新副标题会一起评估，卡片也会同时列出两者。版本、价格、截图、截图图片、截图文案、图标、What's New 和应用内活动也计入。精选推荐和 Editors' Choice 徽章是商店自身的决定，因此卡片会排除它们，避免将功劳归于页面编辑；应用内活动由你创建，因此保留。图标仅在图片本身变化时计数：商店可能在图标图片未变的情况下更改其地址，因此无论是否开启 `SCREENSHOT_OCR`，ASO Sage 都会下载两个版本并比较像素，然后才记录变化。在 App Store 上，新关键词字段只有随新版本发布才会生效，因此关键词字段编辑会落在版本变化上。仪表盘磁贴则统计每个已记录变化，每个应用每个 UTC 日期一次，竞品变化也包括在内。
 
 这里绝不评估竞品变化。它们保留在卡片下方的变更记录中。
 
@@ -110,7 +110,7 @@ AsoBeast 在同一 UTC 日期检测到的你商店页面的每次编辑都算一
 报告显示的是变化后发生了什么，而不是变化造成了什么。商店算法更新、季节性、竞品自身的编辑以及日复一日的正常波动也都会改变位置。请将时间范围视为需要权衡的证据，并比较在相似条件下进行的变化。
 </Warning>
 
-同一报告也可通过 API 的 `GET /apps/{id}/changes/impact` 获取，并支持可选的 `days` 和 `country` 参数（见 [AsoBeast API](/zh-Hans/api-reference/introduction)）；智能体可使用 `change_impact` 工具（见 [MCP 工具参考](/zh-Hans/mcp/tools)）。
+同一报告也可通过 API 的 `GET /apps/{id}/changes/impact` 获取，并支持可选的 `days` 和 `country` 参数（见 [ASO Sage API](/zh-Hans/api-reference/introduction)）；智能体可使用 `change_impact` 工具（见 [MCP 工具参考](/zh-Hans/mcp/tools)）。
 
 ## 结合位置查看竞品变化
 

@@ -8,7 +8,7 @@ function configWith(apiUrl: string | undefined) {
 }
 
 describe("loadConfig api url", () => {
-  it.each(["app.asobeast.com/api/backend", "ftp://host/api/backend"])(
+  it.each(["app.asosage.com/api/backend", "ftp://host/api/backend"])(
     "names the variable and the form it needs for %j",
     (apiUrl) => {
       expect(() => configWith(apiUrl)).toThrowError(ConfigError);
@@ -87,7 +87,7 @@ describe("loadConfig api token", () => {
 
 describe("travelsInClearText", () => {
   it.each([
-    "http://app.asobeast.com/api/backend",
+    "http://app.asosage.com/api/backend",
     "http://192.168.1.10:3001/api/backend",
     "http://api:4000",
   ])("warns for %s", (apiUrl) => {
@@ -95,7 +95,7 @@ describe("travelsInClearText", () => {
   });
 
   it.each([
-    "https://app.asobeast.com/api/backend",
+    "https://app.asosage.com/api/backend",
     "http://localhost:4000",
     "http://127.0.0.1:4000",
     "http://[::1]:4000",

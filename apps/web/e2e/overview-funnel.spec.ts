@@ -268,7 +268,7 @@ test("explains where the numbers come from", async ({ page }) => {
   await expect(help).toContainText("App Store Discovery and Engagement report");
   await expect(
     help.getByRole("link", { name: "Read how the numbers are read" }),
-  ).toHaveAttribute("href", "https://docs.asobeast.com/guides/store-funnel");
+  ).toHaveAttribute("href", "https://docs.asosage.com/guides/store-funnel");
 });
 
 test("renders the funnel in the server response without a refetch", async ({

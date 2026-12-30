@@ -95,7 +95,7 @@ WebKit 浏览器运行一个规格文件 `engine-hydration.spec.ts`，它会在 
 docker run -p 1025:1025 -p 8025:8025 axllent/mailpit
 ```
 
-然后在 `apps/api/.env` 中设置 `SMTP_HOST=localhost`、`SMTP_PORT=1025`、`SMTP_FROM="AsoBeast <alerts@localhost>"` 和 `WEB_PUBLIC_URL=http://localhost:3000`，使徽标和按钮显示；在设置页面添加邮件提醒，并在 `http://localhost:8025` 读取消息。Mailpit 的 HTML 检查标签页会报告邮件在各客户端的支持情况。将 `WEB_PUBLIC_URL` 设置为 `https` 地址，例如 `https://aso.localhost`，可在首次每日运行后看到基础提醒开启。
+然后在 `apps/api/.env` 中设置 `SMTP_HOST=localhost`、`SMTP_PORT=1025`、`SMTP_FROM="ASO Sage <alerts@localhost>"` 和 `WEB_PUBLIC_URL=http://localhost:3000`，使徽标和按钮显示；在设置页面添加邮件提醒，并在 `http://localhost:8025` 读取消息。Mailpit 的 HTML 检查标签页会报告邮件在各客户端的支持情况。将 `WEB_PUBLIC_URL` 设置为 `https` 地址，例如 `https://aso.localhost`，可在首次每日运行后看到基础提醒开启。
 
 ## 预览邮件模板 {#preview-email-templates}
 
@@ -131,4 +131,4 @@ docker-compose.yml      full self hosted stack
 
 提交遵循 `type(scope): subject` 形式的 Conventional Commits，并由 `commit-msg` 钩子强制执行。功能工作在当前发布线上开放，兼容性承诺会约束它：在一个主版本内，HTTP 契约、`@asobeast/shared` 契约类型和 MCP 工具表面保持兼容。其覆盖范围请参阅[升级和回滚](/zh-Hans/install/upgrade)。
 
-打开拉取请求前，请阅读 [CONTRIBUTING.md](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md)。
+打开拉取请求前，请阅读 [CONTRIBUTING.md](https://github.com/Web3xCooper/ASOSage/blob/main/CONTRIBUTING.md)。

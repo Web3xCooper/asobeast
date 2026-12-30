@@ -32,9 +32,9 @@ const signedMessage = async (): Promise<Buffer> => {
       headerFieldNames: DKIM_SIGNED_HEADERS,
     },
   }).sendMail(
-    outgoingMessage(`AsoSage <alerts@${DOMAIN}>`, {
+    outgoingMessage(`ASO Sage <alerts@${DOMAIN}>`, {
       to: 'ada@example.com',
-      subject: '[AsoSage] Daily app update',
+      subject: '[ASO Sage] Daily app update',
       text: 'One change',
       html: '<p>One change</p>',
       headers: {

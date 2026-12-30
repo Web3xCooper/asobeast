@@ -16,7 +16,7 @@ keywords: ["export","deletion","gdpr","retention","backups","ndjson"]
 curl --silent --location \
   --header 'Authorization: Bearer asob_your_token' \
   --output asobeast-export.ndjson \
-  https://app.asobeast.com/api/backend/account/export
+  https://app.asosage.com/api/backend/account/export
 ```
 
 第一行是清单，列出每个表及其行数。之后每行都是一条数据行：
@@ -96,7 +96,7 @@ curl --silent --location \
 
 ## 工作区存续期间的保留策略
 
-每个保留窗口都列在[隐私政策](https://asobeast.com/privacy#how-long-we-keep-it)中，并由[配置参考](/zh-Hans/configuration/reference)中的 `RETENTION_*` 变量配置。每日任务会清理超过窗口的数据行。
+每个保留窗口都列在[隐私政策](https://asosage.com/privacy#how-long-we-keep-it)中，并由[配置参考](/zh-Hans/configuration/reference)中的 `RETENTION_*` 变量配置。每日任务会清理超过窗口的数据行。
 
 保留按存在时间清理，删除则一次移除全部。它们是不同路径，两者都不会重写历史：被清理的一天会彻底消失，绝不会用估算值替代。
 

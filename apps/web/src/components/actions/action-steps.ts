@@ -28,25 +28,25 @@ import {
 } from "./placement-copy";
 
 export const CONFIRMATION_STEP =
-  "AsoSage confirms the fix when this recommendation stops firing";
+  "ASO Sage confirms the fix when this recommendation stops firing";
 
 const RULE_CONFIRMATION: Partial<Record<ActionRule, string>> = {
   "keyword.add_uncovered":
-    "AsoSage confirms the fix when your listing holds the keyword",
+    "ASO Sage confirms the fix when your listing holds the keyword",
   "keyword.defend":
-    "AsoSage confirms the fix when the keyword is back at the position it held",
+    "ASO Sage confirms the fix when the keyword is back at the position it held",
   "keyword.push_to_top10":
-    "AsoSage confirms the fix when the keyword reaches the top 10 or your strongest fields hold it",
+    "ASO Sage confirms the fix when the keyword reaches the top 10 or your strongest fields hold it",
   "reviews.investigate_theme":
-    "AsoSage never confirms this fix by itself, because a complaint nobody repeats is not proof that it was fixed",
+    "ASO Sage never confirms this fix by itself, because a complaint nobody repeats is not proof that it was fixed",
   "reviews.reply_negative":
-    "AsoSage confirms the fix when the low reviews it found have a reply",
+    "ASO Sage confirms the fix when the low reviews it found have a reply",
   "listing.ship_update":
-    "AsoSage confirms the fix when the store shows the new update",
+    "ASO Sage confirms the fix when the store shows the new update",
   "conversion.investigate_drop":
-    "AsoSage confirms the fix when Get taps recover against page views",
+    "ASO Sage confirms the fix when Get taps recover against page views",
   "listing.cpp_underperforms":
-    "AsoSage confirms the fix when the page converts within four fifths of the default",
+    "ASO Sage confirms the fix when the page converts within four fifths of the default",
 };
 
 const confirmationStep = (rule: ActionRule): string =>
@@ -290,7 +290,7 @@ function ruleSteps(
       return [
         "Open the reviews that need a reply, lowest first",
         `Draft or write each reply, copy it and paste it in ${STORE_CONSOLE[store]}`,
-        "Mark the review as replied; AsoSage also sees the reply on the store the next day",
+        "Mark the review as replied; ASO Sage also sees the reply on the store the next day",
       ];
     case "listing.ship_update":
       return [

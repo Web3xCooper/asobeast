@@ -50,7 +50,7 @@ docker compose logs --no-color --tail=200 api web
 
 API 会在启动时应用所有待执行迁移，因此 `--wait` 成功返回意味着 schema 已更新且两个服务健康。如果失败，请参阅[迁移失败时](/zh-Hans/operations/upgrades#if-a-migration-fails)。
 
-如果你运行固定镜像而不是从源码构建，请使用 `docker-compose.pull.yml` 升级。从[版本页面](https://github.com/AsoBeast/asobeast/releases)设置新标签并启动栈；API 会像从源码运行时一样在启动时应用所有待执行迁移。
+如果你运行固定镜像而不是从源码构建，请使用 `docker-compose.pull.yml` 升级。从[版本页面](https://github.com/Web3xCooper/ASOSage/releases)设置新标签并启动栈；API 会像从源码运行时一样在启动时应用所有待执行迁移。
 
 ```bash
 ASOBEAST_IMAGE_TAG=<version> docker compose -f docker-compose.pull.yml up -d --wait
@@ -107,4 +107,4 @@ docker compose exec -T postgres psql --username asobeast --dbname asobeast --com
 
 该承诺从 `1.0.0` 开始。发布线内允许新增，因此新端点、新可选响应字段或新 MCP 工具可以随次版本发布。由固定值集合组成的响应字段，例如事件、种类或状态，也可以同样获得新值，客户端会跳过不认识的值。移除、重命名和收窄则不允许。
 
-Release Please 负责标签、版本和 `CHANGELOG.md`。每次升级前请阅读[版本说明](https://github.com/AsoBeast/asobeast/releases)，因为面向操作者的变更会出现在提交主题或破坏性变更页脚中。
+Release Please 负责标签、版本和 `CHANGELOG.md`。每次升级前请阅读[版本说明](https://github.com/Web3xCooper/ASOSage/releases)，因为面向操作者的变更会出现在提交主题或破坏性变更页脚中。

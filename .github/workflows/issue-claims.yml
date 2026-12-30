@@ -72,9 +72,9 @@ jobs:
           enable_auto_suggestion: false
           enable_reminder: false
           assigned_text: |
-            @{{ handle }}, this issue is yours. Open a draft pull request that closes this issue, or says `Part of` and its number for one step of it, as soon as you have a first commit; it keeps the issue assigned to you. With no activity on this issue for 14 days the claim expires; any comment restarts the count. Comment `/drop` to give it back. The full workflow is in [CONTRIBUTING.md](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md#the-workflow).
+            @{{ handle }}, this issue is yours. Open a draft pull request that closes this issue, or says `Part of` and its number for one step of it, as soon as you have a first commit; it keeps the issue assigned to you. With no activity on this issue for 14 days the claim expires; any comment restarts the count. Comment `/drop` to give it back. The full workflow is in [CONTRIBUTING.md](https://github.com/Web3xCooper/ASOSage/blob/main/CONTRIBUTING.md#the-workflow).
           assigned_newcomer_text: |
-            Welcome, @{{ handle }}, this issue is yours. Open a draft pull request that closes this issue, or says `Part of` and its number for one step of it, as soon as you have a first commit; it keeps the issue assigned to you. With no activity on this issue for 14 days the claim expires; any comment restarts the count. Comment `/drop` to give it back. Setup and the full workflow are in [CONTRIBUTING.md](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md#the-workflow).
+            Welcome, @{{ handle }}, this issue is yours. Open a draft pull request that closes this issue, or says `Part of` and its number for one step of it, as soon as you have a first commit; it keeps the issue assigned to you. With no activity on this issue for 14 days the claim expires; any comment restarts the count. Comment `/drop` to give it back. Setup and the full workflow are in [CONTRIBUTING.md](https://github.com/Web3xCooper/ASOSage/blob/main/CONTRIBUTING.md#the-workflow).
           already_assigned_text: |
             @{{ handle }}, this issue is already claimed by @{{ assignee }}. Look for another `help wanted` issue, or ask here whether they want help.
           already_assigned_pinned_text: |
@@ -214,7 +214,7 @@ jobs:
 
           if ! listed "$FLAG_LABEL" "$pr_labels"; then
             gh api "$issues_api/$PR/labels" -f "labels[]=$FLAG_LABEL" >/dev/null
-            gh pr comment "$PR" --body "Thanks for the pull request. It does not close an accepted issue that is free or assigned to you, so it is labelled \`unclaimed\` and a maintainer reviews it once that is sorted. Add \`Closes #123\` for an open \`help wanted\` issue nobody holds, write \`Part of #123\` for one step of an open issue assigned to you, or comment \`/take\` on that issue if the bot could not assign you, then push or edit this description to check again. See [the workflow](https://github.com/AsoBeast/asobeast/blob/main/CONTRIBUTING.md#the-workflow). A maintainer labels typo and broken link fixes \`no issue needed\` instead."
+            gh pr comment "$PR" --body "Thanks for the pull request. It does not close an accepted issue that is free or assigned to you, so it is labelled \`unclaimed\` and a maintainer reviews it once that is sorted. Add \`Closes #123\` for an open \`help wanted\` issue nobody holds, write \`Part of #123\` for one step of an open issue assigned to you, or comment \`/take\` on that issue if the bot could not assign you, then push or edit this description to check again. See [the workflow](https://github.com/Web3xCooper/ASOSage/blob/main/CONTRIBUTING.md#the-workflow). A maintainer labels typo and broken link fixes \`no issue needed\` instead."
           fi
 
   sweep:

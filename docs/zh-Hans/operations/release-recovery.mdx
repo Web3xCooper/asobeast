@@ -136,7 +136,7 @@ gh release create v<version> --title "v<version>" --notes-file notes.md --verify
     两个清单都必须列出 `linux/amd64` 和 `linux/arm64`。
   </Step>
   <Step title="发布到 MCP Registry">
-    `mcp-registry-publish.yml` 接受相同的手动调度。它使用 `MCP_REGISTRY_PRIVATE_KEY` 密钥中保存的 `asobeast.com` 域密钥登录，并拒绝 `server.json` 声明了其他版本的标签，包括直到 `v1.7.0` 的每个标签，因为它们都不包含该文件。
+    `mcp-registry-publish.yml` 接受相同的手动调度。它使用 `MCP_REGISTRY_PRIVATE_KEY` 密钥中保存的 `asosage.com` 域密钥登录，并拒绝 `server.json` 声明了其他版本的标签，包括直到 `v1.7.0` 的每个标签，因为它们都不包含该文件。
 
     ```bash
     gh workflow run mcp-registry-publish.yml -f tag=v<version>
@@ -176,7 +176,7 @@ gh release create v<version> --title "v<version>" --notes-file notes.md --verify
 gh run list --branch release-please--branches--main --limit 4 \
   --json databaseId,workflowName,conclusion \
   --jq '.[]|select(.conclusion=="action_required")|"\(.databaseId) \(.workflowName)"'
-gh api -X POST "repos/AsoBeast/asobeast/actions/runs/<id>/approve"
+gh api -X POST "repos/Web3xCooper/ASOSage/actions/runs/<id>/approve"
 ```
 
 批准比使用管理员权限合并更可取，因为它会运行分支规则要求的检查，而不是跳过它们。

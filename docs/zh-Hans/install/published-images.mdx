@@ -5,13 +5,13 @@ icon: package
 keywords: ["ghcr","container images","release","docker run","latest","pinned version","portainer","app template"]
 ---
 
-每个版本都会发布跟随最新版本的 `latest` 标签，因此未指定标签的部署会跟踪当前版本。
+每个上游版本都会发布跟随最新上游版本的 `latest` 标签，因此未指定标签的部署会跟踪当前上游版本。
 
 当你希望升级是一个主动决定而不是重启的结果时，请固定明确版本。某个版本可能包含 schema 迁移，而无人值守的 `docker pull` 若让 `latest` 在背后移动，下次重启时就会应用该迁移。
 
 ## 发布哪些镜像？
 
-每个 GitHub 版本都会为 `linux/amd64` 和 `linux/arm64` 构建两个应用，签名构建来源证明，并将它们推送到 GitHub Container Registry。
+下表镜像由**上游 AsoBeast 项目**发布，并非 ASO Sage 镜像；为兼容现有部署而保留。若要运行包含自身修改的 ASO Sage，请从本源码树构建 `apps/api/Dockerfile` 和 `apps/web/Dockerfile`，或使用 `docker compose up --build`。
 
 | 镜像 | 内容 |
 | --- | --- |
@@ -30,7 +30,7 @@ keywords: ["ghcr","container images","release","docker run","latest","pinned ver
 
 ## 运行栈
 
-以下序列会创建网络和卷，在内部网络启动 PostgreSQL 和 Redis，将 API 连接到两个网络，并且只发布 Web 应用。将 `<version>` 替换为要运行的版本，例如[版本页面](https://github.com/AsoBeast/asobeast/releases)上的最新版本。
+以下序列会创建网络和卷，在内部网络启动 PostgreSQL 和 Redis，将 API 连接到两个网络，并且只发布 Web 应用。将 `<version>` 替换为要运行的版本，例如[版本页面](https://github.com/Web3xCooper/ASOSage/releases)上的最新版本。
 
 ```bash
 export ASOBEAST_IMAGE_TAG=<version>
@@ -97,7 +97,7 @@ docker run -d --name asobeast-web --restart unless-stopped \
 `docker-compose.pull.yml` 是使用已发布镜像的受支持 Compose 路径。它声明与 `docker-compose.yml` 完全相同的栈，具有相同项目名称、卷、内存限制、日志限制和健康检查，唯一区别是运行已发布镜像而不是构建镜像。安装可在两者之间迁移而无需触碰数据。
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+curl -fsSLO https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/docker-compose.pull.yml
 printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
 chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait
@@ -126,7 +126,7 @@ docker compose -f docker-compose.pull.yml -f docker-compose.tunnel.yml up -d --w
 
 ## 从 Portainer 部署
 
-仓库根目录的 `portainer-template.json` 是 Portainer 应用模板。在 Portainer 的 **Settings** 中，将 **App Templates** URL 设置为 `https://raw.githubusercontent.com/AsoBeast/asobeast/main/portainer-template.json`，然后在你的环境中打开 **App Templates** 并选择 **AsoBeast**。Portainer 一次只读取一个模板 URL，因此栈部署完成后请恢复之前的 URL。
+仓库根目录的 `portainer-template.json` 是 Portainer 应用模板。在 Portainer 的 **Settings** 中，将 **App Templates** URL 设置为 `https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/portainer-template.json`，然后在你的环境中打开 **App Templates** 并选择 **ASO Sage**。Portainer 一次只读取一个模板 URL，因此栈部署完成后请恢复之前的 URL。
 
 表单会要求填写 `POSTGRES_PASSWORD` 和 `AUTH_SECRET`。使用 `openssl rand -hex 32` 分别生成；没有它们，栈会拒绝启动。数据库密码请只使用字母和数字，因为它会未经编码放入数据库 URL，`#`、`@` 或 `/` 等字符会破坏连接。表单还会要求主机端口号 `ASOBEAST_PORT`，默认 `3001`，只接受端口号而不接受地址；如果机器上已有服务使用该端口，请选择其他端口。然后要求填写 `WEB_PUBLIC_URL`，可留空以使用该端口上的 `http://localhost`，或设置为反向代理提供的地址；还要求填写其前方反向代理数量，用于设置 Web 应用的 `TRUST_PROXY`。
 

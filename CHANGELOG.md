@@ -3,6 +3,8 @@
 All notable changes to asobeast are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+> **Upstream history:** The entries below were generated in the upstream AsoBeast repository and retain their original links. ASO Sage releases start at `0.0.1`; downstream changes are summarized in [CHANGES.md](CHANGES.md).
+
 ## [2.3.0](https://github.com/AsoBeast/asobeast/compare/v2.2.1...v2.3.0) (2026-12-23)
 
 

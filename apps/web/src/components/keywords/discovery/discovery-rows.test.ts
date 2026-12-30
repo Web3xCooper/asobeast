@@ -126,13 +126,13 @@ describe("emptyStateOf", () => {
     queued.checks.nextRunAt = "2026-11-09T07:30:00.000Z";
     expect(emptyStateOf(queued, 0, "all")).toEqual({
       kind: "never_run",
-      body: "AsoSage has queued checks of the keywords near your listing. Any it finds in this market appear here.",
+      body: "ASO Sage has queued checks of the keywords near your listing. Any it finds in this market appear here.",
     });
     const weekly = list([], null);
     weekly.checks.nextRunAt = "2026-11-09T07:30:00.000Z";
     expect(emptyStateOf(weekly, 0, "all")).toEqual({
       kind: "never_run",
-      body: "AsoSage looks for keywords near your listing once a week. Press Refresh to look now.",
+      body: "ASO Sage looks for keywords near your listing once a week. Press Refresh to look now.",
     });
   });
 
@@ -141,7 +141,7 @@ describe("emptyStateOf", () => {
     off.checks.nextRunAt = null;
     expect(emptyStateOf(off, 0, "all")).toEqual({
       kind: "never_run",
-      body: "AsoSage has not looked for keywords near your listing yet. Press Refresh to look now.",
+      body: "ASO Sage has not looked for keywords near your listing yet. Press Refresh to look now.",
     });
   });
 

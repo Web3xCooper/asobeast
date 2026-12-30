@@ -155,7 +155,7 @@ test("the unread note of a partial match says only some of the words show", asyn
   });
 
   await expect(note).toContainText(
-    "Only some of the words show in what AsoSage read, and its Spanish (Mexico) listing has not been captured.",
+    "Only some of the words show in what ASO Sage read, and its Spanish (Mexico) listing has not been captured.",
   );
   await expect(note).not.toContainText("No visible match");
 });

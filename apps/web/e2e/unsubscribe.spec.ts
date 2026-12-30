@@ -28,7 +28,7 @@ test("asks before unsubscribing and never acts on load", async ({
 
   await expect(
     page.getByText(
-      "This address will stop receiving this AsoSage email alert and will not be asked to confirm it again.",
+      "This address will stop receiving this ASO Sage email alert and will not be asked to confirm it again.",
     ),
   ).toBeVisible();
 

@@ -169,7 +169,7 @@ describe('production safety', () => {
           ...BASE,
           BILLING_ENABLED: 'true',
           SMTP_HOST: 'smtp.example.com',
-          SMTP_FROM: 'AsoSage <alerts@example.com>',
+          SMTP_FROM: 'ASO Sage <alerts@example.com>',
         }),
       ).toThrow('WEB_PUBLIC_URL must be set when BILLING_ENABLED is true');
     });
@@ -180,7 +180,7 @@ describe('production safety', () => {
           ...BASE,
           BILLING_ENABLED: 'true',
           SMTP_HOST: 'smtp.example.com',
-          SMTP_FROM: 'AsoSage <alerts@example.com>',
+          SMTP_FROM: 'ASO Sage <alerts@example.com>',
           WEB_PUBLIC_URL: 'https://app.example.com',
         }),
       ).not.toThrow();
@@ -476,7 +476,7 @@ describe('production safety', () => {
           STRIPE_WEBHOOK_SECRET: 'whsec_key',
           STRIPE_MANAGED_PAYMENTS: 'true',
           SMTP_HOST: 'smtp.example.com',
-          SMTP_FROM: 'AsoSage <alerts@example.com>',
+          SMTP_FROM: 'ASO Sage <alerts@example.com>',
           WEB_PUBLIC_URL: 'https://app.example.com',
         }),
       ).toEqual([]);
@@ -512,7 +512,7 @@ describe('production safety', () => {
           STRIPE_WEBHOOK_SECRET: 'whsec_key',
           STRIPE_MANAGED_PAYMENTS: 'true',
           SMTP_HOST: 'smtp.example.com',
-          SMTP_FROM: 'AsoSage <alerts@example.com>',
+          SMTP_FROM: 'ASO Sage <alerts@example.com>',
           WEB_PUBLIC_URL: 'https://app.example.com',
         },
       ],
@@ -568,7 +568,7 @@ describe('production safety', () => {
           STRIPE_WEBHOOK_SECRET: 'whsec_key',
           STRIPE_MANAGED_PAYMENTS: 'true',
           SMTP_HOST: 'smtp.example.com',
-          SMTP_FROM: 'AsoSage <alerts@example.com>',
+          SMTP_FROM: 'ASO Sage <alerts@example.com>',
           WEB_PUBLIC_URL: 'https://app.example.com',
         }),
       ).toEqual([]);
@@ -581,7 +581,7 @@ describe('production safety', () => {
     const configured = {
       STRIPE_WEBHOOK_SECRET: 'whsec_key',
       SMTP_HOST: 'smtp.example.com',
-      SMTP_FROM: 'AsoSage <alerts@example.com>',
+      SMTP_FROM: 'ASO Sage <alerts@example.com>',
       WEB_PUBLIC_URL: 'https://app.example.com',
     };
 
@@ -692,14 +692,14 @@ describe('a metered instance with no mail path', () => {
 
   it('warns just as loudly on half a mail configuration', () => {
     expect(metered({ SMTP_HOST: 'smtp.example.com' })).toContain('SMTP_FROM');
-    expect(metered({ SMTP_FROM: 'AsoSage <a@b.c>' })).toContain('SMTP_HOST');
+    expect(metered({ SMTP_FROM: 'ASO Sage <a@b.c>' })).toContain('SMTP_HOST');
   });
 
   it('stays quiet once both halves are set', () => {
     expect(
       metered({
         SMTP_HOST: 'smtp.example.com',
-        SMTP_FROM: 'AsoSage <a@b.c>',
+        SMTP_FROM: 'ASO Sage <a@b.c>',
         WEB_PUBLIC_URL: 'https://app.example.com',
       }),
     ).not.toContain('no way to send');

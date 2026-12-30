@@ -49,9 +49,9 @@ jobs:
           echo "${MCP_PUBLISHER_SHA256}  $RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum --check --status
           tar -xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Sign in with the asobeast.com domain
+      - name: Sign in with the asosage.com domain
         env:
           MCP_REGISTRY_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
-        run: mcp-publisher login dns --domain asobeast.com --private-key "$MCP_REGISTRY_PRIVATE_KEY"
+        run: mcp-publisher login dns --domain asosage.com --private-key "$MCP_REGISTRY_PRIVATE_KEY"
       - name: Publish server.json
         run: mcp-publisher publish server.json

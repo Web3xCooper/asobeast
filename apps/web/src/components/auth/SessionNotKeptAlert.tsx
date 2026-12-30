@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const TROUBLESHOOTING_URL =
-  "https://docs.asobeast.com/operations/troubleshooting#signing-in-returns-to-the-sign-in-form";
+  "https://docs.asosage.com/operations/troubleshooting#signing-in-returns-to-the-sign-in-form";
 
 const SYMPTOM = "Signing in returns to the sign in form";
 
@@ -18,8 +18,8 @@ export function SessionNotKeptAlert({
       <AlertTitle>Your browser did not keep the session cookie</AlertTitle>
       <AlertDescription className="[&_p:not(:last-child)]:mb-1">
         <p>
-          {outcome} Open AsoSage over https or allow cookies for this site, then
-          sign in again.
+          {outcome} Open ASO Sage over https or allow cookies for this site,
+          then sign in again.
         </p>
         <p>
           The{" "}

@@ -52,7 +52,7 @@ export const GOAL_COPY: Record<WorkspaceGoal, GoalCopy> = {
       "Compare competitors and markets before you commit to keywords.",
   },
   use_with_ai: {
-    label: "Use AsoSage from my AI",
+    label: "Use ASO Sage from my AI",
     description: "Connect an MCP client and let your agent read your data.",
   },
 };
@@ -176,7 +176,7 @@ export function checklistCopy(
       {
         label: t("tips.split"),
         href: fixed(
-          "https://docs.asobeast.com/concepts/stores#how-are-auto-tracked-keywords-chosen",
+          "https://docs.asosage.com/concepts/stores#how-are-auto-tracked-keywords-chosen",
         ),
         external: true,
       },

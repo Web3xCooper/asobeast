@@ -35,7 +35,7 @@ test("states the share of voice on its tile", async ({ page }) => {
     popover.getByRole("link", { name: "Read how share of voice is counted" }),
   ).toHaveAttribute(
     "href",
-    /^https:\/\/docs\.asobeast\.com\/concepts\/visibility(#share-of-voice)?$/,
+    /^https:\/\/docs\.asosage\.com\/concepts\/visibility(#share-of-voice)?$/,
   );
 });
 

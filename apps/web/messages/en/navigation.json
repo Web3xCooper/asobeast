@@ -42,6 +42,8 @@
   "apiAndMcp": "API and MCP",
   "mainNav": "Main",
   "documentation": "Documentation",
+  "sourceCode": "Source Code",
+  "upstreamHistory": "Upstream AsoBeast 1.x and 2.x history",
   "projectDescription": "Open-source ASO toolkit for the App Store and Google Play.",
   "releaseNotes": "Release notes",
   "releaseLinkLabel": "{version} release notes",

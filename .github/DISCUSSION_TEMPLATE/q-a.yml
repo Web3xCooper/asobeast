@@ -2,8 +2,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search [earlier questions](https://github.com/AsoBeast/asobeast/discussions/categories/q-a) and the [troubleshooting guide](https://docs.asobeast.com/operations/troubleshooting) first, because most deployment questions already have an answer there.
-        If asobeast behaves differently than the [documentation](https://docs.asobeast.com) says, that is a bug, so [open an issue](https://github.com/AsoBeast/asobeast/issues/new/choose) instead.
+        Search [earlier questions](https://github.com/Web3xCooper/ASOSage/discussions/categories/q-a) and the [troubleshooting guide](https://docs.asosage.com/operations/troubleshooting) first, because most deployment questions already have an answer there.
+        If asobeast behaves differently than the [documentation](https://docs.asosage.com) says, that is a bug, so [open an issue](https://github.com/Web3xCooper/ASOSage/issues/new/choose) instead.
         Discussions are public, so never post an account email, an invoice or billing details here.
   - type: dropdown
     id: area

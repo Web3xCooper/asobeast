@@ -43,7 +43,7 @@ test.describe("with a broken App Store parser", () => {
       banner.getByRole("link", { name: "What happens next" }),
     ).toHaveAttribute(
       "href",
-      "https://docs.asobeast.com/operations/scraper-breakage",
+      "https://docs.asosage.com/operations/scraper-breakage",
     );
   });
 

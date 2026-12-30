@@ -1,0 +1,13 @@
+ASO Sage
+Copyright (C) 2026 AsoBeast contributors (upstream code)
+Copyright (C) 2026 ASO Sage contributors (modifications)
+
+ASO Sage is a modified version of AsoBeast (https://github.com/AsoBeast/asobeast),
+based on upstream commit fecdeb374296b43b4b3eadca93910ed84c4809b3 (2026-12-27).
+Upstream full commit history is available at https://github.com/AsoBeast/asobeast.
+Modifications were made between 2026-12-27 and 2026-12-30. See CHANGES.md.
+
+Licensed under the GNU Affero General Public License v3.0 only (AGPL-3.0-only).
+See LICENSE. The license grants no trademark rights.
+AsoBeast and the AsoBeast logo are trademarks of their owner; ASO Sage is an
+independent fork and is not affiliated with or endorsed by AsoBeast.

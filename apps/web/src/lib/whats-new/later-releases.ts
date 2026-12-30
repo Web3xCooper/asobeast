@@ -6,12 +6,12 @@ export const LATER_RELEASES: readonly Release[] = [
     date: "2026-12-29",
     title: "A new name for the same app",
     summary:
-      "AsoBeast is now AsoSage. Your workspace and tracked apps stay the same.",
+      "AsoBeast is now ASO Sage. Your workspace and tracked apps stay the same.",
     changes: [
       {
         kind: "improved",
-        title: "AsoBeast is now AsoSage",
-        text: "The app, docs and emails now use the name AsoSage. Your workspace and tracked apps stay the same.",
+        title: "AsoBeast is now ASO Sage",
+        text: "The app, docs and emails now use the name ASO Sage. Your workspace and tracked apps stay the same.",
       },
     ],
   },

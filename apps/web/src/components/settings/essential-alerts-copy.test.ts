@@ -11,10 +11,10 @@ const copy = {
 describe("essentialNeedCopy", () => {
   it("says what turns the essential alerts on", () => {
     expect(essentialNeedCopy("smtp", copy)).toBe(
-      "Once email works, AsoSage turns on the essential alerts for a new workspace after its first daily run.",
+      "Once email works, ASO Sage turns on the essential alerts for a new workspace after its first daily run.",
     );
     expect(essentialNeedCopy("https", copy)).toBe(
-      "AsoSage turns on the essential alerts after your first daily run once WEB_PUBLIC_URL is an https address.",
+      "ASO Sage turns on the essential alerts after your first daily run once WEB_PUBLIC_URL is an https address.",
     );
   });
 

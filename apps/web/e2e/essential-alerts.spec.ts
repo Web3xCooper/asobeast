@@ -29,7 +29,7 @@ test("the essential alert carries its tag and its line", async ({
   ).toHaveText("Essential alerts");
   await expect(
     row.getByText(
-      "Turned on by AsoSage after your first daily run. Change the rules or stop them here.",
+      "Turned on by ASO Sage after your first daily run. Change the rules or stop them here.",
     ),
   ).toBeVisible();
 
@@ -71,7 +71,7 @@ test("the disabled hint says the essential alerts wait for email", async ({
   await expect(page.getByText("Email alerts are disabled.")).toBeVisible();
   await expect(
     page.getByText(
-      "Once email works, AsoSage turns on the essential alerts for a new workspace after its first daily run.",
+      "Once email works, ASO Sage turns on the essential alerts for a new workspace after its first daily run.",
     ),
   ).toBeVisible();
 });
@@ -174,7 +174,7 @@ for (const { cookie, sentence, ready } of [
   },
   {
     cookie: "e2e_smtp_off",
-    sentence: /AsoSage turns on the essential alerts for a new workspace/,
+    sentence: /ASO Sage turns on the essential alerts for a new workspace/,
     ready: (page: import("@playwright/test").Page) =>
       page.getByText("Email alerts are disabled."),
   },

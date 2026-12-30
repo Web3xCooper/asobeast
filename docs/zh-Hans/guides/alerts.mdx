@@ -1,6 +1,6 @@
 ---
 title: 发送提醒
-description: "AsoBeast 通过带签名的 webhook 或 SMTP 电子邮件发送排名、榜单、SERP、元数据、评论和行动事件。批量发送可恢复并去重。"
+description: "ASO Sage 通过带签名的 webhook 或 SMTP 电子邮件发送排名、榜单、SERP、元数据、评论和行动事件。批量发送可恢复并去重。"
 icon: bell
 keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALERT_DELIVERY","milestone","first ranking","overtake","unsubscribe","List-Unsubscribe","DKIM","confirm recipient","double opt in","chart.entered","chart.left","chart.milestone","top charts","new review","review stars","rating.dropped","review.spike","rating drop","review spike","app.delisted","app.unlisted_market","delisted","unlisted market","essential alerts","alert rules","rank drop threshold","subject line","alerts page","alert feed","alert_events","funnel.browse_spike","funnel.install_spike","funnel.new_market","featuring alert","store funnel spike","competitor.rating_spike","competitor ratings"]
 ---
@@ -30,7 +30,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 
 ### 运行延迟时 {#when-the-run-is-late}
 
-商店响应慢不会拖住所有报告，报告也不会在一天只完成一半时发出。每日运行在开始 `ALERT_DEADLINE_HOURS`（默认四小时）后仍在进行时，AsoBeast 会检查每个工作区：
+商店响应慢不会拖住所有报告，报告也不会在一天只完成一半时发出。每日运行在开始 `ALERT_DEADLINE_HOURS`（默认四小时）后仍在进行时，ASO Sage 会检查每个工作区：
 
 - 如果你的应用及其竞品的所有活跃关键词均已检查，它会生成行动并发送完整报告。
 - 否则暂不发送。报告会在整个运行完成后发出，因此商店响应慢时可能延迟数小时。有关键词检查失败、有关键词超过套餐上限，或完全没有活跃关键词时，报告也会等到运行结束。
@@ -43,7 +43,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 
 ## 基础提醒 {#essential-alerts}
 
-新工作区无需打开设置即可获得一个邮件提醒。首次每日运行检查完工作区的一个主要应用后，或在延迟运行的截止时间，且在该运行报告发送前，AsoBeast 会向工作区所有者创建一封包含基础事件的邮件提醒，排名下降阈值为 10，启用[确认下降](#report-drops-only-when-they-hold)，并采用批量报告。因此第一封邮件可能已经包含该次运行的更改。
+新工作区无需打开设置即可获得一个邮件提醒。首次每日运行检查完工作区的一个主要应用后，或在延迟运行的截止时间，且在该运行报告发送前，ASO Sage 会向工作区所有者创建一封包含基础事件的邮件提醒，排名下降阈值为 10，启用[确认下降](#report-drops-only-when-they-hold)，并采用批量报告。因此第一封邮件可能已经包含该次运行的更改。
 
 基础事件包括 `rank.dropped`、`rank.milestone`、`rank.first`、`metadata.changed`、`chart.entered`、`chart.left`、`rating.dropped`、`review.spike`、`review.negative`、`app.delisted` 和 `app.unlisted_market`。`rank.milestone` 覆盖前 10 名、前 3 名和第一名，`metadata.changed` 同时覆盖你自己的商店页面和竞品商店页面。一个提醒覆盖工作区的所有应用。
 
@@ -55,11 +55,11 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 | 工作区享有相应权限且未被暂停 | 不创建，下次每日运行会重试 |
 | 实例要求验证时，所有者地址已验证 | 不创建，下次每日运行会重试 |
 
-在会验证注册的实例上，提醒会立即确认。自托管实例从不验证账号，因此提醒创建时等待确认，所有者会收到由 AsoBeast 发送的常规确认邮件。Compose 栈默认 `WEB_PUBLIC_URL` 为 `http://localhost:3001`，因此没有公开 `https` 地址的栈不会获得基础提醒。
+在会验证注册的实例上，提醒会立即确认。自托管实例从不验证账号，因此提醒创建时等待确认，所有者会收到由 ASO Sage 发送的常规确认邮件。Compose 栈默认 `WEB_PUBLIC_URL` 为 `http://localhost:3001`，因此没有公开 `https` 地址的栈不会获得基础提醒。
 
 每个工作区只发生一次。删除、暂停提醒或取消订阅都不会让它恢复；手动创建任意邮件提醒或 webhook 也会使工作区完成该起点设置。在此版本之前已存在的工作区保持原样。只需一次点击即可获得相同起点：**添加邮件提醒**打开时会启用基础规则，排名下降值为 10。
 
-该提醒发送的第一封邮件开头有一句话，且只有第一封有：“你收到这封邮件，是因为 AsoBeast 为新应用开启了基础提醒。请在设置中更改或停止它们。”
+该提醒发送的第一封邮件开头有一句话，且只有第一封有：“你收到这封邮件，是因为 ASO Sage 为新应用开启了基础提醒。请在设置中更改或停止它们。”
 
 ## 概览上的提示
 
@@ -84,7 +84,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 
 ### 通过 API 和 MCP 读取事件
 
-`GET /alerts/events` 返回同一列表，支持 `appId`、`type`、`since`、`cursor` 和 `limit`，最新在前，并通过 `nextCursor` 分页。请参阅 [AsoBeast API](/zh-Hans/api-reference/introduction)。智能体通过 `alert_events` 工具读取它；请参阅 [MCP 工具参考](/zh-Hans/mcp/tools)。
+`GET /alerts/events` 返回同一列表，支持 `appId`、`type`、`since`、`cursor` 和 `limit`，最新在前，并通过 `nextCursor` 分页。请参阅 [ASO Sage API](/zh-Hans/api-reference/introduction)。智能体通过 `alert_events` 工具读取它；请参阅 [MCP 工具参考](/zh-Hans/mcp/tools)。
 
 ## 订阅事件 {#subscribe-to-events}
 
@@ -123,7 +123,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 
 ### 选择新评价的星级 {#choose-the-stars-of-new-reviews}
 
-`review.negative` 针对评分达到或低于 `ALERT_REVIEW_SCORE_MAX` 的评价触发，这是整个实例共用的截止值。`review.new` 针对 AsoBeast 首次存储的每条评价触发，每个渠道自行决定需要哪些星级。在**设置**中勾选 webhook 或邮件提醒的**新评价**后，会出现一排五颗星。默认五颗全部勾选，即发送每条评价。取消不需要的星级，例如只需要投诉的渠道可只保留 1 和 2，用于收集好评的渠道可保留 4 和 5。
+`review.negative` 针对评分达到或低于 `ALERT_REVIEW_SCORE_MAX` 的评价触发，这是整个实例共用的截止值。`review.new` 针对 ASO Sage 首次存储的每条评价触发，每个渠道自行决定需要哪些星级。在**设置**中勾选 webhook 或邮件提醒的**新评价**后，会出现一排五颗星。默认五颗全部勾选，即发送每条评价。取消不需要的星级，例如只需要投诉的渠道可只保留 1 和 2，用于收集好评的渠道可保留 4 和 5。
 
 该筛选属于渠道，仅适用于 `review.new`。通过 API 时，它是 `reviewScores`，邮件提醒或 webhook 上为可选的 1 至 5 星级数组。空数组或省略数组表示所有星级；值会排序并去重，超出 1 至 5 的值返回 `400`。不带 `reviewScores` 的 `PATCH` 会保持其不变。
 
@@ -188,13 +188,13 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 
 ## 评分下降和评价激增 {#rating-drops-and-review-spikes}
 
-两个事件都报告一个自有应用在某一天的事实，读取 AsoBeast 已存储的内容。它们都不会向商店请求任何内容，竞品也不会触发。竞品有自己的事件，见[竞品评分跃升](#competitor-rating-jumps)。
+两个事件都报告一个自有应用在某一天的事实，读取 ASO Sage 已存储的内容。它们都不会向商店请求任何内容，竞品也不会触发。竞品有自己的事件，见[竞品评分跃升](#competitor-rating-jumps)。
 
 ### 评分下降 {#rating-drops}
 
 `rating.dropped` 将每个快照存储的自有应用默认商店页面平均评分，与七至十天前最新快照比较。两个快照都需要至少 20 个评分，因为低于该数量时，一条评价就能让平均值变动超过十分之一。下降按完整的十分之一星计算，因此从 4.64 降至 4.55 为 0.09，不触发；从 4.66 降至 4.55 则为十分之一。提醒与显示下降的快照一同存储，因此即使首次发送失败，每次进一步加深也只触发一次。
 
-提醒会点名下降之前的发布版本。它从较早快照开始向后遍历各版本，最新在前，并点名下降在其之前尚未显现的最新版本。版本日期按商店报告的日期，或 AsoBeast 首次采集到它的日期。如果较早快照之后、该版本之前采集的最后一次评分已经比较早平均值低十分之一，则视为下降在发布前已显现，因为下降开始后发布的版本不是原因。发布前已恢复的短暂下降不计入。因此，评分开始下降后发布的热修复会被跳过，继续考察它之前的版本。如果每次发布前下降都已显现，或应用已回到较早快照显示的版本，则不点名任何版本。[行动中心](/zh-Hans/guides/action-center)的评分下降行动以相同方式回溯版本，但使用自己的 14 天，而不是较早快照以来的七至十天，因此当提醒不点名版本时，行动仍可能点名 12 天前发布的版本。在 App Store 上，评分按国家或地区计算，因此提醒还会列出同期显示平均值下降至少十分之一的其他市场，每个市场两端至少有 20 个评分，且读数距两端各两天以内，最多列出五个下降最深的市场。AsoBeast 只在应用跟踪关键词的市场采集商店页面，因此只在这些市场中出现。Google Play 全球只显示一个评分，只点名版本。[行动中心](/zh-Hans/guides/action-center)的评分下降行动也会在自己的 14 天内以相同方式列出市场。
+提醒会点名下降之前的发布版本。它从较早快照开始向后遍历各版本，最新在前，并点名下降在其之前尚未显现的最新版本。版本日期按商店报告的日期，或 ASO Sage 首次采集到它的日期。如果较早快照之后、该版本之前采集的最后一次评分已经比较早平均值低十分之一，则视为下降在发布前已显现，因为下降开始后发布的版本不是原因。发布前已恢复的短暂下降不计入。因此，评分开始下降后发布的热修复会被跳过，继续考察它之前的版本。如果每次发布前下降都已显现，或应用已回到较早快照显示的版本，则不点名任何版本。[行动中心](/zh-Hans/guides/action-center)的评分下降行动以相同方式回溯版本，但使用自己的 14 天，而不是较早快照以来的七至十天，因此当提醒不点名版本时，行动仍可能点名 12 天前发布的版本。在 App Store 上，评分按国家或地区计算，因此提醒还会列出同期显示平均值下降至少十分之一的其他市场，每个市场两端至少有 20 个评分，且读数距两端各两天以内，最多列出五个下降最深的市场。ASO Sage 只在应用跟踪关键词的市场采集商店页面，因此只在这些市场中出现。Google Play 全球只显示一个评分，只点名版本。[行动中心](/zh-Hans/guides/action-center)的评分下降行动也会在自己的 14 天内以相同方式列出市场。
 
 每个渠道可在设置中通过**评分下降阈值**控件选择所需下降幅度，勾选**评分下降**时会显示该控件。通过 API 时为 `ratingDropTenths`，webhook 或邮件提醒上为 1 至 10 的整数。省略表示 1，即十分之一星；不带该字段的 `PATCH` 保持不变。
 
@@ -230,7 +230,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 
 ## 商店漏斗激增 {#store-funnel-spikes}
 
-`funnel.browse_spike`、`funnel.install_spike` 和 `funnel.new_market` 告诉你，发现或安装自有应用的人数远高于平常，这往往是获得推荐的最初表现。它们需要[已连接的商店控制台](/zh-Hans/guides/store-funnel#connect-a-store-console)，并使用[激增日期](/zh-Hans/guides/store-funnel#spike-days)中描述的水平和最终日期。AsoBeast 在每次报告同步后判断总量和每个国家或地区，并按事件、应用和日期发送一条提醒。
+`funnel.browse_spike`、`funnel.install_spike` 和 `funnel.new_market` 告诉你，发现或安装自有应用的人数远高于平常，这往往是获得推荐的最初表现。它们需要[已连接的商店控制台](/zh-Hans/guides/store-funnel#connect-a-store-console)，并使用[激增日期](/zh-Hans/guides/store-funnel#spike-days)中描述的水平和最终日期。ASO Sage 在每次报告同步后判断总量和每个国家或地区，并按事件、应用和日期发送一条提醒。
 
 - 波及多个国家或地区的一次推荐只算一条提醒。如果总量或任一国家或地区在此前七天内已有浏览或安装激增，则保持静默。新国家或地区每次都会提醒。
 - 总量跃升时，句子点名总量；如果恰好一个国家或地区随总量一起跃升，则点名该国家或地区；总量仍保留在 webhook 负载中。提醒还会列出数量最多的五个国家或地区及其通常水平。
@@ -245,7 +245,7 @@ keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALE
 `app.delisted` 和 `app.unlisted_market` 在页面采集首次发现商店停止列出应用时通知你。它们在状态开始时触发一次：状态持续期间不重复触发，状态消除时也不触发。应用恢复后再次被移除会再次提醒。
 
 - `app.delisted` 在默认商店地区的采集返回应用不存在时触发，同一响应会记录 `delistedAt`。
-- `app.unlisted_market` 在另一商店地区的采集返回相同结果时触发，但前提是 AsoBeast 此前存储过该应用在该商店地区的页面。从未在某商店地区上架的应用并非在那里被下架，因此在应用从未进入的市场跟踪关键词不会触发。
+- `app.unlisted_market` 在另一商店地区的采集返回相同结果时触发，但前提是 ASO Sage 此前存储过该应用在该商店地区的页面。从未在某商店地区上架的应用并非在那里被下架，因此在应用从未进入的市场跟踪关键词不会触发。
 
 两者都会为你自己的应用和竞品触发。自有应用的提醒到达自有应用报告的**商店可用性**下，并位于其分组首位；竞品提醒到达竞品报告，与其商店页面更改并列，语气中立，因为竞争对手离开商店对你并非坏消息。市场移除提醒统计该商店地区仍跟踪的关键词数 `trackedKeywords`，因为其每日检查仍在那里运行；对于竞品，则统计它作为其竞品的应用的关键词。
 
@@ -537,13 +537,13 @@ Discord、Slack、Microsoft Teams、Telegram 和 Google Chat 的 URL 会收到�
 
 ### 提醒邮件的外观
 
-每封提醒邮件都使用 AsoBeast 布局：带徽标的页头、事件详情、返回应用的按钮，以及说明收件人为何收到邮件的页脚。按钮会打开应用页面、`action.opened` 对应的行动，或每周摘要的应用组合。即时发送每个事件一封邮件，批量发送则发送每日应用更新和竞品观察。主题以 `[asobeast]` 开头，因此基于此前缀的筛选器仍可继续使用。每封邮件还有纯文本部分。
+每封提醒邮件都使用 ASO Sage 布局：带徽标的页头、事件详情、返回应用的按钮，以及说明收件人为何收到邮件的页脚。按钮会打开应用页面、`action.opened` 对应的行动，或每周摘要的应用组合。即时发送每个事件一封邮件，批量发送则发送每日应用更新和竞品观察。主题以 `[asobeast]` 开头，因此基于此前缀的筛选器仍可继续使用。每封邮件还有纯文本部分。
 
 按钮、徽标、设置链接和取消订阅链接均根据 `WEB_PUBLIC_URL` 构建。未设置时，邮件只显示文本，不显示链接。
 
 每日更新列出每组五个最大排名变化，其他每个部分最多 20 行。较长部分末尾会有链接到列出所有行的页面，例如 `See all 32`（查看全部 32 条）；未设置 `WEB_PUBLIC_URL` 时，则显示省略行数。如果报告长度将超过 Gmail 折叠前显示的范围，HTML 部分会减少每部分行数和每个应用的竞品数，而纯文本部分保留所有行。商店页面更改按 App Store Connect 和 Play Console 使用的名称点名字段；图标更改显示 `Icon changed`，而不是打印图像地址。
 
-每张卡片以应用图标开头，应用名称链接到其在 AsoBeast 中的页面，并显示商店和商店地区，因此竞品卡片形如 `Competitor · App Store · US`。排名变化按关键词、变化和跨越的层级排列。图标更改并排显示旧图标和新图标，纯文本部分显示 `Icon changed`。日期以 UTC 显示为 `24 Oct 2026`，即时提醒还会加上分钟，例如 `24 Oct 2026, 03:10 UTC`。无论你选择什么时区，提醒和摘要邮件都以 UTC 表示时间。
+每张卡片以应用图标开头，应用名称链接到其在 ASO Sage 中的页面，并显示商店和商店地区，因此竞品卡片形如 `Competitor · App Store · US`。排名变化按关键词、变化和跨越的层级排列。图标更改并排显示旧图标和新图标，纯文本部分显示 `Icon changed`。日期以 UTC 显示为 `24 Oct 2026`，即时提醒还会加上分钟，例如 `24 Oct 2026, 03:10 UTC`。无论你选择什么时区，提醒和摘要邮件都以 UTC 表示时间。
 
 ### 报告顺序
 

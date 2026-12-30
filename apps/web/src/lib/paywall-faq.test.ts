@@ -28,7 +28,7 @@ describe("paywallFaq", () => {
   it("links every other answer to the page that states it", () => {
     for (const item of paywallFaq({ days: 7 }, TERMS, CLOCK).slice(1)) {
       expect(item.href).toMatch(
-        /^https:\/\/(docs\.asobeast\.com|github\.com)\//,
+        /^https:\/\/(docs\.asosage\.com|github\.com)\//,
       );
     }
   });

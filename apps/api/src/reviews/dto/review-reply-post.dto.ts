@@ -8,7 +8,7 @@ import {
 export class ReviewReplyPostDto implements ReviewReplyPostRequest {
   @ApiPropertyOptional({
     description:
-      'Reads the review from its store first and posts nothing when the reply there is not one AsoSage knows',
+      'Reads the review from its store first and posts nothing when the reply there is not one ASO Sage knows',
   })
   @IsOptional()
   @IsBoolean()
@@ -28,7 +28,7 @@ export class ReviewReplyPostDto implements ReviewReplyPostRequest {
     type: String,
     nullable: true,
     description:
-      'The store reply the person saw, null for none. Posts nothing when AsoSage holds another one',
+      'The store reply the person saw, null for none. Posts nothing when ASO Sage holds another one',
   })
   @IsOptional()
   @IsString()

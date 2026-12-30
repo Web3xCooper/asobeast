@@ -36,7 +36,7 @@ Compose 将 `API_INTERNAL_URL` 设置为 `http://api:4000`，该地址在 Docker
 
 相反，它会在为浏览器转发的请求以及渲染页面时发出的请求中，恰好发送一个地址：即 `TRUST_PROXY` 表示可以信任的地址，从传入标头右侧向前取回相应数量的条目。值为 `0` 时完全不发送地址，因此 API 会将 Web 容器视为客户端，并将所有浏览器客户端作为一个连接进行限流。这种方式较粗暴但安全，因此文档中的部署会在两个应用上都设置 `TRUST_PROXY=1`。
 
-请参阅[AsoBeast 的工作原理](/zh-Hans/concepts/architecture)。
+请参阅[ASO Sage 的工作原理](/zh-Hans/concepts/architecture)。
 
 ## 超时是什么样子
 

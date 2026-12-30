@@ -42,7 +42,7 @@ Confirmation:
 - Every delivering reader of `EmailAlert` (`AlertsDispatcher`, `AlertFlushService`, `AlertsWorker`, and any new one) goes through `DELIVERABLE_EMAIL_ALERTS` or `isDeliverable`. The test send needs only a confirmed recipient, so a paused alert can be tested.
 - An address is confirmed at creation only when it is the verified account email of a member of the same workspace (scoped by the RLS policy on `User`). Everything else waits, fail closed: without `WEB_PUBLIC_URL` no link can be built, so nothing is mailed (`EmailAlertConfirmation.canSend`). An address change resets confirmation and mails the new address.
 - An unsubscribe withdraws confirmation and stamps `unsubscribedAt`, so resend answers 409 until the address changes and the alert no longer counts as waiting. The confirmation email carries the unsubscribe link; optional `EmailAlertItem.unsubscribed` lets the settings row say so. The confirmation email is transactional (`sendAccountMail`, kind `alert-confirmation`).
-- The default alert confirms at creation when the owner's address is verified; where verification is not required (`BILLING_ENABLED=false`) it is created waiting and the email goes to the owner as `AsoBeast`; where it is required, an unverified owner waits with the marker unset. Optional `EmailAlertItem.confirmed` absent means confirmed.
+- The default alert confirms at creation when the owner's address is verified; where verification is not required (`BILLING_ENABLED=false`) it is created waiting and the email goes to the owner as `ASO Sage`; where it is required, an unverified owner waits with the marker unset. Optional `EmailAlertItem.confirmed` absent means confirmed.
 
 Rationing:
 

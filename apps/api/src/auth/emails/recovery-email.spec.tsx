@@ -7,14 +7,14 @@ const render = (address = 'ada@example.com') =>
 
 describe('recoveryEmail', () => {
   it('keeps the subject recipients filter on', async () => {
-    expect((await render()).subject).toBe('Reset your AsoSage password');
+    expect((await render()).subject).toBe('Reset your ASO Sage password');
   });
 
   it('renders the heading, the button and the instance', async () => {
     const { html } = await render();
     expect(html).toContain('Reset your password');
     expect(html).toContain(`href="${LINK}"`);
-    expect(html).toContain('Sent by AsoSage at aso.example.com');
+    expect(html).toContain('Sent by ASO Sage at aso.example.com');
   });
 
   it('prints the link once and the notice in the text part', async () => {

@@ -62,7 +62,7 @@ export const ANNOTATION_TOOLS: ReadTool[] = [
     inputSchema: z.object({ appId }),
     request: ({ appId }) => ({ path: `/apps/${seg(appId)}/annotations` }),
     unavailableOn404:
-      "Annotations are not available on this instance; it needs a newer AsoSage API.",
+      "Annotations are not available on this instance; it needs a newer ASO Sage API.",
   }),
 ];
 

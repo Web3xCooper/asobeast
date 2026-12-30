@@ -9,7 +9,7 @@ describe('isLoopbackHostname', () => {
     },
   );
 
-  it.each(['app.asobeast.com', '192.168.1.10', 'api', 'localhost.example.com'])(
+  it.each(['app.asosage.com', '192.168.1.10', 'api', 'localhost.example.com'])(
     'treats %s as another machine',
     (hostname) => {
       expect(isLoopbackHostname(hostname)).toBe(false);

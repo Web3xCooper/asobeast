@@ -14,7 +14,7 @@ import { LANGUAGE_NAMES } from "@/lib/language-names";
 import { localizationName } from "@/lib/localizations";
 
 export const MARKET_COST_GUIDE =
-  "https://docs.asobeast.com/concepts/countries#what-does-a-market-cost";
+  "https://docs.asosage.com/concepts/countries#what-does-a-market-cost";
 
 const ENGLISH = "en";
 

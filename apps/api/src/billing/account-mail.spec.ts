@@ -90,7 +90,7 @@ describe('account mail', () => {
     const mail = trialChargeFailed(null);
 
     expect(mail.subject).toBe(
-      'Your AsoSage trial ended, but the payment did not go through',
+      'Your ASO Sage trial ended, but the payment did not go through',
     );
     expect(mail.heading).toBe(
       'Your trial ended, but the payment did not go through',
@@ -174,7 +174,7 @@ describe('account mail', () => {
   it('tells the owner a refused trial charged nothing and offers the plans', () => {
     const mail = trialRefused();
 
-    expect(mail.subject).toBe('Your AsoSage free trial could not start');
+    expect(mail.subject).toBe('Your ASO Sage free trial could not start');
     expect(mail.body[0]).toBe(
       'This card or email has already had a free trial, so this one did not start and nothing was charged.',
     );
@@ -216,10 +216,10 @@ describe('account mail', () => {
     });
 
     it('states the real time left in the reminder subject', () => {
-      expect(card(5).subject).toBe('3 days left on your AsoSage trial');
+      expect(card(5).subject).toBe('3 days left on your ASO Sage trial');
       expect(card(5).heading).toBe('3 days left on your trial');
       expect(card(5, { timeLeft: 'less than an hour' }).subject).toBe(
-        'Less than an hour left on your AsoSage trial',
+        'Less than an hour left on your ASO Sage trial',
       );
     });
 
@@ -274,7 +274,7 @@ describe('account mail', () => {
       ]);
       expect(trialNotice(8, LEGACY).body).toEqual([
         'Daily collection has stopped, and nothing has been deleted.',
-        'You can still read and export everything AsoSage collected during the trial.',
+        'You can still read and export everything ASO Sage collected during the trial.',
         'Choose a plan to start collecting again.',
       ]);
     });

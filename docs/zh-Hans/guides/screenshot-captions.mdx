@@ -1,20 +1,20 @@
 ---
 title: "读取截图文案"
 sidebarTitle: "截图文案"
-description: "AsoBeast 会在你自己的机器上读取 App Store 截图中印刷的大号文案文字，按截图展示，并将其与关键词覆盖情况一起报告，同时把截图和文案编辑记录为变更事件。"
+description: "ASO Sage 会在你自己的机器上读取 App Store 截图中印刷的大号文案文字，按截图展示，并将其与关键词覆盖情况一起报告，同时把截图和文案编辑记录为变更事件。"
 icon: image
 keywords: ["screenshot captions","OCR","screenshot text","keyword coverage","competitor screenshots","change events","SCREENSHOT_OCR"]
 ---
 
-截图是 App Store 商店页面中占比最大的部分，也是 AsoBeast 此前唯一无法读取的部分。此功能会读取截图上印刷的文案文字，将其与生成时的快照一起保存，并用于三个位置：元数据页面、关键词覆盖和变更动态。
+截图是 App Store 商店页面中占比最大的部分，也是 ASO Sage 此前唯一无法读取的部分。此功能会读取截图上印刷的文案文字，将其与生成时的快照一起保存，并用于三个位置：元数据页面、关键词覆盖和变更动态。
 
-它在托管 AsoBeast 的机器上运行，不需要 OpenAI 密钥、账号，也不需要从互联网下载语言数据。
+它在托管 ASO Sage 的机器上运行，不需要 OpenAI 密钥、账号，也不需要从互联网下载语言数据。
 
 ## Apple 会读取截图文字吗？
 
 可能会读取一点，但 Apple 尚未确认。ASO 从业者在 2025 年 6 月初报告称，应用开始因仅出现在截图文案中的词语获得排名，Appfigures 首先测量到这一现象，随后 Phiture 和 AppTweak 也重复观察到。Apple 尚未将截图文字记录为索引字段。ConsultMyApp 对八个应用中的 64 个文案词组进行了对照测试，发现一个词组获得了排名，而标题、副标题或关键词字段中都没有可解释这一排名的内容。
 
-应将其视为较弱的次要信号。因此 AsoBeast 只把它显示在关键词覆盖旁边，绝不会纳入覆盖计算：仅在截图文案中提到的关键词仍算作未覆盖。相关证据及其局限见 [App Store 和 Google Play](/zh-Hans/concepts/stores#is-screenshot-text-indexed)。
+应将其视为较弱的次要信号。因此 ASO Sage 只把它显示在关键词覆盖旁边，绝不会纳入覆盖计算：仅在截图文案中提到的关键词仍算作未覆盖。相关证据及其局限见 [App Store 和 Google Play](/zh-Hans/concepts/stores#is-screenshot-text-indexed)。
 
 ## 它会读取什么？
 
@@ -22,7 +22,7 @@ keywords: ["screenshot captions","OCR","screenshot text","keyword coverage","com
 | --- | --- |
 | App Store 上每张 iPhone 截图中的大号营销文字，按商店顺序排列 | 设备边框内的小号界面文字 |
 | 每个快照最多前 10 张截图 | iPad 截图和应用预览视频 |
-| 你的应用和竞品，在默认商店页面以及 AsoBeast 采集的每个市场页面上 | Google Play 截图 |
+| 你的应用和竞品，在默认商店页面以及 ASO Sage 采集的每个市场页面上 | Google Play 截图 |
 
 每张截图会读取两次：一次按灰色图像读取，另一次反转颜色，使彩色背景条上的白色文字变为深色。两次读取结果会合并，在发现相同文本行时保留置信度更高的结果。随后，读取器会将置信度较高的大号文本行分组为相邻行块，并保留最醒目的块，同时降低通常是设备边框所在的图像中部的权重。单独一行文字如果小于图像高度的 3%，会被视为界面标题，因此没有文案的截图会被读取为无文案。
 
@@ -30,7 +30,7 @@ keywords: ["screenshot captions","OCR","screenshot text","keyword coverage","com
 
 ## 市场页面如何读取截图？ {#how-do-market-listings-read-their-screenshots}
 
-AsoBeast 采集的每个商店页面都会记录自己的截图：包括你的应用和每个竞品的默认商店页面及每个市场页面。当你在新市场跟踪关键词、在每日采集中以及刷新市场页面时，都会采集该市场页面；开启读取后，每次采集都会像默认商店页面一样，将其截图加入读取队列。参见 [什么是市场页面？](/zh-Hans/concepts/countries#what-is-a-market-listing)
+ASO Sage 采集的每个商店页面都会记录自己的截图：包括你的应用和每个竞品的默认商店页面及每个市场页面。当你在新市场跟踪关键词、在每日采集中以及刷新市场页面时，都会采集该市场页面；开启读取后，每次采集都会像默认商店页面一样，将其截图加入读取队列。参见 [什么是市场页面？](/zh-Hans/concepts/countries#what-is-a-market-listing)
 
 | 项目 | 市场页面 |
 | --- | --- |
@@ -69,7 +69,7 @@ AsoBeast 采集的每个商店页面都会记录自己的截图：包括你的�
 - **变更。** 你的应用和竞品的截图被替换、添加、移除和重新排序，以及文案被编辑，都会显示。参见 [关注商店页面变更](/zh-Hans/guides/listing-changes)。
 - **ASO 诊断。** 不存在 AI 分析时，“文案中的关键词”检查会根据已读取的文字作答。参见 [为商店页面评分](/zh-Hans/guides/aso-audit)。
 
-相同数据也可通过 `GET /apps/{id}/screenshots` 获取，其中 `country` 用于指定市场页面；在该页面被采集之前，此接口返回 `404`（参见 [AsoBeast API](/zh-Hans/api-reference/introduction)）。`metadata_audit` 的可选 `screenshotText` 字段和 `changes_timeline` 的 `detail` 字段会将这些数据传递给智能体（参见 [MCP 工具参考](/zh-Hans/mcp/tools)）。
+相同数据也可通过 `GET /apps/{id}/screenshots` 获取，其中 `country` 用于指定市场页面；在该页面被采集之前，此接口返回 `404`（参见 [ASO Sage API](/zh-Hans/api-reference/introduction)）。`metadata_audit` 的可选 `screenshotText` 字段和 `changes_timeline` 的 `detail` 字段会将这些数据传递给智能体（参见 [MCP 工具参考](/zh-Hans/mcp/tools)）。
 
 ## 成本是多少？
 

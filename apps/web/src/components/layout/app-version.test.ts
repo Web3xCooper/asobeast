@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../../../next.config";
 import { version } from "../../../package.json";
-import { appVersion, appVersionLabel, releaseNotesUrl } from "./app-version";
+import {
+  appVersion,
+  appVersionLabel,
+  releaseNotesUrl,
+  sourceCodeUrl,
+} from "./app-version";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -45,7 +50,21 @@ describe("appVersionLabel", () => {
 describe("releaseNotesUrl", () => {
   it("opens the release Release Please tagged with the label", () => {
     expect(releaseNotesUrl("v1.11.0")).toBe(
-      "https://github.com/AsoBeast/asobeast/releases/tag/v1.11.0",
+      "https://github.com/Web3xCooper/ASOSage/releases/tag/v1.11.0",
+    );
+  });
+});
+
+describe("sourceCodeUrl", () => {
+  it("opens the source tree matching the running version", () => {
+    expect(sourceCodeUrl("v0.0.1")).toBe(
+      "https://github.com/Web3xCooper/ASOSage/tree/v0.0.1",
+    );
+  });
+
+  it("defaults to the first open-source tag when version metadata is absent", () => {
+    expect(sourceCodeUrl(null)).toBe(
+      "https://github.com/Web3xCooper/ASOSage/tree/v0.0.1",
     );
   });
 });

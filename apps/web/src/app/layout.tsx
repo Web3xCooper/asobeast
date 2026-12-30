@@ -31,6 +31,26 @@ export const metadata: Metadata = {
     template: `%s · ${PRODUCT_NAME}`,
   },
   description: "Open-source App Store Optimization toolkit",
+  openGraph: {
+    type: "website",
+    siteName: PRODUCT_NAME,
+    title: PRODUCT_NAME,
+    description: "Open-source App Store Optimization toolkit",
+    images: [
+      {
+        url: "/brand/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: PRODUCT_NAME,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PRODUCT_NAME,
+    description: "Open-source App Store Optimization toolkit",
+    images: ["/brand/og-image.png"],
+  },
   appleWebApp: {
     capable: true,
     title: PRODUCT_NAME,

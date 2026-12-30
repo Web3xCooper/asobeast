@@ -1,13 +1,13 @@
 ---
 title: 部署到 Railway
-description: "一键将 AsoBeast 部署到 Railway。模板使用 PostgreSQL 和 Redis 运行已发布镜像，并为你生成所有密钥。"
+description: "在 Railway 上从源码部署 ASO Sage，使用 PostgreSQL 和 Redis，并由你生成所需密钥。"
 icon: train-front
 keywords: ["railway","one click deploy","template","hosting","self-host","published images"]
 ---
 
-Railway 模板是获得托管实例的最快方式。它运行与[运行已发布版本](/zh-Hans/install/published-images)相同的已发布镜像，并在部署时生成所有密钥，因此首次登录前无需克隆、构建或配置任何内容。
+该 Railway 模板使用上游 AsoBeast 已发布镜像，并在部署时生成所有密钥，但它们并非 ASO Sage 构建。ASO Sage 应使用本仓库的 `apps/api/Dockerfile` 和 `apps/web/Dockerfile`，从仓库根目录构建；参见[从源码构建 Web 服务](#从源码构建-web-服务)。
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/asobeast?referralCode=GAJ6fQ&utm_medium=integration&utm_source=template&utm_campaign=asobeast-docs)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/asobeast)
 
 ## 模板会创建什么？
 
@@ -24,9 +24,9 @@ Railway 模板是获得托管实例的最快方式。它运行与[运行已发�
 
 模板还会设置依赖 Railway 边缘代理的配置。`web` 上的 `TRUST_PROXY` 为 `1`，用于边缘代理；`api` 上也为 `1`，用于 Web 这一跳。`AUTH_COOKIE_SECURE` 为 `true`，`WEB_PUBLIC_URL` 为 `https://${{web.RAILWAY_PUBLIC_DOMAIN}}`。跳数为何重要，请参阅[验证跳数](/zh-Hans/security/hosting#verify-the-hop-count)。
 
-Redis 没有密码，依赖私有网络。请关闭 `api`、`Postgres` 和 `Redis` 的公共网络，使 `web` 保持唯一可从互联网访问的服务，就像 Compose 栈只发布 Web 容器一样。请参阅[AsoBeast 发布哪些端口？](/zh-Hans/install/requirements#which-ports-does-asobeast-publish)
+Redis 没有密码，依赖私有网络。请关闭 `api`、`Postgres` 和 `Redis` 的公共网络，使 `web` 保持唯一可从互联网访问的服务，就像 Compose 栈只发布 Web 容器一样。请参阅[ASO Sage 发布哪些端口？](/zh-Hans/install/requirements#which-ports-does-asobeast-publish)
 
-## 部署 AsoBeast
+## 部署 ASO Sage
 
 <Steps>
   <Step title="开始部署">
@@ -41,6 +41,14 @@ Redis 没有密码，依赖私有网络。请关闭 `api`、`Postgres` 和 `Redi
 </Steps>
 
 Railway 通过 HTTPS 提供域名，因此安全会话 Cookie 可在包括 Safari 在内的所有浏览器中工作。
+
+## 从源码构建 Web 服务
+
+如果从仓库部署而不使用模板镜像，请将服务根目录保持为仓库根目录，并把 `RAILWAY_DOCKERFILE_PATH` 设置为 `apps/web/Dockerfile`。Web 健康检查路径设为 `/api/health`。在 Web 公网域名打开 `/register` 创建第一个账号。
+
+Web 镜像无需 Sentry 凭据即可构建。除非确实需要上传 source map，否则在 Railway、本地和自托管构建中都不要设置 `SENTRY_AUTH_TOKEN`。只有构建器同时收到 `SENTRY_AUTH_TOKEN`、`SENTRY_ORG` 和 `SENTRY_PROJECT` 时才会执行上传。
+
+该 token 是可选构建参数，不会进入最终镜像或运行时环境变量。构建参数仍可能出现在构建记录、中间层或详细 provenance 中；如果在受信任 CI 中提供 token，请使用最小 provenance，且不要公开构建器缓存或构建记录。
 
 ## 可选变量
 

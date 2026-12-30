@@ -154,7 +154,7 @@ describe('omissionWords', () => {
     expect(
       groupOmission({
         ...group('changes', 28, 20),
-        link: { href: `${ORIGIN}/x`, label: 'See all 28 in AsoSage' },
+        link: { href: `${ORIGIN}/x`, label: 'See all 28 in ASO Sage' },
       }),
     ).toBe(`See all 28: ${ORIGIN}/x`);
   });

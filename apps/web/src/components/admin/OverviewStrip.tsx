@@ -15,7 +15,7 @@ import { formatShare, rateChange, trialRate } from "@/lib/admin-conversion";
 import { countOf } from "@/lib/admin-stages";
 
 const ACTIVATION_GUIDE =
-  "https://docs.asobeast.com/security/admin-surfaces#activation";
+  "https://docs.asosage.com/security/admin-surfaces#activation";
 
 const signedUp = (conversion: AdminConversion) =>
   countOf(conversion.funnel, "signed-up");

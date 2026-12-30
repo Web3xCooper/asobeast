@@ -65,7 +65,7 @@ describe('portalConfiguration', () => {
 
   it('prints the legal links, returns to settings and has no public login page', () => {
     expect(params.business_profile).toEqual({
-      headline: 'AsoSage',
+      headline: 'ASO Sage',
       terms_of_service_url: 'https://docs.example.test/legal/terms',
       privacy_policy_url: 'https://docs.example.test/legal/privacy',
     });
@@ -84,8 +84,8 @@ describe('portalConfiguration', () => {
   });
 
   it('points at the terms and privacy policy on the website', () => {
-    expect(LEGAL_TERMS_URL).toBe('https://asobeast.com/terms');
-    expect(LEGAL_PRIVACY_URL).toBe('https://asobeast.com/privacy');
+    expect(LEGAL_TERMS_URL).toBe('https://asosage.com/terms');
+    expect(LEGAL_PRIVACY_URL).toBe('https://asosage.com/privacy');
   });
 });
 

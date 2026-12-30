@@ -17,7 +17,7 @@
   "choosePlan": "Choose a plan",
   "manageBilling": "Manage billing",
   "upgrade": "Upgrade",
-  "paused": "Collection is paused. Everything AsoSage has already gathered stays readable and exportable.",
+  "paused": "Collection is paused. Everything ASO Sage has already gathered stays readable and exportable.",
   "suspended": "This workspace is suspended. Your data stays readable and exportable and billing stays open, but changes and the daily run are paused. Contact the operator of this instance to lift it.",
   "suspendedReason": "This workspace is suspended: {reason}. Your data stays readable and exportable and billing stays open, but changes and the daily run are paused. Contact the operator of this instance to lift it.",
   "trialEnd": "Trial ends on {day}. Nothing will be charged.",
@@ -25,7 +25,7 @@
   "trialPaid": "{count, plural, one {Trial ends in {days} day, then {plan} at {price}.} other {Trial ends in {days} days, then {plan} at {price}.}}",
   "month": "{amount} per month",
   "year": "{amount} per year",
-  "pausedMember": "Collection is paused. Everything AsoSage has already gathered stays readable and exportable. Ask your workspace owner to choose a plan.",
+  "pausedMember": "Collection is paused. Everything ASO Sage has already gathered stays readable and exportable. Ask your workspace owner to choose a plan.",
   "trialEndMember": "Trial ends on {day}. Nothing will be charged. Ask your workspace owner to choose a plan.",
   "trialDaysMember": "{count, plural, one {Trial ends in {days} day. Ask your workspace owner to choose a plan.} other {Trial ends in {days} days. Ask your workspace owner to choose a plan.}}",
   "trialPaidMember": "{count, plural, one {Trial ends in {days} day, then {plan} at {price}. Ask your workspace owner to choose a plan.} other {Trial ends in {days} days, then {plan} at {price}. Ask your workspace owner to choose a plan.}}"

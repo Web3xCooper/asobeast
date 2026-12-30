@@ -1,6 +1,6 @@
 ---
 title: Changelog
-description: "Release Please owns versions, tags and CHANGELOG.md for AsoSage, and every release publishes multi-architecture container images to GHCR."
+description: "Release Please owns versions, tags and CHANGELOG.md for ASO Sage, and every release publishes multi-architecture container images to GHCR."
 icon: history
 mode: center
 keywords: ["changelog","releases","versions","release please","what's new"]
@@ -10,9 +10,7 @@ Release Please owns versions, tags and `CHANGELOG.md`. The generated file in the
 
 ## Release lines
 
-The newest tag on the [releases page](https://github.com/AsoBeast/asobeast/releases) names the current release line. `1.0.0`, the first release, shipped multi-tenancy enforced by PostgreSQL row level security, typed plans with quotas, Stripe billing, a proxy pool with a cost capped residential fallback, per workspace rate limits, a remote MCP endpoint alongside the stdio binary, structured logging and per workspace metrics, account recovery, and complete workspace export and deletion. None of it changes a self-hosted installation by default, because `BILLING_ENABLED` is `false`, `PROXY_PROVIDER` is `none`, and every variable has a working default.
-
-Every release line takes normal feature work, constrained by the compatibility promise below.
+ASO Sage starts its own release line at `0.0.1`. The `1.x` and `2.x` entries in the app's folded archive and in `CHANGELOG.md` are upstream AsoBeast history, not ASO Sage releases. See [CHANGES.md](https://github.com/Web3xCooper/ASOSage/blob/main/CHANGES.md) for the downstream changes included in the first open-source release.
 
 ## What does a release line promise?
 
@@ -22,16 +20,16 @@ Environment variables, the database schema and internal modules are outside that
 
 ## Read what changed in the app
 
-The **What's New** item at the foot of the app's sidebar opens the notes of every release up to the one your instance runs, written for the people who use AsoSage rather than for contributors. Each release lists what is new, what improved and what was fixed, with no code. A red dot on the item's icon means a release arrived since you last opened the page. The browser remembers the last release you opened, so the dot is per browser and clears as soon as you open the page.
+The **What's New** item at the foot of the app's sidebar opens the current ASO Sage release notes, with upstream `1.x` and `2.x` entries in a folded archive. Each release lists what is new, what improved and what was fixed, with no code. A red dot on the item's icon means a release arrived since you last opened the page. The browser remembers the last release you opened, so the dot is per browser and clears as soon as you open the page.
 
 ## Read the release notes
 
 <CardGroup cols={2}>
-  <Card title="Releases" icon="tag" href="https://github.com/AsoBeast/asobeast/releases">
-    Every tagged release with its notes and its container images.
+  <Card title="Releases" icon="tag" href="https://github.com/Web3xCooper/ASOSage/releases">
+    Release notes, source archives and downstream changelogs.
   </Card>
 
-  <Card title="CHANGELOG.md" icon="file-text" href="https://github.com/AsoBeast/asobeast/blob/main/CHANGELOG.md">
+  <Card title="CHANGELOG.md" icon="file-text" href="https://github.com/Web3xCooper/ASOSage/blob/main/CHANGELOG.md">
     The full generated changelog in the repository.
   </Card>
 </CardGroup>

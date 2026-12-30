@@ -1,0 +1,4 @@
+title = "ASO Sage secret scanning"
+
+[extend]
+useDefault = true

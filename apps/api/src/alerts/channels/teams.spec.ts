@@ -37,7 +37,7 @@ describe('teamsBody for a batch', () => {
         version: '1.5',
         msteams: { width: 'Full' },
         actions: [
-          { type: 'Action.OpenUrl', title: 'Open AsoSage', url: `${ORIGIN}/` },
+          { type: 'Action.OpenUrl', title: 'Open ASO Sage', url: `${ORIGIN}/` },
         ],
       },
     });

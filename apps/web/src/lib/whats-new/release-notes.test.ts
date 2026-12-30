@@ -9,7 +9,7 @@ import {
   type Release,
   type Version,
 } from "./release-notes";
-import { RELEASES } from "./releases";
+import { OPEN_SOURCE_RELEASES, RELEASES, UPSTREAM_RELEASES } from "./releases";
 
 const release = (version: string, date: string): Release => ({
   version,
@@ -133,50 +133,58 @@ describe("hasUnseenRelease", () => {
     expect(hasUnseenRelease("1.15.0", "1.16.0")).toBe(false);
   });
 
+  it("treats the move from an upstream release to 0.0.1 as unread", () => {
+    expect(hasUnseenRelease("0.0.1", "2.5.0")).toBe(true);
+    expect(hasUnseenRelease("0.0.1", "1.0.0")).toBe(true);
+    expect(hasUnseenRelease("0.0.1", "0.0.1")).toBe(false);
+    expect(hasUnseenRelease("0.0.1", "999.0.0")).toBe(false);
+  });
+
   it("flags an unreadable seen value", () => {
     expect(hasUnseenRelease("1.15.0", "garbage")).toBe(true);
   });
 });
 
 describe("RELEASES", () => {
-  it("shows the rebrand as a new release to viewers who read the previous releases", () => {
-    const rebrand = "AsoBeast is now AsoSage";
-    expect(RELEASES[0]).toMatchObject({ version: "2.5.0", date: "2026-12-29" });
-    expect(RELEASES[0]?.changes.map((change) => change.title)).toContain(
-      rebrand,
-    );
-    expect(RELEASES[1]?.version).toBe("2.4.0");
-    expect(RELEASES[1]?.changes.map((change) => change.title)).not.toContain(
-      rebrand,
-    );
-
-    const latest = latestShown(RELEASES, "2.5.0");
-    expect(latest).toBe("2.5.0");
-    expect(hasUnseenRelease(latest, "2.4.0")).toBe(true);
-    expect(hasUnseenRelease(latest, "2.3.0")).toBe(true);
+  it("starts the open-source line at 0.0.1 and archives upstream history", () => {
+    expect(OPEN_SOURCE_RELEASES[0]).toMatchObject({
+      version: "0.0.1",
+      date: "2026-12-30",
+    });
+    expect(OPEN_SOURCE_RELEASES[0]?.summary).toContain("ASO Sage");
+    expect(UPSTREAM_RELEASES[0]).toMatchObject({
+      version: "2.5.0",
+      date: "2026-12-29",
+    });
+    expect(latestShown(OPEN_SOURCE_RELEASES, "0.0.1")).toBe("0.0.1");
+    expect(hasUnseenRelease("0.0.1", "2.5.0")).toBe(true);
   });
 
-  it("lists versions newest first without repeats", () => {
-    RELEASES.slice(1).forEach((each, index) => {
-      expect(
-        compareVersions(
-          version(RELEASES[index]!.version),
-          version(each.version),
-        ),
-      ).toBeGreaterThan(0);
-    });
+  it("lists versions newest first without repeats on each release line", () => {
+    for (const releases of [OPEN_SOURCE_RELEASES, UPSTREAM_RELEASES]) {
+      releases.slice(1).forEach((each, index) => {
+        expect(
+          compareVersions(
+            version(releases[index]!.version),
+            version(each.version),
+          ),
+        ).toBeGreaterThan(0);
+      });
+    }
   });
 
   it("dates every release with a valid day that never increases", () => {
-    RELEASES.forEach((each, index) => {
-      expect(each.date).toMatch(ISO_DATE);
-      expect(new Date(`${each.date}T00:00:00Z`).toISOString()).toContain(
-        each.date,
-      );
-      if (index > 0) {
-        expect(each.date <= RELEASES[index - 1]!.date).toBe(true);
-      }
-    });
+    for (const releases of [OPEN_SOURCE_RELEASES, UPSTREAM_RELEASES]) {
+      releases.forEach((each, index) => {
+        expect(each.date).toMatch(ISO_DATE);
+        expect(new Date(`${each.date}T00:00:00Z`).toISOString()).toContain(
+          each.date,
+        );
+        if (index > 0) {
+          expect(each.date <= releases[index - 1]!.date).toBe(true);
+        }
+      });
+    }
   });
 
   it("ends with the first release", () => {
@@ -248,7 +256,7 @@ describe("RELEASES", () => {
       ].map(looksLikeCode),
     ).toEqual([true, true, true, true]);
     expect(
-      ["Works on iPhone, iPad and iOS.", "Runs on macOS.", "AsoSage."].map(
+      ["Works on iPhone, iPad and iOS.", "Runs on macOS.", "ASO Sage."].map(
         looksLikeCode,
       ),
     ).toEqual([false, false, false]);

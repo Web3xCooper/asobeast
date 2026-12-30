@@ -332,7 +332,7 @@ describe('AllExceptionsFilter', () => {
     ],
     [
       'ParseError: title selector not found',
-      'Google Play answered something AsoSage could not read. Try again later.',
+      'Google Play answered something ASO Sage could not read. Try again later.',
     ],
   ])('answers each store failure reason with 502 (%s)', (cause, sentence) => {
     const { status, envelope, headers } = capture(

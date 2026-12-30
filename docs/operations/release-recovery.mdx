@@ -136,7 +136,7 @@ Run these in order, from an up to date `main`. Steps 1 and 2 are public and effe
     Both manifests must list `linux/amd64` and `linux/arm64`.
   </Step>
   <Step title="Publish to the MCP Registry">
-    `mcp-registry-publish.yml` accepts the same manual dispatch. It signs in with the `asobeast.com` domain key held in the `MCP_REGISTRY_PRIVATE_KEY` secret and refuses a tag whose `server.json` states another version, which includes every tag up to `v1.7.0` because none of them carries the file.
+    `mcp-registry-publish.yml` accepts the same manual dispatch. It signs in with the `asosage.com` domain key held in the `MCP_REGISTRY_PRIVATE_KEY` secret and refuses a tag whose `server.json` states another version, which includes every tag up to `v1.7.0` because none of them carries the file.
 
     ```bash
     gh workflow run mcp-registry-publish.yml -f tag=v<version>
@@ -176,7 +176,7 @@ This looks like a wedged pipeline but is not one. Approve the waiting runs, let 
 gh run list --branch release-please--branches--main --limit 4 \
   --json databaseId,workflowName,conclusion \
   --jq '.[]|select(.conclusion=="action_required")|"\(.databaseId) \(.workflowName)"'
-gh api -X POST "repos/AsoBeast/asobeast/actions/runs/<id>/approve"
+gh api -X POST "repos/Web3xCooper/ASOSage/actions/runs/<id>/approve"
 ```
 
 Approving is preferable to merging with administrator privileges, because it runs the checks the branch rules ask for rather than skipping them.

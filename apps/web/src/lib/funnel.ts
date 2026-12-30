@@ -68,7 +68,7 @@ export const FUNNEL_COPY: Record<Store, FunnelCopy> = {
     connectTitle:
       "Connect App Store Connect to see impressions and conversion here.",
     connectBody:
-      "A key from App Store Connect lets AsoSage read Apple's own numbers for this app, back to 2024.",
+      "A key from App Store Connect lets ASO Sage read Apple's own numbers for this app, back to 2024.",
     askOwner: "Ask the workspace owner to connect App Store Connect.",
     notReporting:
       "The connected key sees this app once it belongs to the key's team and Apple has published its first report.",
@@ -86,7 +86,7 @@ export const FUNNEL_COPY: Record<Store, FunnelCopy> = {
     connectTitle:
       "Connect the Google Play Console to see store listing visitors and conversion here.",
     connectBody:
-      "Signing in with Google, or a service account invited in Play Console, lets AsoSage read Google's own numbers for this app from its monthly report files.",
+      "Signing in with Google, or a service account invited in Play Console, lets ASO Sage read Google's own numbers for this app from its monthly report files.",
     askOwner: "Ask the workspace owner to connect the Google Play Console.",
     notReporting:
       "The connection reads this app once Play Console writes its store performance files to the bucket.",

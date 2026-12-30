@@ -69,7 +69,7 @@ describe('reportText', () => {
     expect(linked).toContain(
       `    and 20 smaller moves · See all 25: ${ORIGIN}/apps/app_0/keywords`,
     );
-    expect(linked).toContain(`+2 more apps · Open AsoSage: ${ORIGIN}/`);
+    expect(linked).toContain(`+2 more apps · Open ASO Sage: ${ORIGIN}/`);
     expect(bare).toContain('    and 20 smaller moves');
     expect(bare.endsWith('+2 more apps')).toBe(true);
     expect(bare).not.toContain('more lines');

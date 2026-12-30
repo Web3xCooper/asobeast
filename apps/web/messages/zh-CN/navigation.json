@@ -42,6 +42,8 @@
   "apiAndMcp": "API 和 MCP",
   "mainNav": "主导航",
   "documentation": "文档",
+  "sourceCode": "源码",
+  "upstreamHistory": "上游 AsoBeast 1.x / 2.x 历史版本",
   "projectDescription": "面向 App Store 和 Google Play 的开源 ASO 工具。",
   "releaseNotes": "版本说明",
   "releaseLinkLabel": "{version} 版本说明",

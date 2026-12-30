@@ -45,7 +45,7 @@ export function GapHelp() {
       </ul>
       <p className="text-muted-foreground">{t("helpBadge")}</p>
       <a
-        href="https://docs.asobeast.com/guides/competitors#gap-analysis"
+        href="https://docs.asosage.com/guides/competitors#gap-analysis"
         target="_blank"
         rel="noreferrer"
         className="font-medium text-foreground link-underline"

@@ -12,7 +12,7 @@ import { momentPart } from "@/lib/moment-phrase";
 const HOW_THE_QUEUE_IS_MADE = [
   `After each daily run, ${ACTION_RULES.length} fixed rules read your rankings, listing, reviews and store funnel.`,
   "Each finding becomes an action with its evidence, an impact figure and the steps to take.",
-  "Mark it done and AsoSage confirms the fix when the rule stops firing.",
+  "Mark it done and ASO Sage confirms the fix when the rule stops firing.",
 ];
 
 export function ActionEmptyState({

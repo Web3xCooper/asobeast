@@ -1,7 +1,7 @@
 {
   "section": "External data sources",
   "name": "AppTweak",
-  "intro": "Use your own AppTweak account. AsoSage only spends credits after you confirm a refresh.",
+  "intro": "Use your own AppTweak account. ASO Sage only spends credits after you confirm a refresh.",
   "owner": "Only a workspace owner can change settings or request AppTweak data.",
   "unavailable": "AppTweak is unavailable on this instance.",
   "loading": "Checking AppTweak availability…",
@@ -45,7 +45,7 @@
   "remainingMonth": "Monthly budget left after refresh",
   "countNote": "An object may count more than once if requested from multiple endpoints.",
   "warning": "AppTweak spending has reached or would reach the daily warning threshold.",
-  "taskCheck": "Checking this refresh in AsoSage…",
+  "taskCheck": "Checking this refresh in ASO Sage…",
   "queued": "Queued",
   "running": "Running",
   "completed": "Completed",

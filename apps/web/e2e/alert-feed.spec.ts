@@ -66,7 +66,7 @@ test.describe("alerts page", () => {
       main.getByRole("link", { name: "How alerts work" }),
     ).toHaveAttribute(
       "href",
-      "https://docs.asobeast.com/guides/alerts#see-what-the-run-detected",
+      "https://docs.asosage.com/guides/alerts#see-what-the-run-detected",
     );
     await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
     expect(

@@ -7,7 +7,7 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: An idea that is still open to discussion belongs in [Ideas](https://github.com/AsoBeast/asobeast/discussions/categories/ideas), where others can vote on it. Open this issue once the problem and the shape of the change are agreed.
+      value: An idea that is still open to discussion belongs in [Ideas](https://github.com/Web3xCooper/ASOSage/discussions/categories/ideas), where others can vote on it. Open this issue once the problem and the shape of the change are agreed.
   - type: textarea
     id: problem
     attributes:
@@ -32,7 +32,7 @@ body:
     attributes:
       label: Compatibility acknowledgement
       options:
-        - label: I understand that the HTTP contract, the shared contract types and the MCP tool surface stay compatible throughout 1.x, so a proposal that removes, renames or narrows any of them cannot ship before 2.0.0. See https://docs.asobeast.com/install/upgrade for what the promise covers, and the README roadmap for what is already planned.
+        - label: I understand that the HTTP contract, the shared contract types and the MCP tool surface stay compatible throughout 1.x, so a proposal that removes, renames or narrows any of them cannot ship before 2.0.0. See https://docs.asosage.com/install/upgrade for what the promise covers, and the README roadmap for what is already planned.
           required: true
   - type: checkboxes
     id: build

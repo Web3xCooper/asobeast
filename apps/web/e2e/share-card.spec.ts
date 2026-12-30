@@ -150,7 +150,7 @@ test.describe("rankings", () => {
       dialog(page).getByRole("link", { name: "Read about share cards" }),
     ).toHaveAttribute(
       "href",
-      "https://docs.asobeast.com/guides/read-rankings#share-a-card",
+      "https://docs.asosage.com/guides/read-rankings#share-a-card",
     );
   });
 

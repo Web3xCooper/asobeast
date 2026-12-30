@@ -16,7 +16,7 @@ Set every row in every sandbox and again in live mode. The catalog script prints
 | --- | --- | --- | --- |
 | Limit customers to one subscription | Settings, Checkout and Payment Links, Subscriptions | On | The only thing that stops two checkout tabs both completing |
 | Manage failed payments | Settings, Billing, Subscriptions and emails | Smart Retries on, then mark the subscription unpaid | `past_due` stays entitled while Stripe retries; `unpaid` stops collection without losing the subscription, and the customer resumes it from the portal |
-| Customer emails | Settings, Billing, Subscriptions and emails | Failed payments, expiring cards and payments requiring authentication on, with the hosted invoice link | AsoSage emails once when a renewal fails, three times when the first charge after a trial fails, and nothing when a renewal needs authentication; Stripe's emails carry the link |
+| Customer emails | Settings, Billing, Subscriptions and emails | Failed payments, expiring cards and payments requiring authentication on, with the hosted invoice link | ASO Sage emails once when a renewal fails, three times when the first charge after a trial fails, and nothing when a renewal needs authentication; Stripe's emails carry the link |
 | Trial end behaviour | Settings, Billing, Subscriptions and emails | Cancel if no payment method | Checkout collects a card for every trial and sets the same in code, so this only agrees with it |
 | Trial parameters | A sandbox Checkout session | Open the billing wall once, inside Stripe's embedded Checkout, and confirm the session shows \$0 today and the first charge date in both themes | Stripe's pages do not state that every trial parameter is accepted under Managed Payments, so check it in the sandbox before the first customer |
 | Payment methods | Settings, Payment methods | Card, Link, Apple Pay and Google Pay on; SEPA Direct Debit and Cash App Pay off | A delayed method leaves a subscription pending for days |
@@ -24,7 +24,7 @@ Set every row in every sandbox and again in live mode. The catalog script prints
 | Checkout branding | Settings, Branding, Checkout | The icon, the dark background and the orange button | Every session sends its own background and button, and the dashboard values fill any field a session leaves out. Under Managed Payments only the background is applied; Link keeps its own payment panel and button |
 | Checkout links | Settings, Checkout and Payment Links | Terms of service and privacy policy links | Managed Payments prints them in the footer of the form |
 | Local payment methods | A request to Stripe Support | The configuration without local payment methods | Under Managed Payments the session cannot choose its payment methods, so the form offers card, Link, Apple Pay and Google Pay only once Support removes the local ones |
-| Public business details | Settings, Public details | Legal name, support email `hello@asobeast.com`, terms and privacy URLs | Checkout and the portal print them |
+| Public business details | Settings, Public details | Legal name, support email `support@asosage.com`, terms and privacy URLs | Checkout and the portal print them |
 | Radar | Radar, Rules | The default rules, plus the free trial abuse control with Radar on payment methods saved for future use | A card fingerprint is only checked when Stripe exposes one; Radar sees cards across every merchant. Under Managed Payments ask Stripe whether the control applies |
 | Webhook endpoint | Developers, Webhooks | One endpoint per environment with the ten handled events on the pinned API version | See [Billing](/operations/billing#the-webhook-endpoint) |
 
@@ -44,7 +44,7 @@ Set every row in every sandbox and again in live mode. The catalog script prints
     Set every row of the table above in live mode, or under Managed Payments every item of the checklist the catalog script printed.
   </Step>
   <Step title="Create the live endpoint">
-    Register `https://app.asobeast.com/api/backend/billing/webhook` with the ten handled events on the pinned API version, and copy its signing secret.
+    Register `https://app.asosage.com/api/backend/billing/webhook` with the ten handled events on the pinned API version, and copy its signing secret.
   </Step>
   <Step title="Switch the keys">
     Replace `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` on the host, remove the four `STRIPE_PRICE_*` variables, set either `STRIPE_MANAGED_PAYMENTS=true` or `STRIPE_TAX_ENABLED` to what the first step allows, never both, and redeploy. The boot log reports four prices resolved from lookup keys and no longer warns about a sandbox key.

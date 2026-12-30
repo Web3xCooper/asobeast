@@ -28,7 +28,7 @@ const GENERIC: Recovery = {
 };
 
 const LOST_REQUEST: Recovery = {
-  title: "AsoSage could not be reached",
+  title: "ASO Sage could not be reached",
   body: "The connection dropped before the request finished. Check your connection, then try again.",
   action: { kind: "retry" },
   expected: true,
@@ -64,7 +64,7 @@ const BY_STATUS: Record<number, Explanation> = {
   },
   504: {
     title: "This took too long",
-    body: "AsoSage did not answer in time. Try again in a minute.",
+    body: "ASO Sage did not answer in time. Try again in a minute.",
     action: { kind: "retry" },
   },
 };

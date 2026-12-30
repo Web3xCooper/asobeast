@@ -53,7 +53,7 @@ describe("layoutImage", () => {
   const caption: ChartCaption = {
     title: "Keyword rank positions",
     subtitle: "Focus Timer · App Store",
-    brand: "AsoSage",
+    brand: "ASO Sage",
     series: [series("a"), series("b")],
   };
   const measures = {

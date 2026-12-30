@@ -2,9 +2,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search [earlier ideas](https://github.com/AsoBeast/asobeast/discussions/categories/ideas) first and upvote one that matches, because the vote count is how interest is measured.
+        Search [earlier ideas](https://github.com/Web3xCooper/ASOSage/discussions/categories/ideas) first and upvote one that matches, because the vote count is how interest is measured.
         An idea that gathers support and a shape the maintainers agree on becomes a feature request issue.
-        The HTTP contract, the shared contract types and the MCP tool surface stay compatible throughout 1.x, so an idea that removes, renames or narrows any of them waits for 2.0.0. [Upgrade and roll back](https://docs.asobeast.com/install/upgrade) says what the promise covers.
+        The HTTP contract, the shared contract types and the MCP tool surface stay compatible throughout 1.x, so an idea that removes, renames or narrows any of them waits for 2.0.0. [Upgrade and roll back](https://docs.asosage.com/install/upgrade) says what the promise covers.
   - type: textarea
     id: problem
     attributes:

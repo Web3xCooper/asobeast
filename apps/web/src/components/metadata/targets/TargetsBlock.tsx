@@ -53,7 +53,7 @@ function TargetsTip() {
       summary={translate("targetsBlock.aTargetIsAPhrase")}
     >
       <a
-        href="https://docs.asobeast.com/concepts/countries#target-keywords-of-a-localization"
+        href="https://docs.asosage.com/concepts/countries#target-keywords-of-a-localization"
         target="_blank"
         rel="noreferrer"
         className={DOC_LINK}
@@ -61,7 +61,7 @@ function TargetsTip() {
         {translate("targetsBlock.readAboutTargetKeywords")}
       </a>
       <a
-        href="https://docs.asobeast.com/concepts/scoring#where-does-each-keyword-belong"
+        href="https://docs.asosage.com/concepts/scoring#where-does-each-keyword-belong"
         target="_blank"
         rel="noreferrer"
         className={DOC_LINK}

@@ -302,7 +302,7 @@ test.describe("the admin area for the platform operator", () => {
       page.getByRole("link", { name: "Read how activation is counted" }),
     ).toHaveAttribute(
       "href",
-      "https://docs.asobeast.com/security/admin-surfaces#activation",
+      "https://docs.asosage.com/security/admin-surfaces#activation",
     );
     await page.keyboard.press("Escape");
     for (const heading of [

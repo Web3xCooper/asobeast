@@ -69,7 +69,7 @@ const FAILURE_SENTENCES: Record<StoreFailureReason, (store: string) => string> =
     unreachable: (store) =>
       `${store} could not be reached. Try again in a few minutes.`,
     unreadable: (store) =>
-      `${store} answered something AsoSage could not read. Try again later.`,
+      `${store} answered something ASO Sage could not read. Try again later.`,
   };
 
 const OUTCOME_REASONS: Partial<Record<ProxyOutcome, StoreFailureReason>> = {
@@ -185,7 +185,7 @@ export class StoreAppNotFoundError extends Error {
 export class UnsearchableAppError extends Error {
   constructor(readonly title: string) {
     super(
-      `${title} is not available on iPhone, so it cannot rank in the iPhone App Store search that AsoSage reads`,
+      `${title} is not available on iPhone, so it cannot rank in the iPhone App Store search that ASO Sage reads`,
     );
     this.name = 'UnsearchableAppError';
   }

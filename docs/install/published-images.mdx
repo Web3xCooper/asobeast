@@ -5,13 +5,13 @@ icon: package
 keywords: ["ghcr","container images","release","docker run","latest","pinned version","portainer","app template"]
 ---
 
-Every release publishes a `latest` tag that follows the newest version, so a deployment that names no tag tracks the current release.
+Every upstream release publishes a `latest` tag that follows the newest upstream version, so a deployment that names no tag tracks the current upstream release.
 
 Pin an explicit version when you want an upgrade to be a decision rather than a restart. A release can carry a schema migration, and `latest` moving underneath an unattended `docker pull` applies that migration on the next restart.
 
 ## Which images are published?
 
-Each GitHub release builds both applications for `linux/amd64` and `linux/arm64`, signs a build provenance attestation and pushes them to GitHub Container Registry.
+The images below are published by the **upstream AsoBeast project**, not by ASO Sage. They remain available for compatibility. To run ASO Sage with your own modifications, build `apps/api/Dockerfile` and `apps/web/Dockerfile` from this source tree or use `docker compose up --build`.
 
 | Image | Contents |
 | --- | --- |
@@ -30,7 +30,7 @@ Five tag shapes are published for every release. Pick the narrowest one your upg
 
 ## Run the stack
 
-The sequence below creates the networks and volumes, starts PostgreSQL and Redis on an internal network, attaches the API to both networks and publishes only the web app. Replace `<version>` with the release to run, such as the newest on the [releases page](https://github.com/AsoBeast/asobeast/releases).
+The sequence below creates the networks and volumes, starts PostgreSQL and Redis on an internal network, attaches the API to both networks and publishes only the web app. Replace `<version>` with the release to run, such as the newest on the [releases page](https://github.com/Web3xCooper/ASOSage/releases).
 
 ```bash
 export ASOBEAST_IMAGE_TAG=<version>
@@ -97,7 +97,7 @@ The web container therefore reaches the API and nothing else, while PostgreSQL a
 `docker-compose.pull.yml` is the supported Compose path for published images. It declares the identical stack as `docker-compose.yml`, with the same project name, volumes, memory limits, log limits and health checks, and differs only in running the published images instead of building them. An installation can move between the two without touching its data.
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+curl -fsSLO https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/docker-compose.pull.yml
 printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
 chmod 600 .env
 docker compose -f docker-compose.pull.yml up -d --wait
@@ -126,7 +126,7 @@ docker compose -f docker-compose.pull.yml -f docker-compose.tunnel.yml up -d --w
 
 ## Deploy from Portainer
 
-`portainer-template.json` at the root of this repository is a Portainer app template. In Portainer's **Settings**, set the **App Templates** URL to `https://raw.githubusercontent.com/AsoBeast/asobeast/main/portainer-template.json`, then open **App Templates** in your environment and pick **AsoSage**. Portainer reads one templates URL at a time, so put your previous URL back once the stack is deployed.
+`portainer-template.json` at the root of this repository is a Portainer app template. In Portainer's **Settings**, set the **App Templates** URL to `https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/portainer-template.json`, then open **App Templates** in your environment and pick **ASO Sage**. Portainer reads one templates URL at a time, so put your previous URL back once the stack is deployed.
 
 The form asks for `POSTGRES_PASSWORD` and `AUTH_SECRET`. Generate each with `openssl rand -hex 32`; the stack refuses to start without them. Keep the database password to letters and digits, because it goes into the database URL unencoded and a character such as `#`, `@` or `/` breaks the connection. It also asks for the host port number, `ASOBEAST_PORT`, which defaults to `3001` and takes no address; pick another when a service on the machine already uses it. Then it asks for `WEB_PUBLIC_URL`, which you can leave empty to use `http://localhost` on that port, or set to the address a reverse proxy serves, and for the number of reverse proxies in front of it, which sets `TRUST_PROXY` on the web app.
 

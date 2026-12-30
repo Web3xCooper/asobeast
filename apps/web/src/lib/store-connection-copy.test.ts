@@ -329,10 +329,10 @@ describe("reviewAccessLine", () => {
 describe("setup guides", () => {
   it("links each store to its step by step guide", () => {
     expect(STORE_CONSOLES.APP_STORE.guide).toBe(
-      "https://docs.asobeast.com/integrations/app-store-connect",
+      "https://docs.asosage.com/integrations/app-store-connect",
     );
     expect(STORE_CONSOLES.GOOGLE_PLAY.guide).toBe(
-      "https://docs.asobeast.com/integrations/google-play",
+      "https://docs.asosage.com/integrations/google-play",
     );
   });
 
@@ -345,10 +345,10 @@ describe("setup guides", () => {
 
   it("links the overview and the operator setting", () => {
     expect(INTEGRATIONS_GUIDE).toBe(
-      "https://docs.asobeast.com/integrations/overview",
+      "https://docs.asosage.com/integrations/overview",
     );
     expect(STORE_CONNECT_SETTING_GUIDE).toBe(
-      "https://docs.asobeast.com/configuration/reference#store-consoles",
+      "https://docs.asosage.com/configuration/reference#store-consoles",
     );
   });
 });
@@ -357,10 +357,10 @@ describe("connect guides", () => {
   it("links each connect method to its steps", () => {
     expect(CONNECT_GUIDES).toEqual({
       appStore:
-        "https://docs.asobeast.com/integrations/app-store-connect#create-the-key",
+        "https://docs.asosage.com/integrations/app-store-connect#create-the-key",
       google:
-        "https://docs.asobeast.com/integrations/google-play#sign-in-with-google",
-      key: "https://docs.asobeast.com/integrations/google-play#use-a-service-account-key",
+        "https://docs.asosage.com/integrations/google-play#sign-in-with-google",
+      key: "https://docs.asosage.com/integrations/google-play#use-a-service-account-key",
     });
   });
 });

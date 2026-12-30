@@ -47,7 +47,7 @@ const KIND_LABELS: Record<ReviewThemeKind, string> = {
 };
 
 const THEMES_GUIDE =
-  "https://docs.asobeast.com/guides/reviews#see-what-people-mention";
+  "https://docs.asosage.com/guides/reviews#see-what-people-mention";
 
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_4.5rem] gap-3 px-2";
 

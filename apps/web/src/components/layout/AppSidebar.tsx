@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Code2 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -11,20 +11,25 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { latestShown } from "@/lib/whats-new/release-notes";
-import { RELEASES } from "@/lib/whats-new/releases";
-import { appVersion, appVersionLabel, releaseNotesUrl } from "./app-version";
+import { OPEN_SOURCE_RELEASES } from "@/lib/whats-new/releases";
+import {
+  appVersion,
+  appVersionLabel,
+  releaseNotesUrl,
+  sourceCodeUrl,
+} from "./app-version";
 import { WorkspaceBrandLink } from "./WorkspaceBrandLink";
 import { AppSwitcher } from "./AppSwitcher";
 import { SidebarLegalLinks } from "./SidebarLegalLinks";
 import { SidebarNav } from "./SidebarNav";
 import { WhatsNewMenuItem } from "./WhatsNewMenuItem";
 
-const DOCUMENTATION_URL = "https://docs.asobeast.com";
+const DOCUMENTATION_URL = "https://docs.asosage.com";
 
 export function AppSidebar() {
   const t = useTranslations("navigation");
   const version = appVersionLabel();
-  const latest = latestShown(RELEASES, appVersion());
+  const latest = latestShown(OPEN_SOURCE_RELEASES, appVersion());
 
   return (
     <Sidebar collapsible="icon">
@@ -50,6 +55,18 @@ export function AppSidebar() {
                 >
                   <BookOpen />
                   <span>{t("documentation")}</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip={t("sourceCode")}>
+                <a
+                  href={sourceCodeUrl(appVersion())}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                >
+                  <Code2 />
+                  <span>{t("sourceCode")}</span>
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -20,7 +20,7 @@ test("the sidebar stays off canvas until the trigger opens it at 375", async ({
   await expect(documentation).toBeVisible();
   await expect(documentation).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com",
+    "https://docs.asosage.com",
   );
 
   await page.keyboard.press("Escape");
@@ -134,7 +134,7 @@ test("the sidebar footer names the version the build shipped", async ({
   await expect(footer).toBeVisible();
   await expect(footer).toHaveAttribute(
     "href",
-    `https://github.com/AsoBeast/asobeast/releases/tag/v${version}`,
+    `https://github.com/Web3xCooper/ASOSage/releases/tag/v${version}`,
   );
   await expect(footer).toHaveAttribute("target", "_blank");
 
@@ -142,7 +142,9 @@ test("the sidebar footer names the version the build shipped", async ({
   await expect(footer).toBeHidden();
 });
 
-test("the sidebar describes AsoSage without a deployment", async ({ page }) => {
+test("the sidebar describes ASO Sage without a deployment", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/settings");
 
@@ -157,7 +159,7 @@ test("the sidebar describes AsoSage without a deployment", async ({ page }) => {
   );
 });
 
-test("the sidebar wordmark and the tab title name the product AsoSage", async ({
+test("the sidebar wordmark and the tab title name the product ASO Sage", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -165,22 +167,22 @@ test("the sidebar wordmark and the tab title name the product AsoSage", async ({
 
   const nav = page.getByRole("navigation", { name: "Main" });
   await expect(
-    nav.getByRole("link", { name: "AsoSage", exact: true }),
+    nav.getByRole("link", { name: "ASO Sage", exact: true }),
   ).toBeVisible();
-  await expect(page).toHaveTitle("AsoSage");
+  await expect(page).toHaveTitle("ASO Sage");
   await expect(page.locator('meta[name="application-name"]')).toHaveAttribute(
     "content",
-    "AsoSage",
+    "ASO Sage",
   );
   await expect(
     page.locator('meta[name="apple-mobile-web-app-title"]'),
-  ).toHaveAttribute("content", "AsoSage");
+  ).toHaveAttribute("content", "ASO Sage");
 
   const manifest = await page.request.get("/manifest.webmanifest");
   await expect(manifest).toBeOK();
   expect(await manifest.json()).toMatchObject({
-    name: "AsoSage",
-    short_name: "AsoSage",
+    name: "ASO Sage",
+    short_name: "ASO Sage",
   });
 });
 

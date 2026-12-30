@@ -145,7 +145,7 @@ export const INSIGHT_TOOLS: ReadTool[] = [
       params: { from, to, country },
     }),
     unavailableOn404:
-      "Comparing rankings is not available on this instance; it needs a newer AsoSage API.",
+      "Comparing rankings is not available on this instance; it needs a newer ASO Sage API.",
   }),
 
   defineReadTool({
@@ -180,7 +180,7 @@ export const INSIGHT_TOOLS: ReadTool[] = [
       params: { from, to },
     }),
     unavailableOn404:
-      "Audit history is not available on this instance — it needs a newer AsoSage API.",
+      "Audit history is not available on this instance — it needs a newer ASO Sage API.",
   }),
 
   defineReadTool({
@@ -278,7 +278,7 @@ export const INSIGHT_TOOLS: ReadTool[] = [
       params: { days, country },
     }),
     unavailableOn404:
-      "Change impact is not available on this instance. It needs a newer AsoSage API.",
+      "Change impact is not available on this instance. It needs a newer ASO Sage API.",
   }),
 
   defineReadTool({
@@ -364,6 +364,6 @@ export const INSIGHT_TOOLS: ReadTool[] = [
       params: { days, country },
     }),
     unavailableOn404:
-      "Store funnel spikes are not available on this instance; it needs a newer AsoSage API.",
+      "Store funnel spikes are not available on this instance; it needs a newer ASO Sage API.",
   }),
 ];

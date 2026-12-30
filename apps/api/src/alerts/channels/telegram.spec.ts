@@ -28,7 +28,7 @@ describe('telegramBody for a batch', () => {
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
       reply_markup: {
-        inline_keyboard: [[{ text: 'Open AsoSage', url: `${ORIGIN}/` }]],
+        inline_keyboard: [[{ text: 'Open ASO Sage', url: `${ORIGIN}/` }]],
       },
     });
     expect(message.text.split('\n').slice(0, 8)).toEqual([

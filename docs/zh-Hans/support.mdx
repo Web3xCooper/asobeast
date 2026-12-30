@@ -8,45 +8,37 @@ keywords: ["support","help","issues","discussions","security","bug report","disc
 
 请先查看[故障排查](/zh-Hans/operations/troubleshooting)。大多数报告都能在其中列出的二十种症状中找到答案，先检查这里是最快的解决途径。
 
-## 托管服务宕机了吗？
+## 如何检查自己的实例？
 
-请先查看状态页。它托管在运行 AsoBeast 的机器之外，因此即使服务不可用，状态页仍会保持在线。
+自托管安装没有中央托管服务状态页或事件 feed。请在自己的部署上监控 API 和 Web 健康检查端点，并按照运维指南配置可选的状态集成。
 
-<Card title="AsoBeast 状态" icon="activity" href="https://status.asobeast.com">
-  当前状态、未结束的事件及其历史记录。
-</Card>
-
-进行中的事件已经说明什么出现故障、什么仍可使用，以及下次更新时间，因此无需重复报告，也无需不断等待。首次更新会在检测到中断后十五分钟内发布，即使只是说明我们正在调查；事件会在验证服务恢复正常后关闭，而不是仅在部署修复后关闭。
-
-如果状态页全部正常，而你的 AsoBeast 无法工作，这属于错误报告而不是服务事件，请按下方渠道提交。
-
-自托管安装没有状态页和事件 feed，因为除你之外没有其他运营者。你可以自行监控相同端点。请参阅[正常运行时间探针和状态页](/zh-Hans/operations/uptime)。
+请参阅[健康检查与监控](/zh-Hans/operations/health-checks)以及[正常运行时间探针和状态页](/zh-Hans/operations/uptime)。如果你的监控一切正常，但 ASO Sage 仍无法使用，请在下方提交错误报告。
 
 ## 不同问题应报告到哪里？
 
 <CardGroup cols={2}>
-  <Card title="错误" icon="bug" href="https://github.com/AsoBeast/asobeast/issues/new/choose">
+  <Card title="错误" icon="bug" href="https://github.com/Web3xCooper/ASOSage/issues/new/choose">
     如果某行为与本文档说明不同，请打开 GitHub issue。
   </Card>
 
-  <Card title="问题咨询" icon="messages-square" href="https://github.com/AsoBeast/asobeast/discussions/categories/q-a">
+  <Card title="问题咨询" icon="messages-square" href="https://github.com/Web3xCooper/ASOSage/discussions/categories/q-a">
     询问如何操作、是否应该这样做或某项功能的含义。请在 Q&A 中提问，被采纳的回答也能帮助下一个人。
   </Card>
 
-  <Card title="安全漏洞" icon="shield-alert" href="https://github.com/AsoBeast/asobeast/blob/main/SECURITY.md">
+  <Card title="安全漏洞" icon="shield-alert" href="https://github.com/Web3xCooper/ASOSage/blob/main/SECURITY.md">
     请遵循安全政策。绝不要为漏洞打开公开 issue。
   </Card>
 
-  <Card title="想法" icon="lightbulb" href="https://github.com/AsoBeast/asobeast/discussions/categories/ideas">
+  <Card title="想法" icon="lightbulb" href="https://github.com/Web3xCooper/ASOSage/discussions/categories/ideas">
     可以提出你的建议。请在 Ideas 中分享，并为其他人的想法投票。维护者认可的想法会转化为功能请求 issue。
   </Card>
 
-  <Card title="聊天" icon="message-circle" href="https://asobeast.com/discord">
-    在 Discord 上与其他应用开发者交流 ASO，并分享你的应用。这是社区，不承诺回复时间。
+  <Card title="直接支持" icon="mail" href="mailto:support@asosage.com">
+    如有账号、法律或商标问题，可直接联系维护者。请勿通过邮件发送密钥。
   </Card>
 </CardGroup>
 
-基于 AsoBeast 构建了成果，例如 MCP 工作流、基于 API 的仪表盘或部署方案？请在 [Show and tell](https://github.com/AsoBeast/asobeast/discussions/categories/show-and-tell) 中分享。
+基于 ASO Sage 构建了成果，例如 MCP 工作流、基于 API 的仪表盘或部署方案？请在 [Show and tell](https://github.com/Web3xCooper/ASOSage/discussions/categories/show-and-tell) 中分享。
 
 ## 打开 issue 之前
 
@@ -67,4 +59,4 @@ keywords: ["support","help","issues","discussions","security","bug report","disc
 
 页面内容错误与其他错误一样，都是缺陷。请打开 issue 并注明页面和不正确的陈述，或直接向 `/docs` 提交拉取请求。两种方式都欢迎。
 
-如果 AI 助手错误回答了有关 AsoBeast 的问题，通常意味着某个页面存在歧义，而不是助手本身损坏。请说明你提出的问题，这会转化为可修复的文档问题。
+如果 AI 助手错误回答了有关 ASO Sage 的问题，通常意味着某个页面存在歧义，而不是助手本身损坏。请说明你提出的问题，这会转化为可修复的文档问题。

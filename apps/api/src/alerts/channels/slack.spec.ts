@@ -58,7 +58,7 @@ describe('slackBody for a batch', () => {
       elements: [
         {
           type: 'button',
-          text: { type: 'plain_text', text: 'Open AsoSage' },
+          text: { type: 'plain_text', text: 'Open ASO Sage' },
           url: `${ORIGIN}/`,
         },
       ],

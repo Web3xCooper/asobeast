@@ -40,7 +40,7 @@ function CoverageTip() {
       summary={t("draftCoveragePanel.eachTrackedKeywordIsJudged")}
     >
       <a
-        href="https://docs.asobeast.com/guides/metadata-workbench#check-keyword-coverage"
+        href="https://docs.asosage.com/guides/metadata-workbench#check-keyword-coverage"
         target="_blank"
         rel="noreferrer"
         className="font-medium text-foreground link-underline"

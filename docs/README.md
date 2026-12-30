@@ -1,6 +1,6 @@
-# AsoSage documentation
+# ASO Sage documentation
 
-Source for `https://docs.asobeast.com`, built with Mintlify.
+Source for `https://docs.asosage.com`, built with Mintlify.
 
 ## Local preview
 

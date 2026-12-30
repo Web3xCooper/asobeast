@@ -775,7 +775,7 @@ describe('AscFeaturingSync.run', () => {
   it('records a failed version read on both rows and keeps going with the next', async () => {
     const second = { id: 'app_2', storeAppId: '2345678901' };
     const unreadable =
-      'App Store Connect answered with something AsoSage could not read';
+      'App Store Connect answered with something ASO Sage could not read';
     const { service, updateMany, create } = build({
       apps: [APP, second],
       responses: [

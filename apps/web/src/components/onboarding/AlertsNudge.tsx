@@ -24,7 +24,7 @@ import {
 } from "./alerts-nudge";
 
 const EMAIL_DELIVERY_GUIDE =
-  "https://docs.asobeast.com/guides/alerts#email-delivery";
+  "https://docs.asosage.com/guides/alerts#email-delivery";
 
 const dismissedInMemory = new Set<string>();
 const storage = () => window.localStorage;

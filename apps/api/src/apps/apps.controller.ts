@@ -54,7 +54,7 @@ export class AppsController {
   @UseInterceptors(StoreDeadlineInterceptor)
   @ApiUnprocessableEntityResponse({
     description:
-      'The listing is not available on iPhone, so it cannot rank in the iPhone App Store search that AsoSage reads',
+      'The listing is not available on iPhone, so it cannot rank in the iPhone App Store search that ASO Sage reads',
   })
   import(@Body() dto: ImportAppDto): Promise<AppDetail> {
     return this.limiter.spendUnlessUnreached('importApp', (spend) =>

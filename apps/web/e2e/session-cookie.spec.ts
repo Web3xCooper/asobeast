@@ -17,7 +17,7 @@ const USER: AuthUser = {
 };
 
 const TROUBLESHOOTING_URL =
-  "https://docs.asobeast.com/operations/troubleshooting#signing-in-returns-to-the-sign-in-form";
+  "https://docs.asosage.com/operations/troubleshooting#signing-in-returns-to-the-sign-in-form";
 
 const ACCORDION_TITLE = "Signing in returns to the sign in form";
 

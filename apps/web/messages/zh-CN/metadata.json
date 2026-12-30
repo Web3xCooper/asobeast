@@ -171,7 +171,7 @@
   "localizationItem": {
     "draftWithAI": "用 AI 为{name}生成草稿",
     "draftWithAI228": "用 AI 生成草稿",
-    "theStorefrontDoesNotList": "{code} 商店未上架{name}，并默认显示此商店页面，因此 AsoSage 将它作为 {code} 的默认页面读取。"
+    "theStorefrontDoesNotList": "{code} 商店未上架{name}，并默认显示此商店页面，因此 ASO Sage 将它作为 {code} 的默认页面读取。"
   },
   "localizationMatrix": {
     "notRead": "未读取",

@@ -37,7 +37,7 @@ export const COMPETITOR_TOOLS: ReadTool[] = [
       path: `/apps/${seg(appId)}/competitors/suggestions`,
     }),
     unavailableOn404:
-      "Competitor suggestions are not available on this instance; it needs a newer AsoSage API.",
+      "Competitor suggestions are not available on this instance; it needs a newer ASO Sage API.",
   }),
 
   defineReadTool({
@@ -50,7 +50,7 @@ export const COMPETITOR_TOOLS: ReadTool[] = [
       path: `/apps/${seg(appId)}/competitors/shelf-presence`,
     }),
     unavailableOn404:
-      "Shelf presence is not available on this instance; it needs a newer AsoSage API.",
+      "Shelf presence is not available on this instance; it needs a newer ASO Sage API.",
   }),
 
   defineReadTool({
@@ -62,6 +62,6 @@ export const COMPETITOR_TOOLS: ReadTool[] = [
       path: `/apps/${seg(appId)}/competitors/since-yesterday`,
     }),
     unavailableOn404:
-      "What competitors did since yesterday is not available on this instance; it needs a newer AsoSage API.",
+      "What competitors did since yesterday is not available on this instance; it needs a newer ASO Sage API.",
   }),
 ];

@@ -1,6 +1,6 @@
 ---
 title: 更新日志
-description: "Release Please 负责 AsoBeast 的版本、标签和 CHANGELOG.md，每个版本都会向 GHCR 发布多架构容器镜像。"
+description: "Release Please 负责 ASO Sage 的版本、标签和 CHANGELOG.md；开源版本线从 0.0.1 开始。"
 icon: history
 mode: center
 keywords: ["changelog","releases","versions","release please","what's new"]
@@ -10,9 +10,7 @@ Release Please 负责版本、标签和 `CHANGELOG.md`。仓库中生成的文�
 
 ## 版本线
 
-[版本发布页](https://github.com/AsoBeast/asobeast/releases)上的最新标签表示当前版本线。首个版本 `1.0.0` 提供由 PostgreSQL 行级安全强制执行的多租户、带配额的类型化套餐、Stripe 计费、带成本上限的住宅代理回退池、按工作区的速率限制、stdio 二进制文件之外的远程 MCP 端点、结构化日志和按工作区的指标、账号恢复，以及完整的工作区导出和删除。由于 `BILLING_ENABLED` 为 `false`、`PROXY_PROVIDER` 为 `none`，且每个变量都有可用默认值，这些功能默认不会改变自托管安装的行为。
-
-每条版本线都会接受正常功能开发，但受下述兼容性承诺约束。
+ASO Sage 的自有版本线从 `0.0.1` 开始。应用中折叠归档以及 `CHANGELOG.md` 里的 `1.x`、`2.x` 条目均为上游 AsoBeast 历史，不是 ASO Sage 版本。首个开源版本包含的下游改动请参阅 [CHANGES.md](https://github.com/Web3xCooper/ASOSage/blob/main/CHANGES.md)。
 
 ## 版本线承诺什么？
 
@@ -22,16 +20,16 @@ Release Please 负责版本、标签和 `CHANGELOG.md`。仓库中生成的文�
 
 ## 查看应用中的变化
 
-应用侧边栏底部的 **What's New** 项会打开截至你实例所运行版本的所有版本说明，其面向使用 AsoBeast 的人，而不是贡献者。每个版本列出新增、改进和修复内容，不包含代码。该项图标上的红点表示自你上次打开页面后有新版本到达。浏览器会记住你最后打开的版本，因此红点按浏览器区分，并会在你打开页面后立即清除。
+应用侧边栏底部的 **更新日志** 会打开当前 ASO Sage 版本说明，上游 `1.x`、`2.x` 条目收纳在折叠归档中。每个版本列出新增、改进和修复内容，不包含代码。该项图标上的红点表示自你上次打开页面后有新版本到达。浏览器会记住你最后打开的版本，因此红点按浏览器区分，并会在你打开页面后立即清除。
 
 ## 阅读发布说明
 
 <CardGroup cols={2}>
-  <Card title="版本发布" icon="tag" href="https://github.com/AsoBeast/asobeast/releases">
-    每个带标签的版本及其说明和容器镜像。
+  <Card title="版本发布" icon="tag" href="https://github.com/Web3xCooper/ASOSage/releases">
+    版本说明、源码归档和下游变更记录。
   </Card>
 
-  <Card title="CHANGELOG.md" icon="file-text" href="https://github.com/AsoBeast/asobeast/blob/main/CHANGELOG.md">
+  <Card title="CHANGELOG.md" icon="file-text" href="https://github.com/Web3xCooper/ASOSage/blob/main/CHANGELOG.md">
     仓库中完整的生成版更新日志。
   </Card>
 </CardGroup>

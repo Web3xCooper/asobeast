@@ -1,6 +1,6 @@
 import { expect, test } from "./session.mts";
 
-const GUIDE = "https://docs.asobeast.com/guides/action-center";
+const GUIDE = "https://docs.asosage.com/guides/action-center";
 
 const PAGES = [
   ["the Action Center", "/actions"],

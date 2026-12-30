@@ -66,7 +66,7 @@ describe('AlertEmail', () => {
   it.each([
     ['an app event', dropped, 'Open app'],
     ['an action', actionOpened, 'Open the action'],
-    ['the weekly digest', digest, 'Open AsoSage'],
+    ['the weekly digest', digest, 'Open ASO Sage'],
   ] as const)('labels the button of %s', async (_kind, payload, label) => {
     const { html } = await formatEmail(payload, {
       origin: 'https://aso.example.com',

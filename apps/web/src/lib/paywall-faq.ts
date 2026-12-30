@@ -14,9 +14,9 @@ export function readMoreContext(question: string): string {
 }
 
 const CANCELLATION_GUIDE =
-  "https://docs.asobeast.com/operations/billing#downgrade-and-cancellation";
+  "https://docs.asosage.com/operations/billing#downgrade-and-cancellation";
 
-const PRICING_GUIDE = "https://docs.asobeast.com/legal/pricing";
+const PRICING_GUIDE = "https://docs.asosage.com/legal/pricing";
 
 const STANDING_ITEMS: readonly FaqItem[] = [
   {
@@ -26,10 +26,10 @@ const STANDING_ITEMS: readonly FaqItem[] = [
     href: CANCELLATION_GUIDE,
   },
   {
-    question: "Is my card safe with AsoSage?",
+    question: "Is my card safe with ASO Sage?",
     answer:
-      "The card fields are Stripe's and the number never reaches AsoSage. AsoSage is open source; the code behind this page is on GitHub.",
-    href: "https://github.com/AsoBeast/asobeast",
+      "The card fields are Stripe's and the number never reaches ASO Sage. ASO Sage is open source; the code behind this page is on GitHub.",
+    href: "https://github.com/Web3xCooper/ASOSage",
   },
   {
     question: "What is a keyword market?",
@@ -53,7 +53,7 @@ const STANDING_ITEMS: readonly FaqItem[] = [
     question: "How do I delete my account?",
     answer:
       "From Settings, Workspace. The deletion waits a few days and can be cancelled until then.",
-    href: "https://docs.asobeast.com/legal/data-retention",
+    href: "https://docs.asosage.com/legal/data-retention",
   },
 ];
 

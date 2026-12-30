@@ -84,7 +84,7 @@ test.describe("what the notice offers", () => {
       notice.getByRole("link", { name: "Read the guide" }),
     ).toHaveAttribute(
       "href",
-      "https://docs.asobeast.com/security/admin-surfaces#when-the-operators-workspace-has-no-plan",
+      "https://docs.asosage.com/security/admin-surfaces#when-the-operators-workspace-has-no-plan",
     );
   });
 

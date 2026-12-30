@@ -49,7 +49,7 @@ test("the owner connects app store connect and sees the apps it reports", async 
     }),
   ).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/integrations/app-store-connect#create-the-key",
+    "https://docs.asosage.com/integrations/app-store-connect#create-the-key",
   );
   const key = dialog.getByLabel("Private key", { exact: true });
   await expect(key).toHaveAttribute("type", "password");
@@ -507,8 +507,8 @@ for (const theme of THEMES) {
 
 const GUIDES = {
   "App Store Connect":
-    "https://docs.asobeast.com/integrations/app-store-connect",
-  "Google Play Console": "https://docs.asobeast.com/integrations/google-play",
+    "https://docs.asosage.com/integrations/app-store-connect",
+  "Google Play Console": "https://docs.asosage.com/integrations/google-play",
 } as const;
 
 async function expectGuideLinks(page: Page) {
@@ -573,7 +573,7 @@ test("the page header links the integrations overview", async ({ page }) => {
   });
   await expect(link).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/integrations/overview",
+    "https://docs.asosage.com/integrations/overview",
   );
 });
 
@@ -587,16 +587,16 @@ test("the off card links the setting that turns store connections on", async ({
     section(page).getByRole("link", { name: /^How to turn them on/ }),
   ).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/configuration/reference#store-consoles",
+    "https://docs.asosage.com/configuration/reference#store-consoles",
   );
 });
 
 const CONNECT_GUIDES = {
   appStore:
-    "https://docs.asobeast.com/integrations/app-store-connect#create-the-key",
+    "https://docs.asosage.com/integrations/app-store-connect#create-the-key",
   google:
-    "https://docs.asobeast.com/integrations/google-play#sign-in-with-google",
-  key: "https://docs.asobeast.com/integrations/google-play#use-a-service-account-key",
+    "https://docs.asosage.com/integrations/google-play#sign-in-with-google",
+  key: "https://docs.asosage.com/integrations/google-play#use-a-service-account-key",
 } as const;
 
 test("the app store dialog links the steps that create the key", async ({

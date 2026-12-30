@@ -1,13 +1,13 @@
 ---
 title: System requirements
-description: "AsoSage needs Docker with Compose, roughly 2.5 GB of memory and an outbound internet connection. PostgreSQL 18 and Redis 8 ship with the stack."
+description: "ASO Sage needs Docker with Compose, roughly 2.5 GB of memory and an outbound internet connection. PostgreSQL 18 and Redis 8 ship with the stack."
 icon: server
 keywords: ["requirements","docker","memory","postgresql","redis","self-hosted"]
 ---
 
 Docker with the Compose plugin is the only hard requirement. PostgreSQL, Redis, the API and the web app all ship inside the stack, so there is nothing else to install.
 
-## What do you need to run AsoSage? {#what-do-you-need-to-run-asobeast}
+## What do you need to run ASO Sage? {#what-do-you-need-to-run-asobeast}
 
 | Requirement | Value | Why |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ You install none of these separately. Compose pulls or builds all four.
 | `api` | Built from `apps/api/Dockerfile` | NestJS API, the queue workers and the daily pipeline |
 | `web` | Built from `apps/web/Dockerfile` | Next.js dashboard and the same origin proxy to the API |
 
-Published releases replace the two built images with `ghcr.io/asobeast/asobeast-api` and `ghcr.io/asobeast/asobeast-web`. See [Run a published release](/install/published-images).
+Upstream published releases replace the two built images with `ghcr.io/asobeast/asobeast-api` and `ghcr.io/asobeast/asobeast-web`; these are not ASO Sage builds. Build locally for ASO Sage changes. See [Run a published release](/install/published-images).
 
 ## What do you need only for development?
 
@@ -56,17 +56,17 @@ Working on the source needs the toolchain as well as Docker.
 
 See [Set up a development environment](/install/local-development).
 
-## Which hosts does AsoSage reach? {#which-hosts-does-asobeast-reach}
+## Which hosts does ASO Sage reach? {#which-hosts-does-asobeast-reach}
 
-Every store request runs on the machine that hosts AsoSage, so that machine needs outbound HTTPS to the Apple and Google endpoints. There is no AsoSage cloud service in the path and no telemetry.
+Every store request runs on the machine that hosts ASO Sage, so that machine needs outbound HTTPS to the Apple and Google endpoints. There is no ASO Sage cloud service in the path and no telemetry.
 
 A host behind a strict egress policy needs the Apple iTunes endpoints and the Google Play endpoints allowed. Without them imports, ranking checks and scoring jobs fail while the rest of the application keeps serving requests.
 
-Screenshot captions and icon comparisons download images from Apple's image CDN at `*.mzstatic.com`. The caption read runs only when `SCREENSHOT_OCR` is on, while the icon comparison runs whenever a refresh records a changed icon address, because comparing the pixels is how AsoSage keeps a store-side address rotation out of the change timeline.
+Screenshot captions and icon comparisons download images from Apple's image CDN at `*.mzstatic.com`. The caption read runs only when `SCREENSHOT_OCR` is on, while the icon comparison runs whenever a refresh records a changed icon address, because comparing the pixels is how ASO Sage keeps a store-side address rotation out of the change timeline.
 
 Outbound connections to your own SMTP relay, your own webhook endpoints and the OpenAI API, or the OpenAI compatible API `OPENAI_BASE_URL` names, happen only when you configure those optional features.
 
-## Which ports does AsoSage publish? {#which-ports-does-asobeast-publish}
+## Which ports does ASO Sage publish? {#which-ports-does-asobeast-publish}
 
 One. The web container publishes host port `3001`, or the port `ASOBEAST_PORT` names, mapped to its port `3000`, and nothing else is reachable from outside the Docker network.
 

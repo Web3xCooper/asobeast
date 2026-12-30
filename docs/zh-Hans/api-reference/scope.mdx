@@ -1,12 +1,12 @@
 ---
 title: "API 的用途"
 sidebarTitle: "范围"
-description: "AsoBeast API 会随时间跟踪你导入的应用及其竞品，并读取 AsoBeast 已采集的数据。它不是商店批量查询工具。"
+description: "ASO Sage API 会随时间跟踪你导入的应用及其竞品，并读取 ASO Sage 已采集的数据。它不是商店批量查询工具。"
 icon: compass
 keywords: ["API scope","bulk lookup","import","app slots","requests","app record","Retry-After","Google Play","App Store"]
 ---
 
-你导入想要关注的应用，AsoBeast 每天采集其数据，API 再读取这些历史记录。没有任何路由会批量查询商店中的应用。围绕此 API 设计客户端之前，请先阅读本页。
+你导入想要关注的应用，ASO Sage 每天采集其数据，API 再读取这些历史记录。没有任何路由会批量查询商店中的应用。围绕此 API 设计客户端之前，请先阅读本页。
 
 ## API 的用途
 
@@ -16,7 +16,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 - 商店页面及其间变更，见 [关注商店页面变更](/zh-Hans/guides/listing-changes)。
 - 评价和评分，见 [同步、回复评价并挖掘关键词创意](/zh-Hans/guides/reviews)。
 - 类别排名和排行榜，见 [关注类别排名](/zh-Hans/guides/category-ranks) 和 [阅读排行榜](/zh-Hans/guides/top-charts)。
-- 竞品以及 AsoBeast 推荐的行动，见 [跟踪竞品](/zh-Hans/guides/competitors) 和 [使用行动中心](/zh-Hans/guides/action-center)。
+- 竞品以及 ASO Sage 推荐的行动，见 [跟踪竞品](/zh-Hans/guides/competitors) 和 [使用行动中心](/zh-Hans/guides/action-center)。
 
 所有这些都是历史记录。已跟踪应用会逐日积累排名、分数和商店页面，API 提供的正是这些历史数据。
 
@@ -26,7 +26,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 
 - **应用只有在你导入后才可读取。** `POST /apps` 接受商店 URL，获取一次商店页面并开始跟踪。在此之前没有可读取的应用 ID。参见 [导入应用](/zh-Hans/guides/import-an-app)。
 - **导入会占用一个应用名额和当天的一次导入额度。** 只要应用仍被跟踪，该名额就一直被占用。导入额度每天重置。
-- **跟踪意味着每日采集。** AsoBeast 按自己的计划从商店读取每个已跟踪应用，并根据已存储内容回答你的请求。读取不是向商店发出请求，商店页面上的 `capturedAt` 表示上次询问商店的时间。
+- **跟踪意味着每日采集。** ASO Sage 按自己的计划从商店读取每个已跟踪应用，并根据已存储内容回答你的请求。读取不是向商店发出请求，商店页面上的 `capturedAt` 表示上次询问商店的时间。
 - **确实会即时询问商店的路由有单独限制。** 刷新商店页面和按名称搜索商店各自消耗独立的商店额度。它们用于帮助你查找和更新跟踪内容，而不是列出商店。参见 [三种请求类别](/zh-Hans/api-reference/rate-limits#three-request-classes)。
 
 各套餐的数字见 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 和 [定价](/zh-Hans/legal/pricing#plans)。自托管实例不设置这些套餐限制；参见 [自托管实例不受限制](/zh-Hans/api-reference/rate-limits#self-hosted-instances-are-unlimited)。
@@ -44,7 +44,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 
 ## 应用记录包含什么
 
-`GET /apps/{id}` 返回应用、其最新已存储商店页面及其竞品。它由已存储数据行构建，因此读取不会询问商店。商店未提供的字段为 `null`，AsoBeast 绝不会用猜测填充。
+`GET /apps/{id}` 返回应用、其最新已存储商店页面及其竞品。它由已存储数据行构建，因此读取不会询问商店。商店未提供的字段为 `null`，ASO Sage 绝不会用猜测填充。
 
 ### 应用
 
@@ -79,7 +79,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 | `installs` | Google Play 显示的安装量，App Store 上为 `null` |
 | `price`、`currency` | 价格及其货币 |
 | `version` | 版本字符串 |
-| `capturedAt` | AsoBeast 存储此副本的时间 |
+| `capturedAt` | ASO Sage 存储此副本的时间 |
 | `country` | 此副本所属商店地区 |
 | `genre`、`genreName` | 商店类别 ID 及其名称。App Store 上 ID 是字符串形式的数字，Google Play 上是 `TRAVEL_AND_LOCAL` 等名称 |
 | `developer`、`developerId` | 开发者名称及商店为其分配的 ID |
@@ -98,7 +98,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 
 ## 其他数据位于何处
 
-应用记录就是商店页面。AsoBeast 随时间采集的其他所有内容都有自己的路由和页面。
+应用记录就是商店页面。ASO Sage 随时间采集的其他所有内容都有自己的路由和页面。
 
 | 内容 | 路由 | 了解更多 |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 | 商店页面变更 | `GET /apps/{id}/changes` | [关注商店页面变更](/zh-Hans/guides/listing-changes) |
 | 关键词排名 | `GET /apps/{id}/rankings`、`GET /apps/{id}/keywords` | [阅读关键词排名和 SERP](/zh-Hans/guides/read-rankings) 和 [跟踪关键词](/zh-Hans/guides/track-keywords) |
 
-### AsoBeast 不提供什么
+### ASO Sage 不提供什么
 
 商店页面携带的一些内容不在应用记录中，也没有路由：
 
@@ -121,7 +121,7 @@ keywords: ["API scope","bulk lookup","import","app slots","requests","app record
 - 作为字段提供的相似应用。竞品建议有自己的路由，不属于应用记录。
 - 应用内购买项目列表。
 
-如果你需要其中某项，AsoBeast 不是其数据来源。
+如果你需要其中某项，ASO Sage 不是其数据来源。
 
 ## 导入多个应用
 

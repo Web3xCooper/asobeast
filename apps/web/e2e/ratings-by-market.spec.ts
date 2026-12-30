@@ -201,6 +201,6 @@ test("names the help popover and links the guide", async ({ page }) => {
     popover.getByRole("link", { name: "Read how ratings by market are read" }),
   ).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/guides/reviews#compare-ratings-across-markets",
+    "https://docs.asosage.com/guides/reviews#compare-ratings-across-markets",
   );
 });

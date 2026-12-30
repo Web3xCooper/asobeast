@@ -54,7 +54,7 @@ describe('discordBody for a batch', () => {
       author: { name: 'App Store · 🇺🇸 US' },
       thumbnail: { url: ICON },
       timestamp: batch.occurredAt,
-      footer: { text: 'AsoSage · 22 Jul 2026' },
+      footer: { text: 'ASO Sage · 22 Jul 2026' },
     });
     expect(message.embeds[0].fields.map((field) => field.name)).toEqual([
       'Rank drops',
@@ -110,7 +110,7 @@ describe('discordBody for a batch', () => {
           expect(field.value.length).toBeLessThanOrEqual(1024);
         }
       }
-      expect(message.content).toMatch(/\n\+\d+ more apps · \[Open AsoSage\]/);
+      expect(message.content).toMatch(/\n\+\d+ more apps · \[Open ASO Sage\]/);
     }
   });
 
@@ -239,7 +239,7 @@ describe('discordBody for a single alert', () => {
       title: 'My App',
       url: `${ORIGIN}/apps/app_1`,
       color: 0xc12535,
-      footer: { text: 'AsoSage · 11 Jul 2026, 00:00 UTC' },
+      footer: { text: 'ASO Sage · 11 Jul 2026, 00:00 UTC' },
       author: { name: 'App Store · 🇺🇸 US', icon_url: ICON },
       thumbnail: { url: ICON },
       fields: [

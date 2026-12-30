@@ -1,7 +1,7 @@
 import { formatRating } from "@/lib/format";
 
 export const NEW_RATINGS_GUIDE =
-  "https://docs.asobeast.com/guides/reviews#new-ratings-average";
+  "https://docs.asosage.com/guides/reviews#new-ratings-average";
 
 export type NewRatingsParts = [string, number, string, number];
 

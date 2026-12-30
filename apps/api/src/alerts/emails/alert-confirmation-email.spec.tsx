@@ -18,16 +18,16 @@ const render = (requestedBy = 'owner@example.com') =>
 
 describe('alertConfirmationEmail', () => {
   it('keeps the subject recipients filter on', async () => {
-    expect((await render()).subject).toBe('Confirm your AsoSage alert email');
+    expect((await render()).subject).toBe('Confirm your ASO Sage alert email');
   });
 
   it('names who asked, the address, the button and the instance', async () => {
     const { html } = await render();
     expect(html).toContain('Confirm alert emails');
-    expect(html).toContain('owner@example.com asked to send AsoSage alerts');
+    expect(html).toContain('owner@example.com asked to send ASO Sage alerts');
     expect(html).toContain('alerts@example.net');
     expect(html).toContain(`href="${LINK_IN_HTML}"`);
-    expect(html).toContain('Sent by AsoSage at aso.example.com');
+    expect(html).toContain('Sent by ASO Sage at aso.example.com');
   });
 
   it('prints the link once and says nothing is sent without it in the text part', async () => {

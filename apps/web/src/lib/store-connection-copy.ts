@@ -14,15 +14,15 @@ import { momentPart, type Phrase } from "./moment-phrase";
 export const STORE_CONNECTIONS_SECTION_ID = "store-connections";
 export const STORE_CONNECTIONS_PATH = `${INTEGRATIONS_PATH}#${STORE_CONNECTIONS_SECTION_ID}`;
 export const INTEGRATIONS_GUIDE =
-  "https://docs.asobeast.com/integrations/overview";
+  "https://docs.asosage.com/integrations/overview";
 export const STORE_CONNECT_SETTING_GUIDE =
-  "https://docs.asobeast.com/configuration/reference#store-consoles";
+  "https://docs.asosage.com/configuration/reference#store-consoles";
 export const CONNECT_GUIDES = {
   appStore:
-    "https://docs.asobeast.com/integrations/app-store-connect#create-the-key",
+    "https://docs.asosage.com/integrations/app-store-connect#create-the-key",
   google:
-    "https://docs.asobeast.com/integrations/google-play#sign-in-with-google",
-  key: "https://docs.asobeast.com/integrations/google-play#use-a-service-account-key",
+    "https://docs.asosage.com/integrations/google-play#sign-in-with-google",
+  key: "https://docs.asosage.com/integrations/google-play#use-a-service-account-key",
 } as const;
 
 export interface StatusLine {
@@ -71,7 +71,7 @@ export const storeConsoles = (
   return {
     APP_STORE: {
       name: "App Store Connect",
-      guide: "https://docs.asobeast.com/integrations/app-store-connect",
+      guide: "https://docs.asosage.com/integrations/app-store-connect",
       before: [
         translate("appStoreBeforeRole"),
         translate("appStoreBeforeTime"),
@@ -101,7 +101,7 @@ export const storeConsoles = (
     },
     GOOGLE_PLAY: {
       name: "Google Play Console",
-      guide: "https://docs.asobeast.com/integrations/google-play",
+      guide: "https://docs.asosage.com/integrations/google-play",
       before: [
         translate("playBeforeRole"),
         translate("playBeforeBucket"),

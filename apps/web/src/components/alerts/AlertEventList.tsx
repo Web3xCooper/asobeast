@@ -12,7 +12,7 @@ import type { DayGroup } from "./alert-feed-view";
 import { ALERT_DAY, ALERT_DAY_HEADING, ALERT_ROWS } from "./alert-row-classes";
 
 const ALERTS_GUIDE =
-  "https://docs.asobeast.com/guides/alerts#see-what-the-run-detected";
+  "https://docs.asosage.com/guides/alerts#see-what-the-run-detected";
 
 export function AlertEventList({
   groups,

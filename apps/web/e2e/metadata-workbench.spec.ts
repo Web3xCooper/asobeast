@@ -118,7 +118,7 @@ test("explains why the store does not search the description", async ({
     dialog.getByRole("link", { name: "What each store searches" }),
   ).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/concepts/stores#what-does-each-store-index",
+    "https://docs.asosage.com/concepts/stores#what-does-each-store-index",
   );
 
   await page.keyboard.press("Escape");

@@ -4,7 +4,13 @@ dist/
 .turbo/
 coverage/
 .env
-.env.*.local
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.p8
+*.p12
+*.key
 *.log
 .DS_Store
 # Local agent and editor state. .claude/settings.json is committed: it is

@@ -18,7 +18,7 @@ keywords: ["keyword discovery","discovered keywords","ranked keywords","auto tra
 | Apple 热度 | Apple 最新一周列出的、与应用类别相关且与你的商店页面共享一个单词的热门词 | 仅 App Store，且仅当实例已配置 [Apple Ads](/zh-Hans/configuration/reference) |
 | 你的其他应用 | 工作区为同一商店和市场中的其他应用跟踪的词组 | 应用的每个市场 |
 
-竞品和评论只汇入默认市场，因为 AsoBeast 只针对默认商店地区采集这两类数据。
+竞品和评论只汇入默认市场，因为 ASO Sage 只针对默认商店地区采集这两类数据。
 
 同一词组被多个来源发现时只列一次，并归入起始相关性最高的来源。应用在该市场已跟踪的词组，无论处于活动还是暂停状态，都会排除；你已忽略的词组也会排除。每个市场保留最佳 200 个候选词，先按相关性排序，再按热度排序。
 
@@ -32,7 +32,7 @@ keywords: ["keyword discovery","discovered keywords","ranked keywords","auto tra
 
 ## 每周上限
 
-每个应用每周在 App Store 上最多搜索 40 次，在 Google Play 上最多 20 次。每周从 UTC 周一 00:00 开始。**Refresh** 共享同一上限，因此周一运行后刷新通常会发现没有剩余可搜索次数，但仍会重建列表并免费读取其他搜索结果。自托管实例也适用该上限，因为它保护运行 AsoBeast 的机器所用的 IP 地址。
+每个应用每周在 App Store 上最多搜索 40 次，在 Google Play 上最多 20 次。每周从 UTC 周一 00:00 开始。**Refresh** 共享同一上限，因此周一运行后刷新通常会发现没有剩余可搜索次数，但仍会重建列表并免费读取其他搜索结果。自托管实例也适用该上限，因为它保护运行 ASO Sage 的机器所用的 IP 地址。
 
 每周运行由 `CRON_DISCOVERY` 触发，默认时间为 UTC 周一 07:30；空值会关闭该任务。请参阅[配置参考](/zh-Hans/configuration/reference)。其搜索排在每日采集之后，绝不会延迟每日采集。词组会在七天后再次搜索。
 
@@ -103,7 +103,7 @@ keywords: ["keyword discovery","discovered keywords","ranked keywords","auto tra
 | `POST /apps/{id}/keyword-discoveries/refresh` | 重建列表并将本周剩余搜索排队 |
 | `PATCH /apps/{id}/keyword-discoveries/settings` | 切换 `autoTrackRanked` |
 
-只读权限令牌可以列出，写入权限令牌还可以修改。智能体使用 `keyword_discoveries` 工具读取列表；跟踪不属于 MCP 写入工具。请参阅[AsoBeast API](/zh-Hans/api-reference/introduction)和 [MCP 工具参考](/zh-Hans/mcp/tools)。
+只读权限令牌可以列出，写入权限令牌还可以修改。智能体使用 `keyword_discoveries` 工具读取列表；跟踪不属于 MCP 写入工具。请参阅[ASO Sage API](/zh-Hans/api-reference/introduction)和 [MCP 工具参考](/zh-Hans/mcp/tools)。
 
 ## 成本和存储
 

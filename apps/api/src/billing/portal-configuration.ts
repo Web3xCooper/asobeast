@@ -1,9 +1,9 @@
 import { PRODUCT_NAME } from '@asobeast/shared';
 import type Stripe from 'stripe';
 
-export const LEGAL_TERMS_URL = 'https://asobeast.com/terms';
+export const LEGAL_TERMS_URL = 'https://asosage.com/terms';
 
-export const LEGAL_PRIVACY_URL = 'https://asobeast.com/privacy';
+export const LEGAL_PRIVACY_URL = 'https://asosage.com/privacy';
 
 export const SAAS_TAX_CODE = 'txcd_10103001';
 

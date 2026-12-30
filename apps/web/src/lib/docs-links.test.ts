@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const SOURCE_ROOT = join(import.meta.dirname, "..");
 const DOCS_ROOT = join(import.meta.dirname, "..", "..", "..", "..", "docs");
-const DOCS_LINK = /https:\/\/docs\.asobeast\.com(\/[\w/-]*)?(?:#([\w-]+))?/g;
+const DOCS_LINK = /https:\/\/docs\.asosage\.com(\/[\w/-]*)?(?:#([\w-]+))?/g;
 const HEADING = /^#{1,6} (.+?)(?: \{#([\w-]+)\})?\s*$/gm;
 const ACCORDION = /<Accordion title="([^"]+)"/g;
 

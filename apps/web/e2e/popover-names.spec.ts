@@ -236,7 +236,7 @@ test("About insights links the insights guide", async ({ page }) => {
     dialog.getByRole("link", { name: "Read about insights" }),
   ).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/guides/track-keywords#insights-and-totals",
+    "https://docs.asosage.com/guides/track-keywords#insights-and-totals",
   );
   await page.keyboard.press("Escape");
   await expect(
@@ -257,7 +257,7 @@ test("About keyword types links the keyword types page", async ({ page }) => {
   const link = dialog.getByRole("link", { name: "Read about keyword types" });
   await expect(link).toHaveAttribute(
     "href",
-    "https://docs.asobeast.com/concepts/keyword-types",
+    "https://docs.asosage.com/concepts/keyword-types",
   );
   await expect(link).toHaveAttribute("target", "_blank");
   await page.keyboard.press("Escape");

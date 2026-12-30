@@ -10,7 +10,7 @@ export function NotInSearchNotice() {
       <AlertTitle>{translate("notListedInIPhoneSearch")}</AlertTitle>
       <AlertDescription>
         {translate(
-          "thisAppIsNotAvailableOnIPhoneAndAsoBeastReadsIPhoneSearchSoItsKeywordsAreNeverFoundWithinTheCheckedDepthAndItsVisibilityStaysAt0",
+          "thisAppIsNotAvailableOnIPhoneAndASO SageReadsIPhoneSearchSoItsKeywordsAreNeverFoundWithinTheCheckedDepthAndItsVisibilityStaysAt0",
         )}
       </AlertDescription>
     </Alert>

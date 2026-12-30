@@ -1,3 +1,6 @@
+# This file pulls upstream AsoBeast images from ghcr.io/asobeast by default.
+# They are not ASO Sage builds. Build this source with docker-compose.yml or set
+# ASOBEAST_IMAGE_OWNER and ASOBEAST_IMAGE_TAG for your own published images.
 name: asobeast
 
 services:

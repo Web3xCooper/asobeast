@@ -29,7 +29,7 @@ const STATE_VARIANTS = {
 } as const satisfies Record<ReviewReplyState, string>;
 
 export const REPLY_STATES_GUIDE =
-  "https://docs.asobeast.com/guides/reviews#reply-to-reviews";
+  "https://docs.asosage.com/guides/reviews#reply-to-reviews";
 
 export function replyStateLabel(
   state: ReviewReplyState,

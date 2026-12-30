@@ -6,22 +6,22 @@ web
 
 ## Scope
 
-This record covers the signed-in application in `apps/web`: the dashboard, apps and their keywords, rankings, competitors, metadata, audit, changes, reviews and setup, the Action Center, alerts, top charts, integrations, settings and the operator `/admin` area, and the signed out pages a visitor meets before it: sign in, registration, password recovery, the invitation and the email link landings. The `/upgrade` billing wall, the documentation site in `/docs` and the asobeast.com marketing page (which lives outside this repository) are out of scope for the current redesign.
+This record covers the signed-in application in `apps/web`: the dashboard, apps and their keywords, rankings, competitors, metadata, audit, changes, reviews and setup, the Action Center, alerts, top charts, integrations, settings and the operator `/admin` area, and the signed out pages a visitor meets before it: sign in, registration, password recovery, the invitation and the email link landings. The `/upgrade` billing wall, the documentation site in `/docs` and the asosage.com marketing page (which lives outside this repository) are out of scope for the current redesign.
 
 ## Users
 
-The primary user is an indie developer who ships one to a few apps of their own on the Apple App Store and Google Play and does their own ASO. They open AsoSage on their own, usually once a day after the daily run, to see whether their positions moved, what changed in their listing or their competitors' listings, which reviews need a reply and what the Action Center says to do next. Sometimes they sit down for a longer session to rework metadata, research keywords or add a market.
+The primary user is an indie developer who ships one to a few apps of their own on the Apple App Store and Google Play and does their own ASO. They open ASO Sage on their own, usually once a day after the daily run, to see whether their positions moved, what changed in their listing or their competitors' listings, which reviews need a reply and what the Action Center says to do next. Sometimes they sit down for a longer session to rework metadata, research keywords or add a market.
 
 Secondary audiences, confirmed by the README: small studios and agencies tracking a handful of apps across several storefronts, self hosters running their own instance, and people who query their ASO history from an agent through the MCP server rather than the interface.
 
 ## Product Purpose
 
-AsoSage is an App Store Optimization tool and keyword rank tracker for both stores. It imports a listing from a store URL, snapshots its metadata, tracks keyword positions daily to a depth of 200 across many storefronts, scores keywords for popularity, difficulty and opportunity, watches competitors, reviews, ratings, chart positions and listing changes, and turns that history into a prioritized, explainable queue of ASO work. Success is a developer who knows within a minute of opening the app what moved and what to do about it, and who trusts the numbers enough to act on them.
+ASO Sage is an App Store Optimization tool and keyword rank tracker for both stores. It imports a listing from a store URL, snapshots its metadata, tracks keyword positions daily to a depth of 200 across many storefronts, scores keywords for popularity, difficulty and opportunity, watches competitors, reviews, ratings, chart positions and listing changes, and turns that history into a prioritized, explainable queue of ASO work. Success is a developer who knows within a minute of opening the app what moved and what to do about it, and who trusts the numbers enough to act on them.
 
 ## Positioning
 
-- Open source under AGPL-3.0 with no open core: the hosted service at asobeast.com runs the same code as the self hosted edition.
-- Every store request runs from the machine hosting AsoSage as an ordinary public request. No ASO vendor, no vendor API key, and the keyword list is never shared with a third party.
+- Open source under AGPL-3.0 with no open core: the hosted service at asosage.com runs the same code as the self hosted edition.
+- Every store request runs from the machine hosting ASO Sage as an ordinary public request. No ASO vendor, no vendor API key, and the keyword list is never shared with a third party.
 - Every score shows its evidence: popularity and difficulty carry their source, calculation version, capture date and confidence.
 - Recommendations are deterministic rules over stored history. AI is optional and may only summarize or draft; it never creates, ranks or suppresses an action.
 - One app is one tracking entity across storefronts, so markets are views of the same listing rather than separate subscriptions.
@@ -34,7 +34,7 @@ AsoSage is an App Store Optimization tool and keyword rank tracker for both stor
 - The App Store keyword field is private and typed by hand on the metadata page; it cannot be scraped.
 - Optional connections: App Store Connect and Google Play console keys for the store funnel, SMTP email and webhook alerts (Slack, Discord and similar), OpenAI compatible models for drafts, Apple Ads for search popularity.
 - Users export CSV and chart images to share outside the app.
-- Interface text, release notes and the What's new page are written in plain language for the person using AsoSage, without code, paths or internal names.
+- Interface text, release notes and the What's new page are written in plain language for the person using ASO Sage, without code, paths or internal names.
 
 ## Capabilities and Constraints
 
@@ -49,7 +49,7 @@ AsoSage is an App Store Optimization tool and keyword rank tracker for both stor
 
 ## Brand Commitments
 
-- The product name is written **AsoSage** in interface text and lowercase only in technical identifiers.
+- The product name is written **ASO Sage** in interface text and lowercase only in technical identifiers.
 - The logo mark (`public/brand/mark.png`, `public/brand/email-mark.png`, app icons in `public/icons`) stays.
 - The brand orange of the landing page stays as the colour of action in the app.
 - The face, the neutral palette, the radii and the panel treatment are set in `DESIGN.md`.
@@ -58,7 +58,7 @@ AsoSage is an App Store Optimization tool and keyword rank tracker for both stor
 ## Evidence on Hand
 
 - Product screenshots in `docs/images/` (for example `docs/images/overview/overview-dark.png`) and the typed mock API used by the Playwright suite (`apps/web/e2e/mock-api.mts`) for realistic rendered states.
-- The README and documentation at docs.asobeast.com describe every feature truthfully.
+- The README and documentation at docs.asosage.com describe every feature truthfully.
 - No customer testimonials, customer logos, usage numbers or press are on hand. None may be invented in the interface.
 
 ## Product Principles

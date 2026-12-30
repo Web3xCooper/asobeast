@@ -28,9 +28,9 @@ describe('billingNoticeEmail', () => {
   it('renders the heading, every sentence and the button', async () => {
     const mail = trialNotice(5, TRIAL);
     const { subject, html } = await billingNoticeEmail(mail, ORIGIN);
-    expect(subject).toBe('3 days left on your AsoSage trial');
+    expect(subject).toBe('3 days left on your ASO Sage trial');
     expect(html).toContain('3 days left on your trial');
-    expect(html).toContain('you own an AsoSage workspace at aso.example.com');
+    expect(html).toContain('you own an ASO Sage workspace at aso.example.com');
     for (const line of mail.body) {
       expect(html).toContain(line);
     }

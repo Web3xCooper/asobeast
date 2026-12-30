@@ -526,7 +526,7 @@ test.describe("where the keyword sits", () => {
       tip.getByRole("link", { name: "Read about outliers" }),
     ).toHaveAttribute(
       "href",
-      "https://docs.asobeast.com/guides/read-rankings#outliers",
+      "https://docs.asosage.com/guides/read-rankings#outliers",
     );
   });
 
@@ -668,7 +668,7 @@ test.describe("where the keyword sits", () => {
         tip.getByRole("link", { name: "Read about outliers" }),
       ).toHaveAttribute(
         "href",
-        "https://docs.asobeast.com/guides/read-rankings#outliers",
+        "https://docs.asosage.com/guides/read-rankings#outliers",
       );
     });
 

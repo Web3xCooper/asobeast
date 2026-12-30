@@ -1,8 +1,8 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
-  "name": "AsoSage",
-  "description": "AsoSage is an App Store Optimization (ASO) tool and keyword rank tracker for the Apple App Store and Google Play. Use the hosted service at https://asobeast.com or self-host the open-source edition.",
+  "name": "ASO Sage",
+  "description": "ASO Sage is an App Store Optimization (ASO) tool and keyword rank tracker for the Apple App Store and Google Play. Use the hosted service at https://asosage.com or self-host the open-source edition.",
   "colors": {
     "primary": "#A85D05",
     "light": "#FBB04D",
@@ -12,7 +12,7 @@
   "logo": {
     "light": "/images/logo-light.svg",
     "dark": "/images/logo-dark.svg",
-    "href": "https://docs.asobeast.com"
+    "href": "https://docs.asosage.com"
   },
   "icons": {
     "library": "lucide"
@@ -21,7 +21,7 @@
     "default": "system"
   },
   "search": {
-    "prompt": "Search the AsoSage docs"
+    "prompt": "Search the ASO Sage docs"
   },
   "metadata": {
     "timestamp": true
@@ -29,15 +29,15 @@
   "seo": {
     "indexing": "navigable",
     "metatags": {
-      "canonical": "https://docs.asobeast.com",
-      "og:site_name": "AsoSage documentation",
+      "canonical": "https://docs.asosage.com",
+      "og:site_name": "ASO Sage documentation",
       "og:locale": "en_US"
     },
     "organization": {
-      "name": "AsoSage",
-      "url": "https://asobeast.com",
-      "logo": "https://docs.asobeast.com/images/logo-light.svg",
-      "sameAs": ["https://github.com/AsoBeast/asobeast"]
+      "name": "ASO Sage",
+      "url": "https://asosage.com",
+      "logo": "https://docs.asosage.com/images/logo-light.svg",
+      "sameAs": ["https://github.com/Web3xCooper/ASOSage"]
     }
   },
   "contextual": {
@@ -472,19 +472,18 @@
           "links": [
             {
               "type": "github",
-              "href": "https://github.com/AsoBeast/asobeast"
+              "href": "https://github.com/Web3xCooper/ASOSage"
             }
           ],
           "primary": {
             "type": "button",
-            "label": "自托管 AsoBeast",
-            "href": "https://docs.asobeast.com/zh-Hans/quickstart"
+            "label": "自托管 ASO Sage",
+            "href": "https://docs.asosage.com/zh-Hans/quickstart"
           }
         },
         "footer": {
           "socials": {
-            "github": "https://github.com/AsoBeast/asobeast",
-            "discord": "https://asobeast.com/discord"
+            "github": "https://github.com/Web3xCooper/ASOSage"
           },
           "links": [
             {
@@ -492,19 +491,19 @@
               "items": [
                 {
                   "label": "快速开始",
-                  "href": "https://docs.asobeast.com/zh-Hans/quickstart"
+                  "href": "https://docs.asosage.com/zh-Hans/quickstart"
                 },
                 {
                   "label": "配置",
-                  "href": "https://docs.asobeast.com/zh-Hans/configuration/reference"
+                  "href": "https://docs.asosage.com/zh-Hans/configuration/reference"
                 },
                 {
                   "label": "API 参考",
-                  "href": "https://docs.asobeast.com/zh-Hans/api-reference/introduction"
+                  "href": "https://docs.asosage.com/zh-Hans/api-reference/introduction"
                 },
                 {
                   "label": "MCP 服务器",
-                  "href": "https://docs.asobeast.com/zh-Hans/mcp/introduction"
+                  "href": "https://docs.asosage.com/zh-Hans/mcp/introduction"
                 }
               ]
             },
@@ -513,19 +512,19 @@
               "items": [
                 {
                   "label": "GitHub",
-                  "href": "https://github.com/AsoBeast/asobeast"
+                  "href": "https://github.com/Web3xCooper/ASOSage"
                 },
                 {
                   "label": "版本发布",
-                  "href": "https://github.com/AsoBeast/asobeast/releases"
+                  "href": "https://github.com/Web3xCooper/ASOSage/releases"
                 },
                 {
                   "label": "问题反馈",
-                  "href": "https://github.com/AsoBeast/asobeast/issues"
+                  "href": "https://github.com/Web3xCooper/ASOSage/issues"
                 },
                 {
                   "label": "讨论",
-                  "href": "https://github.com/AsoBeast/asobeast/discussions"
+                  "href": "https://github.com/Web3xCooper/ASOSage/discussions"
                 }
               ]
             },
@@ -534,19 +533,19 @@
               "items": [
                 {
                   "label": "许可证",
-                  "href": "https://github.com/AsoBeast/asobeast/blob/main/LICENSE"
+                  "href": "https://github.com/Web3xCooper/ASOSage/blob/main/LICENSE"
                 },
                 {
                   "label": "商标政策",
-                  "href": "https://github.com/AsoBeast/asobeast/blob/main/TRADEMARKS.md"
+                  "href": "https://github.com/Web3xCooper/ASOSage/blob/main/TRADEMARKS.md"
                 },
                 {
                   "label": "安全政策",
-                  "href": "https://github.com/AsoBeast/asobeast/blob/main/SECURITY.md"
+                  "href": "https://github.com/Web3xCooper/ASOSage/blob/main/SECURITY.md"
                 },
                 {
                   "label": "行为准则",
-                  "href": "https://github.com/AsoBeast/asobeast/blob/main/CODE_OF_CONDUCT.md"
+                  "href": "https://github.com/Web3xCooper/ASOSage/blob/main/CODE_OF_CONDUCT.md"
                 }
               ]
             }
@@ -559,19 +558,18 @@
     "links": [
       {
         "type": "github",
-        "href": "https://github.com/AsoBeast/asobeast"
+        "href": "https://github.com/Web3xCooper/ASOSage"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Self-host AsoSage",
-      "href": "https://docs.asobeast.com/quickstart"
+      "label": "Self-host ASO Sage",
+      "href": "https://docs.asosage.com/quickstart"
     }
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/AsoBeast/asobeast",
-      "discord": "https://asobeast.com/discord"
+      "github": "https://github.com/Web3xCooper/ASOSage"
     },
     "links": [
       {
@@ -579,19 +577,19 @@
         "items": [
           {
             "label": "Quickstart",
-            "href": "https://docs.asobeast.com/quickstart"
+            "href": "https://docs.asosage.com/quickstart"
           },
           {
             "label": "Configuration",
-            "href": "https://docs.asobeast.com/configuration/reference"
+            "href": "https://docs.asosage.com/configuration/reference"
           },
           {
             "label": "API reference",
-            "href": "https://docs.asobeast.com/api-reference/introduction"
+            "href": "https://docs.asosage.com/api-reference/introduction"
           },
           {
             "label": "MCP server",
-            "href": "https://docs.asobeast.com/mcp/introduction"
+            "href": "https://docs.asosage.com/mcp/introduction"
           }
         ]
       },
@@ -600,19 +598,19 @@
         "items": [
           {
             "label": "GitHub",
-            "href": "https://github.com/AsoBeast/asobeast"
+            "href": "https://github.com/Web3xCooper/ASOSage"
           },
           {
             "label": "Releases",
-            "href": "https://github.com/AsoBeast/asobeast/releases"
+            "href": "https://github.com/Web3xCooper/ASOSage/releases"
           },
           {
             "label": "Issues",
-            "href": "https://github.com/AsoBeast/asobeast/issues"
+            "href": "https://github.com/Web3xCooper/ASOSage/issues"
           },
           {
             "label": "Discussions",
-            "href": "https://github.com/AsoBeast/asobeast/discussions"
+            "href": "https://github.com/Web3xCooper/ASOSage/discussions"
           }
         ]
       },
@@ -621,19 +619,19 @@
         "items": [
           {
             "label": "License",
-            "href": "https://github.com/AsoBeast/asobeast/blob/main/LICENSE"
+            "href": "https://github.com/Web3xCooper/ASOSage/blob/main/LICENSE"
           },
           {
             "label": "Trademark policy",
-            "href": "https://github.com/AsoBeast/asobeast/blob/main/TRADEMARKS.md"
+            "href": "https://github.com/Web3xCooper/ASOSage/blob/main/TRADEMARKS.md"
           },
           {
             "label": "Security policy",
-            "href": "https://github.com/AsoBeast/asobeast/blob/main/SECURITY.md"
+            "href": "https://github.com/Web3xCooper/ASOSage/blob/main/SECURITY.md"
           },
           {
             "label": "Code of conduct",
-            "href": "https://github.com/AsoBeast/asobeast/blob/main/CODE_OF_CONDUCT.md"
+            "href": "https://github.com/Web3xCooper/ASOSage/blob/main/CODE_OF_CONDUCT.md"
           }
         ]
       }

@@ -151,7 +151,7 @@ test("the operator is told why deleting this workspace is restricted", async ({
 
   const section = page.getByRole("region", { name: "Workspace" });
   await expect(section).toContainText("holds the platform operator");
-  await expect(section).toContainText("AsoSage has no hand over yet");
+  await expect(section).toContainText("ASO Sage has no hand over yet");
   await expect(
     section.getByRole("button", { name: "Delete workspace" }),
   ).toBeVisible();

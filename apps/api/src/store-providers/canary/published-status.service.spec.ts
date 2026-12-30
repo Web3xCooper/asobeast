@@ -28,7 +28,7 @@ jest.mock('../../alerts/webhook-dispatcher', () => ({
 const fetchMock = undici.fetch as unknown as jest.Mock;
 const dispatcherMock = publicOnlyDispatcher as unknown as jest.Mock;
 
-const URL_TEXT = 'https://status.asobeast.com/store-status.json';
+const URL_TEXT = 'https://status.asosage.com/store-status.json';
 
 const DOCUMENT = {
   schemaVersion: PUBLISHED_STATUS_SCHEMA_VERSION,

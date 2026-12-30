@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { FOOTER_LINK } from "@/components/layout/panel-classes";
 import { formatNumber } from "@/lib/format";
 
-const ACTION_CENTER_GUIDE = "https://docs.asobeast.com/guides/action-center";
+const ACTION_CENTER_GUIDE = "https://docs.asosage.com/guides/action-center";
 
 const KEY_HINTS = [
   { keys: ["j", "k"], does: "move" },

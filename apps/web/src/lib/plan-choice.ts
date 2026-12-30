@@ -50,7 +50,7 @@ export const MEMBER_BILLING_NOTE = `${MEMBER_BILLING_TITLE}.`;
 
 export const ASK_THE_OWNER = "Ask your workspace owner to choose a plan.";
 
-const CHOOSE_A_PLAN = "Choose a plan to unlock AsoSage.";
+const CHOOSE_A_PLAN = "Choose a plan to unlock ASO Sage.";
 
 const PLAN_ENDED = "Your plan has ended. Your data is still here.";
 

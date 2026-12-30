@@ -23,7 +23,7 @@ describe("visibility help", () => {
 
   it("links the concept page that owns the formula", () => {
     expect(VISIBILITY_GUIDE).toBe(
-      "https://docs.asobeast.com/concepts/visibility",
+      "https://docs.asosage.com/concepts/visibility",
     );
   });
 });

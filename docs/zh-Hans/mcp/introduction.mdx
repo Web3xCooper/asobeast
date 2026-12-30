@@ -1,15 +1,15 @@
 ---
-title: AsoBeast MCP 服务器
+title: ASO Sage MCP 服务器
 sidebarTitle: 简介
-description: "AsoBeast 提供 Model Context Protocol 接口，默认只读，只有你允许的令牌才能更改内容。连接托管端点或自行运行 stdio 服务器，两者使用相同工具。"
+description: "ASO Sage 提供 Model Context Protocol 接口，默认只读，只有你允许的令牌才能更改内容。连接托管端点或自行运行 stdio 服务器，两者使用相同工具。"
 icon: plug
 keywords: ["MCP","Model Context Protocol","Claude Code","Claude Desktop","read only","write tools","opt in","stdio","remote MCP","agent"]
 boost: 2
 ---
 
-AsoBeast 提供 Model Context Protocol 接口。它使用个人 API 令牌进行身份验证，默认只读：读取工具覆盖应用、关键词、关键词分析、竞品、排名位置、排行榜、标注、SERP、诊断、评论、分析和行动中心队列。另有一些工具可更改关键词、竞品、行动和标注，或让关键词分析排队；只有令牌具有写入权限范围时，连接才能看到它们。[工具参考](/zh-Hans/mcp/tools)列出每个工具，并根据服务器提供的工具目录计数。
+ASO Sage 提供 Model Context Protocol 接口。它使用个人 API 令牌进行身份验证，默认只读：读取工具覆盖应用、关键词、关键词分析、竞品、排名位置、排行榜、标注、SERP、诊断、评论、分析和行动中心队列。另有一些工具可更改关键词、竞品、行动和标注，或让关键词分析排队；只有令牌具有写入权限范围时，连接才能看到它们。[工具参考](/zh-Hans/mcp/tools)列出每个工具，并根据服务器提供的工具目录计数。
 
-这意味着你可以将任意 MCP 客户端，例如 Claude Code、Claude Desktop、Codex、Cursor、VS Code、Gemini CLI 或 Windsurf，指向你的 AsoBeast，并用平实语言提问，而不必在仪表盘中逐项点击。
+这意味着你可以将任意 MCP 客户端，例如 Claude Code、Claude Desktop、Codex、Cursor、VS Code、Gemini CLI 或 Windsurf，指向你的 ASO Sage，并用平实语言提问，而不必在仪表盘中逐项点击。
 
 ## 两种传输方式，同一套工具接口
 
@@ -65,7 +65,7 @@ MCP 服务器不持有数据库、不导入爬虫，也不包含服务器框架�
 
 | 要求 | 说明 |
 | --- | --- |
-| 运行中的 AsoBeast 实例 | 可从智能体运行的机器访问 |
+| 运行中的 ASO Sage 实例 | 可从智能体运行的机器访问 |
 | 个人 API 令牌 | 必需。没有有效令牌时，启动预检会以非零状态退出。签发时选择的权限范围决定是否列出写入工具 |
 | 支持 MCP 的客户端 | Claude Code、Claude Desktop、Codex、Cursor、VS Code、Gemini CLI 和 Windsurf 都在[连接智能体](/zh-Hans/mcp/setup)中有配置片段。其他任何支持 streamable HTTP 或 stdio 的客户端也可使用 |
 

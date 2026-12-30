@@ -58,7 +58,7 @@ test("the setup page opens with the question and nothing chosen", async ({
   for (const label of [
     "Improve my rankings",
     "Research an idea",
-    "Use AsoSage from my AI",
+    "Use ASO Sage from my AI",
   ]) {
     await expect(goal(page, label)).toHaveAttribute("aria-pressed", "false");
   }
@@ -95,9 +95,9 @@ test("changing the goal moves the pressed state and the order", async ({
     "aria-pressed",
     "true",
   );
-  await goal(page, "Use AsoSage from my AI").click();
+  await goal(page, "Use ASO Sage from my AI").click();
 
-  await expect(goal(page, "Use AsoSage from my AI")).toHaveAttribute(
+  await expect(goal(page, "Use ASO Sage from my AI")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -105,7 +105,7 @@ test("changing the goal moves the pressed state and the order", async ({
     "aria-pressed",
     "false",
   );
-  await expect(goal(page, "Use AsoSage from my AI")).toBeFocused();
+  await expect(goal(page, "Use ASO Sage from my AI")).toBeFocused();
   expect(await secondStep(page)).toContain("Connect your AI client");
 });
 

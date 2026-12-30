@@ -22,7 +22,7 @@ import { DiscoveryRowActions } from "./discovery-row-actions";
 import { rankText, shownDifficulty, shownScore } from "./discovery-rows";
 
 const DISCOVERY_GUIDE =
-  "https://docs.asobeast.com/guides/keyword-discovery#how-the-rank-is-found";
+  "https://docs.asosage.com/guides/keyword-discovery#how-the-rank-is-found";
 
 export const SELECT_ALL_DISCOVERIES = "Select all discovered keywords";
 

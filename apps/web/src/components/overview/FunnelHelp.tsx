@@ -3,7 +3,7 @@ import type { Store } from "@asobeast/shared";
 import { InfoTip } from "@/components/ui/info-tip";
 
 export const STORE_FUNNEL_GUIDE =
-  "https://docs.asobeast.com/guides/store-funnel";
+  "https://docs.asosage.com/guides/store-funnel";
 
 export function FunnelHelp({ store }: { store: Store }) {
   const t = useTranslations("appManagement.overview");

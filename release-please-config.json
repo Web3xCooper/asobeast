@@ -46,6 +46,11 @@
         },
         {
           "type": "json",
+          "path": "packages/typescript-config/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
           "path": "docs/api-reference/openapi.json",
           "jsonpath": "$.info.version"
         },

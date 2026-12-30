@@ -43,7 +43,7 @@ async function productFor(
 
   return stripe.products.create(
     {
-      name: `AsoSage ${PLANS[plan].displayName}`,
+      name: `ASO Sage ${PLANS[plan].displayName}`,
       tax_code: SAAS_TAX_CODE,
       metadata: { [PLAN_METADATA_KEY]: plan },
     },

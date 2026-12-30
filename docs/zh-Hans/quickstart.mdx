@@ -1,23 +1,23 @@
 ---
 title: 快速入门
-description: "使用 Docker Compose 运行 AsoBeast，创建所有者账号，并在约五分钟内导入你的第一个 App Store 或 Google Play 应用。"
+description: "使用 Docker Compose 运行 ASO Sage，创建所有者账号，并在约五分钟内导入你的第一个 App Store 或 Google Play 应用。"
 icon: rocket
 keywords: ["quickstart","docker compose","getting started","import app","owner account"]
 boost: 3
 ---
 
-完成本页后，你将在自己的机器上运行 AsoBeast、拥有一个所有者账号，并有一个应用正在导入元数据和跟踪首批关键词。
+完成本页后，你将在自己的机器上运行 ASO Sage、拥有一个所有者账号，并有一个应用正在导入元数据和跟踪首批关键词。
 
 <Note>
   唯一前提是安装带 Compose 插件的 Docker。内存、磁盘和网络详情请参阅[系统要求](/zh-Hans/install/requirements)。
 </Note>
 
-## 安装并启动 AsoBeast
+## 安装并启动 ASO Sage
 
 <Steps>
   <Step title="下载 Compose 文件">
     ```bash
-    curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+    curl -fsSLO https://raw.githubusercontent.com/Web3xCooper/ASOSage/main/docker-compose.pull.yml
     ```
 
     该文件运行当前版本发布的镜像，因此无需克隆或构建；你磁盘上的副本会一直停留在该版本，直到你更改它。若要选择其他版本，请参阅[运行已发布版本](/zh-Hans/install/published-images)；若要从源码构建，请参阅[使用 Docker Compose 自托管](/zh-Hans/install/docker-compose)。
@@ -50,7 +50,7 @@ boost: 3
 
 ## 导入第一个应用
 
-在导入对话框中输入应用名称并从结果中选择，或粘贴其 App Store 或 Google Play URL。随后 AsoBeast 会依次执行以下操作。
+在导入对话框中输入应用名称并从结果中选择，或粘贴其 App Store 或 Google Play URL。随后 ASO Sage 会依次执行以下操作。
 
 1. 从 URL 解析商店和默认商店地区。纯 iTunes ID 或没有国家或地区段的 URL 会回退到 `DEFAULT_COUNTRY`，其默认值为 `us`。
 2. 获取商店页面并写入首个元数据快照，同时保留原始载荷，以便以后修复解析器时重新处理。

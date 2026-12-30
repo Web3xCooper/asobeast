@@ -294,7 +294,7 @@ test("explains how to enable the analysis when no key is configured", async ({
   await expect(panel.getByText(/Add OPENAI_API_KEY/)).toBeVisible();
   await expect(
     panel.getByRole("link", { name: /AI features guide/ }),
-  ).toHaveAttribute("href", "https://docs.asobeast.com/guides/ai-features");
+  ).toHaveAttribute("href", "https://docs.asosage.com/guides/ai-features");
   await expect(panel.getByRole("button")).toHaveCount(0);
 });
 

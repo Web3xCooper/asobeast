@@ -1,12 +1,12 @@
 import { positionWeight, toVolume, UNSCORED_TRAFFIC } from "@asobeast/shared";
 
-export const VISIBILITY_GUIDE = "https://docs.asobeast.com/concepts/visibility";
+export const VISIBILITY_GUIDE = "https://docs.asosage.com/concepts/visibility";
 
 export const SHARE_OF_VOICE_GUIDE =
-  "https://docs.asobeast.com/concepts/visibility#share-of-voice";
+  "https://docs.asosage.com/concepts/visibility#share-of-voice";
 
 export const PEER_COMPARISON_GUIDE =
-  "https://docs.asobeast.com/concepts/visibility#how-do-you-compare-with-your-peers";
+  "https://docs.asosage.com/concepts/visibility#how-do-you-compare-with-your-peers";
 
 const EXAMPLE_POSITIONS: (number | null)[] = [1, 3, 10, 50, 100, null];
 

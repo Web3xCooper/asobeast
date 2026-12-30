@@ -1,6 +1,6 @@
 ---
 title: "连接 Google Play"
-description: "通过 Google 登录或服务账号密钥，逐步将 Google Play Console 连接到 AsoBeast：存储桶 ID 在哪里、应授予哪种 Play Console 权限、连接后卡片会显示什么、如何修复可能出现的每条消息，以及操作员如何开启 Google 登录。"
+description: "通过 Google 登录或服务账号密钥，逐步将 Google Play Console 连接到 ASO Sage：存储桶 ID 在哪里、应授予哪种 Play Console 权限、连接后卡片会显示什么、如何修复可能出现的每条消息，以及操作员如何开启 Google 登录。"
 icon: "play"
 keywords:
   - "Google Play Console"
@@ -15,13 +15,13 @@ keywords:
   - "troubleshooting"
 ---
 
-连接 Google Play Console 后，它可以读取的每个 Google Play 应用都会在概览中获得一张**商店转化漏斗**卡片，其中包含按市场划分的商店页面访问者、获取和转化率；关键词页会增加一列 **Play 安装**，显示每个搜索词带来的安装；评价回复还会提供**发布到 Google Play**。Google 不提供商店页面的每日分析 API，因此 AsoBeast 读取 Play Console 写入你开发者账号 Cloud Storage 存储桶的月度报告文件。一个工作区保存一个 Google Play 连接。
+连接 Google Play Console 后，它可以读取的每个 Google Play 应用都会在概览中获得一张**商店转化漏斗**卡片，其中包含按市场划分的商店页面访问者、获取和转化率；关键词页会增加一列 **Play 安装**，显示每个搜索词带来的安装；评价回复还会提供**发布到 Google Play**。Google 不提供商店页面的每日分析 API，因此 ASO Sage 读取 Play Console 写入你开发者账号 Cloud Storage 存储桶的月度报告文件。一个工作区保存一个 Google Play 连接。
 
 ## 开始之前
 
 - 你需要 Play Console 开发者账号的 **Owner** 或 **Admin** 权限，才能打开 **下载报告**并邀请服务账号。
 - 大约需要十分钟。Google 最长可能需要两天才能将授予新服务账号的权限生效，因此在此之前连接可能被拒绝。
-- 你必须是 AsoBeast 工作区的所有者，并且“集成”中的**商店集成**部分必须显示**连接 Google Play**按钮。如果提示商店集成已关闭，则实例需要先配置 `STORE_CONNECT_ENCRYPTION_KEY`，请参阅[概览](/zh-Hans/integrations/overview#what-the-instance-needs-first)。
+- 你必须是 ASO Sage 工作区的所有者，并且“集成”中的**商店集成**部分必须显示**连接 Google Play**按钮。如果提示商店集成已关闭，则实例需要先配置 `STORE_CONNECT_ENCRYPTION_KEY`，请参阅[概览](/zh-Hans/integrations/overview#what-the-instance-needs-first)。
 - Google 会在某一天结束后的三到七天将该日写入文件，因此卡片中最近的日期会在随后一周逐步补齐。
 
 ## 选择连接方式
@@ -45,7 +45,7 @@ keywords:
     页面靠近顶部的位置会显示报告的 **Cloud Storage URI**，请复制它。它的形式为 `gs://pubsite_prod_rev_` 后接数字；较旧账号上为 `gs://pubsite_prod_` 后接数字。
   </Step>
   <Step title="保存存储桶 ID">
-    存储桶 ID 是 `gs://` 之后的部分，例如 `pubsite_prod_rev_01234567890987654321`。AsoBeast 也接受完整 URI，并会自行移除 `gs://`。
+    存储桶 ID 是 `gs://` 之后的部分，例如 `pubsite_prod_rev_01234567890987654321`。ASO Sage 也接受完整 URI，并会自行移除 `gs://`。
   </Step>
 </Steps>
 
@@ -53,23 +53,23 @@ keywords:
 
 <Steps>
   <Step title="打开对话框">
-    在 AsoBeast 中打开 **集成**，在 **商店集成**下找到 **Google Play Console**卡片，然后按 **连接 Google Play**。保持选择 **使用 Google 登录**。
+    在 ASO Sage 中打开 **集成**，在 **商店集成**下找到 **Google Play Console**卡片，然后按 **连接 Google Play**。保持选择 **使用 Google 登录**。
   </Step>
   <Step title="粘贴存储桶 ID">
-    将其粘贴到 **存储桶 ID**，然后按 **使用 Google 登录**。AsoBeast 会将你转到 Google。
+    将其粘贴到 **存储桶 ID**，然后按 **使用 Google 登录**。ASO Sage 会将你转到 Google。
   </Step>
   <Step title="选择账号">
     选择拥有 Play Console 开发者账号的 Google 账号，或在 **用户和权限**的 **账号权限**标签页中拥有 **查看应用信息和下载批量报告**权限的账号。
   </Step>
-  <Step title="允许 AsoBeast 请求的访问权限">
-    保持勾选 **查看你在 Google Cloud Storage 中的数据**：该权限为只读，使 AsoBeast 能够读取报告文件。AsoBeast 还会请求管理你的 Play Console，仅用于发布你从评论页发送的评价回复。取消勾选该权限时，连接仍可读取报告，但无法发布回复。按 **继续**。
+  <Step title="允许 ASO Sage 请求的访问权限">
+    保持勾选 **查看你在 Google Cloud Storage 中的数据**：该权限为只读，使 ASO Sage 能够读取报告文件。ASO Sage 还会请求管理你的 Play Console，仅用于发布你从评论页发送的评价回复。取消勾选该权限时，连接仍可读取报告，但无法发布回复。按 **继续**。
   </Step>
-  <Step title="返回 AsoBeast">
-    Google 会将你送回 AsoBeast；AsoBeast 会先使用你的账号读取存储桶，然后才存储任何内容，随后在 **商店集成**中显示卡片。
+  <Step title="返回 ASO Sage">
+    Google 会将你送回 ASO Sage；ASO Sage 会先使用你的账号读取存储桶，然后才存储任何内容，随后在 **商店集成**中显示卡片。
   </Step>
 </Steps>
 
-AsoBeast 只保留 Google 签发的刷新令牌，并像所有控制台密钥一样加密保存。若要撤销，请在 [Google 账号](https://myaccount.google.com/connections)的 **第三方连接**下移除 AsoBeast；之后连接会被标记为已拒绝，直到你再次登录。
+ASO Sage 只保留 Google 签发的刷新令牌，并像所有控制台密钥一样加密保存。若要撤销，请在 [Google 账号](https://myaccount.google.com/connections)的 **第三方连接**下移除 ASO Sage；之后连接会被标记为已拒绝，直到你再次登录。
 
 通过 Google 登录发布回复还要求你的账号在 Play Console 中拥有 **回复评价**权限。如果登录时未勾选 Play Console 访问权限，卡片会显示 **评价回复**已拒绝；请再次使用 Google 登录并允许该权限。
 
@@ -94,8 +94,8 @@ AsoBeast 只保留 Google 签发的刷新令牌，并像所有控制台密钥一
   <Step title="在账号级别授予报告权限">
     打开邀请中的 **账号权限**标签页，勾选 **查看应用信息和下载批量报告（只读）**。若还要发布回复，同时勾选 **回复评价**。按 **邀请用户**并确认。Google 只从 **账号权限**标签页授予存储桶访问权限，绝不会从单个应用的权限授予。
   </Step>
-  <Step title="在 AsoBeast 中连接">
-    在 **集成**中按 **连接 Google Play**，选择 **服务账号密钥**，粘贴存储桶 ID 并选择 JSON 密钥文件，或粘贴其内容。按 **连接 Google Play**。AsoBeast 会先使用密钥读取存储桶，然后才存储任何内容，因此账号被拒绝或存储桶 ID 错误都会在对话框中提示。如果 Google 拒绝你在过去两天内邀请的账号，请等待后重试。
+  <Step title="在 ASO Sage 中连接">
+    在 **集成**中按 **连接 Google Play**，选择 **服务账号密钥**，粘贴存储桶 ID 并选择 JSON 密钥文件，或粘贴其内容。按 **连接 Google Play**。ASO Sage 会先使用密钥读取存储桶，然后才存储任何内容，因此账号被拒绝或存储桶 ID 错误都会在对话框中提示。如果 Google 拒绝你在过去两天内邀请的账号，请等待后重试。
   </Step>
 </Steps>
 
@@ -117,7 +117,7 @@ AsoBeast 只保留 Google 签发的刷新令牌，并像所有控制台密钥一
 
 ## 故障排查
 
-| AsoBeast 显示的消息 | 含义 | 怎么办 |
+| ASO Sage 显示的消息 | 含义 | 怎么办 |
 | --- | --- | --- |
 | 请从 Play Console 的“下载报告”中复制以 pubsite_prod 开头的存储桶 ID。 | 存储桶 ID 格式不正确 | 再次从 **下载报告**复制 Cloud Storage URI |
 | 请选择 Google Cloud 为服务账号下载的 JSON 密钥文件，或粘贴其内容。 | 密钥字段未包含服务账号密钥 | 从 **密钥**标签页选择 JSON 文件，不要选择其他凭据 |
@@ -150,4 +150,4 @@ AsoBeast 只保留 Google 签发的刷新令牌，并像所有控制台密钥一
 
 ## 更换或移除连接
 
-按 **重新连接**可连接另一个密钥或通过另一个账号登录来替换当前连接。按 **断开连接**可删除已存储密钥或登录信息；已存储数字在再次连接前保持隐藏。断开连接不会删除 Google 中的密钥：请在服务账号的 **密钥**标签页删除它，或在 Google 账号的 **第三方连接**下移除 AsoBeast。
+按 **重新连接**可连接另一个密钥或通过另一个账号登录来替换当前连接。按 **断开连接**可删除已存储密钥或登录信息；已存储数字在再次连接前保持隐藏。断开连接不会删除 Google 中的密钥：请在服务账号的 **密钥**标签页删除它，或在 Google 账号的 **第三方连接**下移除 ASO Sage。

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report reproducible incorrect behaviour in AsoSage.
+description: Report reproducible incorrect behaviour in ASO Sage.
 title: "bug: "
 labels:
   - needs triage
@@ -11,7 +11,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: AsoSage version
+      label: ASO Sage version
       description: Copy the version from the footer or the release tag.
       placeholder: 1.0.0
     validations:

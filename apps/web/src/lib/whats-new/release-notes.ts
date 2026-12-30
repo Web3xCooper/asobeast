@@ -18,6 +18,14 @@ export interface Release {
 export type Version = readonly [number, number, number];
 
 const VERSION = /^v?(\d+)\.(\d+)\.(\d+)/;
+const LAST_UPSTREAM_VERSION: Version = [2, 5, 0];
+
+function isUpstreamVersion(version: Version): boolean {
+  return (
+    compareVersions(version, [1, 0, 0]) >= 0 &&
+    compareVersions(version, LAST_UPSTREAM_VERSION) <= 0
+  );
+}
 
 export function parseVersion(label: string): Version | null {
   const match = VERSION.exec(label);
@@ -55,5 +63,8 @@ export function hasUnseenRelease(
   const newest = parseVersion(latest);
   if (!newest) return false;
   const opened = seen === null ? null : parseVersion(seen);
+  if (opened !== null && newest[0] === 0 && isUpstreamVersion(opened)) {
+    return true;
+  }
   return opened === null || compareVersions(newest, opened) > 0;
 }

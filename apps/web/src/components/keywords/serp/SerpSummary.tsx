@@ -20,10 +20,9 @@ import { SECOND_FIELD_NAMES } from "./listing-line";
 import { serpRowId } from "./SerpRow";
 
 const SEARCH_RESULTS_GUIDE =
-  "https://docs.asobeast.com/guides/read-rankings#search-results";
+  "https://docs.asosage.com/guides/read-rankings#search-results";
 
-const OUTLIERS_GUIDE =
-  "https://docs.asobeast.com/guides/read-rankings#outliers";
+const OUTLIERS_GUIDE = "https://docs.asosage.com/guides/read-rankings#outliers";
 
 function jumpToRow(position: number) {
   const row = document.getElementById(serpRowId(position));

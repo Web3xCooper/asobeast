@@ -1,6 +1,6 @@
-# AsoSage web
+# ASO Sage web
 
-The Next.js App Router frontend of AsoSage. It reaches the NestJS API through the runtime proxy at `/api/backend/*`, which forwards to `API_INTERNAL_URL`, and types every response with `@asobeast/shared`.
+The Next.js App Router frontend of ASO Sage. It reaches the NestJS API through the runtime proxy at `/api/backend/*`, which forwards to `API_INTERNAL_URL`, and types every response with `@asobeast/shared`.
 
 ## Develop
 
@@ -28,4 +28,4 @@ pnpm --filter web exec playwright install chromium webkit
 
 ## Learn more
 
-The [development environment guide](https://docs.asobeast.com/install/local-development) covers the whole stack, and the [configuration reference](https://docs.asobeast.com/configuration/reference) lists every environment variable this app reads.
+The [development environment guide](https://docs.asosage.com/install/local-development) covers the whole stack, and the [configuration reference](https://docs.asosage.com/configuration/reference) lists every environment variable this app reads.

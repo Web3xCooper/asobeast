@@ -9,7 +9,7 @@ import { runDelayNotice, type RunDelayNoticeCopy } from "./run-delay-notice";
 export const WORKSPACE_DELETION_HREF = "/settings#workspace";
 
 export const SCRAPER_BREAKAGE_URL =
-  "https://docs.asobeast.com/operations/scraper-breakage";
+  "https://docs.asosage.com/operations/scraper-breakage";
 
 export type SystemNoticeVariant = "destructive" | "warning";
 

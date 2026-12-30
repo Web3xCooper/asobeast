@@ -1,5 +1,5 @@
 ---
-title: "将 AsoBeast 连接到你的商店和工具"
+title: "将 ASO Sage 连接到你的商店和工具"
 sidebarTitle: "概览"
 description: "集成页面可以连接哪些内容：App Store Connect、Google Play Console、个人 API 令牌和 MCP 服务器；各自可以解锁什么、谁可以连接，以及实例必须先开启哪些设置。"
 icon: "plug"
@@ -13,7 +13,7 @@ keywords:
   - "setup"
 ---
 
-AsoBeast 连接的所有内容都位于同一个页面：打开侧边栏中的 **集成**。页面分为两部分，**商店集成**用于商店控制台，**API 和 MCP**用于你自己的工具。
+ASO Sage 连接的所有内容都位于同一个页面：打开侧边栏中的 **集成**。页面分为两部分，**商店集成**用于商店控制台，**API 和 MCP**用于你自己的工具。
 
 ## 可以连接什么
 
@@ -24,7 +24,7 @@ AsoBeast 连接的所有内容都位于同一个页面：打开侧边栏中的 *
 | 个人 API 令牌 | 通过脚本和其他工具读取工作区，并在使用写令牌时更改工作区 | 每个成员，为自己创建 | [API 令牌](/zh-Hans/security/api-tokens) |
 | MCP 服务器 | 向 Claude、Codex 或 Cursor 等 AI 助手询问应用相关问题，并在令牌允许时让其执行操作 | 每个成员，使用自己的令牌 | [设置 MCP 服务器](/zh-Hans/mcp/setup) |
 
-这些连接都不是必需的。没有商店连接时，AsoBeast 只读取公开商店数据：排名、商店页面、评论、评分和排行榜都可使用。
+这些连接都不是必需的。没有商店连接时，ASO Sage 只读取公开商店数据：排名、商店页面、评论、评分和排行榜都可使用。
 
 ## 谁可以连接商店
 
@@ -38,7 +38,7 @@ AsoBeast 连接的所有内容都位于同一个页面：打开侧边栏中的 *
 
 | 设置 | 用于 | 未设置时 |
 | --- | --- | --- |
-| `STORE_CONNECT_ENCRYPTION_KEY` | 每个商店连接，因为 AsoBeast 会在存储前用它密封每个密钥 | 该部分提示此实例已关闭商店集成，并且不提供连接按钮 |
+| `STORE_CONNECT_ENCRYPTION_KEY` | 每个商店连接，因为 ASO Sage 会在存储前用它密封每个密钥 | 该部分提示此实例已关闭商店集成，并且不提供连接按钮 |
 | `GOOGLE_PLAY_OAUTH_CLIENT_ID`、`GOOGLE_PLAY_OAUTH_CLIENT_SECRET` 和 `WEB_PUBLIC_URL`，并保持 `GOOGLE_PLAY_OAUTH_PUBLISHED` 为 `true` | 通过 Google 登录连接 Google Play | Google Play 只能使用服务账号密钥连接 |
 
 如何创建密钥和 OAuth 客户端，请参阅[配置参考](/zh-Hans/configuration/reference#store-consoles)和[为实例设置 Google 登录](/zh-Hans/integrations/google-play#set-up-google-sign-in)。已存储密钥的保护方式请参阅[商店控制台凭据](/zh-Hans/security/store-credentials)。

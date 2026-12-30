@@ -40,14 +40,14 @@ describe('EmailLayout', () => {
     );
     expect(html).toMatch(/<img[^>]*width="28"/);
     expect(html).toMatch(/<img[^>]*alt=""/);
-    expect(html).toContain('Sent by AsoSage at aso.example.com');
+    expect(html).toContain('Sent by ASO Sage at aso.example.com');
   });
 
   it('keeps the wordmark and drops every link without a web origin', async () => {
     const html = await layout(null);
     expect(html).not.toContain('<img');
     expect(html).not.toContain('Sent by');
-    expect(html).toContain('AsoSage');
+    expect(html).toContain('ASO Sage');
   });
 
   it('escapes text it is given', async () => {

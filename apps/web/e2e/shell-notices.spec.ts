@@ -158,7 +158,7 @@ test("the page that is not found keeps the header and the theme control", async 
   await page.goto("/nonexistent-route");
 
   const header = page.getByRole("banner");
-  await expect(header.getByRole("link", { name: "AsoSage" })).toHaveAttribute(
+  await expect(header.getByRole("link", { name: "ASO Sage" })).toHaveAttribute(
     "href",
     "/",
   );

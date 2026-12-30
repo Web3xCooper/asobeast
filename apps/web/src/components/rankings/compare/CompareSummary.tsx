@@ -18,7 +18,7 @@ import { grade } from "@/lib/grade";
 import { compareFigures, type CompareFigure } from "./compare-figures";
 
 const COMPARE_GUIDE =
-  "https://docs.asobeast.com/guides/read-rankings#compare-two-dates";
+  "https://docs.asosage.com/guides/read-rankings#compare-two-dates";
 
 const KEY_BANDS = [...RANK_BANDS, UNRANKED_BAND];
 

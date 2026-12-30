@@ -387,9 +387,9 @@ describe('SYSTEM_PROMPT', () => {
     );
   });
 
-  it('identifies AsoSage as the trusted source of the target localization', () => {
+  it('identifies ASO Sage as the trusted source of the target localization', () => {
     expect(SYSTEM_PROMPT).toContain(
-      'A "Target localization" block before the reference block comes from AsoSage, not from third parties.',
+      'A "Target localization" block before the reference block comes from ASO Sage, not from third parties.',
     );
     expect(SYSTEM_PROMPT.toLowerCase()).not.toContain('asobeast');
   });

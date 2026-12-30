@@ -73,7 +73,9 @@ test("a read that timed out is not sent again", async ({ page }) => {
 
   await page.waitForTimeout(PAST_NAMED_WAIT_MS);
   expect(sentAt).toHaveLength(1);
-  await expect(readError(page)).toContainText("AsoSage did not answer in time");
+  await expect(readError(page)).toContainText(
+    "ASO Sage did not answer in time",
+  );
 });
 
 test("a read the server failed is not sent again", async ({ page }) => {

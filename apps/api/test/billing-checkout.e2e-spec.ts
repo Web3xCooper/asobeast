@@ -160,7 +160,7 @@ describe('Billing checkout (e2e)', () => {
         button_color: CHECKOUT_BRAND.dark.buttonColor,
         border_style: 'rounded',
         font_family: 'inter',
-        display_name: 'AsoSage',
+        display_name: 'ASO Sage',
       });
       expect(params.locale).toBe('en');
     });

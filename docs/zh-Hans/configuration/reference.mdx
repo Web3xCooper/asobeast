@@ -1,7 +1,7 @@
 ---
 title: 配置参考
 sidebarTitle: 参考
-description: "AsoBeast API 读取的每个环境变量，以及其默认值和作用。AUTH_SECRET 为必需项，且至少需要 32 个字符。"
+description: "ASO Sage API 读取的每个环境变量，以及其默认值和作用。AUTH_SECRET 为必需项，且至少需要 32 个字符。"
 icon: sliders
 keywords: ["environment variables","configuration","AUTH_SECRET","DATABASE_URL","cron","retention","SMTP","defaults"]
 boost: 3
@@ -69,7 +69,7 @@ mode: wide
 
 可选。`PROXY_PROVIDER` 保持为 `none` 时，每个商店请求都从主机地址发出，这正是自托管实例所需的方式。当一个地址无法承载采集量，或你跟踪主机所在国家之外的 Google Play 关键词时，请将其指向代理提供方，因为 Google Play 会按请求来源国家对搜索排名。
 
-支持的提供方是 Webshare。可通过 [AsoBeast 推荐链接](https://asobeast.com/webshare)获取其代理。
+支持的提供方是 Webshare。请使用你自己的 Webshare 账号和 API 密钥；本项目不提供推荐返利链接。
 
 | 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ mode: wide
 
 作业在整个运行期间持有其端点，因此发往同一商店的两个请求绝不会同时从同一地址发出，除非作业超过五分钟持有期。作业结束后，端点仍会保持节奏限制，直到其发出的请求满足 `PROXY_ENDPOINT_RPM`（从作业取得端点时开始计算），并且距其发送最后一个请求至少一个请求间隔。失败作业也按同样方式保持节奏。
 
-Google Play 按请求来源地址所在国家对搜索结果排序，因此某商店地区的排队 Google Play 作业会等待该国家的健康代理池端点，而不是从国外地址发出；只有当本国的每个端点都在冷却时，才会借用其他国家的端点。用户等待的任何操作都会使用国外空闲端点，而不是等待本国繁忙端点，包括名称搜索、关键词和竞品建议查询、导入、添加新竞品、商店页面刷新和市场检查。Google Play 商店页面、价格和可用性跟随 AsoBeast 请求的商店地区，而不是请求来源地址，因此这些答案通过任何端点都相同。排队工作还会保留 `PROXY_INTERACTIVE_RESERVE` 个健康端点，使用户等待的请求在每日采集占用其余端点时能找到一个；它会在 20 秒期限的第 8 秒停止寻找，将剩余时间留给商店。如果届时仍无空闲端点，则返回带 `Retry-After` 的 `503`，而不是等待期限结束。App Store 从任何地址返回相同答案，并使用最先空闲的端点。因此，某商店地区的 Google Play 采集受该国家端点数量约束：请将端点部署在 Google Play 关键词所在位置，因为如果作业发现其国家端点繁忙的时间超过 `PROXY_ACQUIRE_TIMEOUT_MS`，就会退回队列重新等待。此类国家至少应提供两个端点：只有一个时，该国家的每次每日检查和每周评分都会等待同一地址。
+Google Play 按请求来源地址所在国家对搜索结果排序，因此某商店地区的排队 Google Play 作业会等待该国家的健康代理池端点，而不是从国外地址发出；只有当本国的每个端点都在冷却时，才会借用其他国家的端点。用户等待的任何操作都会使用国外空闲端点，而不是等待本国繁忙端点，包括名称搜索、关键词和竞品建议查询、导入、添加新竞品、商店页面刷新和市场检查。Google Play 商店页面、价格和可用性跟随 ASO Sage 请求的商店地区，而不是请求来源地址，因此这些答案通过任何端点都相同。排队工作还会保留 `PROXY_INTERACTIVE_RESERVE` 个健康端点，使用户等待的请求在每日采集占用其余端点时能找到一个；它会在 20 秒期限的第 8 秒停止寻找，将剩余时间留给商店。如果届时仍无空闲端点，则返回带 `Retry-After` 的 `503`，而不是等待期限结束。App Store 从任何地址返回相同答案，并使用最先空闲的端点。因此，某商店地区的 Google Play 采集受该国家端点数量约束：请将端点部署在 Google Play 关键词所在位置，因为如果作业发现其国家端点繁忙的时间超过 `PROXY_ACQUIRE_TIMEOUT_MS`，就会退回队列重新等待。此类国家至少应提供两个端点：只有一个时，该国家的每次每日检查和每周评分都会等待同一地址。
 
 `PROXY_PROVIDER` 为 `none` 时，商店工作进程在 `SCRAPE_ITUNES_RPM` 和 `SCRAPE_GPLAY_RPM` 之后保持并发数 1。这两个变量的含义始终不变：它们描述单一出口地址的预算，而自托管实例正是这种情况。
 
@@ -252,7 +252,7 @@ App Store 产品页携带副标题和页面摘要，截图则来自查询响应�
 
 ## Apple 搜索热度 {#apple-search-popularity}
 
-可选，默认关闭。配置 Apple Ads API 密钥后，AsoBeast 会为其覆盖的 App Store 词读取 Apple 自身的每周搜索热度，而不是估算。请参阅[关键词评分](/zh-Hans/concepts/scoring)。
+可选，默认关闭。配置 Apple Ads API 密钥后，ASO Sage 会为其覆盖的 App Store 词读取 Apple 自身的每周搜索热度，而不是估算。请参阅[关键词评分](/zh-Hans/concepts/scoring)。
 
 | 变量 | 默认值 | 必需 | 作用 |
 | --- | --- | --- | --- |

@@ -72,6 +72,12 @@ describe("unreadOnArrival", () => {
     expect([...unreadOnArrival(RELEASES, "1.16.0")]).toEqual([]);
   });
 
+  it("marks the first open-source release after an upstream version", () => {
+    expect([...unreadOnArrival([release("0.0.1")], "2.5.0")]).toEqual([
+      "0.0.1",
+    ]);
+  });
+
   it("marks nothing when the stored value is not a version", () => {
     expect([...unreadOnArrival(RELEASES, "garbage")]).toEqual([]);
   });

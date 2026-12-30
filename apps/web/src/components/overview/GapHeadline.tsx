@@ -120,7 +120,7 @@ export function GapHeadline({ id, home }: { id: string; home: string }) {
         summary={t("gapSummary")}
       >
         <a
-          href="https://docs.asobeast.com/guides/competitors#gap-analysis"
+          href="https://docs.asosage.com/guides/competitors#gap-analysis"
           target="_blank"
           rel="noreferrer"
           className="font-medium text-foreground link-underline"
