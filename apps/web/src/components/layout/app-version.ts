@@ -1,3 +1,5 @@
+import { version as packagedVersion } from "../../../package.json";
+
 export const RELEASES_URL = "https://github.com/Web3xCooper/ASOSage/releases";
 const SOURCE_TREE_URL = "https://github.com/Web3xCooper/ASOSage/tree";
 
@@ -15,5 +17,5 @@ export function releaseNotesUrl(label: string): string {
 }
 
 export function sourceCodeUrl(version: string | null): string {
-  return `${SOURCE_TREE_URL}/v${version?.replace(/^v/, "") ?? "0.0.1"}`;
+  return `${SOURCE_TREE_URL}/v${version?.replace(/^v/, "") ?? packagedVersion}`;
 }

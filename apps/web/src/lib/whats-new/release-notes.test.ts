@@ -147,17 +147,26 @@ describe("hasUnseenRelease", () => {
 
 describe("RELEASES", () => {
   it("starts the open-source line at 0.0.1 and archives upstream history", () => {
-    expect(OPEN_SOURCE_RELEASES[0]).toMatchObject({
+    expect(OPEN_SOURCE_RELEASES.at(-1)).toMatchObject({
       version: "0.0.1",
       date: "2026-12-30",
+      summary: expect.stringContaining("ASO Sage"),
     });
-    expect(OPEN_SOURCE_RELEASES[0]?.summary).toContain("ASO Sage");
     expect(UPSTREAM_RELEASES[0]).toMatchObject({
       version: "2.5.0",
       date: "2026-12-29",
     });
     expect(latestShown(OPEN_SOURCE_RELEASES, "0.0.1")).toBe("0.0.1");
     expect(hasUnseenRelease("0.0.1", "2.5.0")).toBe(true);
+  });
+
+  it("shows 0.0.2 first once the application is upgraded", () => {
+    expect(OPEN_SOURCE_RELEASES[0]).toMatchObject({
+      version: "0.0.2",
+      date: "2026-12-30",
+    });
+    expect(latestShown(OPEN_SOURCE_RELEASES, "0.0.2")).toBe("0.0.2");
+    expect(hasUnseenRelease("0.0.2", "0.0.1")).toBe(true);
   });
 
   it("lists versions newest first without repeats on each release line", () => {

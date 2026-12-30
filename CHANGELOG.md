@@ -3,6 +3,18 @@
 All notable changes to asobeast are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.0.2](https://github.com/Web3xCooper/ASOSage/compare/v0.0.1...v0.0.2) (2026-12-30)
+
+### Bug Fixes
+
+* **api:** include reporting and branding data in account exports and reject invalid background statement timeouts ([#5](https://github.com/Web3xCooper/ASOSage/pull/5))
+* **web:** fix sidebar hydration, overview market switching, and AppTweak controls on narrow screens ([#5](https://github.com/Web3xCooper/ASOSage/pull/5))
+* **web:** use consistent download filenames and localize snooze options, queue dates, and audit analysis times ([#5](https://github.com/Web3xCooper/ASOSage/pull/5))
+
+### Continuous Integration
+
+* **repo:** restore the checks for API tenancy, browser regressions, coverage, Compose image defaults, and documentation ([#5](https://github.com/Web3xCooper/ASOSage/pull/5))
+
 > **Upstream history:** The entries below were generated in the upstream AsoBeast repository and retain their original links. ASO Sage releases start at `0.0.1`; downstream changes are summarized in [CHANGES.md](CHANGES.md).
 
 ## [2.3.0](https://github.com/AsoBeast/asobeast/compare/v2.2.1...v2.3.0) (2026-12-23)

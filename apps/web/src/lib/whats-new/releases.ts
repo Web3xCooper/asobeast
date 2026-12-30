@@ -9,6 +9,40 @@ export const UPSTREAM_RELEASES: readonly Release[] = [
 
 export const OPEN_SOURCE_RELEASES: readonly Release[] = [
   {
+    version: "0.0.2",
+    date: "2026-12-30",
+    title: "More reliable loading and downloads",
+    summary:
+      "ASO Sage loads more reliably in Safari, fits more comfortably on narrow screens and gives exports consistent names.",
+    changes: [
+      {
+        kind: "fixed",
+        title: "Steadier first loads and market switches",
+        text: "In Safari, the sidebar stays consistent as the page loads. Switching markets keeps the previous overview visible until the new numbers arrive.",
+      },
+      {
+        kind: "fixed",
+        title: "AppTweak controls fit on narrow screens",
+        text: "AppTweak controls wrap at the top of the page so you can use them without scrolling sideways.",
+      },
+      {
+        kind: "fixed",
+        title: "Consistent filenames for downloads",
+        text: "Ranking image and share card filenames begin with asosage- across browsers.",
+      },
+      {
+        kind: "fixed",
+        title: "Clearer dates and menu text",
+        text: "Snooze options and queue dates have the correct spacing, and the audit shows when the analysis ran in your language and time zone.",
+      },
+      {
+        kind: "fixed",
+        title: "Automated checks run again",
+        text: "GitHub checks for the API, browsers and documentation now reflect current ASO Sage behavior.",
+      },
+    ],
+  },
+  {
     version: "0.0.1",
     date: "2026-12-30",
     title: "ASO Sage starts its open-source release line",

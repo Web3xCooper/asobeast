@@ -60,11 +60,14 @@ describe("sourceCodeUrl", () => {
     expect(sourceCodeUrl("v0.0.1")).toBe(
       "https://github.com/Web3xCooper/ASOSage/tree/v0.0.1",
     );
+    expect(sourceCodeUrl("0.0.2")).toBe(
+      "https://github.com/Web3xCooper/ASOSage/tree/v0.0.2",
+    );
   });
 
-  it("defaults to the first open-source tag when version metadata is absent", () => {
+  it("defaults to the packaged source tag when build metadata is absent", () => {
     expect(sourceCodeUrl(null)).toBe(
-      "https://github.com/Web3xCooper/ASOSage/tree/v0.0.1",
+      `https://github.com/Web3xCooper/ASOSage/tree/v${version}`,
     );
   });
 });
