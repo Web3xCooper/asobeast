@@ -1,0 +1,181 @@
+---
+title: 从商店解析器损坏中恢复
+sidebarTitle: 抓取器损坏
+description: "Apple 和 Google 可能不事先通知就更改响应结构。识别问题，将其与速率限制区分，进行遏制，并发布修复它的单模块更改。"
+icon: unplug
+keywords: ["scraper","parser","store breakage","failed jobs","rate limit","incident"]
+---
+
+AsoBeast 读取的两个商店从未承诺稳定响应。Apple 和 Google 可以随时更改结构，一旦更改，每个安装都会同时受到影响。
+
+影响范围经过有意控制。只有 `apps/api/src/store-providers/` 解析商店响应，因此损坏只涉及一个模块，而不是整个应用。**历史数据绝不会丢失。** 采集会暂停，但不会回滚。
+
+本页说明在损坏发生到修复之间该怎么做。
+
+## 症状
+
+按出现顺序：
+
+1. **商店探针报告 `broken`。** 计划检查通过 `CRON_STORE_CANARY` 询问每个商店是否仍能解析，默认每天四次，在每日运行前一小时执行。它会在任何用户注意到数字陈旧之前指出商店，并且 `store.parser.broken` 在首次失败运行时触发呼叫。
+2. 排名停止推进。日历不断变化，关键词监控上的最近日期却保持不变。
+3. 对平台操作员而言，页头健康徽章变为琥珀色，并指出失败任务数。
+4. 失败任务在 `/admin/queues` 的队列仪表盘中累积。
+5. **派生数据提醒保持沉默。** 这是最具误导性的症状。这些提醒根据已采集数据生成，因此没有采集到内容时就不会提醒。探针是例外，因为它独立向商店提出自己的问题，而不是读取已采集内容。其他方面的沉默并不代表健康。
+
+## 分诊
+
+命令在主机上运行，并从 `ASOBEAST_API_TOKEN` 读取[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)的个人 API 令牌。在不发布主机端口的隧道覆盖层后，请将 `http://127.0.0.1:3001` 替换为你的公开源地址。请参阅[API 令牌](/zh-Hans/security/api-tokens)。
+
+三种原因从外部看起来相同。以下方法可将它们区分。
+
+<Steps>
+  <Step title="首先读取探针结论">
+    探针已对失败分类，因此在查看失败集合之前先读取它：
+
+    ```bash
+    curl --silent --header "Authorization: Bearer $ASOBEAST_API_TOKEN" http://127.0.0.1:3001/metrics | grep asobeast_store_canary
+    ```
+
+    | 结论 | 含义 | 下一步 |
+    | --- | --- | --- |
+    | `ok` | 上次运行成功解析商店，因此其他位置的失败不是解析器损坏 | 查看单个应用的失败集合 |
+    | `broken` | 结构断言失败，或搜索返回空结果 | 继续阅读下文 |
+    | `unreachable` | 没有请求到达商店：传输问题、代理拒绝隧道，或没有空闲端点的代理池。不是解析器问题 | [代理池退化](/zh-Hans/operations/runbooks/proxy-pool-degradation) |
+    | `target-missing` | 探针自己的测试应用已下架。不是事故 | 在 `CANARY_TARGETS` 中更改探针目标 |
+
+    `unreachable` 结论通过将底层消息与命名列表匹配来判定，列表是 `apps/api/src/store-providers/errors.ts` 中的 `TRANSPORT_MESSAGES`：`ECONNRESET`、`ECONNREFUSED`、`ETIMEDOUT`、`EHOSTUNREACH`、`ENETUNREACH`、`EPIPE`、`EAI_AGAIN`、`ENOTFOUND`、`UND_ERR`、`socket hang up`、`tunneling socket`、`timeout`、`fetch failed`、`network request to`（Google Play 对失败请求的措辞）和 `rate limited`，以及 `TRANSPORT_STATUSES` 中的状态 `429` 和 `503`，前提是消息将它们称为状态（`status 429` 或 `HTTP 503`），因此位置 503 处的解析错误不会被误判。列表未指出的任何内容都会被有意称为 `broken`，因为代码无法命名的失败更可能是从未见过的结构，而不是网络错误；错误的 `broken` 会在数小时内由人工纠正，而错误的 `unreachable` 可能将真实故障隐藏数天。
+
+    如果探针运行等待代理端点却发现没有空闲，或因 API 正在关闭而停止等待，也属于 `unreachable`，因为没有请求离开服务器，解析器从未接受测试。
+
+    完全没有序列表示探针尚未运行，新实例在首次计划检查前就是这种状态。
+  </Step>
+  <Step title="读取失败计数">
+    ```bash
+    curl --silent http://127.0.0.1:3001/api/backend/health | jq '.pipeline'
+    ```
+
+    `failedJobs` 合并计算 App Store、Google Play 和提醒队列。跨每日运行持续攀升的非零值才是信号。单次失败在重试后清除不是事故。
+  </Step>
+  <Step title="打开一个失败任务并读取消息">
+    前往 `/admin/queues`，选择失败集合，并读取 `failedReason`。每个商店失败都以相同方式包装，因此消息是主要证据：
+
+    ```text
+    APP_STORE getApp failed: <the underlying message>
+    ```
+
+    其中包含商店、提供程序方法和原始消息。请注意方法：它指出应从哪个解析器开始。
+  </Step>
+  <Step title="对其分类">
+    | 失败集合中的模式 | 原因 | 怎么办 |
+    | --- | --- | --- |
+    | 所有应用失败，两个商店都失败，并出现 HTTP 429 或连接重置等传输消息 | 速率限制 | 根据最近市场或关键词添加情况检查 `GET /jobs/budget`。请参阅[每日流水线与速率限制](/zh-Hans/concepts/pipeline) |
+    | **一个**商店的所有应用失败，出现类型或解析消息，而另一个商店继续工作 | 解析器损坏 | 继续阅读下文 |
+    | 仅一个应用失败 | 不是事故。通常是地区限制或商店 ID 更改。已下架应用不会导致商店页面刷新失败：任务完成，API 日志说明该应用不再列出，应用页面显示通知。请参阅[商店停止列出应用时会发生什么？](/zh-Hans/concepts/pipeline#what-happens-when-the-store-stops-listing-an-app) | 在商店中检查该应用，然后移除或重新导入 |
+
+    探针更早回答同一问题，且无需人工阅读消息：`unreachable` 对应第一行，`broken` 对应第二行；单个应用失败时探针保持 `ok`，因为它探测自己的测试应用，而不是你的应用。
+
+    解析器损坏的区分信号是它仅限一个商店，并且消息是结构性的而非传输类。两个商店同时失败几乎总是速率限制或网络问题，因为 Apple 和 Google 不会在同一晚更改标记。
+  </Step>
+</Steps>
+
+<Warning>
+  提供程序层只对一种错误分类。商店未列出的应用以 `StoreAppNotFoundError` 到达，排队的商店页面刷新会记录该错误并结束，而不是重试。传输失败和解析失败都以 `StoreRequestError` 到达，因此你应阅读消息文本，而不是错误类型。探针会在 `outcomeOfError` 中一次性完成此分类。失败集合仍需人工查看。
+</Warning>
+
+## 用户看到什么
+
+确认损坏后，`GET /jobs/store-health` 会在每个已登录用户的每个页面上方显示一条横幅。它指出商店，说明原因在 AsoBeast 而不在阅读者的配置，说明已存储数据未受影响且采集会自动恢复，并链接到本页。
+
+在有人问为什么横幅没有出现之前，有三个时序问题值得了解。
+
+- **它会等待连续两次探针失败。** 面向用户的阈值是 `CANARY_CONFIRMATIONS`，因此按默认计划，损坏会在十二小时内公布，而不是立即公布。一次失败运行只会向操作员触发 `store.parser.broken`，不会向用户显示任何内容，这正是两种信号存在的原因。
+- **它会自行清除。** 横幅每分钟轮询一次，因此探针恢复 `ok` 后一分钟内就会消失。无需重新加载。
+- **它会替换延迟运行通知，而不是与其叠加。** 解析器损坏会导致运行延迟，将症状和原因读成两个问题比看成一个问题更糟。只显示最高严重级别的通知。
+
+`unreachable` 结论有意不显示任何内容。它意味着代理池或网络问题，延迟运行通知已经描述阅读者能看到的情况，再显示一条无人能处理原因的消息只会增加噪声。
+
+## 遏制
+
+无需等待修复，立即采取以下措施。
+
+- **失败任务不会阻塞队列。** 每个应用、关键词和类别都是独立任务。失败任务会退避重试，然后被搁置，运行的其余部分继续。如果 Google Play 损坏，App Store 当晚仍会采集。
+- **不会丢失任何内容。** 已采集的每个排名、评论和快照都保持原样。损坏只会暂停采集。
+- **决定是否暂停每日运行。** 让它继续面对损坏的解析器，会将速率限制预算花在不可能成功的请求上，并填满失败集合。如果损坏已确认且修复还需数天，请将 `CRON_DAILY` 设置为不会触发的计划，重启 API，之后再恢复。例如 `0 0 29 2 *` 只在 2 月 29 日运行；不存在的日期，例如 `0 0 31 2 *`，会阻止 API 启动。暂停的计划之后绝不会补跑。如果修复只需数小时，则保持不变。
+- **解决后清除失败集合。** 如果当天数据仍重要，请从 `/admin/queues` 重试失败任务；如果下次每日运行会覆盖，则丢弃它们。重试已过去日期的排名检查会将今天的 SERP 记录在今天日期下，而不是错过的日期。
+
+## 恢复
+
+供发布修复的人员参考。
+
+<Steps>
+  <Step title="在应用外复现">
+    确认故障来自抓取器库还是集成层：
+
+    ```bash
+    pnpm --filter api run smoke:providers
+    ```
+
+    它需要显式启用，并且从不在 CI 中运行。请参阅[直接检查解析器](#check-the-parsers-directly)。
+  </Step>
+  <Step title="检查上游">
+    查看故障商店所用库是否有未解决 issue 或新版本。上游修复通常只需提升依赖版本，而不是在此修改代码。
+
+    ```text
+    Apple        @perttu/app-store-scraper
+    Google Play  @mradex77/google-play-scraper
+    ```
+  </Step>
+  <Step title="修改一个模块">
+    只需更改提供程序目录。从故障商店对应的文件以及失败任务指出的方法开始。
+
+    ```text
+    apps/api/src/store-providers/app-store.provider.ts
+    apps/api/src/store-providers/google-play.provider.ts
+    ```
+  </Step>
+  <Step title="随回归测试一起发布">
+    根据捕获的原始载荷构建测试，使其在修复前因报告的原因失败，修复后通过。以 `fix(providers)` 提交。
+  </Step>
+</Steps>
+
+### 从已存储载荷重新处理历史
+
+原始抓取器响应存储在 `raw` JSON 列中，正是为了让修正后的解析器能够重新运行。`AppSnapshot.raw` 保存曾捕获的每个快照的完整商店响应。
+
+这意味着，如果解析器错误映射了某个字段，而不是直接失败，就可以追溯纠正。重新读取已存储载荷并重写派生列。直接抛出异常的解析器没有捕获任何内容，因此那些日期没有可重新处理的数据。
+
+## 回填
+
+错过的日期能否恢复，如实说明：
+
+| 数据 | 可恢复性 |
+| --- | --- |
+| 关键词排名 | **不能。** 商店 SERP 是某个时间点的观测结果。昨天的排名已经消失 |
+| 类别排名 | **不能。** 原因相同 |
+| 元数据快照 | 当前状态可以，通过刷新恢复。损坏与修复之间的中间更改已消失 |
+| 评论 | 大部分可以。评论仍留在商店，因此评论同步会收集错过的内容 |
+| 评分 | 可以。热度和难度根据现有数据重新计算 |
+
+如实总结：排名历史中的缺口会一直存在。图表会将其显示为未检查。这是观测搜索结果所固有的限制，而不是接收现成数据集。
+
+## 直接检查解析器 {#check-the-parsers-directly}
+
+一条命令即可回答“解析器现在是否正常工作”，无需运行流水线或等待 cron：
+
+```bash
+SMOKE_PROVIDERS=1 pnpm --filter api run smoke:providers
+```
+
+它对每个商店执行一次真实请求，并断言解析后的结构。这些断言就是探针自己的断言，从 `apps/api/src/store-providers/canary/canary-checks.ts` 导入，因此这里通过与探针通过含义相同。它是仓库中唯一与真实商店通信的内容，因此有双重门控：不属于任何测试运行，并且除非设置 `SMOKE_PROVIDERS=1`，否则不执行任何操作即退出。CI 从不运行它，因为构建不能依赖第三方。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="每日流水线与速率限制" icon="timer" href="/zh-Hans/concepts/pipeline">
+    为什么两个工作进程都以并发 1 运行。
+  </Card>
+
+  <Card title="健康检查与监控" icon="activity" href="/zh-Hans/operations/health-checks">
+    失败任务计数的来源。
+  </Card>
+</CardGroup>

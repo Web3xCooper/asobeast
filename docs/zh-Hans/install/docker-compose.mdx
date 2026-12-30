@@ -1,0 +1,125 @@
+---
+title: 使用 Docker Compose 自托管
+description: "克隆仓库，生成两个必需密钥并运行 docker compose up。API 会在首次启动时应用迁移并初始化默认工作区。"
+icon: container
+keywords: ["docker compose","self-host","install","POSTGRES_PASSWORD","AUTH_SECRET"]
+---
+
+Docker Compose 是运行 AsoBeast 的受支持方式。三条命令即可从克隆进入运行中的实例，因为 API 启动时会自行应用数据库迁移并初始化默认工作区。
+
+## 安装 AsoBeast
+
+<Steps>
+  <Step title="克隆仓库">
+    ```bash
+    git clone https://github.com/AsoBeast/asobeast.git
+    cd asobeast
+    ```
+  </Step>
+  <Step title="生成两个必需密钥">
+    ```bash
+    printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+    chmod 600 .env
+    ```
+
+    两个值都可安全用于 URL，并保存在已被忽略的根目录 `.env` 中。缺少任一值或任一值为空时，Compose 都会拒绝启动，因此配置不完整的实例绝不会启动。`chmod 600` 使文件仅所有者可读取。
+  </Step>
+  <Step title="启动栈">
+    ```bash
+    docker compose up --build -d --wait
+    ```
+
+    `--wait` 仅在每项健康检查通过后返回，因此成功退出意味着栈已开始提供服务。
+  </Step>
+  <Step title="创建所有者账号">
+    打开 `http://localhost:3001`。全新安装会重定向到注册页面。第一个账号成为所有者，之后注册会自动关闭，除非你设置 `AUTH_ALLOW_REGISTRATION=true`。Safari 不会在普通 `http://localhost` 上保留会话 Cookie，请使用 Chrome 或 Firefox，或在栈前配置 TLS。请参阅[登录后又返回登录表单](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form)。
+  </Step>
+</Steps>
+
+## 改为运行已发布镜像
+
+`docker compose up --build` 会从你的克隆编译两个应用。`docker-compose.pull.yml` 改为运行每个版本发布的镜像，既不需要克隆，也不需要构建：
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+chmod 600 .env
+docker compose -f docker-compose.pull.yml up -d --wait
+```
+
+两个文件声明相同的项目名称、卷和限制，因此安装可在两者之间迁移而无需触碰数据。标签形式和 `ASOBEAST_IMAGE_TAG` 请参阅[运行已发布版本](/zh-Hans/install/published-images)。
+
+## 每个服务负责什么？
+
+| 服务 | 角色 | 说明 |
+| --- | --- | --- |
+| `postgres` | 持久化事实记录系统 | 卷 `pgdata`。请备份 |
+| `redis` | BullMQ 队列状态 | 卷 `redisdata`，使用仅追加文件。可重建，因此不需要应用级备份 |
+| `api` | NestJS API、队列工作进程、每日流水线 | 启动时应用 Prisma 迁移并初始化默认工作区 |
+| `web` | Next.js 仪表盘和同源代理 | 唯一发布端口的服务 |
+
+无需手动执行迁移。API 会等待 PostgreSQL 和 Redis 报告健康，应用所有待执行的前向迁移，初始化默认工作区，然后开始监听。
+
+## 暴露哪些内容？
+
+只暴露一个主机端口：除非根目录 `.env` 中的 `ASOBEAST_PORT` 指定其他端口，否则为 3001，映射到 `web` 容器的 3000 端口。API、PostgreSQL 和 Redis 仍位于无法从主机访问的 Docker 网络中，`backend` 网络标记为 `internal`。
+
+浏览器从不直接与 API 通信。它请求 Web 源上的 `/api/backend/*`，Next.js 代理将这些请求转发到 `API_INTERNAL_URL`，Compose 将其设置为 `http://api:4000`。Web 镜像在运行时读取该值，因此指向不同 API 无需重新构建。
+
+每个服务都有健康检查和重启策略，应用容器以非 root 用户运行。
+
+## 验证安装
+
+| URL | 说明 |
+| --- | --- |
+| `http://localhost:3001` | 仪表盘正在提供服务 |
+| `http://localhost:3001/api/health` | Web 容器存活 |
+| `http://localhost:3001/api/backend/health` | API 存活，且可通过代理访问 |
+| `http://localhost:3001/admin/queues` | 队列仪表盘，供已登录的平台操作员使用 |
+| `http://localhost:3001/docs` | OpenAPI 接口，默认 `API_DOCS=owner` 时供已登录的平台操作员使用 |
+
+设置 `ASOBEAST_PORT` 后，请在每个地址中使用该端口。
+
+<Warning>
+  对于非已登录[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)，`/admin/queues` 和 `/docs` 返回 404。这是刻意设计。403 会确认该接口存在，因此访问限制会让响应看起来像接口不存在。
+</Warning>
+
+## 自定义安装 {#customize-the-installation}
+
+根目录 `.env` 只包含 `POSTGRES_PASSWORD` 和 `AUTH_SECRET`。其他每项设置都有可用默认值，包括 `WEB_PUBLIC_URL`，它用于构建邮件中的每个链接，默认值为 `http://localhost:3001`。当用户通过其他源访问栈时，请在根目录 `.env` 中设置它。请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。当 3001 已被其他服务占用时，请在其中将 `ASOBEAST_PORT` 设置为空闲端口号，例如 `3002`；默认 `WEB_PUBLIC_URL` 会随之变化，因此请改为打开 `http://localhost:<port>`。该值只能是端口号。类似 `127.0.0.1:3002` 的地址会在 API 启动时被拒绝。
+
+如果主机内存多于栈的需要，根目录 `.env` 中的 `POSTGRES_*` 变量可为数据库分配更多内存。请参阅[调整 PostgreSQL 规格](/zh-Hans/operations/capacity#sizing-postgresql)。
+
+只有需要邮件提醒、AI 辅助诊断、不同采集计划或不同保留窗口等可选功能时，才将 `apps/api/.env.example` 复制为 `apps/api/.env`。Compose 会在该文件存在时加载，不存在时忽略。请参阅[配置参考](/zh-Hans/configuration/reference)。
+
+直接在 `docker-compose.yml` 中设置的值，包括 `DATABASE_URL`、`REDIS_HOST`、`REDIS_PORT` 和 `WEB_PUBLIC_URL`，会覆盖较早的 `apps/api/.env` 为相同键设置的任何值。运行 `docker compose config` 可检查解析后的拓扑。
+
+## 常用操作
+
+```bash
+docker compose ps
+docker compose logs --no-color --tail=200 api web
+docker compose down
+```
+
+切勿将解析后的 Compose 配置粘贴到 issue 中，因为其中包含数据库密码。
+
+## 下一步
+
+<CardGroup cols={2}>
+  <Card title="导入应用" icon="download" href="/zh-Hans/guides/import-an-app">
+    粘贴商店 URL 并开始跟踪。
+  </Card>
+
+  <Card title="身份验证和账号" icon="lock" href="/zh-Hans/security/authentication">
+    所有者初始化、会话和注册。
+  </Card>
+
+  <Card title="备份 PostgreSQL" icon="database-backup" href="/zh-Hans/operations/backups">
+    栈中唯一需要备份的内容。
+  </Card>
+
+  <Card title="升级和回滚" icon="circle-arrow-up" href="/zh-Hans/install/upgrade">
+    前向迁移、固定标签以及回滚可以撤销什么。
+  </Card>
+</CardGroup>

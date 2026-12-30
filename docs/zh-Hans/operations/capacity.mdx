@@ -1,0 +1,281 @@
+---
+title: "单个实例可以采集多少数据？"
+sidebarTitle: 容量
+description: "在三种规模下实测的编排成本和预计每日耗时、运行无法在一天内完成的配置阈值，以及每增加一个市场的成本。"
+icon: gauge
+keywords: ["capacity","rate limit","daily pipeline","benchmark","scale","budget"]
+---
+
+采集受速率限制约束，而不是受硬件约束。AsoBeast 有意每次只向商店请求一项内容，因此真正的问题不是服务器有多快，而是每天有多少商店请求额度可用。
+
+这里的每个数字都在确定性测试数据上测得，并可使用 `pnpm --filter api run bench:target` 复现。
+
+## 流水线的编排成本
+
+这是代码自身的开销：构建目标列表、估算预算，以及在提供程序即时返回的情况下将整个扇出任务入队。
+
+| 规模 | 应用 | 已跟踪关键词 | 排名行 | 预算查询 | 扇出 | 入队任务 | Redis 增长 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `small` | 3 | 75 | 525 | 12 ms | 11 ms | 81 | 0.4 MB |
+| `target` | 20 | 8,000 | 720,000 | 91 ms | 468 ms | 8,040 | 9.5 MB |
+| `stress` | 50 | 75,000 | 6,750,000 | 547 ms | 4,029 ms | 75,100 | 77 MB |
+
+编排不是瓶颈，也永远不会成为瓶颈。将 75,100 个任务入队需要 4 秒，而实际运行将持续数天。Redis 预算可按每个排队任务约 1 KB 估算。
+
+## 流水线的实际耗时
+
+这些是实测值，测试采用随附服务的内存上限，而不是不受限制的运行环境。完整记录及复现方法位于 `apps/api/test/load/MEASUREMENTS.md`。
+
+| 规模 | 关键词市场 | App Store 请求 | 15 rpm 时 | Google Play 请求 | 10 rpm 时 | 利用率 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `small` | 75 | 81 | 0.1 小时 | 0 | 0 小时 | 0.4% |
+| `target` | 8,000 | 4,020 | 4.5 小时 | 32,020 | 53.4 小时 | 222% |
+| `stress` | 75,000 | 37,550 | 41.7 小时 | 300,050 | 500.1 小时 | 2,084% |
+
+两列统计的都是**请求数**，即商店看到并可能触发限流的请求。估算将一次 Google Play 关键词检查计为八个请求，而 Apple 对应检查只需一个，因此在两个商店均匀分配的工作负载下，相同数量的关键词在 Play 上花费的时间约为 Apple 的八倍。由于 Google 通常列出约 30 个应用，如今一次 Play 检查通常只读取一页，因此该估算对 Play 关键词偏保守。
+
+`target` 行无法在一天内完成。Apple 部分可以从容完成，Play 部分则不能，耗时达到两天以上。这就是一台主机能否在两个商店地区和两个商店上承载 20 个应用、每个应用 200 个关键词的实测答案：**不能**，原因是 `SCRAPE_GPLAY_RPM`，而不是机器。
+
+你需要等待的不是编排。在 target 规模下，构建每日任务集需要 110 ms 计算当天预算、443 ms 完成入队，而实际窗口以小时计。
+
+### 当天时间不足时防护机制会做什么
+
+每日运行不会只是超时。压力达到 222% 时，它会放弃评论同步；超过 150% 时，还会放弃应用刷新，以保留作为产品核心的关键词采集。两项行为都在测量运行中观察到。请参阅[每日流水线与速率限制](/zh-Hans/concepts/pipeline)。
+
+## 一天的额度在哪里耗尽
+
+运行无法在 24 小时内完成的阈值为：
+
+| 商店 | 每日上限 | 计算方式 |
+| --- | --- | --- |
+| App Store | **21,600 个请求** | `SCRAPE_ITUNES_RPM` 为 15，乘以 60，再乘以 24 |
+| Google Play | **14,400 个任务启动** | `SCRAPE_GPLAY_RPM` 为 10，乘以 60，再乘以 24 |
+
+关键词在数量中占主导，每个市场中的每个关键词计算一次。这一上限能带来多少采集量，完全取决于关键词所在商店。
+
+| 商店组合 | 一台主机每天可承载的关键词市场 | 原因 |
+| --- | --- | --- |
+| 仅 Apple | 约 **20,000** | 每次搜索一个请求，总额度 21,600 个请求，再减去应用、评论和类别工作。每个类别每天最多需要三个请求，每种榜单一个，并且每个榜单会为其中的每个工作区采集一次 |
+| 均匀分配 | 约 **3,600** | Play 部分每次搜索需要 8 个请求，因此 1,800 个 Play 市场会耗尽 14,400 个请求，而 1,800 个 Apple 市场只使用其额度的十分之一 |
+| 仅 Play | 约 **1,800** | 每次搜索 8 个请求，共 14,400 个请求 |
+
+以下是一些达到上限的纯 Apple 形态：
+
+- 20 个应用，每个 200 个关键词，覆盖 5 个市场，共 20,000 次搜索，约 22 小时。第六个市场无法容纳。
+- 50 个应用，每个 200 个关键词，覆盖 2 个市场，共 20,000 次搜索，从另一方向达到同样的时间上限。
+- 10 个应用，每个 400 个关键词，覆盖 5 个市场，同样为 20,000 次搜索。
+
+具体形态并不重要。产品重要，商店也重要。
+
+提高这一上限并不意味着换一台更大的机器。上述每个数字都是单个出口地址上的速率限制，因此更多容量意味着更多地址，这正是出口代理池的用途。请参阅[配置参考](/zh-Hans/configuration/reference)。
+
+## 每个市场的乘数效应
+
+为已跟踪的一组关键词增加商店地区，会使该组关键词的搜索量**翻倍**。同一词组出现在两个市场就是两个关键词行，需要两次搜索检查，因为排名因商店地区而异，一次搜索无法同时回答两个市场。
+
+在 `target` 规模下，从两个市场减少到一个，App Store 预计耗时会从 4.5 小时减半至约 2.3 小时。增加第三个市场则会升至约 6.7 小时。
+
+这是你能做出的最昂贵决策，而且在运行无法按时完成之前并不显眼。请在增加市场之前检查，而不是之后。
+
+## 检查你自己的数字
+
+`GET /jobs/budget` 根据真实数据估算扇出，并按商店拆分；设置页会为[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)以预算卡片显示相同数字。它接受任何个人 API 令牌，下文从 `ASOBEAST_API_TOKEN` 读取该令牌。CI 在每个拉取请求中根据实际扇出验证估算，因此卡片显示的数字就是流水线将入队的任务数。
+
+```bash
+curl --silent --header "Authorization: Bearer $ASOBEAST_API_TOKEN" http://127.0.0.1:3001/api/backend/jobs/budget | jq '{total, utilization, stores}'
+```
+
+`marketListings` 表示 `apps` 任务需要刷新多少个市场的商店页面；对于每个有已跟踪关键词的市场，每个应用和竞品各刷新一次。`localizations` 表示这些任务还会为默认使用英语的商店地区的原生本地化版本增加多少次商店页面读取，每个 App Store 商店页面的每个本地化版本读取一次。
+
+`discovery` 按商店及总量报告[关键词发现](/zh-Hans/guides/keyword-discovery)的每周搜索量：`checksPerWeek` 及其消耗的商店请求数 `requestsPerWeek`。它们不属于 `total` 或 `utilization`，后两者描述每日运行，因为发现每周运行一次并排在每日任务之后。操作员容量报告和指标也只描述每日运行。
+
+`utilization` 是按配置限制运行时，当日工作将占用一天的比例。超过 1.0 后，运行无法在下一次运行开始前完成。
+
+`completion` 回答客户真正会问的问题：`startsAt` 是下一次计划运行时间，`hours` 是当前容量下工作所需时间，`completesAt` 是运行应完成的时间。配置出口代理池后，这些数字背后的容量为健康端点数减去 `PROXY_INTERACTIVE_RESERVE`，再以 `PROXY_WORKER_MAX_CONCURRENCY` 为上限，乘以 `PROXY_ENDPOINT_RPM`，而不是单主机预算，因为商店任务在整个运行期间占用一个端点，工作进程最多同时运行该数量的任务。保留的端点仍供人员等待的请求使用，因此不会增加排队容量；不大于保留数的池会将所有端点留给排队工作。达到上限后，增加端点不会增加容量，而端点冷却时，预计值会如实下调。
+
+`quota` 仅在 `BILLING_ENABLED` 为 true 时出现。它报告套餐、应用和关键词市场相对限制的使用量，以及 `overLimitSince`；当工作区超过关键词限制足够久，每日检查只能按稳定顺序覆盖前 N 个关键词市场时，才会出现该字段。
+
+操作员可通过 `GET /api/backend/admin/capacity` 获取跨租户视图，其中汇总每日运行访问的每个工作区的需求，并指出消耗最多的工作区。它仅限[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)使用，对其他所有人返回 `404`，包括匿名调用者和拥有自己工作区的客户。管理后台在 **Admin、Capacity** 显示同一报告，每个商店一行，并按名称列出消耗最多的对象。请参阅[管理后台](/zh-Hans/security/admin-surfaces#the-admin-area)。
+
+## 哪些任务先运行 {#what-runs-first}
+
+商店工作进程会先执行人员启动的任务，然后是新关键词的首次评分，接着是每周评分和关键词发现等延迟工作。每日任务等待期间，人员启动的工作最多占工作进程同时运行任务的一半。各层级及其包含的内容列在[哪个任务先运行？](/zh-Hans/concepts/pipeline#which-job-runs-first)中。顺序只决定工作进程接下来领取哪个任务，不会增加容量。人员等待的请求，例如导入或添加竞品，完全不经过队列：在配置出口代理池的实例上，它会使用 `PROXY_INTERACTIVE_RESERVE` 保留的一个端点，如上文中 `completion` 所述。
+
+## 压力之下
+
+当队列中仍在等待的任务（不含延迟工作）加上当天需求超过每日容量时，运行会按既定顺序放弃工作，而不是让自身重叠。首先放弃类别排名和评论同步，榜单类别随之放弃，接着是应用刷新；排名检查绝不会被丢弃，因为它们是产品核心。该决定会以错误级别记录压力数值和被放弃的内容。
+
+按需操作按工作区限制，以免一个沮丧的客户耗尽代理池。手动刷新、运行每日采集、关键词评分、深度搜索、应用导入、添加竞品和排行榜采集按天设上限；建议查询和商店查询（名称搜索、相似应用）按小时设上限。超过限制时，API 返回 `429`，错误信封中包含 `retryAfterSeconds`。当 `BILLING_ENABLED` 为 `false` 时不进行任何限制，因此自托管实例的行为与以前相同。
+
+## 主机允许每个容器使用多少资源
+
+上述所有限制约束一天可以完成多少工作。以下限制则约束一个容器在工作时可以从机器取用多少资源，因为在单台主机上，PostgreSQL、Redis、API 和 Web 应用是邻居，而不是相互隔离的租户。
+
+Compose 为每个服务设置内存上限，并轮转所有容器日志。
+
+| 服务 | 内存上限 | 空闲时实测 | 达到上限时会发生什么 |
+| --- | --- | --- | --- |
+| `api` | 1024 MB | 约 230 MB | 内核停止容器，`restart: unless-stopped` 会将其恢复。正在执行的任务会在下次运行时重试 |
+| `web` | 384 MB | 约 58 MB | 内核停止容器，Compose 会重启它。API 继续运行，因此不会丢失内容 |
+| `postgres` | 512 MB，由 `POSTGRES_MEMORY_LIMIT` 设置 | 约 48 MB | 内核终止一个后端，PostgreSQL 断开所有连接并重放预写日志；在完成前，请求会因 `the database system is in recovery mode` 失败。Compose 会降低其内存设置以保持在上限内，[调整 PostgreSQL 规格](#sizing-postgresql)会同时提高这些设置。被重启波及的商店任务会回到队列，且不消耗一次尝试 |
+| `redis` | 320 MB | 约 14 MB | Redis 会在内核介入前拒绝写入。见下文 |
+
+这些上限合计约 2.2 GB，因此[系统要求](/zh-Hans/install/requirements)建议约 2.5 GB。空闲数据来自拥有少量应用组合的空闲环境。
+
+API 上限包含截图读取器工作时约 190 MB 的内存。空闲五分钟后会归还。约 230 MB 的空闲值是在该读取器存在之前测得的。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
+
+负载下的空间更紧张，而且这是实测结果，并非假设。这些运行对 PostgreSQL 使用 384 MB 上限，并且一次只运行一个商店任务。代理池会同时运行多个任务，因此现在上限为 512 MB。
+
+| 工作负载 | 数据库大小 | PostgreSQL 峰值 | Redis 峰值，上限为 192 MB | 被终止 |
+| --- | --- | --- | --- | --- |
+| 75 个关键词市场 | 10 MB | 25 MB，占 384 MB 的 6% | 12 MB，6% | 否 |
+| 8,000 个关键词市场，90 天历史 | 227 MB | 306 MB，占 384 MB 的 80% | 60 MB，31% | 否 |
+| 75,000 个关键词市场，90 天历史 | 2,060 MB | 362 MB，占 384 MB 的 94% | 190 MB，99% | 否 |
+
+上述实测大小不包括已存储的搜索结果；按默认保留策略（前 10 名保留 90 天，第 11 至 50 名保留 30 天），每个已跟踪关键词市场约占用 0.9 MB。
+
+任何规模下都没有进程因 OOM 被终止，但最大工作负载在两个服务中都几乎没有余量。`storage.headroom.low` 和 `queue.memory.high` 在 80% 时提醒、90% 时呼叫，因此在达到最后一行的过程中两者都会触发，而不是等到之后。
+
+### 为什么 Redis 拒绝写入而不是驱逐数据
+
+Redis 使用 `maxmemory 192mb` 和 `maxmemory-policy noeviction`，远低于其容器上限。
+
+BullMQ 任务状态不是缓存。在驱逐策略下，Redis 会悄悄丢弃排队工作以腾出空间，运行就会直接不发生，而且没有任何可追查的迹象。在 `noeviction` 下，超过上限的写入会失败并显示 `OOM command not allowed when used memory > 'maxmemory'`，受影响请求会收到 API 的 `500`，此前排队的状态仍可读取。响亮且可恢复胜过静默且丢失。
+
+Redis 在事务开始前检查该上限，而不会在事务内部检查，因此一个非常大的事务可能越过它并达到容器限制。每日运行因此按每批 500 个任务入队，每批都是独立事务。无论当天有多少任务，这就是 Redis 能在内核介入前拒绝写入的原因。
+
+不要为了方便将其改为 `allkeys-lru`。
+
+Redis 还使用 `appendonly yes` 和 `appendfsync everysec`，因此崩溃最多丢失约一秒的队列状态。其重写过程会像此前的快照一样 fork，并位于同一个 320M 上限内：`maxmemory` 之上的 128M 用于容纳复制页和追加缓冲区。`pnpm check:compose-redis` 会检查每个已发布 Compose 文件上的这四项设置。
+
+### 每个容器日志都会轮转
+
+每个服务写入 `json-file` 驱动，最多 3 个文件、每个文件上限 10 MB，因此单个容器日志不会超过 30 MB，四个服务合计不会超过 120 MB。
+
+Compose 环境还会将 `LOG_LEVEL` 降为 `log`。在 `debug` 级别，API 会为任务的每个步骤添加一行日志；在繁忙的流水线日，这会很快填满轮转窗口，导致昨天的证据在你查找前就已消失。
+
+### 上限受到监视
+
+过去上述每个上限都只能通过其产生的症状发现；在单台主机上，这意味着服务已经停止。现在 API 会测量其能够访问的内容，并在此之前发出提醒。
+
+| 读数 | 指标 | 提醒 |
+| --- | --- | --- |
+| 磁盘上的数据库大小 | `asobeast_database_bytes` | 达到 `DISK_BUDGET_BYTES` 的 80% 时触发 `storage.headroom.low`，90% 时呼叫 |
+| 存储预算 | `asobeast_disk_budget_bytes` | 其自身值作为分母 |
+| Redis 已用内存 | `asobeast_queue_memory_bytes` | 达到上限的 80% 时触发 `queue.memory.high`，90% 时呼叫 |
+| Redis 内存上限 | `asobeast_queue_memory_max_bytes` | 其自身值作为分母 |
+
+API 容器无法看到主机文件系统，因此不会假装测量可用空间。它测量不断增长的数据库，并与 `DISK_BUDGET_BYTES` 比较；你应将后者设置为分区可腾出的空间。设置后会得到真实的余量提醒；保持为 `0` 则不会提醒，而不是发出虚假提醒。
+
+Redis 会报告自己的上限，因此 `queue.memory.high` 无需配置。无限制的 Redis 将 `maxmemory` 报告为 `0`，系统会跳过它，而不是与空值比较。
+
+无法获取的读数会从抓取中省略，而不是报告为零；一个收集器失败也绝不会导致 `/metrics` 的其余部分一起失效。请参阅[托管可观测性](/zh-Hans/operations/hosted-observability)。
+
+### 哪种症状指向哪个限制
+
+| 症状 | 原因 | 怎么办 |
+| --- | --- | --- |
+| PostgreSQL 拒绝写入且磁盘已满 | 开启轮转后，容器日志不是原因。请检查 `pgdata` 卷 | 收紧 `RETENTION_*` 窗口并重新运行保留任务 |
+| 容器自行重启，日志中没有错误 | 内核在达到内存上限时停止了它 | 运行 `docker inspect <container>` 并读取 `State.OOMKilled` |
+| API 重启，日志以 `Reached heap limit` 结尾 | JavaScript 用尽了 `API_HEAP_MB` | 请参阅[调整 API 规格](#sizing-the-api) |
+| 错误显示 `the database system is in recovery mode` | 内核在达到上限时终止了一个 PostgreSQL 进程。容器仍保持运行，因此请在其日志中查找 `terminated by signal 9` | 提高 `POSTGRES_MEMORY_LIMIT`，请参阅[调整 PostgreSQL 规格](#sizing-postgresql) |
+| 任务因 `OOM command not allowed` 失败，或 API 每 30 秒记录一次 `redis is full` | Redis 达到 `maxmemory` | 检查是否因保留机制缺口留下已完成任务；如果工作集确实更大，再提高上限 |
+| Redis 在每日运行时重启，日志中没有错误 | Redis 达到容器内存限制并被内核停止。重启后 Docker 可能显示 `OOMKilled: false` | 升级到 2.3.1 或更高版本，或提高 `redis` 服务的内存限制 |
+| 原本很快的页面在主机未停止 Docker 就重启后变慢 | PostgreSQL 从未正常停止中恢复，这会重置 autovacuum 赖以决策的活动计数器，因此不断增长的表可能数天不被 analyze | 在 PostgreSQL 17 或更新版本上等待十分钟，因为 API 会查找并 analyze 此类表。在较旧服务器上运行 `docker compose exec postgres psql -U asobeast -d asobeast -c "ANALYZE;"`。主机重启前使用 `docker compose stop` 停止整套服务 |
+| API 有响应，但队列从不排空 | 不是内存限制。请参阅[故障排查](/zh-Hans/operations/troubleshooting) |  |
+
+### 调整 API 规格 {#sizing-the-api}
+
+`api` 容器最多可使用 1024 MB，Compose 通过根目录 `.env` 中的 `API_HEAP_MB` 将其中 640 MB 分配给 JavaScript。其余内存用于 JavaScript 堆之外的部分，主要是截图读取器。拥有许多应用和数千个关键词的工作区进行后台工作时需求最大。
+
+堆耗尽时，API 日志以 `Reached heap limit` 结尾，Compose 会重新启动它。在此之前，如果计划任务结束时已用内存超过限制的四分之三，会记录一条警告，指出任务、持续时间、已用堆内存和限制。在 `LOG_LEVEL=debug` 下，每个计划任务都会记录该行。若要提高限制，请先在 Compose 覆盖文件中提高容器内存限制，然后将 `API_HEAP_MB` 设为其约三分之二。容器限制必须高于该值，否则内核会在 JavaScript 达到自身限制前停止容器。
+
+### 调整 PostgreSQL 规格 {#sizing-postgresql}
+
+默认值使整套服务保持在[系统要求](/zh-Hans/install/requirements)建议的 2.5 GB 主机内存内。PostgreSQL 的读取缓存在自己的容器内，因此 512 MB 上限也限制了可保留在内存中的数据库量，数 GB 的数据库几乎每个页面都要从磁盘读取。实例增长到数千个关键词市场以上后，更多内存可以加快页面速度并缩短每日运行时间；只提高 `POSTGRES_MEMORY_LIMIT` 是最安全的第一步，因为额外空间会成为缓存。
+
+根目录 `.env` 中有五个变量用于设置其规格，全部可选，并均记录在[仅 Compose](/zh-Hans/configuration/reference#compose-only)中：
+
+| 变量 | 默认值 | 4 GB 起点 | 8 GB 起点 |
+| --- | --- | --- | --- |
+| `POSTGRES_MEMORY_LIMIT` | `512M` | `1536M` | `3G` |
+| `POSTGRES_SHARED_BUFFERS` | `96MB` | `384MB` | `1GB` |
+| `POSTGRES_EFFECTIVE_CACHE_SIZE` | `4GB` | `1GB` | `2GB` |
+| `POSTGRES_WORK_MEM` | `4MB` | `8MB` | `16MB` |
+| `POSTGRES_MAINTENANCE_WORK_MEM` | `32MB` | `128MB` | `256MB` |
+
+内存列是 Docker 可使用的量，而不是机器已有的量。Windows 和 macOS 上的 Docker Desktop 会将主机内存的一部分分配给虚拟机，因此请使用 `docker info --format "{{.MemTotal}}"` 查看。请为其他三个上限以及主机运行的其他内容留出空间：8 GB 列下，四个上限合计约 4.7 GB。`POSTGRES_SHARED_BUFFERS` 保持为上限的四分之一到三分之一，`POSTGRES_EFFECTIVE_CACHE_SIZE` 约为上限的四分之三且绝不超过，因为规划器依赖的缓存也位于同一上限内。
+
+使用 `docker compose up -d postgres` 应用更改。Compose 会干净地停止 PostgreSQL 并以新设置启动，造成数秒停机。使用 `docker compose exec postgres psql -U asobeast -d asobeast -c "SHOW shared_buffers;"` 确认。更改后以这种方式读回每个值，因为有两种错误会在不报错的情况下启动。不带单位的数字按 PostgreSQL 自身单位解释，因此 shared buffers 的 `384` 表示 384 个 8 kB 块，约 3 MB；maintenance memory 的 `128` 表示 128 kB。单位区分大小写，因此请写 `MB` 和 `GB`，绝不写 `mb` 或 `1G`。shared buffers 超过上限也能启动，因为 PostgreSQL 只在使用页面时才获取该内存，负载达到上限后内核会终止后端。PostgreSQL 直接拒绝的值，例如 `lots`，仍可能让 Compose 报告成功，而容器会反复重启，原因可在 `docker compose logs postgres` 中查看。
+
+这些值通过 PostgreSQL 命令行传递，其优先级高于 `ALTER SYSTEM` 和 `postgresql.conf`，因此你之前以这些方式调整的设置会被 Compose 值替换。若只想为该数据库更改其中一项，请使用 `ALTER DATABASE asobeast SET work_mem = '32MB';`，它仍会应用于新连接。
+
+这些起点不是实测结果。`docker stats` 不是应观察的信号：大于其上限的数据库会使容器始终接近上限，因为缓存页面也计入其中。上限过小的表现是内核终止后端，日志显示 `terminated by signal 9`，下文故障排查表也会说明。发生这种情况时，先降低 `POSTGRES_WORK_MEM`，因为每个正在执行的排序或哈希都可能多次使用该内存。
+
+### 查找慢查询 {#find-slow-queries}
+
+PostgreSQL 会将耗时超过 `POSTGRES_SLOW_QUERY_MS` 的每条语句及其持续时间写入自己的日志；该变量默认为 2 秒，且始终为整数毫秒。API 绑定到语句的值绝不会被写入，因此 API 查询不会在日志中留下邮箱地址或关键词文本，但手动 `psql` 查询中直接写入语句文本的值会随语句记录。语句完成时才写入，因此仍在运行的语句会出现在 `pg_stat_activity` 中。日志还会指出等待锁超过一秒的语句，以及耗时超过 10 秒的 autovacuum 或 analyze。
+
+```bash
+docker compose logs postgres | grep "duration:"
+```
+
+它还会加载 `pg_stat_statements`，从扩展存在之时起汇总每种语句形态的调用次数和总耗时。以数据库所有者身份创建一次扩展，然后列出总耗时最多的语句：
+
+```bash
+docker compose exec postgres psql -U asobeast -d asobeast -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"
+```
+
+```bash
+docker compose exec postgres psql -U asobeast -d asobeast -c "SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time) AS mean_ms, left(query, 80) AS query FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;"
+```
+
+迁移绝不会创建该扩展，因为实例可能连接到不加载它的托管 PostgreSQL。在此设置存在之前启动的环境会在下次 `docker compose up -d` 后加载它。扩展创建后会成为每个备份的一部分，因此请恢复到由这些 Compose 文件启动的 PostgreSQL，因为它们会加载该库。
+
+### 让不断增长的表保持统计信息新鲜
+
+每日运行每天会增加数万行排名和数十万条搜索结果。按 PostgreSQL 默认设置，一张表只有在十分之一内容发生变化后才会重新 analyze，因此数百万行的表可能连续数天依据缺少最新日期的统计信息制定计划。Compose 会在表的 2% 内容变化后 analyze，对于只增长的表则在 5% 后 vacuum；在大型实例上，这大约每天一次。未先执行 `docker compose stop` 就重启主机会重置这些阈值读取的计数器，恢复到新数据库也一样。API 启动时及之后每十分钟检查这种情况，并 analyze 每个 PostgreSQL 没有 analyze 记录且不断增长的表。这需要 PostgreSQL 17 或更新版本，Compose 文件运行的正是这些版本。在较旧服务器上，API 会改为记录警告，你需要按照上述故障排查表自行运行 `ANALYZE`。
+
+从较旧服务器迁移到 PostgreSQL 17 或更新版本的数据库需要一次权限。以数据库所有者身份运行以下语句，然后重启 API：
+
+```sql
+GRANT MAINTAIN ON "SerpEntry", "KeywordRanking", "KeywordMetric", "AppSnapshot" TO asobeast_cross_tenant;
+```
+
+## 应该提高限制吗？
+
+通常不应该。
+
+`SCRAPE_ITUNES_RPM` 默认为 15，而非正式上限约为每个 IP 地址每分钟 20 个请求。仍有余量，但已经不多。超过商店容忍范围不会产生可以预先规划的错误：请求会开始失败，任务进入失败集合，最坏情况下商店会在一段时间内停止响应该 IP 地址。这个成本由你承担，而不是项目承担，恢复方式只有等待。
+
+请按以下顺序优先处理：
+
+1. 移除你不会据此采取行动的关键词。大多数已跟踪集合都有没人查看的长尾。
+2. 移除你不开展销售的市场。这就是乘数效应。
+3. 只有在此之后，才考虑小幅提高 `SCRAPE_ITUNES_RPM`，并在每次更改后观察健康端点上的失败任务数。
+
+两个工作进程都在限制器后以并发 1 运行，以保持你的地址在商店处的良好信誉。请参阅[每日流水线与速率限制](/zh-Hans/concepts/pipeline)。
+
+## 读取路径能够承受
+
+查询计划是在 `target` 规模下捕获的，加载了 720,000 行排名并执行了 `ANALYZE`：
+
+| 查询 | 检查行数 | 时间 |
+| --- | --- | --- |
+| 一个应用 90 天的排名 | 36,000 | 4.1 ms |
+| 每个关键词的最新排名 | 36,000 | 46.5 ms |
+| 90 天可见度汇总 | 36,000 | 7.5 ms |
+
+三项查询都使用现有 `("appId", date)` 索引，而不是扫描表，因此没有新增索引。仪表盘在基准规模下仍保持响应；最先耗尽的是采集窗口。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="每日流水线与速率限制" icon="timer" href="/zh-Hans/concepts/pipeline">
+    为什么并发为 1，以及限制器的作用。
+  </Card>
+
+  <Card title="国家或地区与市场" icon="globe" href="/zh-Hans/concepts/countries">
+    为什么市场带来的是乘数而不是增量。
+  </Card>
+</CardGroup>

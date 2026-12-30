@@ -1,0 +1,140 @@
+---
+title: "错误响应"
+sidebarTitle: "错误"
+description: "每次失败都返回相同的 JSON 结构，包含状态码、消息、路径和时间戳。验证失败返回 400，并列出失败字段。"
+icon: triangle-alert
+keywords: ["errors","400","401","402","404","409","413","415","501","error envelope","validation"]
+---
+
+无论由什么产生，每次失败都返回相同的 JSON 结构。所有响应由同一个异常过滤器构建，因此 Prisma 错误、守卫拒绝和验证失败在客户端看来都一样。
+
+## 统一结构 {#the-envelope}
+
+```json
+{
+  "statusCode": 404,
+  "error": "Not Found",
+  "message": "Resource not found",
+  "path": "/apps/cl123",
+  "timestamp": "2026-07-30T09:12:44.118Z"
+}
+```
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `statusCode` | number | HTTP 状态，在正文中重复，使记录的载荷能够自我说明 |
+| `error` | string | 状态名称，例如 `Bad Request` |
+| `message` | string | 人类可读的说明。多条验证消息以逗号连接 |
+| `path` | string | 失败的请求路径，不含查询字符串 |
+| `timestamp` | string | 失败发生时的 UTC ISO 8601 时间戳 |
+| `quota` | object | 当套餐限制拒绝写入时出现在 `403` 中。标明资源、套餐、限制、当前用量以及可升级的层级 |
+| `entitlement` | object | 出现在 `402` 中。标明当前有效套餐、试用和续订日期、可升级的层级以及升级路径 |
+| `rateLimit` | object | 当套餐速率限制或按需额度用完时出现在 `429` 中。标明已关闭的时间窗口、请求类别、套餐、限制、距离恢复的秒数、可升级的层级；对于按需额度，还包括 `action` |
+| `aiAllowance` | object | 当工作区本月套餐包含的 AI 调用已用完时出现在 `429` 中。标明套餐、额度、已用调用数、续订时间以及可升级的层级 |
+| `billing` | object | 出现在账单路由的 `409` 中。标明请求被拒绝的原因以及可清除问题的恢复方式，值为 `portal` 或 `retry` |
+| `keptReply` | object | 当已保存回复不是请求所称其看到的文字时出现在 `409` 中。包含 `code`（`KEPT_REPLY_CHANGED`）、已保存 `text`（回复被放弃时为 `null`）和更新后的 `review` |
+| `storeReply` | object | 当商店显示的回复与发布操作要替换的回复不同时出现在 `409` 中。包含 `code`（`STORE_REPLY_CHANGED`）、商店中的 `text`（已移除时为 `null`）和更新后的 `review` |
+| `retryAfterSeconds` | number | 出现在 `429` 以及 Redis 或数据库不可达、服务器繁忙或 API 重启导致的 `503` 中，与 `Retry-After` 头对应 |
+
+其结构在 `@asobeast/shared` 中为 `ApiErrorEnvelope`，因此 TypeScript 客户端可以直接导入，而不必重新声明。
+
+## 状态码 {#status-codes}
+
+| 状态 | 在此 API 中的触发原因 |
+| --- | --- |
+| `400` | DTO 验证失败、无法解析商店 URL、文本值包含 NUL 字符或未配对代理项、正文或查询字符串嵌套超过 64 层、路径包含无效百分号转义（例如 `%zz`，`/api/backend` 的 Web 代理会以相同结构响应），或者正文不是有效 JSON 或无法解码 |
+| `401` | 会话 Cookie 或个人 API 令牌缺失、格式错误或已撤销。响应携带 `WWW-Authenticate: Bearer realm="asobeast"` 质询 |
+| `402` | 工作区没有使用权限。仅当 `BILLING_ENABLED` 为 `true` 时可能到达。来自浏览器会话的读取仍保持开放；参见 [身份验证和账号](/zh-Hans/security/authentication) |
+| `403` | 套餐容量限制拒绝写入，`quota` 对象会标明该限制。暂停的工作区以及尝试更改内容的只读令牌也会收到此状态 |
+| `404` | 资源不存在、路径 ID 包含 NUL 字符，或管理界面拒绝确认自身存在 |
+| `429` | 套餐速率限制、按需额度或每月 AI 额度已用完。`Retry-After` 说明何时恢复；`rateLimit` 或 `aiAllowance` 标明具体是哪一种。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits) |
+| `409` | 违反唯一约束、未设置 `OPENAI_API_KEY` 却调用 AI 端点、账单路由拒绝请求（`billing` 对象会说明），或回复在此期间发生变化（`keptReply` 或 `storeReply` 对象会保留相关信息） |
+| `413` | 请求正文大于 API 读取的 100 KB（102400 字节），在解码任何 `Content-Encoding` 后计算；或表单正文包含超过 1000 个参数。正文在身份验证之前读取，因此即使没有有效凭据，超大请求也会被拒绝。`/api/backend` 的 Web 代理对接收到的字节应用相同的 102400 字节限制，无论其内容类型或 `Content-Encoding` 如何；它会转发该头，让 API 解码正文并按解码后的大小计入自身限制；一旦正文超过限制，代理会立即以相同结构响应，不再读取剩余内容，并关闭连接 |
+| `415` | 正文标明 API 无法读取的字符集，或 `Content-Encoding` 不是 `gzip`、`deflate` 或 `br` |
+| `500` | 未处理的异常。消息为通用内容，堆栈记录在服务器端 |
+| `501` | AsoBeast 不支持的商店。目前两个线上商店均受支持，因此保留此路径是为将来的商店准备 |
+| `502` | 上游商店请求失败，或 Web 代理无法连接 API。商店失败会返回一句说明商店和原因的话：耗时超过 20 秒、暂时拒绝请求、无法连接，或返回 AsoBeast 无法读取的内容。底层错误以 warn 级别记录在 API 日志中。`502` 不携带 `Retry-After`，因为商店没有给出等待时间。导入、刷新、新竞品或关键词建议等待商店响应超过 20 秒时也会返回此状态，因此这句话会在 Web 代理放弃之前到达。等待服务器自身的代理容量不属于商店失败，而是返回 `503`。等待如此之久的市场检查会将该市场报告为未知 |
+| `503` | 健康检查端点无法连接数据库，或登录以及必须先计数的商店操作无法连接 Redis。`Retry-After` 说明何时重试。在具有出口代理池的实例上，当 8 秒内没有空闲端点时，有人等待的商店操作会返回 `503`，内容为“This server is busy reaching Google Play.”（或 App Store）；`Retry-After` 为 2 至 10 秒，且没有向商店发出任何请求，因此等待后可安全再次发送。Web 应用会在之后自行重新发送一次导入或竞品添加；API 或 MCP 客户端自行决定重试。数据库无法服务的请求也会返回 `503`：PostgreSQL 停止或重启时显示“The database cannot be reached”并携带 `Retry-After: 5`；10 秒内没有空闲数据库连接或事务超时时显示“The database is busy with other requests”并携带 `Retry-After: 10`；语句运行超过 `REQUEST_STATEMENT_TIMEOUT_MS` 时显示“The database took too long to answer”并携带 `Retry-After: 30`（参见 [配置参考](/zh-Hans/configuration/reference)）。Web 应用会在该等待后自行重试一次读取。正在关闭的实例也会以相同方式返回 `503`“The API is restarting.”。健康检查的 `503` 还携带 `status`、`db`、`redis` 和 `pipeline`，如 [健康检查](/zh-Hans/operations/health-checks#what-does-a-database-outage-look-like) 所述。参见 [Redis 不可达时](/zh-Hans/api-reference/rate-limits#when-redis-is-unreachable) |
+| `504` | Web 代理等待 API 开始响应超时，上限由 `API_PROXY_TIMEOUT_MS` 控制 |
+
+其中三项值得再读一遍。
+
+`429` 与带 `quota` 对象的 `403` 是不同问题。`429` 可通过等待解除，容量限制则不能。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits)。
+
+`504` 由 Next.js 代理而非 API 产生，因此它在 API 缓慢时出现，而不是请求无效时出现。同一代理完全无法连接 API 时返回 `502`。参见 [Web 应用配置](/zh-Hans/configuration/web)。
+
+`/docs` 或 `/admin/queues` 上的 `404` 是刻意响应，并非路由缺失。参见 [队列仪表板和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
+
+## AI 额度用完 {#a-spent-ai-allowance}
+
+当工作区本月套餐包含的所有 AI 调用都已用完时，四个 AI 端点返回 `429` 和 `aiAllowance` 对象，`Retry-After` 会计数到 1 日 00:00 UTC 的秒数。何为一次调用见 [AI 功能](/zh-Hans/guides/ai-features#how-many-ai-calls-can-a-workspace-make)。
+
+```json
+{
+  "statusCode": 429,
+  "error": "Too Many Requests",
+  "message": "The monthly AI allowance is spent: 200 of 200 calls used. It renews at 2026-11-01T00:00:00.000Z.",
+  "path": "/actions/act_1/explain",
+  "timestamp": "2026-10-17T09:12:44.120Z",
+  "aiAllowance": {
+    "plan": "indie",
+    "limit": 200,
+    "used": 200,
+    "resetsAt": "2026-11-01T00:00:00.000Z",
+    "upgradeTo": "ultimate"
+  },
+  "retryAfterSeconds": 1262836
+}
+```
+
+将 `AI_CALLS_PER_MONTH=0` 的自托管实例已关闭 AI 调用，因此相同的 `429` 会携带消息 `This workspace includes no AI calls.`，且 `aiAllowance` 的 `limit` 为 `0`。这种情况下不会续订，因此等待没有帮助，除非操作员提高限制。系统仍会发送指向下一周期的 `Retry-After`，因此读取该值的客户端可以继续工作。
+
+## 验证错误
+
+每个控制器输入都是由全局管道验证的 DTO，该管道会拒绝 DTO 未声明的任何属性。由此产生两个结果。
+
+- 未知属性返回 `400`，消息为 `property <name> should not exist`，因此字段名拼写错误会被拒绝，而不是被静默忽略。
+- 失败字段产生 `400`，其 `message` 会标明字段及其违反的规则。
+
+```json
+{
+  "statusCode": 400,
+  "error": "Bad Request",
+  "message": "country must be a string, country must match /^[a-z]{2}$/ regular expression",
+  "path": "/apps/cl123/keywords",
+  "timestamp": "2026-07-30T09:14:02.551Z"
+}
+```
+
+由于未知属性会被拒绝而不是剥离，拼写错误的字段会使请求失败，而不是让请求成功却什么也不更改。
+
+## 数据库无法存储的文本
+
+PostgreSQL 文本不能包含 NUL 字符（`U+0000`），因此 API 会在运行任何查询之前拒绝它，路径、查询字符串和正文均不例外。
+
+- 路径 ID 中的 NUL 返回 `404`，消息为 `Resource not found`，因为任何 ID 都不能包含该字符。
+- 查询值或正文字段中的 NUL 返回 `400`，`message` 会标明该值，例如 `note must not contain a NUL character` 或 `keywords[1] must not contain a NUL character`。当属性名本身包含该字符时，`message` 会改为标明 `body` 或 `query`，因此该字符绝不会通过响应返回。
+
+JSON 正文还可能包含半个表情符号，例如单独写入 `\ud83d` 而没有配对项。这不是有效的 Unicode 文本，因此返回 `400` 和 `must be well formed Unicode text`。
+
+其他所有字符都会被接受，包括表情符号和其他控制字符。密码以及确认、重置和邀请链接中的一次性令牌会经过哈希处理而非原样存储，因此绝不会被检查，并且可以包含任何字符。被拒绝的请求不会存储任何内容。
+
+## 嵌套深度
+
+此 API 接受的请求都不会嵌套超过几层，因此正文或查询字符串若按每个对象和数组计数嵌套超过 64 层，会返回 `400`，消息为 `body must not be nested more than 64 levels deep`（或 `query`）。该限制适用于每个字段，包括密码，并在验证之前检查，因此深度嵌套的正文会以较低成本被拒绝，而不会耗尽验证器。
+
+## 错误绝不会重复的内容
+
+未知路由的 `path` 和 `message` 只会指出路径。查询字符串会被有意省略：如果客户端误将令牌放入 URL，否则可能在错误正文中再次获得它，而错误正文可能被其日志、错误报告器或代理保留。API 绝不会从查询字符串读取凭据。请按 [身份验证](/zh-Hans/api-reference/authentication) 所述，在 `Authorization: Bearer` 头中发送个人令牌。验证消息只标明失败字段及其违反的规则，不会标明你发送的值。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="API 约定" icon="ruler" href="/zh-Hans/api-reference/conventions">
+    成功响应的样子。
+  </Card>
+
+  <Card title="故障排查" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
+    从操作员视角查看相同状态码。
+  </Card>
+</CardGroup>

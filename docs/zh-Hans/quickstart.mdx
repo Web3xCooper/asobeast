@@ -1,0 +1,123 @@
+---
+title: 快速入门
+description: "使用 Docker Compose 运行 AsoBeast，创建所有者账号，并在约五分钟内导入你的第一个 App Store 或 Google Play 应用。"
+icon: rocket
+keywords: ["quickstart","docker compose","getting started","import app","owner account"]
+boost: 3
+---
+
+完成本页后，你将在自己的机器上运行 AsoBeast、拥有一个所有者账号，并有一个应用正在导入元数据和跟踪首批关键词。
+
+<Note>
+  唯一前提是安装带 Compose 插件的 Docker。内存、磁盘和网络详情请参阅[系统要求](/zh-Hans/install/requirements)。
+</Note>
+
+## 安装并启动 AsoBeast
+
+<Steps>
+  <Step title="下载 Compose 文件">
+    ```bash
+    curl -fsSLO https://raw.githubusercontent.com/AsoBeast/asobeast/main/docker-compose.pull.yml
+    ```
+
+    该文件运行当前版本发布的镜像，因此无需克隆或构建；你磁盘上的副本会一直停留在该版本，直到你更改它。若要选择其他版本，请参阅[运行已发布版本](/zh-Hans/install/published-images)；若要从源码构建，请参阅[使用 Docker Compose 自托管](/zh-Hans/install/docker-compose)。
+  </Step>
+  <Step title="生成两个必需密钥">
+    ```bash
+    printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+    chmod 600 .env
+    ```
+
+    请在存放 Compose 文件的文件夹中运行。任一值缺失或为空时，Compose 都会拒绝启动。
+  </Step>
+  <Step title="启动服务栈">
+    ```bash
+    docker compose -f docker-compose.pull.yml up -d --wait
+    ```
+
+    首次启动会下载镜像。`--wait` 仅在每项健康检查通过后返回。
+  </Step>
+  <Step title="打开仪表盘">
+    访问 `http://localhost:3001`。仪表盘首先显示可见度、前 10 名关键词、关键词变动和未关闭行动四个磁贴，然后列出你的应用。请参阅[查看仪表盘](/zh-Hans/guides/portfolio#read-the-dashboard)。如果 3001 端口已被占用，请在根目录 `.env` 中添加 `ASOBEAST_PORT=<free port>`，重新运行启动命令并打开对应端口。
+  </Step>
+</Steps>
+
+## 创建所有者账号
+
+全新安装会重定向到注册页。你创建的第一个账号会成为所有者，该账号存在后注册会自动关闭。
+
+只有需要继续开放注册时，才设置 `AUTH_ALLOW_REGISTRATION=true`。Compose 服务栈已设置 `AUTH_COOKIE_SECURE=true`，Chrome 和 Firefox 在 `http://localhost` 上会保留该 Cookie，所有浏览器在 TLS 后也都会保留。Safari 需要 TLS，因此本地评估请使用其他浏览器，或参阅[登录后又返回登录表单](/zh-Hans/operations/troubleshooting#signing-in-returns-to-the-sign-in-form)。请保持其为 `true`；只有在 Docker 之外运行开发 API 时才会设为 `false`。请参阅[认证与账号](/zh-Hans/security/authentication)。
+
+## 导入第一个应用
+
+在导入对话框中输入应用名称并从结果中选择，或粘贴其 App Store 或 Google Play URL。随后 AsoBeast 会依次执行以下操作。
+
+1. 从 URL 解析商店和默认商店地区。纯 iTunes ID 或没有国家或地区段的 URL 会回退到 `DEFAULT_COUNTRY`，其默认值为 `us`。
+2. 获取商店页面并写入首个元数据快照，同时保留原始载荷，以便以后修复解析器时重新处理。
+3. 从收录字段提取关键词，并开始在默认商店地区跟踪。
+4. 安排自己的首轮处理：为每个已跟踪关键词进行排名检查和评分，并为你的工作区生成一次行动。
+
+在队列为空的全新实例上，首批位置和分数会在几分钟内到达 App Store，在几十分钟内到达 Google Play，因为整个首轮处理在导入时就已排队，无需等待下一次计划运行。请参阅[导入应用](/zh-Hans/guides/import-an-app)。
+
+### 显示仍在运行内容的面板
+
+在每个阶段完成之前，应用概览页会显示一个面板，说明仍在采集哪些内容，并在可以读取计划时间时说明剩余内容何时到达。采集完成后，它会自动停止渲染和轮询，因此无需手动关闭。
+
+阅读面板前，有两个时间范围值得了解。
+
+- **位置和分数会随队列处理陆续到达**，以分钟计而非以天计；每日和每周运行会补做首次尝试失败的内容。
+- **趋势规则需要一周。** 比较前后变化的规则要等数天每日采集存在后才能触发，因此行动队列会在第一周逐渐丰富，而不是一开始就完整。面板会统计这些天数，让较少的行动看起来是因为实例尚新，而不是发生故障。
+
+<Tip>
+  iOS 关键词字段可容纳 100 个字符，绝不会出现在公开商店页面，也无法被采集。请在元数据页为每个已填写的本地化版本手动输入一次，以便覆盖率和诊断检查能够读取它。请参阅[编辑 iOS 关键词字段](/zh-Hans/guides/metadata-workbench#edit-the-ios-keyword-field)。
+</Tip>
+
+## 完成设置向导 {#complete-the-guided-setup}
+
+首次导入会打开设置向导。它会询问你希望完成什么，使工作区检查清单从对你重要的步骤开始，然后按以下顺序提供三个步骤，每一步都在自己的卡片内完成。滚动时，步骤和 **Complete setup** 始终保持可见。
+
+1. **选择竞品。** 至少跟踪一个。在你的关键词结果中排名的应用以及商店推荐的相似应用会分别带复选框列出，可批量添加；也可以按名称或商店 URL 添加其他应用。请参阅[建议竞品](/zh-Hans/guides/competitors#suggested-competitors)。
+2. **跟踪关键词。** 在默认商店地区至少跟踪十个。勾选来自商店页面或商店自动补全的词组，即可一键跟踪。
+3. **添加国家或地区。** 系统会建议读取你应用所提供语言的商店地区，并显示其每日请求成本；也可以从列表中选择其他任何国家或地区。请参阅[如何添加市场？](/zh-Hans/concepts/countries#how-do-you-add-a-market)
+
+每个步骤都可以一键跳过，之后再撤销跳过。完成设置后会打开应用概览，首轮运行面板会在首批位置到达时列出。进度保存在你的账号中，因此你可以在其他设备继续，队友也会看到相同步骤。每个导入的应用都有自己的设置流程，因此可以同时设置两个应用，仪表盘会标明你最近操作的应用。
+
+## 检查采集是否正在运行
+
+| 检查 | URL |
+| --- | --- |
+| Web 存活检查 | `http://localhost:3001/api/health` |
+| 通过代理检查 API 健康 | `http://localhost:3001/api/backend/health` |
+| 队列控制台，仅平台运营者 | `http://localhost:3001/admin/queues` |
+
+健康队列的失败列表中没有任务，并会显示每日处理流程按计划运行，而不是昼夜不停地运行。`/admin/queues` 对非[平台运营者](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)返回 404，这是有意设计。请参阅[健康检查](/zh-Hans/operations/health-checks)。
+
+## 第二天会发生什么？
+
+每日处理流程由 `CRON_DAILY` 启动，默认值为 `0 3 * * *`，即 UTC 03:00。它会检查每个已跟踪市场中的每个已跟踪关键词，采集 SERP 快照、类别排名以及你的应用所在或你关注的排行榜，同步评论，生成行动项目，然后批量发送提醒。
+
+导入时已经采集了首批位置、分数和行动项目，因此每日采集的作用是保持这些数据最新，而不是生成它们。第二天新增的是第二次采集，这也是图表首次可以连线的起点。请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
+
+<Tip>
+  每日请求量随已跟踪关键词乘以已跟踪市场的数量增长，并受 `SCRAPE_ITUNES_RPM` 和 `SCRAPE_GPLAY_RPM` 设置的固定预算约束。设置页会向[平台运营者](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)显示每日请求预算卡片，`GET /jobs/budget` 也会返回相同估算。
+</Tip>
+
+## 后续步骤
+
+<CardGroup cols={2}>
+  <Card title="跟踪关键词" icon="key" href="/zh-Hans/guides/track-keywords">
+    添加关键词、导入列表并添加市场。
+  </Card>
+
+  <Card title="使用行动中心" icon="list-checks" href="/zh-Hans/guides/action-center">
+    将积累的历史记录转化为按优先级排列的工作队列。
+  </Card>
+
+  <Card title="配置参考" icon="sliders" href="/zh-Hans/configuration/reference">
+    每个环境变量及其默认值和作用。
+  </Card>
+
+  <Card title="发送提醒" icon="bell" href="/zh-Hans/guides/alerts">
+    通过签名 Webhook 或 SMTP 电子邮件接收排名、评论和行动事件。
+  </Card>
+</CardGroup>

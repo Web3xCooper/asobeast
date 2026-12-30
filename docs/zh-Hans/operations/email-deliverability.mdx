@@ -1,0 +1,98 @@
+---
+title: 电子邮件送达率
+sidebarTitle: 电子邮件送达率
+description: "让账户和提醒邮件进入收件箱：通过 SPF、DKIM 和 DMARC 验证发信域名，并保持一键退订可用。"
+icon: mail-check
+keywords: ["email","deliverability","SPF","DKIM","DMARC","List-Unsubscribe","RFC 8058","Gmail","Outlook","spam"]
+---
+
+邮箱提供商根据两点决定邮件的去向：发信域名能否证明邮件来自自己，以及邮件本身是否像谨慎发送的自动邮件。AsoBeast 负责邮件内容，域名则由你配置。
+
+## AsoBeast 为你做了什么
+
+AsoBeast 发送的每封邮件都具备以下内容。
+
+| 属性 | 重要原因 |
+| --- | --- |
+| HTML 之外另有纯文本部分 | 过滤器会惩罚只有 HTML 的邮件，屏幕阅读器和纯文本客户端也需要它 |
+| `Auto-Submitted: auto-generated` 和 `X-Auto-Response-Suppress: All` | 休假回复和外出自动答复保持沉默，因此不会有回复循环进入发件邮箱 |
+| `SMTP_FROM` 域名上的 `Message-ID` | 标识符与发件人保持一致 |
+| 无跟踪像素、点击重定向或链接缩短器 | 每个链接都显示其打开的地址，而这正是反钓鱼检查比较的内容 |
+| 一个小型徽标图片，其他位置均为实时文本 | 关闭图片后邮件仍可正常阅读 |
+| HTML 低于 90 KB，即使最大的每日更新也是如此 | Gmail 会裁剪约 102 KB 以上的邮件并隐藏页脚 |
+
+提醒邮件属于订阅邮件。当 `WEB_PUBLIC_URL` 为 `https` 时，每封提醒邮件还会携带 `List-Unsubscribe` 和 `List-Unsubscribe-Post: List-Unsubscribe=One-Click`（RFC 8058），因此 Gmail、Yahoo、Apple Mail 和 Outlook.com 会显示自己的退订按钮。按下该按钮会暂停这一项电子邮件提醒。每封提醒邮件的页脚还会链接到确认页面上的同一选项。
+
+账户邮件（确认、密码重置、邀请）、提醒收件人收到的确认邮件以及账单通知属于事务性邮件，因此不携带退订链接。
+
+## 你的域名需要什么
+
+为 `SMTP_FROM` 中的域名发布三条 DNS 记录。示例使用 `mail.example.com`。
+
+SPF 列出允许代表该域名发送邮件的服务器：
+
+```text
+mail.example.com.  TXT  "v=spf1 include:<your relay's SPF domain> -all"
+```
+
+DKIM 发布用于验证每封邮件签名的公钥：
+
+```text
+asobeast._domainkey.mail.example.com.  TXT  "v=DKIM1; k=rsa; p=<public key>"
+```
+
+DMARC 告诉接收方，当两项检查都未与可见发件人对齐时该如何处理，以及将报告发送到哪里：
+
+```text
+_dmarc.mail.example.com.  TXT  "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+```
+
+对于每天向其用户发送约 5,000 封或更多邮件的发件人，Gmail、Yahoo 和 Outlook.com 要求 SPF、DKIM 和对齐的 DMARC 记录，并要求订阅邮件提供可用的一键退订。较小发件人也应发布这些记录，因为未经身份验证的邮件最先被过滤。DMARC 先从 `p=none` 开始，阅读报告，只有在报告显示全部来自你自己的来源后，再转为 `p=quarantine`。
+
+## 选择中继服务
+
+Amazon SES、Postmark、Resend、Mailgun 或 SendGrid 等托管中继会替你用 DKIM 为每封邮件签名，保持反向 DNS 正确并处理 TLS。将 `SMTP_HOST` 指向它，并发布它提供的记录。
+
+如果自行运行 Postfix，则需要自己为邮件签名、保持发送地址的反向 DNS 与其主机名匹配，并自行监视该地址的信誉。
+
+## 改为在 AsoBeast 中签名
+
+如果中继不签名，AsoBeast 可以代劳。在两个 Compose 环境都挂载的文件夹中生成密钥：
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out apps/api/keys/dkim-private.pem
+```
+
+按 DNS 记录期望的格式输出公钥部分：
+
+```bash
+openssl pkey -in apps/api/keys/dkim-private.pem -pubout -outform DER | openssl base64 -A
+```
+
+将该值作为上述 DKIM 记录中的 `p=` 发布，然后设置 `SMTP_DKIM_DOMAIN`、`SMTP_DKIM_SELECTOR` 和 `SMTP_DKIM_PRIVATE_KEY_PATH` 并重启 API。这三个变量的规则请参阅[配置参考](/zh-Hans/configuration/reference#email-delivery)。签名覆盖两个退订标头，这是 RFC 8058 的要求。
+
+## 设置发件人名称
+
+使用显示名称，并携带已通过身份验证域名上的地址，例如 `SMTP_FROM="AsoBeast <alerts@mail.example.com>"`。提供商也会评估显示名称，而其他域名上的地址会破坏对齐。
+
+## 检查邮件
+
+在 **Settings**、**Alerts** 的 **Email** 下发送测试邮件，然后在接收客户端中打开原始邮件（Gmail 中为“Show original”）。查找 `spf=pass`、`dkim=pass` 且 `d=` 设置为你的域名，以及 `dmarc=pass`。提醒邮件还应显示一对 `List-Unsubscribe` 标头。
+
+在 Google Postmaster Tools 中监视垃圾邮件投诉率。保持低于 0.1%，绝不要让它达到 0.3%。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="发送提醒" icon="bell" href="/zh-Hans/guides/alerts">
+    电子邮件和 Webhook 发送，以及退订的工作方式。
+  </Card>
+
+  <Card title="配置参考" icon="sliders" href="/zh-Hans/configuration/reference">
+    每个 SMTP 变量及其规则。
+  </Card>
+
+  <Card title="轮换密钥" icon="refresh-cw" href="/zh-Hans/operations/rotate-secrets">
+    新的 `AUTH_SECRET` 会对退订链接产生什么影响。
+  </Card>
+</CardGroup>

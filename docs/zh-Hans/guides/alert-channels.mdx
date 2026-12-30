@@ -1,0 +1,79 @@
+---
+title: 连接聊天工具
+description: "粘贴聊天工具提供的 webhook URL，将 AsoBeast 报告发送到 Discord、Slack、Microsoft Teams、Telegram 或 Google Chat。"
+icon: send
+keywords: ["discord","slack","microsoft teams","telegram","google chat","webhook","alerts","adaptive card","block kit"]
+---
+
+Webhook URL 告诉 AsoBeast 将提醒发送到哪里，URL 还表明它属于哪种工具。在**设置**的**添加 webhook** 中粘贴后，对话框会显示识别出的工具；每份报告都会以该工具自己的格式送达：应用图标、按变更类型分组的内容以及返回 AsoBeast 的链接。其他任何 URL 都会接收[发送提醒](/zh-Hans/guides/alerts#webhook-delivery)中描述的 JSON 负载。
+
+Slack 或 Discord 频道可以接收新评价流：订阅**新评价**并选择星级，如[选择新评价的星级](/zh-Hans/guides/alerts#choose-the-stars-of-new-reviews)所述。
+
+较长报告都会截断到工具可接受的长度。被截断的分组末尾会有**查看全部**链接，指向 AsoBeast 中列出每一行的页面；未容纳的应用数量会在末尾统计。链接需要 `WEB_PUBLIC_URL`；未设置时，报告改为统计省略的内容。
+
+当工具返回 `429` 时，下次尝试会等待该工具要求的时长，最多 15 分钟；如果下一次[计划重试](/zh-Hans/guides/alerts#choose-a-delivery-mode)更晚，则等到该次重试。发送历史会将该次尝试记录为已要求重试。发送历史、设置行和删除对话框按聊天 webhook 的主机和路径开头识别它，绝不显示 URL 中的令牌。你为自己的端点粘贴的 URL 会在设置行中完整保留，以便区分多个端点。webhooks API 仍会向工作区成员返回每个完整 URL，因此应将具有读取权限的 API 令牌视为能够读取这些 URL。
+
+## Discord
+
+1. 打开服务器设置并选择**集成**。
+2. 选择 **Webhooks**，然后选择 **New Webhook**。
+3. 选择报告应发送到的频道。
+4. 选择 **Copy Webhook URL** 并粘贴到 AsoBeast。
+
+报告以一条消息送达，每个应用对应一个 embed：应用图标、链接到 AsoBeast 中该应用的名称、表示排名变化方向的颜色，以及每个分组对应一个字段。日期按每位读者自己的时区显示。Discord 每条消息接受 10 个 embed 和 6000 个字符，因此繁忙日期会显示前几个应用并统计其余应用。无论应用名称或评价写了什么，报告都绝不会提及 `@everyone` 或任何角色。
+
+## Slack
+
+1. 在 api.slack.com/apps 为你的工作区创建 Slack 应用。
+2. 开启 **Incoming Webhooks**。
+3. 选择 **Add New Webhook to Workspace** 并选择频道。
+4. 复制 webhook URL 并粘贴到 AsoBeast。
+
+报告以 Block Kit 送达：每个应用旁有应用图标，每个分组对应一个区块，日期按每位读者自己的时区显示，并有一个**打开 AsoBeast** 按钮。Slack 每条消息接受 50 个区块。Workflow Builder URL（包含 `/workflows/` 或 `/triggers/` 的 URL）会改为接收 JSON 负载，以便你在工作流中映射其字段。
+
+## Microsoft Teams
+
+1. 在 Teams 中打开 **Workflows** 应用。
+2. 使用模板 **Send webhook alerts to a channel** 创建流。
+3. 选择团队和频道。
+4. 复制触发器显示的 URL 并粘贴到 AsoBeast。
+
+报告以 Adaptive Card 送达，包含应用图标和名称、每个分组的事实列表以及**打开 AsoBeast** 按钮。单条提醒则会直接打开应用或行动。Teams 每篇帖子接受 28 KB。Teams 返回的是已接受卡片，而不是频道已显示卡片，因此 Teams 无法渲染的卡片仍计为已送达。
+
+Office 365 连接器 URL，即 `webhook.office.com` 上的 URL 和较早的 `outlook.office.com/webhook` URL，在 Microsoft 于 2026 年 5 月停用连接器后已停止发送。AsoBeast 会拒绝这些 URL，并显示指向 Workflows 模板的消息。
+
+## Telegram
+
+1. 在 Telegram 中联系 `@BotFather`，发送 `/newbot` 并保留它提供的令牌。
+2. 将机器人加入应接收报告的群组，然后在该群组发送任意消息。
+3. 在浏览器中打开 `https://api.telegram.org/bot<token>/getUpdates`，复制你的消息来源 `chat` 的 `id`。群组 ID 以减号开头。
+4. 将 `https://api.telegram.org/bot<token>/sendMessage?chat_id=<id>` 粘贴到 AsoBeast。
+
+报告以你的机器人发送的一条消息送达，带有**打开 AsoBeast** 按钮，并关闭链接预览。Telegram 每条消息接受 4096 个字符。缺少 `chat_id` 的 URL 会被拒绝，因为 Telegram 不知道应发布到哪里。URL 携带机器人令牌，因此保存后，设置行和发送历史会将其显示为 `api.telegram.org/bot…/sendMessage?chat_id=<id>`，从而区分同一机器人的两个聊天。
+
+## Google Chat
+
+Google Chat 的传入 webhook 需要 Google Workspace 账号，你的管理员可能已将其关闭。
+
+1. 打开应接收报告的空间。
+2. 选择 **Apps and integrations**，然后选择 **Webhooks**。
+3. 为 webhook 命名，保存并复制其 URL。
+4. 将 URL 粘贴到 AsoBeast。
+
+报告以卡片送达，页头显示第一个应用图标，每个应用对应一个部分，并有**打开 AsoBeast** 按钮。Google Chat 每张卡片接受 100 个组件和 32 KB。URL 携带密钥和令牌，因此设置行和发送历史会省略其查询字符串。
+
+## Zapier、Make、n8n 和你自己的端点
+
+其他任何 URL 都会接收[发送提醒](/zh-Hans/guides/alerts#webhook-delivery)中描述的 JSON 负载。Zapier、Make 和 n8n 会按原样读取它。包含 `/webhook-test/` 的 n8n URL 仅在编辑器监听时有效，因此请改用生产 URL。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="发送提醒" icon="bell" href="/zh-Hans/guides/alerts">
+    选择频道接收的事件并读取负载。
+  </Card>
+
+  <Card title="使用行动中心" icon="list-checks" href="/zh-Hans/guides/action-center">
+    根据提醒报告的内容采取行动。
+  </Card>
+</CardGroup>

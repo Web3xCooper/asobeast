@@ -1,0 +1,87 @@
+---
+title: 分析任意关键词
+description: "在任何应用跟踪某个词组之前，先在一个商店地区研究它：查看前 50 条搜索结果、商店自动补全、热度、难度和机会及其来源、前 10 名摘要，以及与上次运行相比的变化。"
+icon: text-search
+keywords: ["keyword inspection","keyword research","inspect keyword","search results","autocomplete","popularity","difficulty","opportunity","compare runs"]
+---
+
+关键词分析会在你决定是否跟踪某个关键词之前回答一个问题：这个词组值得在该商店地区跟踪吗？它可以针对任意词组读取实时商店，无论你的某个应用是否已跟踪它，并将答案保存在工作区中，方便你稍后回来查看并与后续运行比较。
+
+每天持续收集位置仍需通过跟踪关键词实现。分析是你主动请求的一次读取，之后不会因此跟踪任何内容。每日采集相关内容请参阅[跟踪关键词](/zh-Hans/guides/track-keywords)。
+
+## 运行分析
+
+打开侧边栏中的 **Keyword inspector**，像用户在商店搜索中输入词组一样输入内容，选择商店和商店地区，然后开始分析。对应的 API 请求是 `POST /keyword-inspections`，包含 `keyword`、`store` 和 `country`；通过 MCP 连接并持有写入令牌的智能体使用 `inspect_keyword`。
+
+词组会按照已跟踪关键词相同的规则规范化：小写、最多 80 个字符和五个单词。商店地区是商店支持的两位小写代码，同一词组在两个商店地区中属于两次分析。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
+
+分析作为商店任务运行，因此请求会立即返回待处理的分析，任务完成后页面再填入结果。页面每 15 秒检查一次，持续十分钟；之后可通过 **Check again** 按钮按需读取分析。通常一分钟内完成；如果商店队列正忙于每日采集或每周评分，耗时会更长，因为分析需要先排在这些工作之后，再读取商店。智能体使用 `get_keyword_inspection` 读取结果，API 使用 `GET /keyword-inspections/{id}`。如果同一词组和商店地区的分析仍在待处理，系统会返回该分析，而不会将第二次分析排入队列。
+
+### 费用
+
+每个排队的分析消耗一次按需评分额度，与为已跟踪关键词评分所用额度相同，因此在计量实例上会计入套餐的每日配额。被验证拒绝的请求、重复的待处理分析，以及商店队列不予接收的分析都不消耗额度。请参阅[已消耗的按需额度会注明操作](/zh-Hans/api-reference/rate-limits#a-spent-on-demand-allowance-names-its-action)。
+
+每次分析包含一次搜索和少量自动补全查询，与评分任务为已跟踪关键词读取的证据相同。Google Play 还会对前 10 个结果分别查询详情，评分和更新日期就来自这些查询。请求遵循与每日采集相同的商店速率限制。请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。
+
+### 分析失败时
+
+商店超时或阻止请求时，会像其他商店任务一样重试。最后一次尝试失败后，分析会标记为失败并显示商店给出的原因，你可以开始新的分析。
+
+分析在队列中等待的时间不计入执行时限。任务开始读取商店后，有十分钟时间完成，否则会标记为失败。如果分析在请求一天后仍未开始，则说明它从未访问商店，系统会将其标记为失败，以便你开始新的分析。
+
+## 查看分数
+
+分析包含 0 至 100 分制的三个关键词分数：热度对应 `volume`，难度对应 `difficulty100`，机会则综合权衡二者。评分方式与已跟踪关键词相同，因此同一商店地区中，分析与已跟踪关键词的数字可以比较。请参阅[三个分数分别是什么？](/zh-Hans/concepts/scoring#what-are-the-three-scores)和[机会如何计算？](/zh-Hans/concepts/scoring#how-is-opportunity-calculated)。
+
+此处的机会是关键词自身的机会，不包含任何应用的相关性，因为分析不属于任何应用。
+
+来源信息会注明热度的来源及其置信度。`APPLE_ADS_POPULARITY` 是 Apple 自身提供的数字，在实例配置 Apple Ads 连接后可用；其他所有来源都是根据公开信号得出的估算。请参阅[分数携带哪些证据？](/zh-Hans/concepts/scoring#what-evidence-does-a-score-carry)和[AsoBeast 可以使用 Apple 自己的数字吗？](/zh-Hans/concepts/scoring#can-asobeast-use-apples-own-numbers)。
+
+### 搜索结果和自动补全
+
+结果按顺序列出商店返回的前 50 个应用，并显示标题、开发者、评分、评分数，以及商店提供的最后更新日期。在 Google Play 上，前 10 名会进行详情查询，因此会填入评分数和日期；第 10 名以下保持为空，因为搜索本身不报告这些信息。每个标题都会按照与已跟踪关键词搜索结果相同的方式，针对词组进行分级：`phrase` 表示包含完整词组，`words` 表示以任意顺序包含所有单词，`partial` 表示包含部分单词，`none` 表示不包含任何单词。词组中的单词会在每个标题中标出。位置从 1 开始。请参阅[排名与采集深度](/zh-Hans/concepts/positions)。
+
+在 Google Play 上，前 10 名中的每个应用还会在标题下显示简短描述，并标出词组中的单词以及 AsoBeast 读取该描述的日期。它来自 AsoBeast 已为关键词评分和分析执行的详情查询，因此显示它不会产生额外商店请求。读取结果的使用时长请参阅[一行显示什么](/zh-Hans/guides/read-rankings#what-a-row-shows)。简短描述的保留时间短于分析，因此旧分析可能不再显示这些描述。请参阅[配置参考](/zh-Hans/configuration/reference)。
+
+建议是商店自动补全针对该词组提供的内容，最多十条，并保持商店顺序。自动补全提供的词组是用户实际会输入的内容，其中较长的建议可以作为独立分析的候选词。
+
+### 竞争摘要
+
+摘要读取前 10 条结果，也就是搜索者看到的第一屏答案：
+
+| 指标 | 告诉你的信息 |
+| --- | --- |
+| 评分数中位数和最高值 | 你需要超越的应用已有多深厚的积累 |
+| 评分数超过 100,000 的应用 | 首页有多少重量级应用占据位置 |
+| 完整词组和完整标题匹配数 | 有多少结果在标题中直接针对该词组 |
+| 距上次更新的天数中位数，以及过去 30 天内更新的应用数 | 头部应用的维护活跃程度 |
+
+如果首页由少数重量级应用占据，且标题中包含该词组，那么无论词组热度多高，都很难切入。如果一页结果只提到词组的一部分，或已经数月未更新，这正是机会分数寻找的切入点。
+
+## 与上次运行比较
+
+同一词组和商店地区的每次分析都会保留 `RETENTION_KEYWORD_INSPECTIONS_DAYS` 天，默认 180 天，因此稍后再次运行可以看到搜索结果如何变化。最新分析会与同一词组和商店地区最后一次已完成的分析比较：热度、难度、结果数量，以及期间进入或离开前 10 名的应用。请参阅[配置参考](/zh-Hans/configuration/reference)。
+
+历史记录位于关键词分析页面，列出工作区最近 50 次运行。`GET /keyword-inspections` 列出相同运行，并可按一个词组、商店或商店地区筛选；智能体使用 `list_keyword_inspections` 及相同筛选条件列出。
+
+分析属于你的工作区。同一实例上的其他工作区即使查询同一词组，也绝不会看到这些分析；分析包含在工作区导出中，并会随工作区删除。删除分析只会移除该次运行。请参阅[数据模型](/zh-Hans/concepts/data-model)。
+
+## 相关页面
+
+<CardGroup cols={2}>
+  <Card title="跟踪关键词" icon="list-checks" href="/zh-Hans/guides/track-keywords">
+    每天为值得保留的词组收集位置。
+  </Card>
+
+  <Card title="关键词评分" icon="calculator" href="/zh-Hans/concepts/scoring">
+    了解热度、难度和机会的计算方式。
+  </Card>
+
+  <Card title="MCP 工具参考" icon="wrench" href="/zh-Hans/mcp/tools">
+    查看智能体可以调用的分析工具。
+  </Card>
+
+  <Card title="速率限制" icon="gauge" href="/zh-Hans/api-reference/rate-limits">
+    了解分析消耗的按需配额。
+  </Card>
+</CardGroup>

@@ -1,0 +1,222 @@
+---
+title: 备份 PostgreSQL
+sidebarTitle: 备份
+description: "PostgreSQL 是持久化的事实记录系统，因此只有它需要备份。Redis 只保存可重建的队列状态。"
+icon: database-backup
+keywords: ["backup","pg_dump","PostgreSQL","retention","restore test","volume"]
+---
+
+只备份 PostgreSQL，不需要备份其他内容。每个应用、关键词、排名、评分、评论、变更事件和行动项都存储在其中。
+
+Redis 保存的是可重建的队列状态：下一次每日采集会重新生成这些状态。将 Redis 纳入应用数据备份只会增加体积，并不会恢复任何你需要的内容。
+
+Redis 会保留一个每秒写入磁盘的追加文件，因此崩溃或重启最多丢失约一秒的队列状态。出于同样的原因，它仍然不属于备份范围。
+
+丢弃 Redis 确实会丢失两类内容，但它们都不是应用数据。已排队或正在执行的任务会消失，当天的采集会在下次运行时重新开始。已被领取但从未完成的提醒批量发送声明也会消失，这意味着发送到一半的批次不会重试。两者都会在下次每日采集时恢复。
+
+## 手动备份
+
+例如在升级前创建一次性归档时，以下代码块会写入压缩的自定义格式归档，遇到任何错误都会失败，并在宣布成功前验证 PostgreSQL 能完整读取该归档。
+
+对于任何重复执行的备份，请使用[自动执行](#automate-it)中的脚本，而不是将此代码块粘贴到 cron。
+
+```bash
+set -eu
+mkdir -p "$HOME/asobeast-backups"
+chmod 700 "$HOME/asobeast-backups"
+umask 077
+backup_file="$HOME/asobeast-backups/asobeast-$(date -u +%Y%m%dT%H%M%SZ).dump"
+docker compose exec -T postgres pg_dump --username asobeast --dbname asobeast --format=custom > "$backup_file"
+test -s "$backup_file"
+docker compose exec -T postgres pg_restore --file=/dev/null < "$backup_file"
+echo "$backup_file"
+```
+
+`umask 077` 会为归档设置严格的权限，这很重要，因为转储包含全部数据。
+
+两条命令都在 `postgres` 容器内运行，因此客户端始终与服务器匹配，无需维护版本一致性。如果改为从主机运行 `pg_dump`，客户端版本至少必须与服务器一样新，也就是 PostgreSQL 18。较旧的主机客户端会因 `server version mismatch` 停止，并且不写入任何内容。
+
+请从仓库根目录运行，并使用部署所用的同一 Compose 项目名。默认项目名是目录名。对于使用 `docker compose -p production` 启动的部署，请在此页面的每条命令中添加 `-p production`。
+
+## 数据存放在哪里？
+
+数据位于命名卷 `pgdata` 中，并挂载到 `postgres` 容器的 `/var/lib/postgresql`。Compose 会为卷名添加项目前缀，因此在名为 `production` 的项目下，它显示为 `production_pgdata`。
+
+在 PostgreSQL 运行期间复制卷目录并不是备份。请使用 `pg_dump`，它会生成一致的快照。
+
+## 需要多长时间
+
+以下数据来自对一套运行中服务的实测，恢复的是计划脚本生成的归档，而不是为演练手动创建的归档。
+
+| 指标 | 值 |
+| --- | --- |
+| 数据库大小 | 11 MB |
+| 归档大小 | 158 KB |
+| 备份耗时 | 0.13 秒 |
+| 恢复耗时 | 0.20 秒 |
+
+该实例有 2 个应用和 30 个已跟踪关键词市场，已应用 42 个迁移。两种耗时都随行数而非数据库大小增长；由于最大的列是重复的 JSON 载荷，归档压缩效果很好。20 个应用、每个应用 200 个关键词的一年每日排名约为 150 万行，因此在这种规模下应按分钟而不是秒来规划，并在依赖维护窗口前测量自己的实例。
+
+恢复后已按照[恢复 PostgreSQL](/zh-Hans/operations/restore) 中的完整检查清单验证：在删除任何内容前读取归档目录，行数与线上数据库一致，全部 42 个迁移均恢复为已完成，没有约束处于未验证状态，两个工作区范围的唯一索引都存在，随后插入成功。恢复可能报告成功却仍然拒绝写入，因此检查清单中包含写入测试。
+
+## 归档保留多久？
+
+保留窗口是一项决策，不能当作细枝末节，因为已删除的工作区只有在超出最后一个包含它的归档的保留期后才会被真正删除。安排任何计划之前，请先写下你的保留窗口。
+
+随附脚本保留两代归档。
+
+| 代际 | 保留数量 | 来源 |
+| --- | --- | --- |
+| 每日 | 14 个归档 | 每次运行 |
+| 每周 | 8 个归档 | 周日运行生成的归档，提升为每周归档，而不是转储两次 |
+
+因此，归档保留某一行的最长时间为 **56 天**，这也是该部署实际的数据删除期限。擦除操作会立即从线上数据库移除数据，而最后一个归档最长可能在 56 天后才移除这些数据。请参阅[数据导出、删除和保留](/zh-Hans/legal/data-retention)。
+
+两种归档默认都存放在同一主机的 `$HOME/asobeast-backups` 下，分别位于 `daily/` 和 `weekly/`。
+
+通过编辑脚本顶部的 `BACKUP_KEEP_DAILY` 和 `BACKUP_KEEP_WEEKLY` 更改保留窗口，并同步更改你公布的删除期限。如果承诺的线上数据保留期短于备份窗口，这个承诺就无法兑现。
+
+以下异地副本有自己的窗口：`BACKUP_REMOTE_KEEP_DAILY` 和 `BACKUP_REMOTE_KEEP_WEEKLY`。它们默认采用本地数量，因此已公布的期限不会自行变化。延长远程窗口会延长删除期限，而你公布的期限必须等于实际保留的最长期限。
+
+## 将归档复制到其他主机 {#copy-the-archive-off-the-host}
+
+与数据库位于同一磁盘的备份可以抵御误操作，却无法抵御磁盘故障。在单台机器上，每日归档和 `pgdata` 卷位于同一块 SSD，因此一次故障会在同一秒丢失数据库及其所有副本。被盗、文件系统被清空和勒索软件也会造成同样的结果。
+
+异地是指这台机器丢失后不会波及的位置：对象存储、使用不同电源的另一台机器，或在两次运行之间不保持挂载的外部磁盘。它不是指第二个目录或第二个分区。
+
+设置两个变量，其余工作由随附脚本完成。
+
+```bash
+BACKUP_AGE_RECIPIENT=age1... BACKUP_REMOTE=offsite:asobeast-backups \
+  COMPOSE_FILE=/srv/asobeast/docker-compose.yml /usr/local/bin/asobeast-backup.sh
+```
+
+随后，运行过程会使用 [age](https://age-encryption.org) 加密已验证的归档，使用 [rclone](https://rclone.org) 上传加密文件，从远程读回对象大小以证明上传成功，通过服务器端复制将周日对象提升为远程每周代际，按远程自己的窗口清理，并从主机删除加密文件。明文归档仍保留在本地，因为从本地恢复只需几分钟，而从远程恢复会受带宽限制。
+
+### 异地加密不是可选项
+
+`pg_dump` 输出包含每个密码哈希、每个会话行、每个账单标识符以及实例收集的每条评论。在你控制的机器上以 `chmod 700` 保存尚可接受，但存放在他人的存储中就不可接受。因此，除非 `BACKUP_AGE_RECIPIENT` 指定接收者，否则脚本拒绝上传任何内容。
+
+请在**不是**被备份机器的位置生成密钥对，并且只将公钥部分放到主机上。
+
+```bash
+age-keygen -o asobeast-backup-identity.txt
+```
+
+它打印的那一行公钥就是 `BACKUP_AGE_RECIPIENT`。身份文件不要放在主机或远程存储中：这样即使一台受损的迷你电脑可以写入其异地备份历史，也永远无法读回这些数据。丢失该文件会丢失所有异地归档，因此请像保存账户恢复码一样保存它。
+
+### 失败路径的行为
+
+| 故障 | 会发生什么 |
+| --- | --- |
+| 缺少 `age` 或 `rclone` | 运行在转储前停止，并指出缺少的工具 |
+| 设置了 `BACKUP_REMOTE` 但没有接收者 | 运行在转储前停止，而不是上传明文 |
+| 上传报告成功，但读回的大小偏短 | 删除不完整对象，运行以非零状态退出，因此清理过程不会将其误认为备份 |
+| 远程不可达 | 运行以非零状态退出，此时本地归档已写入并通过验证 |
+
+上传失败就是运行失败。退出码由调度器报告，而 API 监视的完成时间戳只有在上传成功后才会写入。请参阅[托管可观测性](/zh-Hans/operations/hosted-observability)。
+
+## 计划受到监视
+
+备份悄悄停止运行，往往要到恢复时才会被发现，而那一刻已无法修复。仅有退出码并不能保护你，因为它会进入无人查看的计时器。
+
+因此，每次成功运行都会向 Redis 报告完成时间，API 在每次抓取 `/metrics` 时读回该时间。在 API 环境中将 `BACKUP_MAX_AGE_HOURS` 设置为你认定数据陈旧的时长；当上次运行超过该时长时会触发 `backup.stale`，并在达到两倍窗口时从 `investigate` 升级为 `page`。从未报告过的运行会直接触发呼叫，而不会被视为新鲜状态。
+
+如果你采用其他备份方式，请将 `BACKUP_MAX_AGE_HOURS` 保持为 `0`。这样不会监视任何内容，也不会发出提醒，这比产生一条让你逐渐忽视的提醒更好。
+
+报告采用尽力而为机制。已完成但无法连接 Redis 的运行会在 stderr 说明，并且仍以零状态退出，因为归档完好；随后实例会将计划报告为陈旧，直到下次运行成功报告。出现这种误差时，保守方向是宁可误报陈旧。
+
+### 从异地副本恢复
+
+异地副本只有在你成功恢复过一次后才算备份。请参阅[恢复 PostgreSQL](/zh-Hans/operations/restore)，其中说明如何在主机关闭时恢复从远程取得的归档，并记录恢复目标。
+
+## 自动执行 {#automate-it}
+
+仓库在 `scripts/asobeast-backup.sh` 提供了该脚本。请使用它，而不是复制上面的代码块，因为主机上的副本与文档中的代码块会逐渐不一致，而直到恢复时才会有人注意。
+
+脚本会转储数据库，通过完整读取验证归档（`pg_restore --file=/dev/null`），将周日归档提升为每周代际，在配置异地副本时上传加密副本，按窗口清理每个代际，并在任何失败时以非零状态退出，以便调度器报告。CI 会从非仓库目录运行同一脚本，恢复它生成的归档并与源数据库比较，然后从对象存储取回加密对象并同样恢复，因此计划执行路径就是经过测试的路径。脚本先写入 `.partial` 文件，仅在验证后重命名，因此中断的运行绝不会留下被截断、随后又被清理过程误认为完好归档的文件。
+
+安装并设置计划：
+
+```bash
+sudo install -m 700 scripts/asobeast-backup.sh /usr/local/bin/asobeast-backup.sh
+```
+
+```bash
+0 2 * * * COMPOSE_FILE=/srv/asobeast/docker-compose.yml /usr/local/bin/asobeast-backup.sh >> /var/log/asobeast-backup.log 2>&1
+```
+
+`COMPOSE_FILE` 是必须设置的变量，而且必须使用绝对路径。Compose 通过文件而不是项目名定位部署，因此从仓库以外的任何位置启动运行都会找不到操作对象。没有该变量时脚本会拒绝启动，而不是转储工作目录下恰好存在的任意服务。
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `COMPOSE_FILE` | 必需 | 部署 Compose 文件的绝对路径，以 `-f` 传给 Compose。多个路径可通过 `COMPOSE_PATH_SEPARATOR` 连接，默认分隔符为 `:`，其读取方式与 Compose 相同，因此基础文件和覆盖文件都会生效 |
+| `BACKUP_ROOT` | `$HOME/asobeast-backups` | 写入 `daily/` 和 `weekly/` 的位置 |
+| `BACKUP_KEEP_DAILY` | `14` | 保留的每日归档数量 |
+| `BACKUP_KEEP_WEEKLY` | `8` | 保留的每周归档数量 |
+| `BACKUP_AGE_RECIPIENT` | 未设置 | 用于加密归档的 age 公钥。未设置表示不加密且不上传 |
+| `BACKUP_REMOTE` | 未设置 | 加密归档的 rclone 目标，例如 `offsite:asobeast-backups`。需要同时设置 `BACKUP_AGE_RECIPIENT` |
+| `BACKUP_REMOTE_KEEP_DAILY` | `BACKUP_KEEP_DAILY` | 异地保留的每日对象数量 |
+| `BACKUP_REMOTE_KEEP_WEEKLY` | `BACKUP_KEEP_WEEKLY` | 异地保留的每周对象数量 |
+| `BACKUP_AGE` | `age` | age 二进制文件的路径 |
+| `BACKUP_RCLONE` | `rclone` | rclone 二进制文件的路径 |
+| `BACKUP_REDIS_SERVICE` | `redis` | 报告完成时间所用的 Compose 服务 |
+| `BACKUP_REDIS_DB` | `0` | API 读取的 Redis 数据库索引，即 API 环境中的 `REDIS_DB` |
+| `BACKUP_DATABASE` | `asobeast` | 要转储的数据库，随附 Compose 文件中使用该名称 |
+| `BACKUP_USER` | `asobeast` | 执行转储的 PostgreSQL 角色 |
+| `COMPOSE_PROJECT` | 未设置 | 向 Compose 传递 `-p`，用于已命名项目的部署 |
+| `WEEKLY_DAY` | `7`，星期日 | 其归档会被提升的星期，按 `date +%u` 的报告表示 |
+
+cron 在极简环境中运行，其工作目录很可能不是仓库。如果 `BACKUP_ROOT` 依赖 HOME，请为 cron 提供 `HOME`；只有部署自行命名了项目时才设置 `COMPOSE_PROJECT`，因为随附 Compose 文件已将项目命名为 `asobeast`。
+
+### 信任失败路径之前先进行检查
+
+静默失败的计划比没有计划更糟，因为它以沉默报告成功。请有意验证一次失败路径，而不是等到恢复时才发现。
+
+停止 PostgreSQL 并运行脚本。
+
+```bash
+docker compose stop postgres && COMPOSE_FILE=/srv/asobeast/docker-compose.yml /usr/local/bin/asobeast-backup.sh; echo "exit=$?"
+```
+
+脚本必须打印原因、以非零状态退出，并且不留下任何内容。对于随附脚本，输出为 `service "postgres" is not running` 和 `exit=1`，且 `daily/` 下不会写入文件，因为转储先写入 `.partial` 路径，任何失败都会将其删除，只有在 `pg_restore --file=/dev/null` 完整读取后才会重命名。失败的运行还会在清理前停止，因此绝不会在退出过程中删除完好的归档。
+
+然后重新启动 PostgreSQL，并确认下次运行会写入归档。
+
+```bash
+docker compose start postgres
+```
+
+cron 会将失败作业的输出通过邮件发送给 crontab 所有者。请确认该邮件确实送达你的主机，或者将日志发送到你会阅读的位置，因为只有存在监听者时，退出码才有价值。
+
+## 何时运行
+
+请在每日采集前不久备份，而不是在它之后。`CRON_DAILY` 默认为 `0 3 * * *`，因此之前的一小时是一天中最安静的时段：上一次运行早已结束，下一次尚未开始，也没有商店任务正在执行。上述计划使用 02:00 正是出于这个原因。
+
+在采集期间备份并不危险，因为 `pg_dump` 会生成一致快照，但它捕获的是只完成一半采集的一天。之后恢复时会留下不完整的一天，而下次运行不会重新处理，因为商店 SERP 是某个时间点的观测结果。
+
+如果更改 `CRON_DAILY`，请相应移动备份时间。
+
+将经过测试的代际副本保留在其他主机。请参阅[将归档复制到其他主机](#copy-the-archive-off-the-host)。
+
+<Warning>
+  绝不要将数据库转储或 `.env` 文件提交到版本控制。两者都包含凭据，而转储还包含每个账户记录。
+</Warning>
+
+## 验证备份
+
+从未恢复过的备份不算备份。请定期在一次性环境中安排真实恢复，并确认应用和关键词数量一致。
+
+请参阅[恢复 PostgreSQL](/zh-Hans/operations/restore)。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="恢复 PostgreSQL" icon="database" href="/zh-Hans/operations/restore">
+    演练的另一半。
+  </Card>
+
+  <Card title="升级与回滚" icon="circle-arrow-up" href="/zh-Hans/install/upgrade">
+    为什么升级前必须先备份。
+  </Card>
+</CardGroup>

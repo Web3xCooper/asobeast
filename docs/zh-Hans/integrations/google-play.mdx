@@ -1,0 +1,153 @@
+---
+title: "连接 Google Play"
+description: "通过 Google 登录或服务账号密钥，逐步将 Google Play Console 连接到 AsoBeast：存储桶 ID 在哪里、应授予哪种 Play Console 权限、连接后卡片会显示什么、如何修复可能出现的每条消息，以及操作员如何开启 Google 登录。"
+icon: "play"
+keywords:
+  - "Google Play Console"
+  - "service account"
+  - "JSON key"
+  - "pubsite_prod"
+  - "bucket id"
+  - "Cloud Storage"
+  - "sign in with Google"
+  - "bulk reports"
+  - "connect"
+  - "troubleshooting"
+---
+
+连接 Google Play Console 后，它可以读取的每个 Google Play 应用都会在概览中获得一张**商店转化漏斗**卡片，其中包含按市场划分的商店页面访问者、获取和转化率；关键词页会增加一列 **Play 安装**，显示每个搜索词带来的安装；评价回复还会提供**发布到 Google Play**。Google 不提供商店页面的每日分析 API，因此 AsoBeast 读取 Play Console 写入你开发者账号 Cloud Storage 存储桶的月度报告文件。一个工作区保存一个 Google Play 连接。
+
+## 开始之前
+
+- 你需要 Play Console 开发者账号的 **Owner** 或 **Admin** 权限，才能打开 **下载报告**并邀请服务账号。
+- 大约需要十分钟。Google 最长可能需要两天才能将授予新服务账号的权限生效，因此在此之前连接可能被拒绝。
+- 你必须是 AsoBeast 工作区的所有者，并且“集成”中的**商店集成**部分必须显示**连接 Google Play**按钮。如果提示商店集成已关闭，则实例需要先配置 `STORE_CONNECT_ENCRYPTION_KEY`，请参阅[概览](/zh-Hans/integrations/overview#what-the-instance-needs-first)。
+- Google 会在某一天结束后的三到七天将该日写入文件，因此卡片中最近的日期会在随后一周逐步补齐。
+
+## 选择连接方式
+
+|  | 使用 Google 登录 | 服务账号密钥 |
+| --- | --- | --- |
+| 提供条件 | 实例具有 Google OAuth 客户端时，例如托管服务 | 始终提供 |
+| 读取身份 | 你自己的 Google 账号 | 你在 Play Console 中邀请的服务账号 |
+| 设置 | 一个同意屏幕 | 一个 Google Cloud 项目、一个 JSON 密钥和一次邀请 |
+| 持续工作条件 | 你保留开发者账号访问权限且未撤销授权 | 服务账号保持受邀请状态 |
+
+如果实例提供 Google 登录，对话框默认打开 **使用 Google 登录**。两种方式都需要存储桶 ID。
+
+## 复制存储桶 ID
+
+<Steps>
+  <Step title="打开下载报告">
+    在 [Play Console](https://play.google.com/console) 左侧菜单中打开 **下载报告**，然后打开 **统计信息**。
+  </Step>
+  <Step title="复制 Cloud Storage URI">
+    页面靠近顶部的位置会显示报告的 **Cloud Storage URI**，请复制它。它的形式为 `gs://pubsite_prod_rev_` 后接数字；较旧账号上为 `gs://pubsite_prod_` 后接数字。
+  </Step>
+  <Step title="保存存储桶 ID">
+    存储桶 ID 是 `gs://` 之后的部分，例如 `pubsite_prod_rev_01234567890987654321`。AsoBeast 也接受完整 URI，并会自行移除 `gs://`。
+  </Step>
+</Steps>
+
+## 使用 Google 登录
+
+<Steps>
+  <Step title="打开对话框">
+    在 AsoBeast 中打开 **集成**，在 **商店集成**下找到 **Google Play Console**卡片，然后按 **连接 Google Play**。保持选择 **使用 Google 登录**。
+  </Step>
+  <Step title="粘贴存储桶 ID">
+    将其粘贴到 **存储桶 ID**，然后按 **使用 Google 登录**。AsoBeast 会将你转到 Google。
+  </Step>
+  <Step title="选择账号">
+    选择拥有 Play Console 开发者账号的 Google 账号，或在 **用户和权限**的 **账号权限**标签页中拥有 **查看应用信息和下载批量报告**权限的账号。
+  </Step>
+  <Step title="允许 AsoBeast 请求的访问权限">
+    保持勾选 **查看你在 Google Cloud Storage 中的数据**：该权限为只读，使 AsoBeast 能够读取报告文件。AsoBeast 还会请求管理你的 Play Console，仅用于发布你从评论页发送的评价回复。取消勾选该权限时，连接仍可读取报告，但无法发布回复。按 **继续**。
+  </Step>
+  <Step title="返回 AsoBeast">
+    Google 会将你送回 AsoBeast；AsoBeast 会先使用你的账号读取存储桶，然后才存储任何内容，随后在 **商店集成**中显示卡片。
+  </Step>
+</Steps>
+
+AsoBeast 只保留 Google 签发的刷新令牌，并像所有控制台密钥一样加密保存。若要撤销，请在 [Google 账号](https://myaccount.google.com/connections)的 **第三方连接**下移除 AsoBeast；之后连接会被标记为已拒绝，直到你再次登录。
+
+通过 Google 登录发布回复还要求你的账号在 Play Console 中拥有 **回复评价**权限。如果登录时未勾选 Play Console 访问权限，卡片会显示 **评价回复**已拒绝；请再次使用 Google 登录并允许该权限。
+
+## 使用服务账号密钥 {#use-a-service-account-key}
+
+<Steps>
+  <Step title="打开 Google Cloud 控制台">
+    登录 [console.cloud.google.com](https://console.cloud.google.com) 并选择一个项目，或使用 **新建项目**创建一个。任何项目都可以：存储桶属于 Google Play，而不属于该项目。
+  </Step>
+  <Step title="创建服务账号">
+    打开 **IAM 和管理**，然后打开 **服务账号**，按 **创建服务账号**。为其命名，例如 asobeast-reports，按 **创建并继续**，跳过可选角色和访问权限步骤，然后按 **完成**。复制该账号的电子邮件地址，它以 `iam.gserviceaccount.com` 结尾。
+  </Step>
+  <Step title="创建 JSON 密钥">
+    打开服务账号，然后打开 **密钥**标签页，按 **添加密钥**、**创建新密钥**，选择 **JSON** 并按 **创建**。Google 会下载一次密钥文件。在连接完成前妥善保存。
+  </Step>
+  <Step title="启用回复所需的 API">
+    若要发布评价回复，请打开 **API 和服务**，然后打开 **库**，搜索 **Google Play Android Developer API** 并按 **启用**。读取报告不需要它。
+  </Step>
+  <Step title="在 Play Console 中邀请服务账号">
+    在 Play Console 中打开 **用户和权限**，然后按 **邀请新用户**。粘贴服务账号的电子邮件地址。
+  </Step>
+  <Step title="在账号级别授予报告权限">
+    打开邀请中的 **账号权限**标签页，勾选 **查看应用信息和下载批量报告（只读）**。若还要发布回复，同时勾选 **回复评价**。按 **邀请用户**并确认。Google 只从 **账号权限**标签页授予存储桶访问权限，绝不会从单个应用的权限授予。
+  </Step>
+  <Step title="在 AsoBeast 中连接">
+    在 **集成**中按 **连接 Google Play**，选择 **服务账号密钥**，粘贴存储桶 ID 并选择 JSON 密钥文件，或粘贴其内容。按 **连接 Google Play**。AsoBeast 会先使用密钥读取存储桶，然后才存储任何内容，因此账号被拒绝或存储桶 ID 错误都会在对话框中提示。如果 Google 拒绝你在过去两天内邀请的账号，请等待后重试。
+  </Step>
+</Steps>
+
+读取报告不需要 Google Cloud IAM 角色，也不需要项目关联：只有 Play Console 决定谁可以读取存储桶。发布评价回复通过 Google Play Android Developer API 完成，因此请在服务账号的 Google Cloud 项目中启用它；对于 Google 登录，则在实例 OAuth 客户端的项目中启用。
+
+## 连接之后
+
+卡片列出服务账号或 Google 账号、存储桶、密钥的 ID 和指纹（使用密钥时）以及连接日期，然后显示 **评价回复**、状态行和 **此连接报告的应用**。在读取第一个文件之前，状态行显示 **正在等待第一份商店表现文件，Google 每天将其写入存储桶一次。**
+
+| 应用状态 | 含义 |
+| --- | --- |
+| 报告中 | 存储桶中有该应用的报告文件 |
+| 等待中 | 首次同步尚未完成 |
+| 此存储桶中没有文件 | 存储桶中没有该应用的文件。它属于另一个开发者账号 |
+| 无权访问此应用 | Google 拒绝该账号访问此应用的文件 |
+| 已停止，验证以再次读取 | 读取已停止。按 **验证** |
+
+**验证**、**立即同步**、**重新连接**和 **断开连接**的工作方式与 [App Store Connect](/zh-Hans/integrations/app-store-connect#after-connecting) 相同。数字的含义以及两个报告文件的读取方式，请参阅[从控制台读取展示次数和转化率](/zh-Hans/guides/store-funnel#google-play)。数字突然变化时提醒可以通知你，请参阅[商店转化漏斗激增](/zh-Hans/guides/alerts#store-funnel-spikes)。
+
+## 故障排查
+
+| AsoBeast 显示的消息 | 含义 | 怎么办 |
+| --- | --- | --- |
+| 请从 Play Console 的“下载报告”中复制以 pubsite_prod 开头的存储桶 ID。 | 存储桶 ID 格式不正确 | 再次从 **下载报告**复制 Cloud Storage URI |
+| 请选择 Google Cloud 为服务账号下载的 JSON 密钥文件，或粘贴其内容。 | 密钥字段未包含服务账号密钥 | 从 **密钥**标签页选择 JSON 文件，不要选择其他凭据 |
+| Google Cloud Storage 没有存储桶 … | 存储桶 ID 错误。即使账号没有访问权限，Cloud Storage 也会这样答复 | 再次从 **下载报告**复制 Cloud Storage URI |
+| Google 拒绝 … 访问 … | 存储桶存在，但服务账号可能无权读取 | 在 **账号权限**标签页授予 **查看应用信息和下载批量报告**，并等待最长两天 |
+| 你的 Google 账号 … 无法读取 … | 你使用没有报告访问权限的账号登录 | 使用拥有开发者账号的账号登录 |
+| Google 拒绝了 … 的密钥 | 密钥已删除或禁用，或服务账号已移除 | 创建新的 JSON 密钥并连接 |
+| Google 不再接受 … 的登录 | 你撤销了授权，或实例的 OAuth 应用仍处于测试状态 | 按 **重新连接**并再次登录，或连接服务账号密钥；操作员需将同意屏幕发布到生产环境 |
+| Google 未授予 Cloud Storage 访问权限。 | 未勾选 **查看你在 Google Cloud Storage 中的数据** | 再次登录并保持勾选 |
+| Google 拒绝了此实例的 OAuth 客户端。 | 操作员的客户端 ID、密钥或重定向 URI 不匹配 | 由操作员检查[为实例设置 Google 登录](#set-up-google-sign-in) |
+| 此服务账号无法回复评价。请在 Play Console 中授予其“回复评价”权限。 | Google 因账号权限拒绝回复 | 在 **用户和权限**中为服务账号勾选 **回复评价** |
+| Google Play Android Developer API 未启用 … | Google 因项目中 API 关闭而拒绝回复 | 在消息指出的项目中启用 API，等待几分钟后再次发布 |
+| 部分商店表现文件无法读取或文件过大。下次同步会再次尝试。 | 某个文件今天每次尝试都失败 | 无需操作。下次同步会再次尝试 |
+
+## 为实例设置 Google 登录 {#set-up-google-sign-in}
+
+操作员为自托管实例一次性开启 Google 登录。托管服务会在 Google 验证其同意屏幕后提供该方式；在此之前使用服务账号密钥连接。
+
+<Steps>
+  <Step title="创建 OAuth 客户端">
+    在 Google Cloud 控制台中打开 **API 和服务**，然后打开 **凭据**，按 **创建凭据**、**OAuth 客户端 ID**，并选择 **Web 应用**。添加获授权的重定向 URI：`WEB_PUBLIC_URL` 后接 `/integrations/google-play`，例如 `https://aso.example.com/integrations/google-play`。
+  </Step>
+  <Step title="发布同意屏幕">
+    将范围 `https://www.googleapis.com/auth/devstorage.read_only` 和 `https://www.googleapis.com/auth/androidpublisher` 添加到同意屏幕，在同一项目中启用 Google Play Android Developer API，并将应用发布到生产环境。Google 会在七天后使仍处于测试状态的应用的所有登录失效，因此测试期间请将 `GOOGLE_PLAY_OAUTH_PUBLISHED` 设为 `false`：此时对话框只提供服务账号密钥，已登录的连接会继续工作，直到 Google 使其失效。在 Google 验证应用前，同意屏幕会警告尚未验证，这对于了解该实例的团队已经足够。
+  </Step>
+  <Step title="设置变量">
+    设置 `GOOGLE_PLAY_OAUTH_CLIENT_ID`、`GOOGLE_PLAY_OAUTH_CLIENT_SECRET` 和 `WEB_PUBLIC_URL`，如[配置参考](/zh-Hans/configuration/reference#store-consoles)所述，然后重启 API。随后对话框会提供 **使用 Google 登录**。
+  </Step>
+</Steps>
+
+## 更换或移除连接
+
+按 **重新连接**可连接另一个密钥或通过另一个账号登录来替换当前连接。按 **断开连接**可删除已存储密钥或登录信息；已存储数字在再次连接前保持隐藏。断开连接不会删除 Google 中的密钥：请在服务账号的 **密钥**标签页删除它，或在 Google 账号的 **第三方连接**下移除 AsoBeast。

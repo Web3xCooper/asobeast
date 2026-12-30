@@ -1,0 +1,144 @@
+---
+title: "API 的用途"
+sidebarTitle: "范围"
+description: "AsoBeast API 会随时间跟踪你导入的应用及其竞品，并读取 AsoBeast 已采集的数据。它不是商店批量查询工具。"
+icon: compass
+keywords: ["API scope","bulk lookup","import","app slots","requests","app record","Retry-After","Google Play","App Store"]
+---
+
+你导入想要关注的应用，AsoBeast 每天采集其数据，API 再读取这些历史记录。没有任何路由会批量查询商店中的应用。围绕此 API 设计客户端之前，请先阅读本页。
+
+## API 的用途
+
+该 API 与仪表板使用的是同一套，因此它会读取仪表板为已跟踪应用显示的所有内容：
+
+- 关键词排名和关键词指标，见 [阅读关键词排名和 SERP](/zh-Hans/guides/read-rankings) 和 [跟踪关键词](/zh-Hans/guides/track-keywords)。
+- 商店页面及其间变更，见 [关注商店页面变更](/zh-Hans/guides/listing-changes)。
+- 评价和评分，见 [同步、回复评价并挖掘关键词创意](/zh-Hans/guides/reviews)。
+- 类别排名和排行榜，见 [关注类别排名](/zh-Hans/guides/category-ranks) 和 [阅读排行榜](/zh-Hans/guides/top-charts)。
+- 竞品以及 AsoBeast 推荐的行动，见 [跟踪竞品](/zh-Hans/guides/competitors) 和 [使用行动中心](/zh-Hans/guides/action-center)。
+
+所有这些都是历史记录。已跟踪应用会逐日积累排名、分数和商店页面，API 提供的正是这些历史数据。
+
+## 它不是什么
+
+它不是批量商店查询工具。没有路由接受商店 ID 列表并返回其商店页面。
+
+- **应用只有在你导入后才可读取。** `POST /apps` 接受商店 URL，获取一次商店页面并开始跟踪。在此之前没有可读取的应用 ID。参见 [导入应用](/zh-Hans/guides/import-an-app)。
+- **导入会占用一个应用名额和当天的一次导入额度。** 只要应用仍被跟踪，该名额就一直被占用。导入额度每天重置。
+- **跟踪意味着每日采集。** AsoBeast 按自己的计划从商店读取每个已跟踪应用，并根据已存储内容回答你的请求。读取不是向商店发出请求，商店页面上的 `capturedAt` 表示上次询问商店的时间。
+- **确实会即时询问商店的路由有单独限制。** 刷新商店页面和按名称搜索商店各自消耗独立的商店额度。它们用于帮助你查找和更新跟踪内容，而不是列出商店。参见 [三种请求类别](/zh-Hans/api-reference/rate-limits#three-request-classes)。
+
+各套餐的数字见 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 和 [定价](/zh-Hans/legal/pricing#plans)。自托管实例不设置这些套餐限制；参见 [自托管实例不受限制](/zh-Hans/api-reference/rate-limits#self-hosted-instances-are-unlimited)。
+
+## 请求数不是应用数
+
+这里统计两种不同的事物，二者不能互相推算。
+
+| 额度 | 统计内容 | 设置位置 |
+| --- | --- | --- |
+| 请求数 | 你调用 API 的频率，按分钟和按天计算 | [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) |
+| 应用数 | 工作区同时跟踪多少应用，以及每天可导入多少应用 | [定价](/zh-Hans/legal/pricing#plans) 的应用行，以及 [每个套餐允许的范围](/zh-Hans/api-reference/rate-limits#what-each-plan-allows) 的应用导入行 |
+
+每日请求额度不是应用数量。再次读取已存储应用每次消耗一个请求，但绝不占用名额。较大的请求额度允许你多次读取已跟踪应用，而不是允许更长的应用列表。若要读取更多应用，需要更多应用名额。
+
+## 应用记录包含什么
+
+`GET /apps/{id}` 返回应用、其最新已存储商店页面及其竞品。它由已存储数据行构建，因此读取不会询问商店。商店未提供的字段为 `null`，AsoBeast 绝不会用猜测填充。
+
+### 应用
+
+| 字段 | 内容 |
+| --- | --- |
+| `id` | 已跟踪应用的 ID，用于每个路由 |
+| `store` | `APP_STORE` 或 `GOOGLE_PLAY` |
+| `storeAppId` | 商店自身的 ID：App Store 上为数字 ID，Google Play 上为软件包名称 |
+| `country` | 默认商店地区 |
+| `name` | 应用名称，或 `null` |
+| `iconUrl` | 图标地址，或 `null` |
+| `createdAt` | 应用导入时间 |
+| `searchable` | iPhone 上的 App Store 搜索是否可以列出该应用。Google Play 上始终为 `true` |
+| `latestSnapshot` | 最新商店页面，如下所述；首次采集前为 `null` |
+| `competitors` | 应用的竞品，每个竞品具有与下文相同的商店页面字段，但不含 `description` 和 `releaseNotes` |
+| `group` | 将该应用与另一商店中的同一应用关联的分组，或 `null` |
+| `localization` | App Store 本地化版本，读取其中一个时存在 |
+| `isCompetitor` | 此应用是否作为另一个应用的竞品跟踪 |
+| `delistedAt` | 默认商店地区停止列出该应用的时间，或 `null` |
+
+### 最新商店页面
+
+`latestSnapshot` 是商店页面最新存储的副本。
+
+| 字段 | 内容 |
+| --- | --- |
+| `id` | 已存储副本的 ID |
+| `title` | 标题 |
+| `subtitle` | App Store 副标题。Google Play 没有副标题，因此该处为 `null` |
+| `summary` | Google Play 上的简短描述，App Store 上为 `null` |
+| `ratingAvg`、`ratingCount` | 平均评分和评分数 |
+| `installs` | Google Play 显示的安装量，App Store 上为 `null` |
+| `price`、`currency` | 价格及其货币 |
+| `version` | 版本字符串 |
+| `capturedAt` | AsoBeast 存储此副本的时间 |
+| `country` | 此副本所属商店地区 |
+| `genre`、`genreName` | 商店类别 ID 及其名称。App Store 上 ID 是字符串形式的数字，Google Play 上是 `TRAVEL_AND_LOCAL` 等名称 |
+| `developer`、`developerId` | 开发者名称及商店为其分配的 ID |
+| `contentRating` | 商店对内容分级的原始措辞 |
+| `releasedAt` | 应用首次发布时间 |
+| `storeUpdatedAt` | 商店所述商店页面最后更新时间 |
+
+### 仅应用自身商店页面具有
+
+| 字段 | 内容 |
+| --- | --- |
+| `description` | 完整描述 |
+| `releaseNotes` | 最新版本的发布说明，或 `null` |
+
+竞品的商店页面会省略这两项，因此竞品较多的详情响应仍保持较小。Google Play 没有副标题，改为索引简短描述；参见 [App Store 和 Google Play](/zh-Hans/concepts/stores)。
+
+## 其他数据位于何处
+
+应用记录就是商店页面。AsoBeast 随时间采集的其他所有内容都有自己的路由和页面。
+
+| 内容 | 路由 | 了解更多 |
+| --- | --- | --- |
+| 评价和评分历史 | `GET /apps/{id}/reviews`、`GET /apps/{id}/ratings-history` | [同步、回复评价并挖掘关键词创意](/zh-Hans/guides/reviews) |
+| 截图及其文案 | `GET /apps/{id}/screenshots` | [读取截图文案](/zh-Hans/guides/screenshot-captions)。文案仅适用于 App Store 截图；参见 [截图文字会被索引吗？](/zh-Hans/concepts/stores#is-screenshot-text-indexed) |
+| 类别排名 | `GET /apps/{id}/category-ranks` | [关注类别排名](/zh-Hans/guides/category-ranks) |
+| 排行榜 | `GET /charts` | [阅读排行榜](/zh-Hans/guides/top-charts) |
+| 竞品和建议 | `GET /apps/{id}/competitors`、`GET /apps/{id}/competitors/suggestions` | [跟踪竞品](/zh-Hans/guides/competitors) |
+| 商店页面变更 | `GET /apps/{id}/changes` | [关注商店页面变更](/zh-Hans/guides/listing-changes) |
+| 关键词排名 | `GET /apps/{id}/rankings`、`GET /apps/{id}/keywords` | [阅读关键词排名和 SERP](/zh-Hans/guides/read-rankings) 和 [跟踪关键词](/zh-Hans/guides/track-keywords) |
+
+### AsoBeast 不提供什么
+
+商店页面携带的一些内容不在应用记录中，也没有路由：
+
+- 开发者联系方式，例如电子邮件地址、网站或邮政地址。
+- 数据安全声明。
+- 应用权限。
+- 内容分级背后的描述符。记录只在 `contentRating` 中携带分级本身。
+- 作为字段提供的相似应用。竞品建议有自己的路由，不属于应用记录。
+- 应用内购买项目列表。
+
+如果你需要其中某项，AsoBeast 不是其数据来源。
+
+## 导入多个应用
+
+一次发送一个导入，并等待每个响应后再发送下一个。导入工作区已跟踪的应用会返回已存储应用且不消耗额度，因此超时后重复导入是安全的。参见 [重复导入不产生额外费用](/zh-Hans/guides/import-an-app#importing-twice-costs-nothing-extra)。
+
+每次导入还会在其后排入商店工作，例如首次排名检查和评分。忙于这些工作的服务器可能暂时没有空闲商店容量，此时会返回带 `Retry-After` 头的 `503`，且没有向商店提出任何请求。等待相应秒数后再次发送同一导入。参见 [状态码](/zh-Hans/api-reference/errors#status-codes)。
+
+`429` 是另一种响应：某项额度已关闭，统一结构会标明是哪一项。带 `quota` 对象的 `403` 表示所有应用名额都已占用。参见 [速率限制不是配额](/zh-Hans/api-reference/rate-limits#a-rate-limit-is-not-a-quota)。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="速率限制和配额" icon="gauge" href="/zh-Hans/api-reference/rate-limits">
+    计费实例允许的范围以及 429 的含义。
+  </Card>
+
+  <Card title="导入应用" icon="download" href="/zh-Hans/guides/import-an-app">
+    导入会执行什么以及成本是多少。
+  </Card>
+</CardGroup>

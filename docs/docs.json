@@ -98,182 +98,460 @@
     }
   },
   "navigation": {
-    "tabs": [
+    "languages": [
       {
-        "tab": "Documentation",
-        "groups": [
+        "language": "en",
+        "default": true,
+        "tabs": [
           {
-            "group": "Get started",
-            "icon": "rocket",
-            "boost": 2,
-            "pages": ["index", "quickstart"]
-          },
-          {
-            "group": "Install",
-            "icon": "download",
-            "pages": [
-              "install/requirements",
-              "install/docker-compose",
-              "install/railway",
-              "install/published-images",
-              "install/local-development",
-              "install/upgrade"
+            "tab": "Documentation",
+            "groups": [
+              {
+                "group": "Get started",
+                "icon": "rocket",
+                "boost": 2,
+                "pages": ["index", "quickstart"]
+              },
+              {
+                "group": "Install",
+                "icon": "download",
+                "pages": [
+                  "install/requirements",
+                  "install/docker-compose",
+                  "install/railway",
+                  "install/published-images",
+                  "install/local-development",
+                  "install/upgrade"
+                ]
+              },
+              {
+                "group": "Concepts",
+                "icon": "lightbulb",
+                "pages": [
+                  "concepts/architecture",
+                  "concepts/data-model",
+                  "concepts/app-folders",
+                  "concepts/stores",
+                  "concepts/countries",
+                  "concepts/positions",
+                  "concepts/keyword-types",
+                  "concepts/visibility",
+                  "concepts/scoring",
+                  "concepts/pipeline"
+                ]
+              },
+              {
+                "group": "Guides",
+                "icon": "compass",
+                "pages": [
+                  "guides/import-an-app",
+                  "guides/setup-checklist",
+                  "guides/track-keywords",
+                  "guides/keyword-discovery",
+                  "guides/keyword-inspections",
+                  "guides/read-rankings",
+                  "guides/competitors",
+                  "guides/aso-audit",
+                  "guides/metadata-workbench",
+                  "guides/screenshot-captions",
+                  "guides/reviews",
+                  "guides/listing-changes",
+                  "guides/store-funnel",
+                  "guides/action-center",
+                  "guides/category-ranks",
+                  "guides/top-charts",
+                  "guides/portfolio",
+                  "guides/alerts",
+                  "guides/alert-channels",
+                  "guides/ai-features",
+                  "guides/export-data"
+                ]
+              },
+              {
+                "group": "Integrations",
+                "icon": "plug",
+                "pages": [
+                  "integrations/overview",
+                  "integrations/app-store-connect",
+                  "integrations/google-play"
+                ]
+              },
+              {
+                "group": "Configuration",
+                "icon": "settings",
+                "pages": [
+                  "configuration/reference",
+                  "configuration/web",
+                  "security/authentication",
+                  "security/account-recovery",
+                  "security/api-tokens",
+                  "security/store-credentials",
+                  "security/hosting",
+                  "security/admin-surfaces"
+                ]
+              },
+              {
+                "group": "Operations",
+                "icon": "activity",
+                "pages": [
+                  "operations/health-checks",
+                  "operations/uptime",
+                  "operations/upgrades",
+                  "operations/backups",
+                  "operations/restore",
+                  "operations/rotate-secrets",
+                  "operations/email-deliverability",
+                  "operations/release-recovery",
+                  "operations/capacity",
+                  "operations/billing",
+                  "operations/billing-go-live",
+                  "operations/scraper-breakage",
+                  "operations/apple-ads",
+                  "operations/troubleshooting"
+                ]
+              },
+              {
+                "group": "Hosted operations",
+                "icon": "radar",
+                "pages": [
+                  "operations/hosted-observability",
+                  "operations/runbooks/proxy-pool-degradation",
+                  "operations/runbooks/daily-run-overrun",
+                  "operations/runbooks/hosted-parser-breakage",
+                  "operations/runbooks/billing-incident",
+                  "operations/runbooks/isolation-incident",
+                  "operations/runbooks/capacity-exhaustion"
+                ]
+              },
+              {
+                "group": "Legal",
+                "icon": "scale",
+                "pages": [
+                  "legal/pricing",
+                  "legal/terms",
+                  "legal/privacy",
+                  "legal/subprocessors",
+                  "legal/data-retention",
+                  "legal/data-collection"
+                ]
+              },
+              {
+                "group": "Reference",
+                "icon": "book-marked",
+                "pages": ["glossary", "changelog", "support"]
+              }
             ]
           },
           {
-            "group": "Concepts",
-            "icon": "lightbulb",
-            "pages": [
-              "concepts/architecture",
-              "concepts/data-model",
-              "concepts/app-folders",
-              "concepts/stores",
-              "concepts/countries",
-              "concepts/positions",
-              "concepts/keyword-types",
-              "concepts/visibility",
-              "concepts/scoring",
-              "concepts/pipeline"
+            "tab": "API reference",
+            "groups": [
+              {
+                "group": "Overview",
+                "icon": "book-open",
+                "pages": [
+                  "api-reference/scope",
+                  "api-reference/introduction",
+                  "api-reference/authentication",
+                  "api-reference/errors",
+                  "api-reference/rate-limits",
+                  "api-reference/conventions"
+                ]
+              },
+              {
+                "group": "Endpoints",
+                "icon": "terminal",
+                "openapi": "api-reference/openapi.json"
+              }
             ]
           },
           {
-            "group": "Guides",
-            "icon": "compass",
-            "pages": [
-              "guides/import-an-app",
-              "guides/setup-checklist",
-              "guides/track-keywords",
-              "guides/keyword-discovery",
-              "guides/keyword-inspections",
-              "guides/read-rankings",
-              "guides/competitors",
-              "guides/aso-audit",
-              "guides/metadata-workbench",
-              "guides/screenshot-captions",
-              "guides/reviews",
-              "guides/listing-changes",
-              "guides/store-funnel",
-              "guides/action-center",
-              "guides/category-ranks",
-              "guides/top-charts",
-              "guides/portfolio",
-              "guides/alerts",
-              "guides/alert-channels",
-              "guides/ai-features",
-              "guides/export-data"
+            "tab": "MCP",
+            "groups": [
+              {
+                "group": "MCP server",
+                "icon": "plug",
+                "pages": [
+                  "mcp/introduction",
+                  "mcp/setup",
+                  "mcp/tools",
+                  "mcp/recipes"
+                ]
+              }
             ]
-          },
-          {
-            "group": "Integrations",
-            "icon": "plug",
-            "pages": [
-              "integrations/overview",
-              "integrations/app-store-connect",
-              "integrations/google-play"
-            ]
-          },
-          {
-            "group": "Configuration",
-            "icon": "settings",
-            "pages": [
-              "configuration/reference",
-              "configuration/web",
-              "security/authentication",
-              "security/account-recovery",
-              "security/api-tokens",
-              "security/store-credentials",
-              "security/hosting",
-              "security/admin-surfaces"
-            ]
-          },
-          {
-            "group": "Operations",
-            "icon": "activity",
-            "pages": [
-              "operations/health-checks",
-              "operations/uptime",
-              "operations/upgrades",
-              "operations/backups",
-              "operations/restore",
-              "operations/rotate-secrets",
-              "operations/email-deliverability",
-              "operations/release-recovery",
-              "operations/capacity",
-              "operations/billing",
-              "operations/billing-go-live",
-              "operations/scraper-breakage",
-              "operations/apple-ads",
-              "operations/troubleshooting"
-            ]
-          },
-          {
-            "group": "Hosted operations",
-            "icon": "radar",
-            "pages": [
-              "operations/hosted-observability",
-              "operations/runbooks/proxy-pool-degradation",
-              "operations/runbooks/daily-run-overrun",
-              "operations/runbooks/hosted-parser-breakage",
-              "operations/runbooks/billing-incident",
-              "operations/runbooks/isolation-incident",
-              "operations/runbooks/capacity-exhaustion"
-            ]
-          },
-          {
-            "group": "Legal",
-            "icon": "scale",
-            "pages": [
-              "legal/pricing",
-              "legal/terms",
-              "legal/privacy",
-              "legal/subprocessors",
-              "legal/data-retention",
-              "legal/data-collection"
-            ]
-          },
-          {
-            "group": "Reference",
-            "icon": "book-marked",
-            "pages": ["glossary", "changelog", "support"]
           }
         ]
       },
       {
-        "tab": "API reference",
-        "groups": [
+        "language": "zh-Hans",
+        "tabs": [
           {
-            "group": "Overview",
-            "icon": "book-open",
-            "pages": [
-              "api-reference/scope",
-              "api-reference/introduction",
-              "api-reference/authentication",
-              "api-reference/errors",
-              "api-reference/rate-limits",
-              "api-reference/conventions"
+            "tab": "文档",
+            "groups": [
+              {
+                "group": "快速入门",
+                "icon": "rocket",
+                "boost": 2,
+                "pages": ["zh-Hans/index", "zh-Hans/quickstart"]
+              },
+              {
+                "group": "安装",
+                "icon": "download",
+                "pages": [
+                  "zh-Hans/install/requirements",
+                  "zh-Hans/install/docker-compose",
+                  "zh-Hans/install/railway",
+                  "zh-Hans/install/published-images",
+                  "zh-Hans/install/local-development",
+                  "zh-Hans/install/upgrade"
+                ]
+              },
+              {
+                "group": "核心概念",
+                "icon": "lightbulb",
+                "pages": [
+                  "zh-Hans/concepts/architecture",
+                  "zh-Hans/concepts/data-model",
+                  "zh-Hans/concepts/app-folders",
+                  "zh-Hans/concepts/stores",
+                  "zh-Hans/concepts/countries",
+                  "zh-Hans/concepts/positions",
+                  "zh-Hans/concepts/keyword-types",
+                  "zh-Hans/concepts/visibility",
+                  "zh-Hans/concepts/scoring",
+                  "zh-Hans/concepts/pipeline"
+                ]
+              },
+              {
+                "group": "使用指南",
+                "icon": "compass",
+                "pages": [
+                  "zh-Hans/guides/import-an-app",
+                  "zh-Hans/guides/setup-checklist",
+                  "zh-Hans/guides/track-keywords",
+                  "zh-Hans/guides/keyword-discovery",
+                  "zh-Hans/guides/keyword-inspections",
+                  "zh-Hans/guides/read-rankings",
+                  "zh-Hans/guides/competitors",
+                  "zh-Hans/guides/aso-audit",
+                  "zh-Hans/guides/metadata-workbench",
+                  "zh-Hans/guides/screenshot-captions",
+                  "zh-Hans/guides/reviews",
+                  "zh-Hans/guides/listing-changes",
+                  "zh-Hans/guides/store-funnel",
+                  "zh-Hans/guides/action-center",
+                  "zh-Hans/guides/category-ranks",
+                  "zh-Hans/guides/top-charts",
+                  "zh-Hans/guides/portfolio",
+                  "zh-Hans/guides/alerts",
+                  "zh-Hans/guides/alert-channels",
+                  "zh-Hans/guides/ai-features",
+                  "zh-Hans/guides/export-data"
+                ]
+              },
+              {
+                "group": "集成",
+                "icon": "plug",
+                "pages": [
+                  "zh-Hans/integrations/overview",
+                  "zh-Hans/integrations/app-store-connect",
+                  "zh-Hans/integrations/google-play"
+                ]
+              },
+              {
+                "group": "配置",
+                "icon": "settings",
+                "pages": [
+                  "zh-Hans/configuration/reference",
+                  "zh-Hans/configuration/web",
+                  "zh-Hans/security/authentication",
+                  "zh-Hans/security/account-recovery",
+                  "zh-Hans/security/api-tokens",
+                  "zh-Hans/security/store-credentials",
+                  "zh-Hans/security/hosting",
+                  "zh-Hans/security/admin-surfaces"
+                ]
+              },
+              {
+                "group": "运维",
+                "icon": "activity",
+                "pages": [
+                  "zh-Hans/operations/health-checks",
+                  "zh-Hans/operations/uptime",
+                  "zh-Hans/operations/upgrades",
+                  "zh-Hans/operations/backups",
+                  "zh-Hans/operations/restore",
+                  "zh-Hans/operations/rotate-secrets",
+                  "zh-Hans/operations/email-deliverability",
+                  "zh-Hans/operations/release-recovery",
+                  "zh-Hans/operations/capacity",
+                  "zh-Hans/operations/billing",
+                  "zh-Hans/operations/billing-go-live",
+                  "zh-Hans/operations/scraper-breakage",
+                  "zh-Hans/operations/apple-ads",
+                  "zh-Hans/operations/troubleshooting"
+                ]
+              },
+              {
+                "group": "托管服务运维",
+                "icon": "radar",
+                "pages": [
+                  "zh-Hans/operations/hosted-observability",
+                  "zh-Hans/operations/runbooks/proxy-pool-degradation",
+                  "zh-Hans/operations/runbooks/daily-run-overrun",
+                  "zh-Hans/operations/runbooks/hosted-parser-breakage",
+                  "zh-Hans/operations/runbooks/billing-incident",
+                  "zh-Hans/operations/runbooks/isolation-incident",
+                  "zh-Hans/operations/runbooks/capacity-exhaustion"
+                ]
+              },
+              {
+                "group": "法律与隐私",
+                "icon": "scale",
+                "pages": [
+                  "zh-Hans/legal/pricing",
+                  "zh-Hans/legal/terms",
+                  "zh-Hans/legal/privacy",
+                  "zh-Hans/legal/subprocessors",
+                  "zh-Hans/legal/data-retention",
+                  "zh-Hans/legal/data-collection"
+                ]
+              },
+              {
+                "group": "参考资料",
+                "icon": "book-marked",
+                "pages": [
+                  "zh-Hans/glossary",
+                  "zh-Hans/changelog",
+                  "zh-Hans/support"
+                ]
+              }
             ]
           },
           {
-            "group": "Endpoints",
-            "icon": "terminal",
-            "openapi": "api-reference/openapi.json"
-          }
-        ]
-      },
-      {
-        "tab": "MCP",
-        "groups": [
+            "tab": "API 参考",
+            "groups": [
+              {
+                "group": "概览",
+                "icon": "book-open",
+                "pages": [
+                  "zh-Hans/api-reference/scope",
+                  "zh-Hans/api-reference/introduction",
+                  "zh-Hans/api-reference/authentication",
+                  "zh-Hans/api-reference/errors",
+                  "zh-Hans/api-reference/rate-limits",
+                  "zh-Hans/api-reference/conventions"
+                ]
+              },
+              {
+                "group": "接口列表（英文）",
+                "icon": "terminal",
+                "openapi": {
+                  "source": "api-reference/openapi.json",
+                  "directory": "zh-hans/api-reference"
+                }
+              }
+            ]
+          },
           {
-            "group": "MCP server",
-            "icon": "plug",
-            "pages": [
-              "mcp/introduction",
-              "mcp/setup",
-              "mcp/tools",
-              "mcp/recipes"
+            "tab": "MCP",
+            "groups": [
+              {
+                "group": "MCP 服务器",
+                "icon": "plug",
+                "pages": [
+                  "zh-Hans/mcp/introduction",
+                  "zh-Hans/mcp/setup",
+                  "zh-Hans/mcp/tools",
+                  "zh-Hans/mcp/recipes"
+                ]
+              }
             ]
           }
-        ]
+        ],
+        "navbar": {
+          "links": [
+            {
+              "type": "github",
+              "href": "https://github.com/AsoBeast/asobeast"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "自托管 AsoBeast",
+            "href": "https://docs.asobeast.com/zh-Hans/quickstart"
+          }
+        },
+        "footer": {
+          "socials": {
+            "github": "https://github.com/AsoBeast/asobeast",
+            "discord": "https://asobeast.com/discord"
+          },
+          "links": [
+            {
+              "header": "文档",
+              "items": [
+                {
+                  "label": "快速开始",
+                  "href": "https://docs.asobeast.com/zh-Hans/quickstart"
+                },
+                {
+                  "label": "配置",
+                  "href": "https://docs.asobeast.com/zh-Hans/configuration/reference"
+                },
+                {
+                  "label": "API 参考",
+                  "href": "https://docs.asobeast.com/zh-Hans/api-reference/introduction"
+                },
+                {
+                  "label": "MCP 服务器",
+                  "href": "https://docs.asobeast.com/zh-Hans/mcp/introduction"
+                }
+              ]
+            },
+            {
+              "header": "项目",
+              "items": [
+                {
+                  "label": "GitHub",
+                  "href": "https://github.com/AsoBeast/asobeast"
+                },
+                {
+                  "label": "版本发布",
+                  "href": "https://github.com/AsoBeast/asobeast/releases"
+                },
+                {
+                  "label": "问题反馈",
+                  "href": "https://github.com/AsoBeast/asobeast/issues"
+                },
+                {
+                  "label": "讨论",
+                  "href": "https://github.com/AsoBeast/asobeast/discussions"
+                }
+              ]
+            },
+            {
+              "header": "法律与隐私",
+              "items": [
+                {
+                  "label": "许可证",
+                  "href": "https://github.com/AsoBeast/asobeast/blob/main/LICENSE"
+                },
+                {
+                  "label": "商标政策",
+                  "href": "https://github.com/AsoBeast/asobeast/blob/main/TRADEMARKS.md"
+                },
+                {
+                  "label": "安全政策",
+                  "href": "https://github.com/AsoBeast/asobeast/blob/main/SECURITY.md"
+                },
+                {
+                  "label": "行为准则",
+                  "href": "https://github.com/AsoBeast/asobeast/blob/main/CODE_OF_CONDUCT.md"
+                }
+              ]
+            }
+          ]
+        }
       }
     ]
   },

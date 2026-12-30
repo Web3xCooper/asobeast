@@ -1,0 +1,177 @@
+---
+title: 导出数据
+description: 关键词监控、排名视图、竞品页面、评论列表和搜索结果面板均可导出 CSV，概览和排名视图还可打印为可保存为 PDF 的报告。每个文件都会遵循你应用的筛选条件。
+icon: file-down
+keywords: ["export","CSV","keywords","rankings","competitors","keyword gaps","reviews","SERP","spreadsheet","provenance","print","PDF","PNG","image"]
+---
+
+关键词监控、排名视图、竞品页面上的竞品列表和对比矩阵、评论列表以及搜索结果面板，各自都能导出遵循当前筛选条件的 CSV 文件。文件名中的 `<date>` 是导出当天的 UTC 日期。应用概览和排名视图还可以打印为报告，这是向没有账号的人分享视图的最快方式。
+
+## 将关键词导出为 CSV {#export-keywords-to-csv}
+
+导出文件每个已跟踪关键词占一行，文件名为 `keywords-<appId>-<date>.csv`。
+
+| 列组 | 列 |
+| --- | --- |
+| 身份信息 | `keyword`、`source`、`active`、`bucket`、`keywordClass`、`relevance`、`added` |
+| 位置 | `position`、`delta1d`、`delta7d`、`volatility`、`competitorsInTop10` |
+| 分数 | `popularity`、`difficulty`、`opportunity`、`insights` |
+| 数据来源 | `scoredAt`、`scoringSource`、`formulaVersion`、`confidence`、`capturedAt` |
+| 证据 | `suggestReach`、以空格分隔的 `serpFlags`、`officialPopularity`、`officialPopularityState`、`officialPopularityFloor`、`officialPopularityWeek`、`lastAboveFloorValue`、`lastAboveFloorWeek`、`scoreOutdated` |
+| 注意事项 | `scoreComparability` |
+| 所有者备注 | 以分号分隔的 `tags`、`note` |
+| 市场 | `country`，即每个关键词所属的商店地区，位于最后一列 |
+
+`keywordClass` 为 `ownBrand`、`competitorBrand` 或 `generic`，请参阅[关键词类型](/zh-Hans/concepts/keyword-types)。`added` 是应用开始跟踪该关键词的 UTC 日期；当表格显示短横线时，`competitorsInTop10` 为空。`insights` 以分号分隔列出适用于该关键词的所有洞察徽章，即使表格只显示两个也会全部列出。请参阅[洞察与总计](/zh-Hans/guides/track-keywords#insights-and-totals)。
+
+下限列的说明见[什么是下限答案？](/zh-Hans/concepts/scoring#what-is-a-floor-answer)。
+
+来源信息列会有意随分数一起导出。带有 `formulaVersion` 和 `confidence` 的电子表格在数月后仍可审计，只包含一个数字的表格则无法做到。
+
+该文件可以重新导入：系统会读取关键词、`country`、`tags` 和 `note` 列，忽略其余列。请参阅[从 CSV 文件导入关键词](/zh-Hans/guides/track-keywords#import-keywords-from-a-csv-file)。
+
+`scoreComparability` 列会在每一行重复说明，App Store 和 Google Play 的分数使用不同的公开信号，不能直接比较。数据离开产品后，这一提醒很容易丢失，因此会写入文件。请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
+
+`position` 的格式与表格一致，因此未上榜关键词会导出为检查深度前加 `>`，例如 `>200` 或 `>30`，而不是空单元格或零。如果关键词的搜索结果显示没有应用，则导出为 `No apps`。请参阅[排名与采集深度](/zh-Hans/concepts/positions)。
+
+## 将排名导出为 CSV
+
+排名视图将图表时间范围导出为每个日期一行、每个关键词一列，文件名为 `rankings-<appId>-<from>-<to>-<date>.csv`，其中 `<from>` 和 `<to>` 是时间范围的第一天和最后一天。
+
+对比视图会导出其列出的关键词，每个关键词在每个列表中占一行，包含 `list`、`keyword`、`country`、`from`、`to` 和 `new` 列。同一个关键词位于两个列表时会有两行；新关键词的 `from` 为空，`new` 为 `yes`。文件名为 `rankings-compare-<appId>-<from>-<to>-<date>.csv`，其中 `<from>` 和 `<to>` 是读取的两个日期。
+
+## 将竞品导出为 CSV
+
+竞品页面根据最新快照为每个已跟踪竞品导出一行，文件名为 `competitors-<appId>-<date>.csv`。文件不包含你自己的应用。
+
+| 列 | 内容 |
+| --- | --- |
+| `competitor` | 竞品名称 |
+| `store` | `APP_STORE` 或 `GOOGLE_PLAY` |
+| `title`、`subtitle`、`summary` | 最新快照中的商店页面文本，其中 `summary` 是 Google Play 简短描述 |
+| `rating`、`ratings` | 未四舍五入的平均评分和评分数 |
+| `installs` | 安装次数 |
+| `price` | 价格，免费应用为 `0` |
+| `version` | 最新版本；在 Google Play 上，如果版本因设备而异，则为空 |
+| `capturedAt` | 快照拍摄时间，使用 UTC |
+
+商店未提供的列保持为空：Google Play 上的 `subtitle`，以及 App Store 上的 `summary` 和 `installs`。请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
+
+## 将关键词对比导出为 CSV {#export-the-keyword-comparison-to-csv}
+
+对比矩阵会在搜索、市场筛选和结果筛选之后，按显示顺序导出当前显示的行。文件名为 `keyword-comparison-<appId>-<date>.csv`；开启**仅看差距**时，文件名为 `keyword-gaps-<appId>-<date>.csv`，且只包含差距行。
+
+| 列 | 内容 |
+| --- | --- |
+| `keyword` | 已跟踪词组 |
+| `popularity`、`difficulty` | 矩阵显示的 0 至 100 分；未评分时为空 |
+| `you` | 你的位置；在你的应用完成该关键词检查前为空 |
+| 每个竞品一列 | 该竞品的位置，列标题为其名称；首次检查前为空 |
+| `result` | `winning`、`losing` 或 `tied`；无人上榜时为空 |
+| `gap` | 矩阵标记为差距的行为 `true`，否则为 `false` |
+| `country` | 跟踪该关键词的市场的两位代码 |
+
+与关键词导出一样，文件始终以 `country` 结尾，无论矩阵显示一个市场还是多个市场。
+
+位置按矩阵中的显示方式写入：未上榜应用导出为 `>200`，尚未检查的应用导出为空单元格。两个同名竞品会在名称后加上 `(2)`、`(3)`，确保每个列标题唯一；没有名称的竞品使用 `Competitor` 作为标题。领先、落后、持平和差距的含义见[查看对比矩阵](/zh-Hans/guides/competitors#read-the-comparison-matrix)。
+
+## 将差距列表导出为 CSV {#export-the-gap-lists-to-csv}
+
+竞品页面 **Gap analysis** 的每个标签页都会在市场和搜索条件筛选后，按显示顺序导出自身文件及当前行。文件名依次为 `keyword-gaps`、`winnable-keywords`、`keyword-threats` 和 `keywords-you-lead`，后接应用 ID 和日期。
+
+| 列 | 内容 |
+| --- | --- |
+| `keyword` | 已跟踪词组 |
+| `market` | 跟踪该关键词的市场的两位代码 |
+| `competitor` | 排名最佳的竞品或构成威胁的竞品；没有竞品上榜时为空 |
+| `theirPosition` | 该竞品的位置；没有竞品上榜时为空 |
+| `yourPosition` | 你的位置；检查未找到你的应用时为 `>200` |
+| `popularity`、`difficulty`、`opportunity` | 0 至 100 分；未评分时为空 |
+| `reason`、`change` | 仅威胁列表：`closing` 或 `overtook`，以及该竞品上次检查上升了多少位 |
+| `margin` | 仅你领先列表：你领先多少位；没有竞品上榜时为空 |
+
+每个列表的含义见[差距分析](/zh-Hans/guides/competitors#gap-analysis)。
+
+## 将评论导出为 CSV {#export-reviews-to-csv}
+
+评论列表最多导出 200 条符合星级、版本、时间段和回复状态筛选条件的评论，顺序与页面一致，可按最新或最低评分优先，并只保留符合搜索条件的评论。文件名为 `reviews-<appId>-<date>.csv`。评论端点一次请求最多返回 200 条评论且不支持分页，因此文件不包含较早的评论。如果符合筛选条件的评论多于文件可容纳的数量，下载后的提示会说明文件包含多少条。使用搜索时，文件包含已加载评论中符合搜索条件的记录，最多 200 条；提示会说明找到多少条、搜索了多少条，以及所有评论中符合筛选条件的总数，因为搜索无法触及尚未加载的评论。缩小筛选范围可访问另一组评论，例如一次只查看一个版本。
+
+| 列 | 内容 |
+| --- | --- |
+| `reviewedAt` | 评论的 UTC 日期；商店未提供时为空 |
+| `score` | 1 至 5 星 |
+| `title`、`text` | 评论内容；没有标题时 `title` 为空 |
+| `version` | 商店附加到评论的应用版本，前提是商店有提供 |
+| `author` | 评论者的显示名称 |
+| `reviewId` | 商店为评论分配的 ID |
+| `replyState` | `needs_reply`、`drafted`、`replied` 或 `updated` |
+| `replyText` | 评论保存的回复；如果没有保存回复，则为 Google Play 显示的回复 |
+
+## 将 SERP 快照导出为 CSV {#export-a-serp-snapshot-to-csv}
+
+关键词监控中的搜索结果面板会导出其显示日期的数据，每个结果占一行，文件名为 `serp-<appId>-<keywordId>-<captured>-<date>.csv`，其中 `<captured>` 是快照拍摄日期。
+
+| 列 | 内容 |
+| --- | --- |
+| `keyword`、`capturedOn` | 词组和快照日期，在每一行重复 |
+| `position` | 1 至 50 |
+| `app`、`developer` | 结果的标题和开发者 |
+| `rating`、`ratings` | 平均评分和评分数 |
+| `role` | `you`；在工作区中作为竞品跟踪的应用为 `competitor`，与面板徽章一致；其他应用为 `other` |
+| `storeAppId` | 商店为应用分配的 ID |
+| `previousPosition` | 面板对比的较早采集日期中的位置；当时未列出该应用或没有更早日期时为空 |
+| `subtitle` | AsoBeast 为你的应用或竞品采集的副标题；其他应用以及 Google Play 上为空 |
+| `keywordIn` | 应用放置关键词的位置，与面板的 **Keyword in** 行一致；App Store 中称为副标题的位置，这里会写为简短描述 |
+| `shortDescription` | AsoBeast 已知的该 Google Play 应用简短描述；未知时以及 App Store 上为空 |
+| `shortDescriptionSeenOn` | 关键词评分或分析在产品页读取该简短描述的 UTC 日期；如果来自已采集商店页面，则为空 |
+
+Google Play 关键词的 `ratings` 始终为空，因为其搜索结果不携带评分数。面板显示的内容请参阅[搜索结果](/zh-Hans/guides/read-rankings#search-results)。请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
+
+## 打印报告或保存为 PDF {#print-a-report-or-save-it-as-pdf}
+
+应用概览和排名视图可以打印为报告。在概览中，可选择快照信息旁的 **Print report**；在排名视图中，可选择 **Export CSV** 旁的该按钮，也可以使用浏览器的打印命令。若要生成文件，请在目标位置中选择 **Save as PDF**。
+
+打印结果会省略导航、页头控件、横幅和通知，以及所有按钮。排名视图中绘制成图表的关键词会打印为一行带颜色的标签。报告开头显示应用名称、所属商店和默认商店地区、页面、图表展示的每个时间范围，以及打印日期和时间；时间使用你的时区及其相对 UTC 的偏移。范围选择器会按当前设置打印，因此请在打印前设置好。
+
+| 屏幕显示 | 纸面打印 |
+| --- | --- |
+| 深色主题 | 始终使用浅色主题 |
+| 范围标签 | 所选范围，例如 `Last 30 days` |
+| 并排图表 | 每行一个图表，并按页面宽度缩放 |
+| 等级颜色 | 颜色和等级文字，例如 `3 strong` |
+
+图表会保持屏幕上的形状并缩小以适应纸张，因此在宽窗口中绘制的图表打印后文字会更小。若要增大图表文字，请横向打印概览，或从较窄的窗口打印。即使关闭背景图形，等级颜色、徽章和图表图例仍会打印。
+
+其他页面打印时不显示导航并使用浅色主题，但不会采用报告布局。
+
+## 将图表保存为图片
+
+排名图表和关键词的位置历史可以复制到剪贴板或下载为 PNG。请参阅[将图表分享为图片](/zh-Hans/guides/read-rankings#share-a-chart-as-an-image)。
+
+## 这些文件打开安全吗？
+
+安全。每个以 `=`、`+`、`-`、`@`、制表符或回车开头的字段，在写入前都会加上撇号前缀，因此电子表格会将其视为文本而不是公式。包含引号、逗号或换行的字段会加引号并转义，文件还带有字节顺序标记，确保电子表格按 UTF-8 读取。
+
+## 改用 API
+
+对于任何脚本化操作，请读取 API，而不是解析导出文件。API 返回带类型的 JSON，且不依赖浏览器中恰好应用了哪些筛选条件。请参阅[AsoBeast API](/zh-Hans/api-reference/introduction)。
+
+## 相关页面
+
+<CardGroup cols={2}>
+  <Card title="跟踪关键词" icon="key" href="/zh-Hans/guides/track-keywords">
+    关键词导出所对应的表格。
+  </Card>
+
+  <Card title="查看排名与搜索结果" icon="chart-line" href="/zh-Hans/guides/read-rankings">
+    排名和 SERP 导出所对应的图表与快照。
+  </Card>
+
+  <Card title="跟踪竞品" icon="users" href="/zh-Hans/guides/competitors">
+    竞品导出所对应的列表和矩阵。
+  </Card>
+
+  <Card title="同步评论并挖掘关键词创意" icon="message-square" href="/zh-Hans/guides/reviews">
+    了解导出评论的来源。
+  </Card>
+</CardGroup>

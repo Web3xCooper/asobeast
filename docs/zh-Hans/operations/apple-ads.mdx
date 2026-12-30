@@ -1,0 +1,93 @@
+---
+title: 连接 Apple Ads
+description: 为 AsoBeast 配置 Apple Ads API 密钥，让 App Store 热度在 Apple 发布相关数据的地区使用 Apple 自己的每周搜索热度。此功能可选，默认关闭。
+icon: key-round
+keywords: ["Apple Ads","search popularity","API key","prime256v1","APPLE_ADS_CLIENT_ID","calibration"]
+---
+
+没有密钥时，App Store 热度是根据公开商店信号得出的估算值。配置密钥后，AsoBeast 会读取 Apple 针对其发布的字词提供的每周搜索热度，并改用这些数据。请参阅[热度、难度和机会](/zh-Hans/concepts/scoring#can-asobeast-use-apples-own-numbers)，了解评分会发生哪些变化。
+
+密钥属于实例，而不属于某个工作区；它读取的数据对实例上的每个工作区都相同。
+
+## 创建密钥
+
+<Steps>
+  <Step title="生成私钥">
+    Apple Ads 接受使用 `prime256v1` 曲线的椭圆曲线密钥。
+
+    ```bash
+    openssl ecparam -genkey -name prime256v1 -noout -out apple-ads-private.pem
+    openssl ec -in apple-ads-private.pem -pubout -out apple-ads-public.pem
+    ```
+  </Step>
+  <Step title="上传公钥">
+    在 Apple Ads 中打开 Account Settings，然后打开 API，粘贴 `apple-ads-public.pem` 的内容。Apple 会显示 client id、team id 和 key id。请保存这三项。
+  </Step>
+  <Step title="将私钥排除在代码仓库之外">
+    将 `apple-ads-private.pem` 移至 Compose 文件旁的 `apps/api/keys/`。Git 会忽略该目录，因此密钥绝不会被提交。
+  </Step>
+</Steps>
+
+## 为 API 配置密钥
+
+`docker-compose.yml` 和 `docker-compose.pull.yml` 都会以只读方式将 `apps/api/keys` 挂载到 API 容器，挂载路径正是 API 解析相对密钥路径时所依据的位置。无论直接使用 `docker compose` 还是通过 `pnpm compose:build:prod` 启动整套服务，都不需要挂载其他内容。
+
+<Steps>
+  <Step title="让 API 能够读取密钥">
+    容器内的 API 以用户 ID 1000 运行。在 Linux 主机上，请将文件交给该用户：
+
+    ```bash
+    sudo chown 1000 apps/api/keys/apple-ads-private.pem
+    sudo chmod 400 apps/api/keys/apple-ads-private.pem
+    ```
+
+    macOS 和 Windows 上的 Docker Desktop 会自行映射文件所有权，因此那里只需确保你本人能够读取该文件。
+  </Step>
+  <Step title="设置四个变量">
+    在 `apps/api/.env` 中：
+
+    ```bash
+    APPLE_ADS_CLIENT_ID=SEARCHADS.your-client-id
+    APPLE_ADS_TEAM_ID=SEARCHADS.your-team-id
+    APPLE_ADS_KEY_ID=your-key-id
+    APPLE_ADS_PRIVATE_KEY_PATH=keys/apple-ads-private.pem
+    ```
+
+    四项要么全部设置，要么全部不设置。只设置一部分会导致服务拒绝启动，并指出缺少哪些变量；API 无法读取密钥文件时也同样如此，错误会指出它尝试的路径。`APPLE_ADS_AD_ACCOUNT_ID` 是可选项；请参阅[配置参考](/zh-Hans/configuration/reference#apple-search-popularity)。
+
+    对于 `pnpm dev`，该相对路径无需修改即可使用，因为 API 从 `apps/api` 目录运行。
+  </Step>
+  <Step title="重新创建 API">
+    ```bash
+    docker compose up -d --force-recreate api --wait
+    ```
+  </Step>
+</Steps>
+
+## 确认同步已运行
+
+同步默认在每周一 09:00 UTC 运行，此时 Apple 已发布截至上周六那一周的数据。若要立即运行，请以[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)身份登录，打开 `/admin/queues`，选择 `pipeline` 队列，并提升 `apple-popularity` 可重复执行任务的优先级。
+
+然后统计每个市场和每周存储的数据量：
+
+```bash
+docker compose exec postgres psql -U asobeast -d asobeast -c 'select country, week, count(*) from "SearchTermPopularity" group by 1, 2 order by 2 desc'
+```
+
+Apple 列出的关键词在下次评分后会显示来源“Apple Ads search popularity”和高置信度。你也可以从某一行的操作中立即评分，以查看结果。
+
+若要在自己的关键词上比较估算值与 Apple 的数值，请从源码检出目录运行校准命令，且该目录的 `apps/api/.env` 必须指向同一个数据库：
+
+```bash
+pnpm --filter api scoring:calibrate
+```
+
+如果同时具有两种数值的关键词少于十个，命令会提示数据尚不足。
+
+## 轮换密钥
+
+按上述步骤生成并上传新密钥，替换 `apps/api/keys/` 中的文件并更新 `APPLE_ADS_KEY_ID`，重新创建 API，然后在 Apple Ads 中撤销旧密钥。已存储的热度数据仍然有效，因为它们是 Apple 发布的数据，并不与密钥绑定。
+
+## 断开连接
+
+移除四个变量并重新创建 API。下次启动时会取消每周同步的计划，评分将恢复为估算值。已存储的各周数据仍保留在表中，但不再被读取。

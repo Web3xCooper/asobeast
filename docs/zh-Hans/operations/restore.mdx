@@ -1,0 +1,157 @@
+---
+title: 恢复 PostgreSQL
+sidebarTitle: 恢复
+description: "恢复会替换当前数据库。停止应用，删除并重新创建数据库，恢复已验证的归档，然后检查两个健康端点。"
+icon: database
+keywords: ["restore","pg_restore","disaster recovery","rollback","maintenance window"]
+---
+
+恢复会完全替换当前数据库。请安排维护窗口，确认所指向的 Compose 项目，并在开始前重新创建一份恢复前备份。
+
+<Warning>
+  迁移只向前执行。将较新的应用镜像用于较旧的已恢复数据库会应用待执行迁移，这没有问题；但将较旧镜像用于较新的数据库不受支持。请恢复与归档匹配的代码版本。请参阅[升级与回滚](/zh-Hans/install/upgrade)。
+</Warning>
+
+## 恢复到正在运行的环境
+
+```bash
+set -eu
+restore_file="$HOME/asobeast-backups/asobeast-YYYYMMDDTHHMMSSZ.dump"
+test -s "$restore_file"
+docker compose exec -T postgres pg_restore --file=/dev/null < "$restore_file"
+docker compose stop web api
+docker compose exec -T postgres dropdb --username asobeast --if-exists asobeast
+docker compose exec -T postgres createdb --username asobeast asobeast
+docker compose exec -T postgres pg_restore --username asobeast --dbname asobeast --clean --if-exists --no-owner --exit-on-error < "$restore_file"
+docker compose up -d --wait
+curl --fail --silent --show-error http://127.0.0.1:3001/api/health
+curl --fail --silent --show-error http://127.0.0.1:3001/api/backend/health
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "App";'
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command 'select count(*) from "Keyword";'
+```
+
+开头的 `pg_restore --file=/dev/null` 是重要一行。它会在删除任何内容之前完整读取归档且不写入，因此如果归档被截断或包含损坏的表数据，当前数据库仍保持完好时命令就会失败。被截断的归档会在该处失败并显示 `pg_restore: error: could not read from input file: end of file`，运行中的数据库不会受到影响。`pg_restore --list` 不能替代它，因为它只读取文件头和目录，所以会接受数据被截断的归档。
+
+`docker compose stop web api` 不是可选项。如果 API 仍在运行，`dropdb` 会拒绝并显示 `database "asobeast" is being accessed by other users`，因为 API 保持着连接池。
+
+与备份一样，两条命令都在 `postgres` 容器内运行，因此客户端与服务器匹配。请参阅[备份 PostgreSQL](/zh-Hans/operations/backups)。
+
+启动整套服务会应用检出的应用版本所需的全部迁移。
+
+## 恢复到新主机
+
+顺序相同，只需在前面增加两个步骤。
+
+<Steps>
+  <Step title="启动一套空环境">
+    正常安装 AsoBeast 并让它启动一次，以便创建卷和架构。请参阅[使用 Docker Compose 自托管](/zh-Hans/install/docker-compose)。
+  </Step>
+  <Step title="检出匹配的代码版本">
+    使用创建归档时的版本或更新版本，绝不要使用更旧版本。
+  </Step>
+  <Step title="运行上述恢复代码块">
+    然后按下方说明验证。
+  </Step>
+</Steps>
+
+只有在你接受所有会话都会失效时，才在新主机上使用新的 `AUTH_SECRET`。无论使用哪种方式，账户记录都来自归档。
+
+## 从异地副本恢复
+
+磁盘故障、被盗或火灾之后，这条路径至关重要，却也是无人演练的路径。请演练一次：在原始主机保持关机的情况下，将归档取到**另一台机器**，并为整个过程计时。
+
+<Steps>
+  <Step title="获取加密对象">
+    ```bash
+    rclone copyto offsite:asobeast-backups/daily/asobeast-YYYYMMDDTHHMMSSZ.dump.age ./asobeast.dump.age
+    ```
+
+    `rclone lsf offsite:asobeast-backups/daily` 会列出其中的内容。最新名称排在最后，因为名称带有 UTC 时间戳。
+  </Step>
+  <Step title="使用你保存在主机之外的身份文件解密">
+    ```bash
+    age --decrypt --identity asobeast-backup-identity.txt --output asobeast.dump asobeast.dump.age
+    ```
+
+    如果失败，说明身份文件不是接收密钥对应的那一份，并且不存在其他副本。请参阅[备份 PostgreSQL](/zh-Hans/operations/backups)。
+  </Step>
+  <Step title="在删除任何内容前验证">
+    ```bash
+    docker compose exec -T postgres pg_restore --file=/dev/null < ./asobeast.dump
+    ```
+  </Step>
+  <Step title="恢复">
+    运行上述新主机流程，并将 `restore_file` 指向解密后的归档。
+  </Step>
+</Steps>
+
+### 恢复目标
+
+将两个目标都写成数字，因为凌晨 3 点没人会从 cron 表达式推算它们。
+
+| 目标 | 值 | 来源 |
+| --- | --- | --- |
+| 恢复点目标 RPO | 最长 24 小时 | 每天一个归档。丢失主机会丢失上次运行以来的所有内容 |
+| 恢复时间目标 RTO，从本地归档恢复 | 数分钟 | 实测 11 MB 数据库的 `pg_restore` 耗时 0.20 秒，另加整套服务重启 |
+| 恢复时间目标 RTO，从异地副本恢复 | 传输时间加数分钟 | 解密可忽略，101 KB 对象实测为 0.014 秒。传输占主导 |
+
+异地恢复的数字取决于带宽，而不是计算能力。将归档大小除以执行恢复的机器的下载速度，加上本地恢复时间，再加上你查找身份文件所需的时间。在自己的硬件上完成演练后，将总数写在此处；数据库每增长一个数量级就重复一次。
+
+无人成功恢复过的异地副本不算备份。请在源主机真正关机的情况下进行演练，因为只有这样才能证明演练没有暗中读取本地副本。
+
+## 将较旧归档恢复到当前镜像
+
+这是常规灾难恢复路径：上个月的归档，今天的镜像。它可行，并且 CI 在每个拉取请求中都会演练。
+
+按上述方式恢复归档，然后启动整套服务。`prisma migrate deploy` 会在启动时运行，并应用自归档创建以来新增的每个迁移。行数和行内容都会保留；迁移是追加式的，并且只向前执行。
+
+反向操作不受支持。较旧镜像用于较新数据库时无法撤销迁移，这就是本页顶部警告的含义。
+
+## 恢复之后
+
+按顺序检查三项。
+
+| 检查 | 位置 | 预期 |
+| --- | --- | --- |
+| 应用和关键词 | 应用列表，或上述两个 `psql` 计数 | 与实例之前拥有的内容一致 |
+| 健康 | `/api/backend/health` | `status` 为 `ok`，`db` 和 `redis` 为 `up` |
+| 采集 | 队列仪表盘，或 `pipeline.lastDailyRunAt` | 下一次每日运行正常入队 |
+
+如果归档是在创建 `pg_stat_statements` 之后取得的，它会包含该扩展，因此请恢复到由这些 Compose 文件启动的 PostgreSQL，因为它们会加载该库。请参阅[查找慢查询](/zh-Hans/operations/capacity#find-slow-queries)。
+
+`pipeline.lastDailyRunAt` 存储在 PostgreSQL 中，因此它显示已恢复数据库记录的最近一次运行。如果该运行距今超过 26 小时，`stale` 会保持 `true`，直到下次运行完成。请参阅[健康检查与监控](/zh-Hans/operations/health-checks)。
+
+### 验证架构完整恢复
+
+行数证明数据已到达。以下四个查询证明结构也已恢复，而结构决定下次启动是否正常。
+
+```bash
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command \
+  'select count(*) from "_prisma_migrations" where finished_at is not null;'
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command \
+  'select count(*) from pg_constraint where connamespace = '"'"'public'"'"'::regnamespace and not convalidated;'
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command \
+  'select indexname from pg_indexes where schemaname = '"'"'public'"'"' and indexname like '"'"'%_key'"'"' order by 1;'
+docker compose exec -T postgres psql --username asobeast --dbname asobeast --command \
+  'select count(*) from pg_sequences where schemaname = '"'"'public'"'"';'
+```
+
+第一个值必须与正在运行镜像的迁移数量一致，否则下次启动会尝试在现有架构上重放迁移。第二个值必须为零。第三个必须列出唯一索引，包括 `AlertEvent_workspaceId_dedupeKey_key` 和 `ActionItem_workspaceId_fingerprint_key`。第四个为零，因为每个标识符都是 cuid 而不是 serial，所以不存在会落后的序列。
+
+然后写入一些内容。通过应用添加一个关键词并确认保存成功。恢复可能报告成功，却仍使数据库无法接受插入，只有写入才能发现这一点。
+
+## 如果恢复失败
+
+保持应用停止。阅读 `docker compose logs postgres`，然后在重新开放服务之前，恢复开始时创建的恢复前归档。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="备份 PostgreSQL" icon="database-backup" href="/zh-Hans/operations/backups">
+    归档的来源。
+  </Card>
+
+  <Card title="故障排查" icon="life-buoy" href="/zh-Hans/operations/troubleshooting">
+    恢复后的症状。
+  </Card>
+</CardGroup>

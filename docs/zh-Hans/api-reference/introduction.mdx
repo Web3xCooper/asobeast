@@ -1,0 +1,91 @@
+---
+title: "AsoBeast API"
+sidebarTitle: "简介"
+description: "AsoBeast API 是基于 HTTP 的 REST API。每个端点都需要使用会话 Cookie 或个人 API 令牌进行身份验证，每个响应均为 JSON。"
+icon: terminal
+keywords: ["API","REST","base URL","authentication","OpenAPI","self-hosted"]
+---
+
+AsoBeast API 与仪表板使用的是同一套 API。其中每个端点都需要身份验证，此标签页中的端点页面由 API 自身的 OpenAPI 文档生成。API 会跟踪你导入的应用，并读取 AsoBeast 已采集的数据，这与批量商店查询不同；参见 [API 的用途](/zh-Hans/api-reference/scope)。
+
+## 基础 URL
+
+有两个基础 URL，使用哪一个取决于代码运行的位置。
+
+| 基础 URL | 使用时机 |
+| --- | --- |
+| `https://your-host/api/backend` | 几乎始终使用。这是 Web 源站代理，可从能够访问仪表板的任何位置访问 |
+| `http://localhost:4000` | 仅当代码与 API 容器运行在同一主机上时 |
+
+代理路径并非可选的便利封装。在 Compose 堆栈中，API 保持在私有网络内，从不对外发布，因此 Web 源站是从主机外部访问的唯一入口。代理会原样转发你的 `Authorization` 头。
+
+## 身份验证
+
+在每个请求中以 Bearer 请求头发送个人 API 令牌。参见 [验证 API 请求](/zh-Hans/api-reference/authentication)。
+
+## 内容类型
+
+JSON 输入，JSON 输出。任何带正文的请求都要发送 `Content-Type: application/json`。错误也是 JSON，并采用统一结构。参见 [错误响应](/zh-Hans/api-reference/errors)。
+
+## OpenAPI 文档
+
+你自己的实例在 `/docs-json` 提供该文档，并在 `/docs` 提供便于阅读的文档。
+
+两者都受 `API_DOCS` 控制，其默认值为 `owner`。未经身份验证的请求返回 `404` 而非 `401`，因为该界面不会确认自身存在。参见 [队列仪表板和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
+
+此标签页中为端点页面提供内容的副本已提交到仓库，因此本文档站点构建时无需运行中的实例。
+
+## 完整示例
+
+完成身份验证、列出应用、拉取排名历史并写出结果。每一步都使用相同的 Bearer 请求头。
+
+```bash
+export ASOBEAST_URL=https://your-host/api/backend
+export ASOBEAST_API_TOKEN=asob_…
+auth=(-H "Authorization: Bearer ${ASOBEAST_API_TOKEN}")
+
+curl --silent --fail "${auth[@]}" "${ASOBEAST_URL}/auth/me"
+
+app=$(curl --silent --fail "${auth[@]}" "${ASOBEAST_URL}/apps" | jq -r '.[0].id')
+
+curl --silent --fail "${auth[@]}" \
+  "${ASOBEAST_URL}/apps/${app}/rankings?from=2026-07-01&to=2026-07-31" \
+  > rankings.json
+
+jq -r '.series[] | [.text, (.points[-1] | .position // ">\(.depth)")] | @csv' \
+  rankings.json > latest-positions.csv
+```
+
+在你自己的代码中要记住两点。`null` 排名表示关键词已检查，但在该行的 `depth` 内未找到应用，因此绝不要将其读取为零。每个每日值都是 UTC `date` 字符串，因此应比较字符串，而不是将其解析为本地时间。参见 [API 约定](/zh-Hans/api-reference/conventions)。
+
+## 导出格式
+
+API 只使用 JSON，这也是脚本应读取的格式。CSV 是仪表板功能：关键词监控、排名视图、竞品页面、评价列表和前 10 名面板都会按你应用的筛选条件导出 CSV。参见 [导出数据](/zh-Hans/guides/export-data)。导入关键词的方向相反：仪表板在浏览器中读取 CSV 文件，并向关键词导入端点发送 JSON 数据行，因此 API 仍只使用 JSON。参见 [从 CSV 文件导入关键词](/zh-Hans/guides/track-keywords#import-keywords-from-a-csv-file)。
+
+如果实例采用计量模式，请在处理过程中读取 `RateLimit-Remaining`，并在收到 `429` 时遵守 `Retry-After`。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits)。
+
+## 生成客户端
+
+任何 OpenAPI 生成器都可用于该文档。
+
+```bash
+curl -H "Authorization: Bearer asob_…" \
+  https://your-host/api/backend/docs-json > openapi.json
+
+npx @openapitools/openapi-generator-cli generate \
+  -i openapi.json -g typescript-fetch -o ./asobeast-client
+```
+
+如果你编写 TypeScript，可以考虑直接使用 `@asobeast/shared`。它包含 API 和仪表板共同使用的相同契约类型，MCP 服务器也是如此。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="API 约定" icon="ruler" href="/zh-Hans/api-reference/conventions">
+    UTC 日期、从 1 开始的排名位置、排队工作的 202。
+  </Card>
+
+  <Card title="速率限制和配额" icon="gauge" href="/zh-Hans/api-reference/rate-limits">
+    计费实例允许的范围以及 429 的含义。
+  </Card>
+</CardGroup>

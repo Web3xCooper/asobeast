@@ -1,0 +1,404 @@
+---
+title: 连接智能体
+sidebarTitle: 设置
+description: "直接连接托管端点，或自行运行 stdio 服务器。两种传输提供相同工具，令牌的权限范围决定其中是否包含可进行更改的工具。"
+icon: cable
+keywords: ["MCP setup","Claude Code","Claude Desktop","Codex","Cursor","VS Code","Gemini CLI","Windsurf","remote MCP","ASOBEAST_API_TOKEN","ASOBEAST_API_URL","stdio"]
+---
+
+有两种传输方式，它们提供相同工具。
+
+| 传输方式 | 运行位置 | 适用场景 |
+| --- | --- | --- |
+| 托管端点 | 客户端连接实例上的 `POST /mcp`，无需安装任何内容 | 你希望采用最简短路径，并且智能体可以访问你的实例 |
+| 本地 stdio 服务器 | 客户端在你自己的机器上启动 `apps/mcp/dist/index.js`，由它调用 HTTP API | 你正在使用代码检出运行，或客户端没有远程传输 |
+
+工具目录是两者共用的一套定义，因此没有仅托管端点提供的工具，也没有仅自托管提供的工具。请参阅[MCP 工具参考](/zh-Hans/mcp/tools)。
+
+两种传输都提供 MCP `2026-07-28` 和 2025 各修订版，以下命令都不携带协议版本，因此不会随客户端选择的修订版而变化。请参阅[AsoBeast MCP 服务器](/zh-Hans/mcp/introduction)。
+
+无论采用哪种方式，集成页面中的 MCP 服务器卡片都会为你写入配置。手动路径只是亲手输入同样的内容。
+
+## 连接托管端点
+
+<Steps>
+  <Step title="签发令牌">
+    打开集成中的 MCP 服务器卡片，点击连接智能体。该令牌为只读，已满足所有读取工具的需要。只有当你希望智能体跟踪关键词、管理竞品和更新行动时，才勾选允许此智能体进行更改，并为该智能体签发单独令牌。
+  </Step>
+  <Step title="复制托管配置片段">
+    卡片会显示端点和可直接粘贴的命令，并预先填入你正在浏览的源。
+  </Step>
+</Steps>
+
+<Tabs>
+  <Tab title="Claude Code 命令">
+    在终端中运行。
+
+    ```bash
+    claude mcp add --transport http asobeast https://your-host/api/backend/mcp --header "Authorization: Bearer asob_…"
+    ```
+  </Tab>
+  <Tab title="Claude Code JSON">
+    在 macOS 或 Linux 终端中运行。`add-json` 接受一个服务器条目，而不是整个配置文件。
+
+    ```bash
+    claude mcp add-json asobeast '{"type":"http","url":"https://your-host/api/backend/mcp","headers":{"Authorization":"Bearer asob_…"}}'
+    ```
+  </Tab>
+  <Tab title="共享 .mcp.json">
+    将以下内容放入项目根目录的 `.mcp.json` 并提交。它不含密钥：启动 `claude` 前在 shell 中导出 `ASOBEAST_API_TOKEN`，Claude 会展开该变量。
+
+    ```json .mcp.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "type": "http",
+          "url": "https://your-host/api/backend/mcp",
+          "headers": { "Authorization": "Bearer ${ASOBEAST_API_TOKEN}" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Claude Desktop 的配置文件只能运行本地命令，其 Connectors 界面也没有令牌字段。下面的条目运行 `mcp-remote`，这是一个使用你的令牌连接端点的小型本地桥接程序。打开 Settings、Developer、Edit Config，将该条目合并到现有 `mcpServers` 对象中。需要 Node 18 或更新版本。
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "mcp-remote@0.14.2",
+            "https://your-host/api/backend/mcp",
+            "--header",
+            "Authorization:${ASOBEAST_AUTH_HEADER}"
+          ],
+          "env": { "ASOBEAST_AUTH_HEADER": "Bearer asob_…" }
+        }
+      }
+    }
+    ```
+
+    请求头值放在 `env` 中，因为任何参数都不能包含空格。对于 `localhost` 或 `127.0.0.1` 以外的普通 `http://` 源，请在端点后直接添加 `"--allow-http"`。
+  </Tab>
+  <Tab title="Codex">
+    Codex 读取 `~/.codex/config.toml`，CLI、IDE 扩展和应用共用该文件。
+
+    ```toml ~/.codex/config.toml
+    [mcp_servers.asobeast]
+    url = "https://your-host/api/backend/mcp"
+    http_headers = { Authorization = "Bearer asob_…" }
+    ```
+
+    命令形式会将令牌留在文件之外，并在 Codex 每次启动时从 `ASOBEAST_API_TOKEN` 读取。请在 shell 配置文件中导出该变量。从程序坞启动的 Codex 应用看不到 shell 导出，因此该场景请使用上面的文件。
+
+    ```bash
+    codex mcp add asobeast --url https://your-host/api/backend/mcp --bearer-token-env-var ASOBEAST_API_TOKEN
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    将以下内容放入 `~/.cursor/mcp.json`，或项目内的 `.cursor/mcp.json`。
+
+    ```json ~/.cursor/mcp.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "url": "https://your-host/api/backend/mcp",
+          "headers": { "Authorization": "Bearer asob_…" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    将以下内容放入 `.vscode/mcp.json`。顶层键是 `servers`，不是 `mcpServers`，并且 `"type": "http"` 为必填。VS Code 会在服务器首次启动时要求输入令牌，并将其保存在密钥存储中，因此文件不含密钥。
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        {
+          "type": "promptString",
+          "id": "asobeast-token",
+          "description": "asobeast personal API token",
+          "password": true
+        }
+      ],
+      "servers": {
+        "asobeast": {
+          "type": "http",
+          "url": "https://your-host/api/backend/mcp",
+          "headers": { "Authorization": "Bearer ${input:asobeast-token}" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Gemini CLI">
+    Gemini CLI 将 streamable HTTP 命名为 `httpUrl`。`url` 键会选择较旧的 SSE 传输，永远无法连接 AsoBeast。
+
+    ```json ~/.gemini/settings.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "httpUrl": "https://your-host/api/backend/mcp",
+          "headers": { "Authorization": "Bearer asob_…" }
+        }
+      }
+    }
+    ```
+
+    或用一条命令添加：
+
+    ```bash
+    gemini mcp add --transport http --scope user --header "Authorization: Bearer asob_…" asobeast https://your-host/api/backend/mcp
+    ```
+  </Tab>
+  <Tab title="Windsurf">
+    Windsurf 将地址命名为 `serverUrl`，并忽略 `url` 键。
+
+    ```json ~/.codeium/windsurf/mcp_config.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "serverUrl": "https://your-host/api/backend/mcp",
+          "headers": { "Authorization": "Bearer asob_…" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="其他任何客户端">
+    通过 streamable HTTP 将客户端指向端点，并将令牌作为请求头发送。
+
+    | 设置 | 值 |
+    | --- | --- |
+    | 端点 | `https://your-host/api/backend/mcp` |
+    | 传输方式 | Streamable HTTP |
+    | 请求头 | `Authorization: Bearer asob_…` |
+
+    只能运行本地命令的客户端可以使用 Claude Desktop 条目，它通过 `mcp-remote` 桥接。
+  </Tab>
+</Tabs>
+
+端点使用与 REST API 相同的 `asob_` 令牌进行身份验证，因此无需管理第二套凭据。每个请求都与 REST 调用一样经过身份验证、权限检查和速率限制。请参阅[速率限制和配额](/zh-Hans/api-reference/rate-limits)。
+
+令牌是它接受的唯一凭据。浏览器会话 Cookie 即使属于已登录所有者，也会收到 `401`，因此端点不携带页面可能借用的环境权限。
+
+## stdio 服务器的快速路径
+
+<Steps>
+  <Step title="打开集成中的 MCP 服务器卡片">
+    先登录你的实例。
+  </Step>
+  <Step title="点击连接智能体并为令牌命名">
+    AsoBeast 会签发令牌，并显示两个可直接粘贴的片段，即 Claude Code 命令和 Claude Desktop 配置，其中预先填入你正在浏览的源。
+  </Step>
+  <Step title="将入口点替换为绝对路径">
+    片段无法知道你的代码检出位于何处。请替换为 `apps/mcp/dist/index.js` 的绝对路径。
+  </Step>
+</Steps>
+
+令牌只显示一次。请在离开页面前复制。
+
+## 手动路径
+
+<Steps>
+  <Step title="构建服务器">
+    ```bash
+    pnpm build
+    ```
+
+    这会生成 `apps/mcp/dist/index.js`。
+  </Step>
+  <Step title="签发个人 API 令牌">
+    使用集成中的 API 令牌卡片，并选择读取权限范围，除非智能体必须进行更改。请参阅[个人 API 令牌](/zh-Hans/security/api-tokens)。
+  </Step>
+  <Step title="向客户端注册服务器">
+    使用下面的配置。
+  </Step>
+</Steps>
+
+## stdio 客户端配置
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add asobeast --env ASOBEAST_API_URL=http://localhost:4000 --env ASOBEAST_API_TOKEN=asob_… -- node "/absolute/path/to/asobeast/apps/mcp/dist/index.js"
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "command": "node",
+          "args": ["/absolute/path/to/asobeast/apps/mcp/dist/index.js"],
+          "env": {
+            "ASOBEAST_API_URL": "http://localhost:4000",
+            "ASOBEAST_API_TOKEN": "asob_…"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.asobeast]
+    command = "node"
+    args = ["/absolute/path/to/asobeast/apps/mcp/dist/index.js"]
+    env = { ASOBEAST_API_URL = "http://localhost:4000", ASOBEAST_API_TOKEN = "asob_…" }
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    ```json ~/.cursor/mcp.json
+    {
+      "mcpServers": {
+        "asobeast": {
+          "command": "node",
+          "args": ["/absolute/path/to/asobeast/apps/mcp/dist/index.js"],
+          "env": {
+            "ASOBEAST_API_URL": "http://localhost:4000",
+            "ASOBEAST_API_TOKEN": "asob_…"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="任意 stdio 客户端">
+    ```bash
+    ASOBEAST_API_URL=http://localhost:4000 \
+    ASOBEAST_API_TOKEN=asob_… \
+    node "/absolute/path/to/asobeast/apps/mcp/dist/index.js"
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  始终使用入口点的绝对路径。Claude Desktop 和 Claude Code 不一定从仓库根目录启动进程，因此相对路径会因 `MODULE_NOT_FOUND` 失败。这是最常见的设置失败。
+</Warning>
+
+## 选择 ASOBEAST\_API\_URL
+
+`ASOBEAST_API_URL` 在智能体运行的机器上解析，而不是由浏览器解析。这是第二常见的失败原因，因为在地址栏中有效的值往往不是智能体需要的值。
+
+| 智能体运行位置 | 值 |
+| --- | --- |
+| 与实例在同一主机 | `http://localhost:4000` |
+| 其他任何位置 | 你的公开 Web 源加上 `/api/backend` |
+
+代理路径不是备用方案。在 Compose 部署中，API 位于私有网络且从不公开，因此 `https://your-host/api/backend` 是从另一台机器访问的唯一路径。代理会将 bearer 请求头原样转发给 API。请参阅[AsoBeast 的工作原理](/zh-Hans/concepts/architecture)。
+
+默认值为 `http://localhost:4000`，空值也视为未设置，因此模板留空时仍会使用默认值。令牌没有默认值。
+
+该值是 REST API 地址，因此绝不以 `/mcp` 结尾。托管端点是另一种传输方式，服务器会拒绝从其片段复制的 URL，并给出应设置的值。
+
+向本机以外的主机使用普通 `http://` 会在启动时记录警告，因为令牌会未加密传输。它仍会连接，因为你信任的私有网络是运行它的合理场所。其他所有场景请使用 `https://`。
+
+## 验证连接
+
+启动时，服务器会先检查配置并调用实例的 `/auth/me`，然后才注册任何工具。以下每种结果都会以非零退出状态结束进程，并显示指出需要更改变量的消息。
+
+| 情况 | 你会看到 |
+| --- | --- |
+| `ASOBEAST_API_TOKEN` 未设置或为空 | 提示将其设置为个人 API 令牌 |
+| `ASOBEAST_API_TOKEN` 不以 `asob_` 开头 | 提示它必须是个人 API 令牌。粘贴时带有的 `Bearer ` 前缀或两侧引号会自动移除 |
+| `ASOBEAST_API_URL` 不是绝对 `http://` 或 `https://` 地址 | 显示所需格式，例如 `https://your-host/api/backend` |
+| `ASOBEAST_API_URL` 以 `/mcp` 结尾 | 给出移除 `/mcp` 后的相同值 |
+| `ASOBEAST_API_URL` 含查询字符串、片段或用户名和密码 | 给出移除这些部分后的值。令牌应放入 `ASOBEAST_API_TOKEN` |
+| `ASOBEAST_API_URL` 是你的 Web 地址但缺少 `/api/backend` | 给出追加 `/api/backend` 后的值 |
+| `ASOBEAST_API_URL` 返回重定向 | 点名重定向到的地址。令牌绝不会随重定向发送 |
+| 令牌被拒绝 | `401` 消息，提示在集成中签发新令牌，并检查 URL 是否为签发该令牌的实例 |
+| 账号不具备权限 | 提示试用已过期或需要套餐 |
+| 工作区已暂停 | 提示工作区已暂停，并显示操作者记录的原因 |
+
+诊断信息进入 stderr，因为在 stdio 中 stdout 归 JSON-RPC 流所有。令牌绝不会被记录。
+
+预检通过后，服务器会记录其连接的实例，工具随后出现在客户端中。
+
+日志行还会说明令牌是只读还是已启用写入工具。服务器向 `GET /auth/me` 询问令牌具有的权限范围，并且只为 `write` 注册写入工具。早于本版本的实例不报告权限范围，因此服务器将其视为只读。
+
+## 允许智能体进行更改
+
+更改默认不启用，令牌就是开关。本指南中的其他内容都不变：端点、片段和 stdio 环境均相同。
+
+<Steps>
+  <Step title="为智能体签发自己的令牌">
+    在集成中点击连接智能体，以智能体名称为令牌命名，并勾选允许此智能体进行更改。你也可以在 API 令牌卡片上选择读取和写入权限范围。
+  </Step>
+  <Step title="重新连接客户端">
+    工具列表在每次请求时决定，但大多数客户端只在连接时读取一次。重启客户端或重新连接服务器后，八个更改内容的工具会出现在读取工具之后。
+  </Step>
+  <Step title="批准重要操作">
+    大多数客户端在调用非只读工具前会询问。批准前请阅读参数，尤其是标注为破坏性的三个工具。
+  </Step>
+</Steps>
+
+如需收回权限，请撤销令牌或使用只读令牌连接。只读令牌绝不会列出写入工具，API 也会在每个更改数据的路由上拒绝它。每个工具的作用请参阅[MCP 工具参考](/zh-Hans/mcp/tools)，权限范围和过期时间请参阅[个人 API 令牌](/zh-Hans/security/api-tokens)。
+
+## 故障排查
+
+<AccordionGroup>
+  <Accordion title="启动时出现 MODULE_NOT_FOUND">
+    入口点路径是相对路径，或服务器尚未构建。运行 `pnpm build`，并注册 `apps/mcp/dist/index.js` 的绝对路径。
+  </Accordion>
+
+  <Accordion title="我签发了写入令牌，但看不到任何可更改内容的工具">
+    客户端保留连接时读取的工具列表，因此请重启它或重新连接服务器。然后在 API 令牌卡片上检查令牌：必须显示读取和写入。连接到早于本版本实例的 stdio 服务器会报告只读，请升级实例。
+  </Accordion>
+
+  <Accordion title="Invalid configuration: : Invalid input from claude mcp add-json">
+    命令传入了整个配置文件。只传服务器条目，即从 `"type": "http"` 开始的对象，如 Claude Code JSON 标签页所示。
+  </Accordion>
+
+  <Accordion title="Claude Desktop 中出现 spawn npx ENOENT">
+    Claude Desktop 不读取你的 shell `PATH`，因此当 Node 由版本管理器安装时，它找不到 `npx`。请在系统范围安装 Node，或将 `command` 设置为终端中 `which npx` 输出的绝对路径。
+  </Accordion>
+
+  <Accordion title="服务器已显示但没有工具">
+    条目嵌套深了一层，通常是将 `mcpServers` 对象粘贴到了现有 `mcpServers` 对象中。只保留一个 `mcpServers` 键，并将 `asobeast` 直接放在其中。
+  </Accordion>
+
+  <Accordion title="spawn node ENOENT">
+    Claude Desktop 等桌面客户端不读取你的 shell `PATH`，因此当 Node 由版本管理器安装时，它们找不到 `node`。请将 `command` 设置为终端中 `which node` 输出的绝对路径。
+  </Accordion>
+
+  <Accordion title="进程立即退出">
+    预检失败。请阅读客户端 MCP 日志中的 stderr 输出，其中会指出确切原因：缺少令牌、令牌被拒绝、账号无权限或工作区已暂停。
+  </Accordion>
+
+  <Accordion title="工具未出现在客户端中">
+    客户端未启动进程，或进程在预检期间退出。请在终端中使用相同环境变量确认命令可独立运行，这样会直接显示错误。
+  </Accordion>
+
+  <Accordion title="智能体无法访问 localhost">
+    智能体与实例位于不同机器。那里的 `localhost` 指智能体所在机器。请将 `ASOBEAST_API_URL` 设置为公开 Web 源加上 `/api/backend`，或改用完全不需要本地进程的托管端点。
+  </Accordion>
+
+  <Accordion title="连接会消耗 MCP 预算中的请求数">
+    配置为探测较新协议修订版的客户端会先发送一个 `server/discover` 请求，它与其他请求一样计入工作区的 `mcpRequestsPerMinute` 预算。连接并列出工具需要两个请求，因此频繁重连的客户端比保持连接的客户端消耗更多预算。请参阅[速率限制和配额](/zh-Hans/api-reference/rate-limits)。
+  </Accordion>
+
+  <Accordion title="托管端点返回 401、402、403、405 或 429">
+    每种状态对应不同问题。`401` 表示令牌缺失、已撤销或已过期，并带有 `WWW-Authenticate: Bearer` 质询。`402` 表示工作区没有有效套餐。`403` 表示工作区已暂停。`405` 表示客户端使用了 `GET` 或 `DELETE`，无状态服务器不提供这些方法。响应的 `Allow` 头会指出 `POST`，符合规范的客户端会继续使用 `POST`。`429` 表示速率限制额度已用尽，响应会说明何时恢复。请参阅[速率限制和配额](/zh-Hans/api-reference/rate-limits)。
+  </Accordion>
+
+  <Accordion title="客户端要求登录，或提示 OAuth 发现失败">
+    端点没有 OAuth。客户端未发送令牌，因此收到 `401` 后开始查找 OAuth 元数据；你的实例上每个 `/.well-known` 路径都会返回 JSON `404`。请检查请求头名称是否为 `Authorization`，其值是否以 `Bearer ` 加 `asob_` 令牌开头；对于从变量读取令牌的 `.mcp.json`，请确认该变量在启动客户端的 shell 中已导出。
+  </Accordion>
+</AccordionGroup>
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="MCP 工具参考" icon="wrench" href="/zh-Hans/mcp/tools">
+    从目录生成的每个工具及其参数。
+  </Card>
+
+  <Card title="MCP 使用示例" icon="sparkles" href="/zh-Hans/mcp/recipes">
+    连接后可直接使用的高效提示词。
+  </Card>
+</CardGroup>

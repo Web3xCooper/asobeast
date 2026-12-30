@@ -1,0 +1,78 @@
+---
+title: "API 约定"
+sidebarTitle: "约定"
+description: "日期采用 UTC，每日粒度使用日期字符串。排名位置从 1 开始，null 表示已检查但未找到。排队操作返回 202。"
+icon: ruler
+keywords: ["conventions","UTC","dates","positions","202","queued","pagination","BigInt"]
+---
+
+所有端点都遵循七项约定。其中大多数无法通过规范表达，而且每一项都曾导致至少一次错误集成。
+
+## 日期采用 UTC {#dates-are-utc}
+
+每个时间戳都是 UTC ISO 8601。每个每日值都是 `date` 字符串，例如 `2026-07-30`，不含时间和偏移量，因为底层列是 PostgreSQL `date`。
+
+今天指 UTC 日期。奥克兰的实例和洛杉矶的实例会对某个排名属于哪一天达成一致，这正是历史记录可比较的原因。
+
+比较 `date` 字符串之前不要将其本地化。将 `2026-07-30` 解析为当地午夜再格式化回去，可能使其偏移一天。
+
+你发送的日期必须在日历上真实存在，时间范围必须按先后顺序延伸。`2026-02-30` 这样的日期，或 `to` 的 UTC 日期早于 `from` 时，会返回 `400`，而不是返回其他日期的数据或空系列。MCP 工具会以工具错误拒绝相同输入。
+
+## 排名位置从 1 开始，null 具有含义
+
+第 1 名是顶部结果。`null` 表示关键词已检查，但在该行的 `depth` 内未找到应用。
+
+<Warning>
+  绝不要将 `null` 强制转换为 `0`。零是比 1 更好的排名，因此将缺失应用视为零会让每个未上榜关键词看起来都是最佳结果，并使你计算的每个平均值、差值和趋势反转。
+</Warning>
+
+将 `null` 渲染为根据该行自身 `depth` 推导的边界，例如 `>200` 或 `>30`。`resultCount` 为 `0` 表示商店针对此次搜索未列出任何应用，读者会显示 `No apps`；`resultCount` 为 `null` 表示未记录结果数，因此仍显示边界。参见 [排名位置和排名深度](/zh-Hans/concepts/positions)。
+
+## 排队操作返回 202
+
+任何将商店工作加入队列的操作都会立即返回 `202` 和任务引用，而不是等待结果。
+
+| 操作 | 返回 |
+| --- | --- |
+| `POST /apps/{id}/run-daily` | `202`，每日工作已排队 |
+| `POST /keywords/{keywordId}/score` | `202`，评分任务已排队 |
+| `POST /actions/run` | `202`，生成已排队。同一天的两次运行会合并 |
+| `POST /apps/{id}/refresh` | 同步返回 `200` 和快照差异 |
+
+之后请轮询资源，不要期望响应携带结果。`202` 并不承诺任务成功，只表示请求已被接受。
+
+## 分数以 0 到 100 的范围显示
+
+热度和难度以 0 到 10 的范围及其来源存储，部分响应会按该存储范围返回。搜索量和机会始终为 0 到 100，机会在读取时计算，绝不持久化。跨端点比较数字之前，请参见 [响应使用哪种范围？](/zh-Hans/concepts/scoring#which-scale-does-a-response-use)。
+
+Apple 和 Google Play 的分数来自不同的公开证据，不能直接比较。参见 [热度、难度和机会](/zh-Hans/concepts/scoring)。
+
+## installs 是 BigInt
+
+数据库中的 `installs` 会超出安全整数范围，因此以 `BigInt` 存储，并序列化为 JSON 数字。客户端将其读入 64 位整数类型没有问题；在现实安装量范围内，读入 JavaScript 数字也没有问题。
+
+## 国家或地区代码为两个字母
+
+国家或地区使用两个小写字母，例如 `us`、`gb` 或 `de`，按格式而非固定列表验证，因此任何有效商店地区都可使用。大写会被拒绝。
+
+国家或地区属于关键词而不是应用，这就是许多端点都接受该参数的原因。参见 [国家或地区与市场](/zh-Hans/concepts/countries)。
+
+## 速率限制取决于实例的运行方式
+
+自托管实例除身份验证节流外不实施 API 速率限制。那里受限的是商店采集，由 `SCRAPE_ITUNES_RPM` 和 `SCRAPE_GPLAY_RPM` 控制，因此脚本可以随意频繁读取，而排队工作确实有成本。
+
+计费实例按工作区和套餐分三类限制请求，每个响应都携带 `RateLimit` 头。参见 [速率限制和配额](/zh-Hans/api-reference/rate-limits)。
+
+无论哪种方式，`GET /jobs/budget` 都会返回按类型拆分的估算每日请求量及你的容量；以编程方式添加关键词或市场之前，应检查该接口。参见 [每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="错误响应" icon="triangle-alert" href="/zh-Hans/api-reference/errors">
+    失败响应的样子。
+  </Card>
+
+  <Card title="速率限制和配额" icon="gauge" href="/zh-Hans/api-reference/rate-limits">
+    计费实例允许的范围。
+  </Card>
+</CardGroup>

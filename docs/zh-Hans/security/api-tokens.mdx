@@ -1,0 +1,98 @@
+---
+title: 个人 API 令牌
+sidebarTitle: API 令牌
+description: "在集成中创建可撤销的个人 API 令牌，并以 bearer 请求头发送。明文值只显示一次，且仅以哈希形式存储。"
+icon: key-round
+keywords: ["personal API token","asob_","bearer","revoke","automation","MCP"]
+---
+
+个人 API 令牌可让脚本、计划任务或 MCP 服务器像已登录会话一样通过认证，而无需浏览器。
+
+## 创建令牌
+
+<Steps>
+  <Step title="打开集成中的 API 令牌卡片">
+    请先登录。令牌归属于你的账号。
+  </Step>
+  <Step title="按使用方为其命名">
+    `backup-script` 或 `laptop-mcp` 等名称便于以后准确撤销对应令牌。
+  </Step>
+  <Step title="选择权限范围和有效期">
+    只读是默认选项，也是报告脚本或 MCP 读取工具所需的全部权限。只有需要更改数据时才选择读写，例如脚本，或你允许跟踪关键词、管理竞品和更新行动的智能体。与永久凭据留在持续集成配置中相比，30、90 或 365 天的有效期更安全。
+  </Step>
+  <Step title="立即复制该值">
+    以 `asob_` 开头的明文值只显示一次。AsoBeast 仅存储其 SHA-256 哈希，之后无法再次显示。
+  </Step>
+</Steps>
+
+## 权限范围和有效期
+
+| 设置 | 取值 | 默认值 | 行为 |
+| --- | --- | --- | --- |
+| Scope | `read` 或 `write` | `read` | 只读令牌执行任何更改数据的操作都会返回 `403` |
+| Expiry | 30、90 或 365 天，或永不过期 | 永不过期 | 过期令牌认证失败并返回 `401`，与已撤销令牌完全相同 |
+
+令牌卡片会显示每个令牌的权限范围、有效期、最后使用时间和请求数，方便找到消耗预算的令牌。
+
+## 使用令牌
+
+在每个请求中以 bearer 请求头发送。
+
+```bash
+curl -H "Authorization: Bearer asob_…" https://your-host/api/backend/health
+```
+
+路径很重要。Web 源站上的 `/api/backend/*` 是浏览器使用的同一代理，会将 bearer 请求头转发给 API。当脚本与 API 运行在同一主机时，也可以直接调用 API。
+
+## 撤销令牌
+
+在同一卡片中删除即可。撤销会立即生效：下一个携带该令牌的请求就会认证失败。
+
+修改密码或找回忘记的密码，会立即撤销该账号持有的所有令牌。之后请重新创建仍需使用的令牌。
+
+速率限制按工作区而不是按令牌计算，因此第二个令牌不会增加容量，撤销一个也不会释放容量。请参阅[速率限制与配额](/zh-Hans/api-reference/rate-limits)。
+
+单个令牌泄露时，请撤销它，而不是轮换 `AUTH_SECRET`。轮换密钥会使所有浏览器会话退出，并且完全不影响令牌，因为令牌是哈希而不是签名值。
+
+## 令牌不能执行的操作
+
+无论权限范围如何，令牌都不能管理凭据或工作区本身。这些路由需要已登录浏览器会话，令牌访问时会返回 `403` 和消息 `This needs a signed in session. A personal API token cannot do it.`
+
+| 令牌不能执行的操作 | 路由 |
+| --- | --- |
+| 创建或撤销令牌 | `POST /auth/tokens`、`DELETE /auth/tokens/{id}` |
+| 修改密码 | `POST /auth/password` |
+| 安排或取消删除工作区 | `POST /account/deletion`、`DELETE /account/deletion` |
+| 邀请成员、撤销邀请或移除成员 | `POST /workspace/invites`、`DELETE /workspace/invites/{id}`、`DELETE /workspace/members/{id}` |
+| 更改账号时区或时钟格式 | `PATCH /auth/me/preferences` |
+| 向商店发布评价回复或撤回回复 | `POST /apps/{id}/reviews/{reviewId}/reply/post`、`DELETE /apps/{id}/reviews/{reviewId}/reply/post` |
+| 连接、验证、同步或移除商店控制台 | `PUT /store-connections/{store}`、`POST /store-connections/{store}/verify`、`POST /store-connections/{store}/sync`、`DELETE /store-connections/{store}` |
+| 登录 Google Play 以回复评价 | `POST /store-connections/GOOGLE_PLAY/sign-in`、`POST /store-connections/GOOGLE_PLAY/sign-in/complete` |
+| 从 App Store Connect 导入关键词字段或停止导入 | `POST /apps/{id}/keyword-fields/import`、`DELETE /apps/{id}/keyword-fields/import` |
+| 添加、修改或删除回复模板 | `POST /review-reply-templates`、`PATCH /review-reply-templates/{id}`、`DELETE /review-reply-templates/{id}` |
+
+这可以阻止泄露的令牌创建自己的后继令牌。撤销泄露的写入令牌后，还应检查它可能添加的 Webhook 和电子邮件提醒。能够创建其他令牌的令牌，即使自身被撤销或过期，也可能继续存在。若要轮换令牌，请在集成中创建新令牌，然后撤销旧令牌。令牌仍可列出令牌并读取团队信息。
+
+## 令牌的使用位置
+
+| 用途 | 说明 |
+| --- | --- |
+| 脚本和计划任务 | 无需浏览器读取 API 的任何场景 |
+| MCP 服务器 | `ASOBEAST_API_TOKEN` 为必填项，缺少有效令牌时启动预检会失败。只读权限令牌会列出读取工具；写入权限令牌还会列出八个可更改关键词、竞品、行动和注释，或排队关键词分析的工具，因此请给智能体单独的令牌 |
+| 持续集成 | 将其存储为密钥，绝不要存入仓库 |
+
+<Warning>
+  写入权限的个人 API 令牌继承创建它的账号的访问权限；如果由所有者创建，还包括所有者对管理界面的访问权限，但需要已登录会话的路由除外。绝不要提交令牌，也不要将其粘贴到 issue 中。每个使用方使用独立令牌，这样一次撤销就足够。不要将脚本的写入令牌复用于智能体：请以智能体名称创建新令牌，这样撤销它只会终止智能体的访问，不影响其他用途。
+</Warning>
+
+## 相关页面
+
+<CardGroup cols={2}>
+  <Card title="认证与账号" icon="lock" href="/zh-Hans/security/authentication">
+    了解请求如何通过认证和授权。
+  </Card>
+
+  <Card title="队列控制台和 OpenAPI 界面" icon="shield" href="/zh-Hans/security/admin-surfaces">
+    了解所有者令牌可以解锁什么。
+  </Card>
+</CardGroup>

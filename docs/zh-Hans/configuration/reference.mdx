@@ -1,0 +1,320 @@
+---
+title: 配置参考
+sidebarTitle: 参考
+description: "AsoBeast API 读取的每个环境变量，以及其默认值和作用。AUTH_SECRET 为必需项，且至少需要 32 个字符。"
+icon: sliders
+keywords: ["environment variables","configuration","AUTH_SECRET","DATABASE_URL","cron","retention","SMTP","defaults"]
+boost: 3
+mode: wide
+---
+
+以下每个变量都由 API 从 `apps/api/.env` 或 API 容器的环境中读取。除 `DATABASE_URL` 和 `AUTH_SECRET` 外，所有变量都有可用的默认值。
+
+在这些文件中，请将注释单独写在一行。Compose 会将 `KEY=   # note` 读取为值 `# note`，因为只有当值内部的 `#` 前有空格时，它才将其视为注释，因此带行尾注释的空变量会带着该注释进入容器。
+
+<Warning>
+  有三项设置会直接阻止部署启动。`AUTH_SECRET` 必须至少为 32 个字符，否则 API 拒绝启动；更改它会使所有用户退出登录。如果根目录 `.env` 中缺少 `POSTGRES_PASSWORD` 或 `AUTH_SECRET`，Compose 会拒绝启动。
+</Warning>
+
+## 必需项
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | `postgresql://asobeast:asobeast@localhost:5433/asobeast` | 是 | PostgreSQL 连接字符串。Compose 根据 `POSTGRES_PASSWORD` 设置它 |
+| `AUTH_SECRET` | 无 | 是 | 为会话 Cookie 签名。至少 32 个字符。可使用 `openssl rand -hex 32` 生成 |
+
+## 核心
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `REDIS_HOST` | `localhost` | 否 | 承载 BullMQ 队列的主机 |
+| `REDIS_PORT` | `6380` | 否 | Redis 端口 |
+| `REDIS_DB` | `0` | 否 | 队列使用的 Redis 数据库索引。端到端测试套件使用单独索引 |
+| `PORT` | `4000` | 否 | API 监听端口 |
+| `DATABASE_POOL_MAX` | `10` | 否 | API 打开的最大 PostgreSQL 连接数。请求和后台作业共享这些连接，等待空闲连接超过 10 秒的请求会返回 `503`。至少为 2。每个连接都会占用数据库服务器内存，因此提高该值时应同时提高 `POSTGRES_MEMORY_LIMIT`，并使其远低于服务器的 `max_connections` |
+| `REQUEST_STATEMENT_TIMEOUT_MS` | `20000` | 否 | 为 HTTP 或 MCP 请求服务时，单条数据库语句允许运行的最长时间。PostgreSQL 会终止运行更久的语句，请求返回带 `Retry-After` 的 `503`，因此无人继续等待的慢页面不会一直占用数据库。默认值低于 MCP 网关的 25 秒和 Web 代理的 `API_PROXY_TIMEOUT_MS`（30 秒）：如果提高该值，请至少使其比二者低 5 秒，否则调用方会先放弃，而语句仍会继续无意义运行。数据库自身设置的 `statement_timeout` 也会终止迁移，因此请保持数据库默认设置不变。请求要求更长超时时会保留该值。`0` 关闭限制 |
+| `BACKGROUND_STATEMENT_TIMEOUT_MS` | `300000` | 否 | 无人等待的工作（作业、每日采集、清理和商店指数评分）中单条数据库语句允许运行的最长时间。PostgreSQL 会终止运行更久的语句，该次作业尝试会失败，因此一条慢语句不会占用连接数小时。清理会在下次运行时仅保留该表待处理，仍清理其他表。它限制每条语句，绝不限制整个作业。迁移不受限制。`0` 关闭限制，仅保留数据库的 `statement_timeout` |
+| `DEFAULT_COUNTRY` | `us` | 否 | 导入 URL 没有国家或地区段时使用的默认商店地区 |
+| `LOG_LEVEL` | `debug`，Compose 堆栈中为 `log` | 否 | `error`、`warn`、`log`、`debug`、`verbose` 之一。生产环境日志为 JSON，开发环境为人类可读格式；请求或作业内的每一行都带有工作区和关联 ID。除健康检查和指标读取外，每个请求都会在 `log`、`debug` 和 `verbose` 级别写入一行，因此设置为 `warn` 可只保留问题。Compose 将其降为 `log`，因为 `debug` 会为作业的每个步骤增加一行；容器日志按 3 个文件、每个 10 MB 轮转 |
+| `ACCOUNT_DELETION_GRACE_DAYS` | `7` | 否 | 计划删除工作区后仍可撤销的天数。清理作业会在宽限期结束后的首次运行中抹除工作区 |
+| `ERROR_TRACKING_DSN` | 空 | 否 | 用于发送经过脱敏的错误报告的 Sentry dsn。仅当 `NODE_ENV` 为 `production` **且** `BILLING_ENABLED` 为 `true` 时生效，因此自托管部署绝不会向其他方报告错误。报告包含错误类型、经过密钥脱敏的消息和堆栈、工作区和关联 ID，以及请求方法和路径中标识符已掩码的路径。绝不包含标头、Cookie、查询字符串、请求体或账号详情。请参阅[托管可观测性](/zh-Hans/operations/hosted-observability#error-reporting) |
+
+## 计划任务
+
+每个 cron 表达式都按 UTC 求值。本页任意位置的 `CRON_` 值如果不是 cron 表达式，API 会拒绝启动，而不是静默取消该计划及其后注册的每个计划。例外是空的 `CRON_STORE_CANARY`、`CRON_STORE_STATUS`、`CRON_LOCALIZATION_SWEEP`、`CRON_DISCOVERY` 或 `CRON_STORE_INDEX`，空值会移除该计划。请参阅[每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `CRON_DAILY` | `0 3 * * *` | 否 | 启动每日处理流程，每个 UTC 日期最多一次。请参阅[实例停机时会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)。批量提醒在其处理完成后发送，而不是按时钟发送 |
+| `CRON_SCORING` | `0 4 * * 0` | 否 | 每周日重新计算热度和难度 |
+| `CRON_RETENTION` | `0 5 * * *` | 否 | 清理超过保留窗口的行 |
+| `CRON_AUDIT` | `0 6 * * *` | 否 | 写入每日诊断评分快照 |
+| `CRON_LOCALIZATION_SWEEP` | `0 7 * * 1` | 否 | 每周探测一次商店，查询每个 App Store 应用提供的本地化版本，以便发现之后添加的版本；已移除版本只有在商店仍提供时才会回来。空值移除该计划。请参阅[应用提供哪些本地化版本？](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship) |
+| `CRON_DISCOVERY` | `30 7 * * 1` | 否 | 每周为每个主应用发现一次其已上榜但尚未跟踪的关键词，每个应用的商店搜索次数有固定上限。空值移除该计划 |
+| `CRON_STORE_INDEX` | `30 0 * * *` | 否 | 根据已采集结果，为每个商店和国家或地区评分每个刚结束 UTC 日期中搜索结果的变化幅度。最多补填错过的七天。尚不显示任何内容。空值移除该计划 |
+| `CRON_DIGEST` | `0 8 * * 1` | 否 | 周一发送每周摘要 Webhook |
+| `CRON_PROXY_SYNC` | `0 2 * * *` | 否 | 根据提供方核对出口代理池。`PROXY_PROVIDER` 为 `none` 时绝不安排 |
+| `CRON_STORE_CANARY` | `0 2,8,14,20 * * *` | 否 | 在每日采集前一小时询问每个商店是否仍可解析，使当天首次采集处于已知状态。空值移除计划并关闭金丝雀检查。请参阅[从商店解析器故障中恢复](/zh-Hans/operations/scraper-breakage) |
+
+## 采集速率限制
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `SCRAPE_ITUNES_RPM` | `15` | 否 | 每分钟 iTunes 请求数。App Store 工作进程在此限制器之后以并发数 1 运行 |
+| `SCRAPE_GPLAY_RPM` | `10` | 否 | 每分钟 Google Play 作业启动数，而非请求数，因为一个作业会展开为许多请求 |
+
+提高任一值都有主机 IP 地址被商店限流的风险。请参阅[每日处理流程和速率限制](/zh-Hans/concepts/pipeline)。
+
+## 出口代理池 {#egress-proxy-pool}
+
+可选。`PROXY_PROVIDER` 保持为 `none` 时，每个商店请求都从主机地址发出，这正是自托管实例所需的方式。当一个地址无法承载采集量，或你跟踪主机所在国家之外的 Google Play 关键词时，请将其指向代理提供方，因为 Google Play 会按请求来源国家对搜索排名。
+
+支持的提供方是 Webshare。可通过 [AsoBeast 推荐链接](https://asobeast.com/webshare)获取其代理。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `PROXY_PROVIDER` | `none` | 否 | `none` 禁用代理池。`webshare` 根据该账号的代理列表核对代理池 |
+| `PROXY_API_URL` | `https://proxy.webshare.io/api/v2` | 否 | 提供方 API 基础 URL |
+| `PROXY_API_KEY` | 空 | 设置提供方时必需 | 提供方 API 密钥。配置了提供方但未设置该值时，API 拒绝启动 |
+| `PROXY_USERNAME` | 空 | 否 | 代理池共享凭据。对于已授权 IP 的账号请留空 |
+| `PROXY_PASSWORD` | 空 | 否 | `PROXY_USERNAME` 的密码 |
+| `PROXY_ENDPOINT_RPM` | `15` | 否 | 每个代理池端点每分钟允许的请求数。代理池开启后，该限制器取代单一主机预算 |
+| `PROXY_ACQUIRE_TIMEOUT_MS` | `120000` | 否 | 作业每次请求空闲端点时的等待时长。饱和的代理池会延迟工作而不是丢弃工作：该预算耗尽后，作业会退回队列并延迟数秒，不消耗一次尝试；只有入队一天后仍在等待的作业才会失败。每周评分是例外：一天后它会以日志警告结束，关键词保留上次评分，下次每周运行会再次评分。关闭时会立即结束等待，因此该预算绝不会阻碍排空 |
+| `PROXY_WORKER_MAX_CONCURRENCY` | `8` | 否 | 代理池开启后商店工作进程并发数上限。实际并发数随健康端点数量变化，并在端点冷却时回退。`PROXY_PROVIDER` 为 `none` 时忽略 |
+| `PROXY_INTERACTIVE_RESERVE` | `1` | 否 | 每个商店为排队工作保留而不占用的健康端点数，使导入、刷新、添加竞品或用户等待的查询在每日采集占用其余端点时仍能找到端点。排队工作在剩余端点上运行，工作进程数和运行预估计数只计算这些端点，不计算保留端点。健康端点不多于该值的代理池会忽略它。`0` 允许排队工作占用每个端点。`PROXY_PROVIDER` 为 `none` 时忽略 |
+
+作业在整个运行期间持有其端点，因此发往同一商店的两个请求绝不会同时从同一地址发出，除非作业超过五分钟持有期。作业结束后，端点仍会保持节奏限制，直到其发出的请求满足 `PROXY_ENDPOINT_RPM`（从作业取得端点时开始计算），并且距其发送最后一个请求至少一个请求间隔。失败作业也按同样方式保持节奏。
+
+Google Play 按请求来源地址所在国家对搜索结果排序，因此某商店地区的排队 Google Play 作业会等待该国家的健康代理池端点，而不是从国外地址发出；只有当本国的每个端点都在冷却时，才会借用其他国家的端点。用户等待的任何操作都会使用国外空闲端点，而不是等待本国繁忙端点，包括名称搜索、关键词和竞品建议查询、导入、添加新竞品、商店页面刷新和市场检查。Google Play 商店页面、价格和可用性跟随 AsoBeast 请求的商店地区，而不是请求来源地址，因此这些答案通过任何端点都相同。排队工作还会保留 `PROXY_INTERACTIVE_RESERVE` 个健康端点，使用户等待的请求在每日采集占用其余端点时能找到一个；它会在 20 秒期限的第 8 秒停止寻找，将剩余时间留给商店。如果届时仍无空闲端点，则返回带 `Retry-After` 的 `503`，而不是等待期限结束。App Store 从任何地址返回相同答案，并使用最先空闲的端点。因此，某商店地区的 Google Play 采集受该国家端点数量约束：请将端点部署在 Google Play 关键词所在位置，因为如果作业发现其国家端点繁忙的时间超过 `PROXY_ACQUIRE_TIMEOUT_MS`，就会退回队列重新等待。此类国家至少应提供两个端点：只有一个时，该国家的每次每日检查和每周评分都会等待同一地址。
+
+`PROXY_PROVIDER` 为 `none` 时，商店工作进程在 `SCRAPE_ITUNES_RPM` 和 `SCRAPE_GPLAY_RPM` 之后保持并发数 1。这两个变量的含义始终不变：它们描述单一出口地址的预算，而自托管实例正是这种情况。
+
+凭据保留在配置中。数据库只记录代理池端点使用哪项凭据，绝不记录秘密本身。
+
+### App Store 产品页代理
+
+App Store 产品页携带副标题和页面摘要，截图则来自查询响应。在某些网络上，Apple 对产品页请求返回的是提供主机网络所在商店地区的首页，而不是请求的应用页面。此类重定向会被拒绝，不会被存储为没有副标题的应用，以便下次采集重新读取页面，而不是记录空文本。当主机地址只能通过这种方式访问 Apple 时，请设置此代理，并将 `PROXY_PROVIDER` 保持为默认值 `none`；二者同时设置时 API 拒绝启动。只有产品页请求使用它，其他每个商店请求保持原有路由。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `APP_STORE_PAGE_PROXY` | 空 | 否 | 仅用于 App Store 产品页请求的 HTTP 或 HTTPS 代理。用户名和密码可以是 URL 的一部分，密码需要同时提供用户名。为空时直接发送请求 |
+
+### 住宅代理回退
+
+数据中心地址承载流量。住宅网关是数据中心地址被封禁时用于单个请求的紧急路径，绝不是主要路由，因为住宅带宽按流量计费，每请求成本高出几个数量级。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `PROXY_RESIDENTIAL_URL` | 空 | 否 | 仅在数据中心地址被封禁后使用的网关。为空禁用回退 |
+| `PROXY_RESIDENTIAL_USERNAME` | 空 | 否 | 网关凭据 |
+| `PROXY_RESIDENTIAL_PASSWORD` | 空 | 否 | `PROXY_RESIDENTIAL_USERNAME` 的密码 |
+| `PROXY_RESIDENTIAL_MONTHLY_CAP_USD` | `0` | 否 | 月度硬上限。每个住宅请求在发出前都会占用额度，因此展开为许多请求的作业会在上限处停止，而不会突破上限。为 `0` 时拒绝所有回退，因此大范围封禁不会变成无上限账单 |
+| `PROXY_RESIDENTIAL_COST_PER_GB` | `3` | 否 | 提供方目录价格，用于计算上限 |
+| `PROXY_RESIDENTIAL_MB_PER_REQUEST` | `1.2` | 否 | 测得的平均响应大小。结合每 GB 价格估算月初至今的支出 |
+| `SIGNUP_CAPACITY_MAX_UTILIZATION` | `0` | 否 | `0` 禁用门槛。高于 `0` 时，一旦已跟踪采集超过每日容量的该比例，注册会以 `503` 拒绝。仅在 `BILLING_ENABLED` 为 `true` 时应用，因此自托管实例绝不会受到此限制 |
+
+## 提醒
+
+请参阅[发送提醒](/zh-Hans/guides/alerts)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `ALERT_DELIVERY` | `batched` | 否 | `batched` 在每日处理完成后，每个渠道最多发送两份按范围区分的报告；如果运行较晚且某工作区关键词全部检查完毕，则在 `ALERT_DEADLINE_HOURS` 发送。`instant` 为每个事件发送一条通知。生产环境中 `instant` 未配置 SMTP 时会发出警告。Webhook 订阅位于数据库中，因此配置验证无法看到它们 |
+| `ALERT_DEADLINE_HOURS` | `4` | 否 | 每日采集开始后的小时数，范围 `0` 至 `24`。到那时仍在运行的采集会向关键词全部检查完毕的每个工作区发送报告，并报告一个错误，指明每个商店还剩什么。其他工作区在完成后收到报告。`0` 始终等待完成。高于 0 且低于 12 时，开始 12 小时后仍在运行的采集也会向每个工作区发送目前记录的每条提醒。如果运行通常耗时更久，或每天都出现该错误，请提高该值。请参阅[当运行较晚时](/zh-Hans/guides/alerts#when-the-run-is-late) |
+| `ALERT_RANK_DROP_THRESHOLD` | `5` | 否 | 当渠道未设置自己的值时，主应用触发 `rank.dropped` 或 `rank.improved` 前必须移动的位置数。它也是渠道可使用的最低值：渠道在规则中设置的 1 至 200 的自有值用于筛选该渠道接收的内容，小于该值时按此值计算。行动中心的排名规则始终使用该值 |
+| `ALERT_REVIEW_SCORE_MAX` | `2` | 否 | 视为负面评价的最高星级。接受 1 至 4 |
+| `ALERT_ACTIONS_MIN_PRIORITY` | `high` | 否 | 触发 `action.opened` 的最低优先级。为 `critical`、`high`、`medium`、`low` 之一 |
+| `WEBHOOK_ALLOW_PRIVATE_TARGETS` | `false` | 否 | `false` 使提醒 Webhook 仅使用公共地址。注册 Webhook 时和建立连接时都会拒绝回环、私有、运营商级 NAT、链路本地和云元数据目标，因此解析到内部地址的主机名也无法访问。`true` 允许自托管实例发送到自身网络，包括由 Compose 服务等裸主机名或 `localhost` 指定的接收方。当 `true` 且 `BILLING_ENABLED` 为 `true` 时拒绝启动，因为 URL 属于客户；其他情况下在生产环境发出警告 |
+| `WEB_PUBLIC_URL` | 空 | 否 | 公共 Web 源，仅允许 `http` 或 `https`，其他任何协议都会拒绝启动。用于构建电子邮件中的每个链接（确认、密码重置、邀请、返回应用的按钮、徽标和退订链接）、提醒负载中的深层链接以及 Stripe 返回地址，并且是 CORS 允许的唯一源。仅当它为 `https` 时才添加一键退订标头。未设置时，提醒链接为 `null`，发送的电子邮件没有按钮、徽标或退订链接，结账关闭，不发送 CORS 标头，账号恢复因链接没有主机而以 `503` 拒绝；当 `BILLING_ENABLED` 为 `true` 且配置了 SMTP 时拒绝启动，因为这种情况下必须完成确认。新的电子邮件提醒接收方始终需要确认，没有该变量就无法发送确认邮件，因此接收方绝不会收到提醒。生产环境中，如果配置了 SMTP 而该值为空，或指向本机（`localhost`、`127.0.0.1` 或 `[::1]`），会发出警告，因为其他位置的接收方无法打开其链接。Compose 堆栈会自行设置，请参阅[仅 Compose](#compose-only) |
+
+## 电子邮件发送 {#email-delivery}
+
+只有同时设置 `SMTP_HOST` 和 `SMTP_FROM`，电子邮件才会启用。
+
+电子邮件在自托管实例上是可选的，在计量计费实例上是必需的。生产环境中 `BILLING_ENABLED=true` 且没有邮件通道时，API 启动时会警告：无法确认任何地址、无法在试用结束前提醒任何人，也无法恢复忘记的密码。请参阅[TLS 和反向代理之后的托管](/zh-Hans/security/hosting)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `SMTP_HOST` | 空 | 否 | SMTP 服务器主机。启用电子邮件所必需 |
+| `SMTP_PORT` | `587` | 否 | `SMTP_SECURE=true` 时使用 `465`，否则使用 587 或 25 |
+| `SMTP_SECURE` | `false` | 否 | `true` 从一开始就使用 TLS 包装连接，端口 465 需要如此。生产环境中在任何其他端口上为 `true` 都会警告 |
+| `SMTP_USER` | 空 | 否 | 对于无需身份验证的中继请留空 |
+| `SMTP_PASSWORD` | 空 | 否 | 与 `SMTP_USER` 配对 |
+| `SMTP_FROM` | 空 | 否 | 发件地址，例如 `asobeast <alerts@example.com>`。启用电子邮件所必需 |
+| `SMTP_DKIM_DOMAIN` | 空 | 否 | 使用 DKIM 为每封电子邮件按此域签名，该域应是 `SMTP_FROM` 的域或其父域，以便 DMARC 对齐。三个 `SMTP_DKIM_` 变量要么全部设置，要么全部不设置；仅设置部分时 API 拒绝启动 |
+| `SMTP_DKIM_SELECTOR` | 空 | 否 | DKIM 选择器。在 `<selector>._domainkey.<domain>` 发布公钥 |
+| `SMTP_DKIM_PRIVATE_KEY_PATH` | 空 | 否 | PEM 格式的 RSA 私钥，例如 `keys/dkim-private.pem`。相对路径相对于 `apps/api` 解析，两个 Compose 堆栈都将该目录只读挂载到 `apps/api/keys`。三个变量均已设置且文件无法读取时，API 拒绝启动。其内容绝不会记录到日志 |
+
+## 行动中心
+
+请参阅[使用行动中心](/zh-Hans/guides/action-center)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `ACTIONS_MAX_OPEN_PER_APP` | `20` | 否 | 一次生成运行可为每个应用打开的新增和回归行动数量，影响最大的优先。现有的已打开和已暂缓行动始终刷新 |
+| `ACTIONS_SNOOZE_MAX_DAYS` | `90` | 否 | 暂缓可设置到未来的最长期限 |
+
+## 截图文案 {#screenshot-captions}
+
+请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `SCREENSHOT_OCR` | `true` | 否 | 在此机器上读取 App Store 截图上印制的大号文案。`false` 仍会记录截图列表并检测截图替换或重新排序，但不会下载或读取截图。图标地址变化仍会下载其两个版本以比较像素，因此商店侧的地址轮换不会被记录为变更 |
+| `SCREENSHOT_OCR_LANGUAGES` | `eng,deu,fra,spa,por,ita,jpn,kor,chi_sim,chi_tra,rus,ara,tha,pol` | 否 | 读取器可使用的捆绑语言包。商店地区会读取英语及其自身语言（如果列出了对应语言包）。名称未捆绑时 API 拒绝启动 |
+
+## 数据保留
+
+`0` 表示永久保留。清理按 `CRON_RETENTION` 运行。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `RETENTION_RANKINGS_DAYS` | `365` | 否 | 清理超过 N 天的关键词排名 |
+| `RETENTION_SERP_DAYS` | `90` | 否 | 清理超过 N 天的 SERP 条目，并在 16 天后清理从关键词评分和分析中保留的 Google Play 简短描述 |
+| `RETENTION_SERP_DEEP_DAYS` | `30` | 否 | 清理超过 N 天的前 10 名之后 SERP 条目；`0` 表示保留时间与 `RETENTION_SERP_DAYS` 相同 |
+| `RETENTION_SHELF_DAYS` | `365` | 否 | 清理超过 N 天的“你可能还喜欢”读取和行。`0` 永久保留 |
+| `RETENTION_SNAPSHOTS_DAYS` | `180` | 否 | 清理超过 N 天的应用快照。每个应用和市场的最新快照始终保留 |
+| `RETENTION_CATEGORY_RANKS_DAYS` | `365` | 否 | 清理超过 N 天的类别排名 |
+| `RETENTION_CHARTS_DAYS` | `365` | 否 | 清理超过 N 天的排行榜采集。`0` 永久保留 |
+| `RETENTION_CHANGE_EVENTS_DAYS` | `0` | 否 | 清理超过 N 天的元数据变更事件 |
+| `RETENTION_DELIVERIES_DAYS` | `30` | 否 | 清理超过 N 天的提醒发送日志行 |
+| `RETENTION_ALERT_EVENTS_DAYS` | `30` | 否 | 清理超过 N 天的已完成提醒认领。未完成认领始终保留 |
+| `RETENTION_AUDIT_SCORES_DAYS` | `0` | 否 | 清理超过 N 天的诊断评分历史记录 |
+| `RETENTION_ACTIONS_DAYS` | `180` | 否 | 仅清理已关闭行动项，且仅在其规则未再次触发达到该时长时清理。已打开和已暂缓行动绝不会按存在时间清理 |
+| `RETENTION_AI_CALLS_DAYS` | `400` | 否 | AI 调用账本保留天数。绝不清理当月记录，因为每月 AI 额度仍会计数。`0` 永久保留 |
+| `RETENTION_STORE_REPORTS_DAYS` | `35` | 否 | 已下载商店控制台报告文件的保留天数，以便解析器变更后再次读取。由其构建的转化漏斗行绝不会按存在时间清理。`0` 永久保留，但不推荐，因为文件会随每个应用和日期增长 |
+| `RETENTION_BILLING_EVENTS_DAYS` | `90` | 否 | 已存储 Stripe Webhook 负载的保留天数，这些负载包含客户账单详情。`0` 永久保留 |
+| `RETENTION_KEYWORD_INSPECTIONS_DAYS` | `180` | 否 | 清理超过 N 天前请求的关键词分析。每次分析都包含其搜索结果和建议。`0` 永久保留 |
+
+## 运行时
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `NODE_ENV` | `development` | 否 | `development`、`test` 或 `production`。Docker 镜像设置为 `production`，这会开启以下配置保护 |
+| `PSEUDO_LOCALE` | 空 | 否 | `true` 允许已登录浏览器请求测试语言 `en-XA`，它会改写消息目录中已有的每个句子，使未翻译文本凸显出来。`false` 拒绝该语言。为空时，除生产环境外的所有环境都会使用它。用于开发以及针对生产构建的测试。任何其他值都会在启动时拒绝。Web 应用读取同名变量，请参阅 [Web 配置](/zh-Hans/configuration/web) |
+
+有两种组合各自有效，但同时使用会不安全，因此 API 会拒绝启动，而不是记录无人阅读的警告。另有五种组合会在启动时警告。请参阅[托管和网络暴露](/zh-Hans/security/hosting)。
+
+## 身份验证
+
+请参阅[身份验证和账号](/zh-Hans/security/authentication)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `AUTH_SESSION_DAYS` | `7` | 否 | 会话 Cookie 有效期，以天为单位 |
+| `AUTH_ALLOW_REGISTRATION` | `false` | 否 | `true` 保持开放注册。`false` 在第一个账号存在后关闭注册。第一个账号始终在引导流程中成为所有者 |
+| `AUTH_REGISTRATION_WORKSPACE` | `own` | 否 | 自助注册的归属位置。`own` 为每次注册提供独立工作区，因此注册者看不到实例上已跟踪的应用、关键词和排名。`shared` 将每个注册者作为成员加入引导工作区，适用于所有注册者都可信任这些数据的实例。`shared` 且 `BILLING_ENABLED` 为 `true` 时拒绝启动。生产环境中 `shared` 且 `AUTH_ALLOW_REGISTRATION` 为 `true` 时警告。请参阅[身份验证和账号](/zh-Hans/security/authentication) |
+| `SIGNUPS_PER_VISITOR_PER_HOUR` | `10` | 否 | 一个访客每小时可创建的账号数。仅当 `BILLING_ENABLED=true`、实例发送确认邮件且 `TRUST_PROXY` 大于 `0` 时计数。`0` 关闭限制。请参阅[重复注册限制](/zh-Hans/security/authentication#limits-on-repeated-sign-ups) |
+| `STRIPE_SECRET_KEY` | 空 | 否 | 启用计费。未设置时，每个 Stripe 路径都不生效，API 正常启动。绝不记录到日志。请为每个环境使用独立沙箱，因为与另一个堆栈共享沙箱会将该堆栈的事件发布到这里。生产环境中 `BILLING_ENABLED=true` 且使用沙箱密钥（`sk_test_` 或 `rk_test_`）时警告 |
+| `STRIPE_PUBLISHABLE_KEY` | 空 | 否 | Web 应用在计费墙上挂载 Stripe 嵌入式 Checkout 时使用的密钥，品牌样式随页面主题；当同时设置 `STRIPE_SECRET_KEY` 时，在 `GET /billing/catalog` 上返回。为空时保留托管 Checkout 重定向，并采用相同品牌样式。其模式（`pk_test_` 或 `pk_live_`）与 `STRIPE_SECRET_KEY` 的模式不同时拒绝启动，因为计费墙会针对另一个账号打开 |
+| `STRIPE_WEBHOOK_SECRET` | 空 | 否 | 验证 [Webhook 端点](/zh-Hans/operations/billing#the-webhook-endpoint)。未设置时，端点拒绝每次发送，因为未经验证的端点会发放订阅；结账保持关闭，因此无人能为永远无法开通的访问权限付款 |
+| `STRIPE_PORTAL_RETURN_URL` | 空 | 否 | 客户门户和购买完成后的返回位置。回退到 `WEB_PUBLIC_URL` 加 `/settings`。试用结账则返回 Web 应用根路径，使新客户首先看到组合 |
+| `STRIPE_TAX_ENABLED` | `false` | 否 | 为每个结账会话添加自动税费。需要激活 Stripe Tax 并完成注册、价格配置税务行为，否则 Checkout 拒绝打开。无论如何都会收集地址和税号。与 `STRIPE_MANAGED_PAYMENTS=true` 同时设置时拒绝启动。请参阅[计费](/zh-Hans/operations/billing) |
+| `STRIPE_MANAGED_PAYMENTS` | `false` | 否 | 通过 Stripe Managed Payments 销售每次结账，因此 Stripe 是记录商户，负责计算、收取和代缴税费。需要在 Stripe 仪表盘中激活 Managed Payments。与 `STRIPE_TAX_ENABLED=true` 同时设置时拒绝启动。生产环境中 `BILLING_ENABLED=true` 且使用正式密钥，而该变量和 `STRIPE_TAX_ENABLED` 均未启用时警告。请参阅[计费](/zh-Hans/operations/billing) |
+| `STRIPE_PRICE_INDIE_MONTHLY` | 空 | 否 | Indie 月度价格 ID。为空时，在启动时及每次核对前从查找键 `asobeast_indie_month` 解析，该查找键由 `pnpm --filter api stripe:catalog` 创建。设置四个 `STRIPE_PRICE_*` 中的任意一个都会用它们指定的 ID 替代查找键目录，因此请全部设置或全部不设置 |
+| `STRIPE_PRICE_INDIE_YEARLY` | 空 | 否 | Indie 年度价格 ID。为空时从 `asobeast_indie_year` 解析 |
+| `STRIPE_PRICE_ULTIMATE_MONTHLY` | 空 | 否 | Ultimate 月度价格 ID。为空时从 `asobeast_ultimate_month` 解析 |
+| `STRIPE_PRICE_ULTIMATE_YEARLY` | 空 | 否 | Ultimate 年度价格 ID。为空时从 `asobeast_ultimate_year` 解析 |
+| `CRON_BILLING_RECONCILE` | `0 7 * * *` | 否 | 每天按 UTC 将本地订阅状态与 Stripe 核对 |
+| `CRON_TRIAL_NOTICES` | `0 * * * *` | 否 | 每小时扫描并发送试用电子邮件，其中说明套餐、首次扣款和取消方式，使提醒至少在扣款前 72 小时送达。它还会在首次扣款失败和注册未完成后发送提醒。按日设置会导致邮件延迟，按 UTC 运行 |
+| `AUTH_COOKIE_SECURE` | `false` | 否 | 将会话 Cookie 标记为 `Secure`。当 `false` 且 `NODE_ENV` 为 `production` 时**拒绝启动**。Docker 镜像设置 `NODE_ENV=production`，因此 Compose 堆栈默认将其设为 `true` |
+| `TRUST_PROXY` | `0`，Compose 堆栈中固定为 `1` | 否 | 互联网与 API 之间有多少个由你控制的代理，Web 应用也算一个。Compose 将其固定为 `1`，因为那里 Web 应用始终恰好位于 API 前一跳。`true` 表示 1，`false` 表示 0。API 从 `X-Forwarded-For` 右侧向前读取相应数量的条目，因此身份验证限流以真实客户端地址为键。生产环境中为 `0` 时两个应用都会在启动时警告。请参阅[托管](/zh-Hans/security/hosting) |
+
+## 权益
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `BILLING_ENABLED` | `false` | 否 | `true` 会在结账时向每个新账号提供使用已验证卡片的试用，并在试用开始或购买 `indie`、`ultimate` 之前返回 `402` |
+| `TRIAL_DAYS` | `7` | 否 | `BILLING_ENABLED=true` 时，Checkout 向新账号提供的 Stripe 试用时长，以天为单位，至少为 1。启用计费时为 `0` 会**拒绝启动**，因为 Stripe 拒绝短于一天的试用 |
+
+## 已发布商店状态
+
+这是默认关闭的可选出站集成。`STORE_STATUS_URL` 为空时**绝不会发出任何请求**，甚至不会安排轮询。请参阅[哪些数据会离开你的部署](/zh-Hans/legal/data-collection)和[从商店解析器故障中恢复](/zh-Hans/operations/scraper-breakage)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `STORE_STATUS_URL` | 空 | 否 | 已发布商店状态文档的 URL。设置后，此部署会选择每小时对该 URL 发起一次裸 `GET`，以便无需等待本地金丝雀检查即可宣布维护者已知的商店故障。为空表示绝不发出请求。请提供最终 URL：系统不会跟随重定向 |
+| `CRON_STORE_STATUS` | `17 * * * *` | 否 | 轮询运行时间，按 UTC。使用非整点分钟是有意为之，以免所有安装实例都在整点到达。`STORE_STATUS_URL` 为空时绝不安排。空值移除该计划 |
+
+轮询经过与提醒 Webhook 相同的仅公共地址保护，因此解析到回环、私有、链路本地或云元数据地址的 URL 会在配置时和连接时被拒绝。失败或过期的轮询绝不会改变本地金丝雀报告的结果。
+
+## 可选 AI
+
+请参阅[启用可选 AI 功能](/zh-Hans/guides/ai-features)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `OPENAI_API_KEY` | 空 | 否 | 为空会禁用所有通过环境变量配置的 AI 功能。设置 `OPENAI_BASE_URL` 时，使用该提供方的密钥；对于不检查密钥的本地服务器，可使用任意非空值。设置 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 或 `AI_MODEL` 中任意一个都会锁定 `/admin/ai` 中的全部三个字段，并使 API 忽略数据库中保存的 AI 设置 |
+| `OPENAI_BASE_URL` | 空 | 否 | AI 功能调用的 OpenAI 兼容 API 地址，用于替代 OpenAI，例如 `https://openrouter.ai/api/v1`。为空时使用 `https://api.openai.com/v1`。如果不是 http 或 https URL、包含用户名或密码，或包含 `#` 片段，则拒绝启动。请参阅[使用 OpenAI 兼容提供方](/zh-Hans/guides/ai-features#use-an-openai-compatible-provider) |
+| `AI_MODEL` | `gpt-5.6-luna` | 否 | 提供方拼写的模型名称。必须支持视觉和结构化输出，因为诊断会读取截图。与另外两个 AI 变量一样，在环境中设置它会锁定 `/admin/ai`；从旧示例复制的 `.env` 会设置 `AI_MODEL`，因此请清除它以保持表单可编辑 |
+| `AI_MAX_OUTPUT_TOKENS` | `16384` | 否 | 一次 AI 回答最多可使用的令牌数，包括推理令牌，以 `max_completion_tokens` 发送。对于限制更小的模型或服务器，例如 vLLM 的 `--max-model-len`，请降低该值。低于 1024 时拒绝启动 |
+| `AI_CALLS_PER_MONTH` | 空 | 否 | 自托管实例上每个工作区每个日历月（UTC）可进行的 AI 调用次数。为空表示无限制，`0` 关闭 AI 调用。`BILLING_ENABLED` 为 true 时忽略，此时每个套餐设置自己的额度。生产环境中，设置了 `OPENAI_API_KEY` 且开放注册时，该值为空会警告 |
+
+## Apple 搜索热度 {#apple-search-popularity}
+
+可选，默认关闭。配置 Apple Ads API 密钥后，AsoBeast 会为其覆盖的 App Store 词读取 Apple 自身的每周搜索热度，而不是估算。请参阅[关键词评分](/zh-Hans/concepts/scoring)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `APPLE_ADS_CLIENT_ID` | 空 | 否 | Apple Ads 账号设置 API 页面中的客户端 ID。四项凭据要么全部设置，要么全部不设置；仅设置部分会拒绝启动 |
+| `APPLE_ADS_TEAM_ID` | 空 | 否 | 同一页面中的团队 ID |
+| `APPLE_ADS_KEY_ID` | 空 | 否 | 上传公钥时 Apple 返回的密钥 ID |
+| `APPLE_ADS_PRIVATE_KEY_PATH` | 空 | 否 | `prime256v1` 私钥 PEM 的路径。相对路径相对于 `apps/api` 解析，两个 Compose 堆栈都将 `apps/api/keys` 只读挂载到该位置，因此 `keys/apple-ads-private.pem` 在使用和不使用 Docker 时都有效。四项凭据均已设置且该路径不是可读文件时，API 拒绝启动。其内容绝不会记录到日志 |
+| `APPLE_ADS_AD_ACCOUNT_ID` | 空 | 否 | 用于读取的广告账号。为空时使用凭据可读取的第一个账号 |
+| `CRON_APPLE_POPULARITY` | `0 9 * * 1` | 否 | 每周同步运行时间，按 UTC。凭据未设置时绝不安排 |
+
+## 商店控制台 {#store-consoles}
+
+可选，默认关闭。所有者在集成中连接其商店控制台；这些密钥会保护他们粘贴的内容。分步指南为[连接 App Store Connect](/zh-Hans/integrations/app-store-connect)和[连接 Google Play](/zh-Hans/integrations/google-play)，数字含义请参阅[从控制台读取曝光和转化](/zh-Hans/guides/store-funnel)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `STORE_CONNECT_ENCRYPTION_KEY` | 空 | 否 | 32 个随机字节的 Base64，可使用 `openssl rand -base64 32` 生成。用于密封所有者在集成中连接的 App Store Connect 和 Play Console 密钥，以及 `/admin/ai` 中保存的 AI API 密钥。为空时所有商店连接保持关闭，没有任何内容联系 Apple 或 Google，`/admin/ai` 拒绝保存。不是 32 字节的值会拒绝启动。绝不记录到日志 |
+| `STORE_CONNECT_ENCRYPTION_KEY_PREVIOUS` | 空 | 否 | 正在轮换掉的旧密钥。用它密封的已存储凭据会在首次使用时打开，并使用当前密钥重新密封。未设置 `STORE_CONNECT_ENCRYPTION_KEY` 时设置该值会拒绝启动 |
+| `GOOGLE_PLAY_OAUTH_CLIENT_ID` | 空 | 否 | 类型为 Web 应用的 Google Cloud OAuth 客户端 ID，其授权重定向 URI 为 `WEB_PUBLIC_URL` 后接 `/integrations/google-play`。与客户端密钥和 `WEB_PUBLIC_URL` 一起，使所有者可以通过 Google 登录连接 Google Play，而无需服务账号密钥。两个 `GOOGLE_PLAY_OAUTH_` 变量要么全部设置，要么全部不设置；仅设置一个会拒绝启动 |
+| `GOOGLE_PLAY_OAUTH_CLIENT_SECRET` | 空 | 否 | 该 OAuth 客户端的客户端密钥。请将其同意屏幕发布到生产环境，否则 Google 会在七天后使每次登录过期。绝不记录到日志 |
+| `GOOGLE_PLAY_OAUTH_PUBLISHED` | `true` | 否 | 该 OAuth 客户端的同意屏幕是否已发布到生产环境。`false` 会保留已连接的 Google 登录客户端，但不再提供 **使用 Google 登录**，因为 Google 会在七天后使测试中客户端的每次登录过期 |
+| `CRON_STORE_REPORTS` | `30 5 * * *` | 否 | 每日下载每个已连接控制台发布报告的运行时间，按 UTC。`STORE_CONNECT_ENCRYPTION_KEY` 为空时绝不安排 |
+
+## 管理后台入口
+
+请参阅[队列仪表盘和 OpenAPI 入口](/zh-Hans/security/admin-surfaces)。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `BULL_BOARD_ENABLED` | `true` | 否 | 在 `/admin/queues` 提供队列仪表盘。`false` 会完全移除它 |
+| `API_DOCS` | `owner` | 否 | 谁可以读取 `/docs`、`/docs-json` 和 `/docs-yaml`。为 `owner`、`public` 或 `off`。生产环境中为 `public` 时警告 |
+| `METRICS_CACHE_SECONDS` | `30` | 否 | 一次 `/metrics` 抓取结果在收集器再次运行前复用的时长。`0` 表示每次抓取都收集 |
+| `BACKUP_MAX_AGE_HOURS` | `0` | 否 | 备份可以多久没有报告完成运行，超过后触发 `backup.stale`。`0` 表示不预期备份且绝不提醒。请参阅[备份](/zh-Hans/operations/backups) |
+| `DISK_BUDGET_BYTES` | `0` | 否 | 触发 `storage.headroom.low` 前数据库可占用的字节数，该指标关注分区可腾出的空间，而不是已占用空间。`0` 表示不声明预算且绝不提醒。请参阅[容量和限制](/zh-Hans/operations/capacity) |
+
+## 仅 Compose {#compose-only}
+
+这些变量位于根目录 `.env`，由 Compose 读取，而不是由 API 直接读取。
+
+| 变量 | 默认值 | 必需 | 作用 |
+| --- | --- | --- | --- |
+| `POSTGRES_PASSWORD` | 无 | 是 | 设置 PostgreSQL 角色密码，并插值到 `DATABASE_URL` 中 |
+| `AUTH_SECRET` | 无 | 是 | 传递到 API 容器 |
+| `ASOBEAST_PORT` | `3001` | 否 | Web 容器端口 3000 发布到的主机端口号，例如 `3002`。当 3001 已被其他服务使用时请更改。它只接受端口号：诸如 `127.0.0.1:3002` 的地址会使默认 `WEB_PUBLIC_URL` 无法读取，API 会拒绝启动并显示指明 `ASOBEAST_PORT` 的消息。默认 `WEB_PUBLIC_URL` 会跟随它。隧道覆盖配置不发布端口，因此它在那里无效 |
+| `WEB_PUBLIC_URL` | `http://localhost:` 加 `ASOBEAST_PORT` | 否 | 传递给 API 容器，替代 `apps/api/.env` 中的任何值；`pnpm dev` 会在端口 3000 读取该文件。未设置时跟随 `ASOBEAST_PORT`。当代理或其他主机承载堆栈时，将其设置为用户输入的源。隧道覆盖配置会将其替换为 `https://` 和 `ASOBEAST_DOMAIN` |
+| `TRUST_PROXY` | `0` | 否 | Web 应用前由你控制的跳数。无论此文件写什么，隧道覆盖配置都会为 Web 应用固定为 `1`，因为隧道始终恰好是一跳。当你在主机上运行 `cloudflared` 或使用自己的代理时，请自行设置 |
+| `POSTGRES_MEMORY_LIMIT` | `512M` | 否 | `postgres` 容器的内存上限，使用 `3G` 等 Compose 单位。请随其提高以下设置。请参阅[PostgreSQL 大小规划](/zh-Hans/operations/capacity#sizing-postgresql) |
+| `POSTGRES_SHARED_BUFFERS` | `96MB` | 否 | PostgreSQL 自身的页面缓存，使用 `1GB` 等 PostgreSQL 单位；纯数字按 8 kB 块计数。应为 `POSTGRES_MEMORY_LIMIT` 的四分之一至三分之一。它会随页面使用而占用，因此高于上限的值可以启动，但之后会在负载下被终止 |
+| `POSTGRES_EFFECTIVE_CACHE_SIZE` | `4GB` | 否 | 规划器假定有多少数据库内容位于内存中，这是 PostgreSQL 的默认值。它不会分配内存。请设置为约 `POSTGRES_MEMORY_LIMIT` 的四分之三，绝不高于该值，因为容器缓存位于该上限内 |
+| `POSTGRES_WORK_MEM` | `4MB` | 否 | 查询的每次排序或哈希在溢出到磁盘前可使用的内存；纯数字按 kB 计数。一个查询可能多次使用该内存，每个连接也可能运行一个查询，因此请小步提高 |
+| `POSTGRES_MAINTENANCE_WORK_MEM` | `32MB` | 否 | `VACUUM`、`ANALYZE` 和索引构建使用的内存，这些操作在后台和迁移期间运行 |
+| `POSTGRES_SLOW_QUERY_MS` | `2000` | 否 | 慢于该整数毫秒数的语句会写入 `postgres` 日志，但不会写入绑定到语句的值；写入语句文本的值会随语句记录。`-1` 关闭该功能。请参阅[查找慢查询](/zh-Hans/operations/capacity#find-slow-queries) |
+| `API_HEAP_MB` | `640` | 否 | API 的 JavaScript 可使用的内存，以不带单位的整数兆字节表示。Compose 将其作为 `NODE_OPTIONS` 传给 `api` 容器，替代 `apps/api/.env` 中的 `NODE_OPTIONS`。请保持约为容器内存限制的三分之二。请参阅[API 大小规划](/zh-Hans/operations/capacity#sizing-the-api) |
+| `TUNNEL_TOKEN` | 无 | 使用隧道覆盖配置时必需 | 你在仪表盘中创建的 Cloudflare Tunnel 令牌。仅由 `docker-compose.tunnel.yml` 读取 |
+| `ASOBEAST_DOMAIN` | 无 | 使用隧道覆盖配置时必需 | 附加到该隧道的公共主机名。会成为 `WEB_PUBLIC_URL` |
+
+有关覆盖配置以及如何根据真实链路验证跳数，请参阅[TLS 和反向代理之后的托管](/zh-Hans/security/hosting)。
+
+## 已废弃变量
+
+`BULL_BOARD_USER` 和 `BULL_BOARD_PASSWORD` 会被忽略。队列仪表盘现在要求平台运营者的会话或个人 API 令牌，而不是基本身份验证；如果仍设置任一变量，API 会在启动时记录警告。请移除它们。
+
+## 保持本页准确
+
+本页与 `.env.example` 文件在同一提交中更改。如果此处默认值与 `apps/api/.env.example` 不一致，以该文件为准，本页属于错误。

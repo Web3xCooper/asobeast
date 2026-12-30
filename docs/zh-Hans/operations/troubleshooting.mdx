@@ -1,0 +1,203 @@
+---
+title: 故障排查
+description: "自托管 AsoBeast 实例可能产生的二十种症状，每种都附有原因和修复方法，从服务拒绝启动到提醒始终不到达。"
+icon: life-buoy
+keywords: ["troubleshooting","404","409","no rankings","alerts not arriving","signed out"]
+---
+
+下面每个条目都按你描述问题的方式指出症状，然后给出原因和修复方法。
+
+## 启动与访问
+
+<AccordionGroup>
+  <Accordion title="服务拒绝启动">
+    Compose 退出并显示关于 `POSTGRES_PASSWORD` 或 `AUTH_SECRET` 的消息。根目录 `.env` 中两者都是必需项，缺失或为空时 Compose 会拒绝启动。生成它们，然后重新启动。
+
+    ```bash
+    printf 'POSTGRES_PASSWORD=%s\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+    ```
+  </Accordion>
+
+  <Accordion title="API 启动后立即退出">
+    有两项设置会在启动时停止 API。
+
+    - `AUTH_SECRET` 短于 32 个字符。API 拒绝使用弱签名密钥运行。使用 `openssl rand -hex 32` 生成一个，并重新创建 API 容器。
+    - `NODE_ENV` 为 `production` 时 `AUTH_COOKIE_SECURE` 为 `false`，Docker 镜像始终设置前者。日志会显示 `AUTH_COOKIE_SECURE must be true when NODE_ENV is production.` 将其设回 `true`；若想在没有 TLS 的情况下访问服务，请参阅[代理后会话无法保持](#sessions-do-not-persist-behind-a-proxy)。请参阅[API 拒绝启动的情形](/zh-Hans/security/hosting#what-the-api-refuses-to-start-with)。
+
+    迁移失败也会在启动时停止 API。日志随后报告 `P3018` 或 `P3009` 并指出迁移。请参阅[迁移失败时](/zh-Hans/operations/upgrades#if-a-migration-fails)。
+  </Accordion>
+
+  <Accordion title="我无法注册第二个账户">
+    所有者账户存在后注册会自动关闭，这是默认行为。设置 `AUTH_ALLOW_REGISTRATION=true` 并重启 API。请参阅[身份验证与账户](/zh-Hans/security/authentication)。
+  </Accordion>
+
+  <Accordion title="重启后我退出了登录">
+    `AUTH_SECRET` 已更改，这会使每个会话签名失效。个人 API 令牌不受影响。请参阅[轮换密钥](/zh-Hans/operations/rotate-secrets)。
+  </Accordion>
+
+  <Accordion title="代理后会话无法保持" id="sessions-do-not-persist-behind-a-proxy">
+    `AUTH_COOKIE_SECURE=true` 会将 Cookie 标记为 `Secure`，因此从另一台机器通过普通 HTTP 访问站点的浏览器会丢弃它。不能将其设置为 `false`，因为 Docker 镜像随后会拒绝启动。请改用以下方法之一。
+
+    - 使用自己的反向代理和证书在 3001 端口前终止 TLS。
+    - 组合使用 Cloudflare Tunnel 覆盖层，由 Cloudflare 终止 TLS。
+    - 通过 SSH 转发端口，并在 Chrome 或 Firefox 中打开 `http://localhost:3001`，它们会在 localhost 上无 TLS 保留 `Secure` Cookie。Safari 不会。请参阅[登录后又返回登录表单](#signing-in-returns-to-the-sign-in-form)。
+
+    ```bash
+    ssh -N -L 3001:localhost:3001 user@nas.local
+    ```
+
+    请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。
+  </Accordion>
+
+  <Accordion title="登录后又返回登录表单" id="signing-in-returns-to-the-sign-in-form">
+    API 接受了注册或密码，但浏览器没有保留会话 Cookie，因此下一个请求到达时已处于退出状态。表单随后显示“Your browser did not keep the session cookie”。在较旧版本上，注册后会进入登录表单，登录也只是重新加载该表单。确认邮箱地址不会显示此消息：未登录浏览器会被要求登录，该消息出现在那里。Cookie 是 `Secure`，浏览器只通过 HTTPS 或其视为安全的源存储它。三个原因几乎涵盖所有情况。
+
+    - **普通 HTTP 上的 Safari，即使是 localhost。** Chrome 和 Firefox 会在 `http://localhost` 和 `http://127.0.0.1` 上保留 `Secure` Cookie。Safari 会丢弃，因此 `http://localhost:3001` 接受登录后立即跳回。WebKit 在 [bug 281149](https://bugs.webkit.org/show_bug.cgi?id=281149) 中跟踪此差距，MDN 兼容性数据也记录了 `Set-Cookie` 的这一情况。Safari 27.0 宣布支持环回主机上的 `Secure` Cookie，但该更改取决于系统 Cookie 存储；在 macOS 26.6 上该存储仍会丢弃 Cookie，因此那里的 Safari 27.0 行为与以前相同。
+    - **来自另一台机器的普通 HTTP。** LAN 地址或任何非环回主机名在所有浏览器中都不是安全源。
+    - **站点 Cookie 被阻止。** 阻止所有 Cookie 的浏览器设置、扩展或策略即使在 HTTPS 下也会丢弃 Cookie。
+
+    若要确认，请打开开发者工具并注册或登录。`POST /api/backend/auth/register` 返回 `201`，或 `POST /api/backend/auth/login` 返回 `200`，同时带有 `Set-Cookie: asobeast_session` 标头，但之后没有存储 `asobeast_session` Cookie，就是此问题。
+
+    选择一种修复方法。
+
+    - 在 `http://localhost:3001` 进行本地评估时使用 Chrome 或 Firefox。
+    - 在服务前配置 TLS。若要在 Safari 中进行本地评估，请使用以下 Caddyfile 运行 Caddy 并打开 `https://localhost`。Caddy 使用自己的本地机构签署证书，系统必须先信任它，Safari 才会接受。
+    - 对于从其他位置访问的主机，组合使用 Cloudflare Tunnel 覆盖层。
+
+    ```caddyfile
+    localhost {
+      reverse_proxy 127.0.0.1:3001
+    }
+    ```
+
+    按[自带代理](/zh-Hans/security/hosting#bring-your-own-proxy)所述设置 `TRUST_PROXY=1`。不要为绕过此问题而设置 `AUTH_COOKIE_SECURE=false`，因为 Docker 镜像随后会拒绝启动。
+  </Accordion>
+</AccordionGroup>
+
+## 管理界面
+
+<AccordionGroup>
+  <Accordion title="/admin/queues 返回 404">
+    你没有在该浏览器中以所有者身份登录。该界面返回 `404` 而不是 `403`，以免确认自身存在。请登录并重新加载，或检查 `BULL_BOARD_ENABLED` 是否不为 `false`。请参阅[队列仪表盘和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
+  </Accordion>
+
+  <Accordion title="虽然我以操作员身份登录，/admin/support 仍返回 404">
+    早期版本允许操作员暂停引导工作区，这会使操作员自己的凭据无法访问支持界面和队列仪表盘。请从命令行恢复工作区，请参阅[通过命令行暂停和恢复](/zh-Hans/operations/hosted-observability#suspending-and-restoring-from-the-command-line)。当前版本拒绝这种暂停。
+  </Accordion>
+
+  <Accordion title="/docs 返回 404">
+    `API_DOCS` 默认为 `owner`，它以相同方式控制文档路由。请以[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)身份登录；如果希望任何人都能阅读该界面，请设置 `API_DOCS=public`。请参阅[队列仪表盘和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
+  </Accordion>
+
+  <Accordion title="管理后台提示我的工作区需要套餐">
+    启用计费后，只有操作员自己的工作区拥有有效套餐时，管理后台、`/admin/queues`、`/docs` 和 `/metrics` 才会开放，因此从未开始或已经结束的试用会关闭所有这些界面。请按通知提示在升级页开始试用或选择套餐，或者在数据库中为引导工作区设置 `plan`。请参阅[操作员工作区没有套餐时](/zh-Hans/security/admin-surfaces#when-the-operators-workspace-has-no-plan)。
+  </Accordion>
+
+  <Accordion title="每个管理界面都返回 404，且没有账户是操作员" id="every-admin-surface-answers-404-and-no-account-is-the-operator">
+    工作区 `ws_default` 在其他账户保留时被擦除，旧版本允许从 **Settings** 执行此操作。检查它是否存在。
+
+    ```bash
+    docker compose exec -T postgres psql --username asobeast --dbname asobeast \
+      --command "select id, name from \"Workspace\" where id = 'ws_default';"
+    ```
+
+    没有行表示操作员已不存在。注册一个新账户，它会获得自己的工作区，然后将引导工作区交给该账户。存在账户时注册默认关闭，因此先设置 `AUTH_ALLOW_REGISTRATION=true` 并重启 API 以完成注册，然后设回 `false` 并再次重启。其工作区没有应用的现有账户也可以使用，无需注册。将邮箱替换为你选择的账户。
+
+    ```bash
+    docker compose exec -T postgres psql --username asobeast --dbname asobeast --set=ON_ERROR_STOP=1 <<'SQL'
+    begin;
+    insert into "Workspace" ("id", "name") values ('ws_default', 'Default');
+    update "User" set "workspaceId" = 'ws_default', "role" = 'owner' where "email" = 'you@example.com';
+    commit;
+    SQL
+    ```
+
+    该账户从下一个请求起成为平台操作员，无需重启，也无需重新登录。它注册时所在的工作区会空着保留，可以不予处理。请使用新账户而不是客户账户，因为用户不会带走任何数据：其离开的工作区中的应用和关键词仍留在原处。在 `BILLING_ENABLED=true` 的实例上，管理界面还需要有权限的操作员，因此在插入语句中加入 `"plan"`，其值设为 `'ultimate'`。请参阅[删除操作员工作区](/zh-Hans/security/admin-surfaces#deleting-the-operator-workspace)。
+  </Accordion>
+</AccordionGroup>
+
+## 采集
+
+<AccordionGroup>
+  <Accordion title="一夜之间没有出现排名">
+    每日流水线在 `CRON_DAILY` 启动，默认为 `0 3 * * *`，按 UTC 而不是你所在时区计算。如果 API 当时停机，运行会在恢复后开始，但仅限同一 UTC 日。请参阅[实例停机时会发生什么](/zh-Hans/concepts/pipeline#what-happens-when-the-instance-was-down)。检查 `/api/backend/health` 上的 `pipeline.lastDailyRunAt`，然后在队列仪表盘中查看卡住或失败的任务。请参阅[每日流水线与速率限制](/zh-Hans/concepts/pipeline)。
+  </Accordion>
+
+  <Accordion title="我的排名停止变化，并且横幅显示商店已损坏">
+    解析器探针确认某个商店停止解析，因此该商店的采集已暂停。横幅在连续两次探针失败后出现，而不是第一次失败时，因此单次波动绝不会被公告；探针恢复 `ok` 后一分钟内横幅会自行消失。你已存储的历史记录未受影响：损坏只会暂停采集，不会删除任何内容。你这边无需更改。请参阅[从商店解析器损坏中恢复](/zh-Hans/operations/scraper-breakage)。
+  </Accordion>
+
+  <Accordion title="排名显示 >200 而不是数字">
+    这不是失败。关键词已检查，但在该次检查达到的深度内未找到应用。上限从该行自身的深度读取。请参阅[排名位置与排名深度](/zh-Hans/concepts/positions)。
+  </Accordion>
+
+  <Accordion title="采集缓慢或任务积压">
+    两个工作进程都在速率限制器后以并发 1 运行，因此大量关键词和市场自然需要更长时间。作为[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)，请检查设置页上的请求预算卡片或 `GET /jobs/budget`。请移除关键词或市场，而不是提高限制，因为提高限制可能导致商店封锁你的 IP 地址。请参阅[每日流水线与速率限制](/zh-Hans/concepts/pipeline)。
+  </Accordion>
+
+  <Accordion title="升级后健康徽章显示降级">
+    升级前的失败任务仍被计入。徽章读取商店和提醒队列的失败任务数，失败任务在被移除前一直计入该数字，因此升级暂停的关键词所产生的失败会使徽章保持降级。以[平台操作员](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)身份登录，打开 `/admin/queues`，选择商店队列，打开失败任务并清理。下次健康检查时徽章会恢复。请参阅[队列仪表盘和 OpenAPI 界面](/zh-Hans/security/admin-surfaces)。
+  </Accordion>
+
+  <Accordion title="升级后评分发生变化">
+    在更改评分公式的升级后，这是预期行为。每个评分行记录生成它的 `formulaVersion`，API 会为每个最新评分使用旧版本的关键词排队重新评分，这些任务通过与每周评分相同的受限速队列执行。任务运行前，关键词保留旧数字，表格显示“Older formula”。大型列表需要一些时间：按默认速率限制，每 150 个 App Store 关键词约需 100 分钟。请参阅[热度、难度和机会](/zh-Hans/concepts/scoring#what-happens-to-old-scores-after-an-upgrade)。
+  </Accordion>
+
+  <Accordion title="商店导入解析失败">
+    商店更改了响应结构。故障限定在提供程序层，任务失败，BullMQ 会退避重试，同时请求处理继续。分诊、遏制和恢复请参阅[从商店解析器损坏中恢复](/zh-Hans/operations/scraper-breakage)。
+  </Accordion>
+</AccordionGroup>
+
+## 提醒与 AI
+
+<AccordionGroup>
+  <Accordion title="Webhook 提醒始终不到达">
+    端点返回非 2xx 状态，发送日志会在设置页按渠道记录。修复端点，然后使用立即刷新来声明当前待处理的事实。请参阅[发送提醒](/zh-Hans/guides/alerts)。
+  </Accordion>
+
+  <Accordion title="电子邮件提醒始终不到达">
+    在同时设置 `SMTP_HOST` 和 `SMTP_FROM` 之前，电子邮件保持禁用。只设置其中一个也会关闭。检查发送日志中是否有中继拒绝，这通常意味着信封发件人不在中继接受的域名上。邮件已到达但进入垃圾邮件文件夹，则需要对发送域名进行身份验证。请参阅[电子邮件送达率](/zh-Hans/operations/email-deliverability)。
+  </Accordion>
+
+  <Accordion title="确认、恢复或邀请邮件始终不到达">
+    账户邮件与提醒邮件一样会被记录。每次尝试都会在 `account` 渠道的发送日志中写入一行，事件说明其用途是 `verification`、`recovery` 还是 `invitation`，结果为三种之一。
+
+    | 结果 | 含义 |
+    | --- | --- |
+    | `delivered` | 中继接受了信封。之后的任何情况都由收件人的邮件提供商决定 |
+    | `failed` | 中继拒绝，`detail` 携带其响应，其中凭据和链接令牌已清除 |
+    | `skipped` | 实例没有 SMTP 传输，因此未尝试发送。请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting) |
+
+    使用部署已有的数据库读取这些行。
+
+    ```bash
+    docker compose exec -T postgres psql --username asobeast --dbname asobeast \
+      --command "select \"createdAt\", event, status, detail from \"AlertDelivery\" where channel = 'account' order by \"createdAt\" desc limit 20;"
+    ```
+
+    相同结果会在 `/metrics` 中按过去一天计入 `asobeast_account_mail_attempts`，当五分之一的尝试被拒绝时会触发 `mail.failures.clustered`。请参阅[托管可观测性](/zh-Hans/operations/hosted-observability)。
+
+    中继会在进程的第一条消息之前验证一次，因此错误的主机、端口或凭据会随中继自身响应失败，而不是等到客户始终收不到链接时才被发现。
+  </Accordion>
+
+  <Accordion title="提醒链接指向 localhost 或缺失">
+    未设置 `WEB_PUBLIC_URL`，因此 `link` 字段按设计为 `null`，而不是猜测一个无法打开的地址。将其设置为你的公开源地址。请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。
+  </Accordion>
+
+  <Accordion title="AI 端点返回 409">
+    未设置 `OPENAI_API_KEY`，这会禁用 AI 诊断、元数据草稿卡片和行动说明。其他所有功能无需它即可运行。请参阅[启用可选 AI 功能](/zh-Hans/guides/ai-features)。
+  </Accordion>
+</AccordionGroup>
+
+## 仍然卡住？
+
+收集以下有限范围的诊断信息，并将其包含在报告中。[获取帮助](/zh-Hans/support)会说明你的情况应提交 issue 还是 Q&A 讨论。
+
+```bash
+docker compose ps
+docker compose logs --no-color --tail=200 api web
+```
+
+<Warning>
+  绝不要将 `docker compose config` 的输出粘贴到 issue 中。它包含解析后的数据库密码；如果还组合了隧道覆盖层，还包含 Cloudflare Tunnel 令牌，该令牌足以通过你的隧道路由流量。
+</Warning>

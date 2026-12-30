@@ -1,0 +1,248 @@
+---
+title: 术语表
+description: "本文档使用的 ASO 和 AsoBeast 术语定义，涵盖默认商店地区、关键词字段、机会和指纹等概念。"
+icon: book-a
+keywords: ["glossary","definitions","ASO terms","terminology"]
+---
+
+每个术语一个定义，并使用本站其他页面一致的措辞。
+
+## ASO
+
+应用商店优化：改善应用商店页面在商店搜索和排行榜中的排名与转化的实践。AsoBeast 根据公开商店数据评估 ASO；连接自己的控制台后，也会使用控制台报告。
+
+## 商店地区（Storefront）
+
+一个国家或地区的商店版本，由 `us`、`gb` 或 `de` 等两位小写代码标识。不同商店地区的目录、搜索结果和排名各不相同。
+
+## 默认商店地区（Home storefront）
+
+应用记录行上保存的唯一商店地区，来自导入 URL 或 `DEFAULT_COUNTRY`。它决定默认商店页面、类别排名和评论。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
+
+## 市场（Market）
+
+你在其中跟踪关键词的商店地区。一个应用只有一个默认商店地区，但可以在许多市场跟踪关键词。
+
+## 已收录市场（Listing market）
+
+AsoBeast 已为你的应用采集商店页面的商店地区。你的默认商店地区始终有一个商店页面，你跟踪关键词的每个市场也会获得一个。请参阅[国家或地区与市场](/zh-Hans/concepts/countries)。
+
+## 已跟踪关键词（Tracked keyword）
+
+一个应用与一个关键词行之间的关联，携带其来源和可选的相关性覆盖值。请参阅[跟踪关键词](/zh-Hans/guides/track-keywords)。
+
+## 关键词发现（Keyword discovery）
+
+与应用自身用词相近但应用尚未跟踪的词组，列表会显示应用在该词组上的排名。每周任务会在每个应用固定次数的商店搜索内找出这些词组。请参阅[发现你的应用已有排名的关键词](/zh-Hans/guides/keyword-discovery)。
+
+## 关键词字段（Keyword field）
+
+App Store 私密的 100 字符字段，绝不会出现在公开商店页面。每个 App Store 本地化版本都有自己的关键词字段，商店地区会读取其支持的每个本地化版本的字段。该字段无法采集，因此需要在元数据页输入。Google Play 没有对应字段。请参阅[App Store 与 Google Play](/zh-Hans/concepts/stores)。
+
+## 已提供的本地化版本（Shipped localization）
+
+你的应用实际提供的 App Store 本地化版本，列于 AsoBeast 维护的列表中，因为 App Store Connect 是私密的。默认商店地区的原生本地化版本始终视为已提供，其他版本可由你添加、通过为其保存关键词字段添加，或由检测发现。请参阅[应用提供哪些本地化版本？](/zh-Hans/concepts/countries#which-localizations-does-an-app-ship)。
+
+## 读取该本地化版本的市场（Reader）
+
+你的应用中读取某个本地化版本的市场，并具有角色：该本地化版本在商店地区列表中排在首位时为 **默认（Default）**，否则为 **附加（Additional）**。请参阅[哪些市场读取某个本地化版本？](/zh-Hans/concepts/countries#which-markets-read-a-localization)。
+
+## 副标题（Subtitle）
+
+标题下方 30 字符的 App Store 收录字段。仅适用于 App Store。在 Google Play 上其诊断权重为 0。
+
+## 简短描述（Short description）
+
+80 字符的 Google Play 收录字段，在商店载荷中称为 `summary`。仅适用于 Google Play，AsoBeast 会以 `DESCRIPTION` 为来源自动跟踪其关键词。
+
+## 排名（Position）
+
+应用在某个 UTC 日期针对一个关键词的从 1 开始的排名。`null` 表示已检查但在该行的深度内未找到；如果商店此次搜索未列出任何应用，则为 `No apps`。请参阅[排名与采集深度](/zh-Hans/concepts/positions)。
+
+## 采集深度（Depth）
+
+位置检查的查找范围，存储在每条观测中：商店列出的应用数量，最多 200 个。未上榜关键词显示为 `>` 加该深度；如果搜索未列出任何应用，则显示 `No apps`。请参阅[排名与采集深度](/zh-Hans/concepts/positions)。
+
+## 搜索结果页（SERP）
+
+一个关键词的搜索结果页。AsoBeast 按关键词和日期存储前 50 条结果。波动、新进入者和异动均读取其中前 10 名。
+
+## 波动性（Volatility）
+
+衡量一个关键词前 10 名成员构成变化程度的 0 至 100 数值，在八天窗口内按连续观测日取平均。仅顺序变化时得分为 0。
+
+## 排名变化项（Mover）
+
+在 SERP 快照之间，某个已跟踪关键词上的位置发生明显变化的应用。
+
+## 新进入者（Entrant）
+
+出现在关键词前 10 名中、此前从未进入过的应用。新进入者会触发 `serp.entrant` 提醒。
+
+## 排名里程碑（Rank milestone）
+
+自有应用在两次连续检查之间进入或离开某关键词的前 10 名、前 3 名或第一名。触发 `rank.milestone` 提醒。请参阅[发送提醒](/zh-Hans/guides/alerts#milestones-first-rankings-and-overtakes)。
+
+## 榜单里程碑（Chart milestone）
+
+自有应用在两次连续检查之间进入或离开商店排行榜的第一名、前 3 名或前 10 名。触发 `chart.milestone` 提醒。请参阅[榜单变化](/zh-Hans/guides/alerts#chart-moves)。
+
+## 评分下降（Rating drop）
+
+自有应用默认商店页面显示的平均评分较七天前下降至少十分之一星。触发 `rating.dropped` 提醒。请参阅[评分下降](/zh-Hans/guides/alerts#rating-drops)。
+
+## 评论激增（Review spike）
+
+某天评论数超过五条，且超过此前 28 天中位数的三倍。触发 `review.spike` 提醒。请参阅[评论激增](/zh-Hans/guides/alerts#review-spikes)。
+
+## 竞品评分跃升（Competitor rating jump）
+
+跟踪的竞品在某天获得的评分数远高于通常水平。触发 `competitor.rating_spike` 提醒。请参阅[竞品评分跃升](/zh-Hans/guides/alerts#competitor-rating-jumps)。
+
+## 商店转化漏斗激增（Store funnel spike）
+
+连接的商店控制台中，某天的浏览流量或安装量远高于通常水平，或某个国家或地区在 90 天内首次展示该应用。触发 `funnel.browse_spike`、`funnel.install_spike` 和 `funnel.new_market` 提醒。请参阅[商店转化漏斗异常](/zh-Hans/guides/alerts#store-funnel-spikes)。
+
+## 首次上榜（First ranking）
+
+自有应用首次在某个关键词上获得排名的检查，此前没有该关键词的上榜检查。触发 `rank.first` 提醒。
+
+## 超越竞品（Overtake）
+
+跟踪的竞品在两次连续检查之间，在某关键词上从落后于自有应用或未上榜变为领先。触发 `rank.overtaken` 提醒。
+
+## 确认下降（Confirmed drop）
+
+下一次检查仍显示的排名下降，或失去前 10 名、前 3 名或第一名。开启 **Confirm drops before alerting** 的频道只会收到已确认下降。请参阅[仅在下降持续时报告](/zh-Hans/guides/alerts#report-drops-only-when-they-hold)。
+
+## 热度分数（Popularity score）
+
+关键词搜索需求的持久化 0 至 10 估算值，以 0 至 100 分制显示为搜索量，并与证据来源、公式版本、采集日期和置信度一同存储。请参阅[热度、难度与机会](/zh-Hans/concepts/scoring)。
+
+## 难度（Difficulty）
+
+当前靠前结果难以被取代程度的持久化 0 至 10 估算值，以 0 至 100 分制显示。请参阅[热度、难度与机会](/zh-Hans/concepts/scoring)。
+
+## 机会（Opportunity）
+
+一个关键词的 0 至 100 分：难度留下的页面空间占比；当搜索量低于 30 时会下调，因此任一因素都可能否决该关键词。它在读取时计算，绝不存储。请参阅[热度、难度与机会](/zh-Hans/concepts/scoring)。
+
+## 洞察标记（Insight badge）
+
+当数字需要关注时，关键词表格在关键词上显示的文字：Dropping、Page 1 close、Beatable 或 Not in listing。请参阅[洞察与总计](/zh-Hans/guides/track-keywords#insights-and-totals)。
+
+## 分词（Words split）
+
+一种 App Store 关键词：没有任何字段将其作为完整词组包含，但它的每个单词都位于同一本地化版本的标题、副标题或关键词字段中。App Store 搜索仍会匹配它，因此计为已覆盖，且不显示 Not in listing 徽章。请参阅[检查关键词覆盖率](/zh-Hans/guides/metadata-workbench#check-keyword-coverage)。
+
+## 汇总行（Totals row）
+
+关键词表格的最后一行，汇总所有筛选后显示的关键词：数量、排名情况，以及平均位置、热度和难度。请参阅[洞察与总计](/zh-Hans/guides/track-keywords#insights-and-totals)。
+
+## 关键词类型（Keyword type） {#keyword-type}
+
+已跟踪关键词属于自有品牌、竞品品牌还是通用搜索，可根据已存储的商店页面和搜索页面读取，也可由你设置。请参阅[关键词类型](/zh-Hans/concepts/keyword-types)。
+
+## 搜索建议覆盖范围（Suggest reach）
+
+输入确切关键词时，商店多早提供该词：在输入多少字符后、位于什么位置，是仅针对完整词组提供，还是从不提供。它是 Google Play 热度背后的主要需求信号，也是 App Store 热度模型在搜索结果之外读取的信号之一。请参阅[热度、难度与机会](/zh-Hans/concepts/scoring#how-is-popularity-estimated)。
+
+## 评分信号（Score signals）
+
+每次存储分数时返回的证据：建议触达、第一页针对该关键词的程度、`brand` 或 `padded` 等页面标记，以及使用 Apple 自身热度时的数值。请参阅[热度、难度与机会](/zh-Hans/concepts/scoring#what-are-score-signals)。
+
+## 可见度（Visibility）
+
+将应用在已跟踪关键词上的位置按各自热度汇总为 0 至 100 的数字。应与自身历史比较，而不是在应用之间比较。请参阅[可见度](/zh-Hans/concepts/visibility)。
+
+## 声量份额（Share of voice）
+
+在相同关键词上，你的可见度占你的应用与当天接受检查的竞品可见度总和的百分比。请参阅[声音份额](/zh-Hans/concepts/visibility#share-of-voice)。
+
+## 差距分析（Gap analysis）
+
+竞品页面上你跟踪的四个关键词列表：关键词差距、当前可赢、威胁和你领先。请参阅[差距分析](/zh-Hans/guides/competitors#gap-analysis)。
+
+## 分类排名（Category rank）
+
+应用在商店排行榜而非搜索结果中的位置。AsoBeast 每天为默认商店地区采集免费榜、付费榜和畅销榜。请参阅[关注类别排名](/zh-Hans/guides/category-ranks)。
+
+## 排行榜（Top chart）
+
+某个商店、商店地区、类别和设备在一天中的免费榜、付费榜或畅销榜。每行携带其位置以及自较早采集以来的变化。请参阅[查看排行榜](/zh-Hans/guides/top-charts)。
+
+## 榜单采集（Chart capture）
+
+已存储的某一天排行榜。每天获取一次，并由所有工作区共享，无论请求来自每日采集、关注操作还是 **Capture today**。
+
+## 关注榜单（Chart follow）
+
+工作区要求每日采集每天获取的一个类别排行榜。套餐的关注类别限额按类别计数，因此同一类别的三种榜单只算一个单位。请参阅[查看排行榜](/zh-Hans/guides/top-charts#where-do-captures-come-from)。
+
+## 榜单分类（Chart category）
+
+一个商店、商店地区、类别和设备：关注操作计数的单位，也是排行榜页面并排显示的单位。请参阅[查看排行榜](/zh-Hans/guides/top-charts)。
+
+## 已下架（Delisted）
+
+商店已不再在默认商店地区列出的应用，由首次发现该情况的采集记录为 `delistedAt`。触发 `app.delisted` 提醒。请参阅[已下架应用和未列出市场](/zh-Hans/guides/alerts#delisted-apps-and-unlisted-markets)。
+
+## 未列出的市场（Unlisted market）
+
+默认商店地区之外、不再列出此前曾列出应用的商店地区。触发 `app.unlisted_market` 提醒。请参阅[已下架应用和未列出市场](/zh-Hans/guides/alerts#delisted-apps-and-unlisted-markets)。
+
+## 快照（Snapshot）
+
+某一时刻商店页面元数据的采集副本，与原始商店载荷一同存储，以便修复后的解析器重新处理。
+
+## 截图文字（Screenshot text）
+
+App Store 截图上的大号文案，由运行 AsoBeast 的主机读取。它是尚未得到 Apple 确认的弱信号，因此显示在关键词覆盖率旁，但绝不会计为收录字段。请参阅[读取截图文案](/zh-Hans/guides/screenshot-captions)。
+
+## 变更事件（Change event）
+
+两个连续快照之间的字段级差异，为你的应用和竞品记录。请参阅[关注商店页面变化](/zh-Hans/guides/listing-changes)。
+
+## 变更影响（Change impact）
+
+与变化前最后一次排名检查相比，你自己的商店页面发生变化后 7、14 和 28 天，已跟踪关键词位置和可见度如何变化。请参阅[关注商店页面变化](/zh-Hans/guides/listing-changes#measure-the-impact-of-a-change)。
+
+## 诊断分数（Audit score）
+
+十因素诊断评分规则的加权结果，满分 100。不同商店的权重不同。请参阅[运行 ASO 诊断](/zh-Hans/guides/aso-audit)。
+
+## 行动建议（Action item）
+
+行动中心给出的一条建议，包含规则、优先级、估算影响、证据和生命周期状态。请参阅[使用行动中心](/zh-Hans/guides/action-center)。
+
+## 指纹（Fingerprint）
+
+行动的稳定标识，由其规则、应用、商店、国家或地区、关键词和判别因素派生。它排除所有易变的量级，因此暂缓或忽略状态能在下次运行后保留。
+
+## 关联应用组（Linked app group）
+
+每个商店最多容纳一个应用的分组，用于比较同一产品的 App Store 和 Google Play 商店页面。请参阅[对比应用组合](/zh-Hans/guides/portfolio)。
+
+## 应用组合（Portfolio）
+
+工作区中所有已跟踪应用，汇总为共享的总计和趋势。
+
+## 工作区（Workspace）
+
+每个自有记录行上的租户边界，由 PostgreSQL 行级安全强制执行。第一个账号加入默认工作区，之后每次注册都会获得自己的工作区，除非运营者选择共享。请参阅[自助注册会落到哪里](/zh-Hans/security/authentication#where-a-self-registration-lands)。
+
+## 所有者（Owner）
+
+拥有工作区并管理其套餐、团队和删除的账号。默认工作区的所有者，即全新实例上创建的第一个账号，也是平台运营者：唯一可以访问管理后台、队列控制台和 OpenAPI 界面的账号。请参阅[谁是平台运营者](/zh-Hans/security/admin-surfaces#who-the-platform-operator-is)。
+
+## 个人 API 令牌（Personal API token）
+
+以 `asob_` 为前缀的可撤销凭据，在集成中创建，并以 bearer 请求头发送。仅存储 SHA-256 哈希，明文只显示一次。请参阅[个人 API 令牌](/zh-Hans/security/api-tokens)。
+
+## 每日处理流程（Daily pipeline）
+
+按计划运行的处理流程，会将位置检查、快照、评论和类别排名加入队列，然后生成行动并批量发送提醒。由 `CRON_DAILY` 启动，默认 UTC 03:00。
+
+## 请求预算（Request budget）
+
+根据 `SCRAPE_ITUNES_RPM` 和 `SCRAPE_GPLAY_RPM` 设置的容量，估算每日商店请求扩散量。`GET /jobs/budget` 会返回该值。请参阅[每日处理流程与速率限制](/zh-Hans/concepts/pipeline)。

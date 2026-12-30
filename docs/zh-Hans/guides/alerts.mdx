@@ -1,0 +1,597 @@
+---
+title: 发送提醒
+description: "AsoBeast 通过带签名的 webhook 或 SMTP 电子邮件发送排名、榜单、SERP、元数据、评论和行动事件。批量发送可恢复并去重。"
+icon: bell
+keywords: ["alerts","webhook","SMTP","email","batched delivery","signature","ALERT_DELIVERY","milestone","first ranking","overtake","unsubscribe","List-Unsubscribe","DKIM","confirm recipient","double opt in","chart.entered","chart.left","chart.milestone","top charts","new review","review stars","rating.dropped","review.spike","rating drop","review spike","app.delisted","app.unlisted_market","delisted","unlisted market","essential alerts","alert rules","rank drop threshold","subject line","alerts page","alert feed","alert_events","funnel.browse_spike","funnel.install_spike","funnel.new_market","featuring alert","store funnel spike","competitor.rating_spike","competitor ratings"]
+---
+
+提醒通过 webhook 和电子邮件两种渠道分发，两者携带相同事件。每次尝试都会记录在发送日志中，因此端点故障会清晰可见，而不是在静默中不断重试。
+
+## 选择发送模式 {#choose-a-delivery-mode}
+
+`ALERT_DELIVERY` 有两个值，默认值为 `batched`。
+
+| 模式 | 行为 | 适用场景 |
+| --- | --- | --- |
+| `batched` | 每个渠道最多发送两份按范围划分的报告，在每日流水线报告所有子任务均已结束后发送；如果工作区的关键词全部检查完毕，也可在[延迟运行](#when-the-run-is-late)的截止时间发送 | 几乎所有人，因为底层事实按天更新 |
+| `instant` | 每个事件一条通知 | 需要逐事件流的消费者，或基于此构建的现有集成 |
+
+在批量模式下，每个已订阅渠道先收到自有应用报告，再收到竞品报告。订阅筛选条件独立应用于两个范围，因此仅订阅自有应用的渠道收到一份报告，仅订阅竞品的渠道收到另一份。空范围不会产生任何通知。
+
+批量发送具有持久性。刷送前会声明固定快照中的待发送行，因此队列或进程故障后，可以使用相同行、时间戳和发送标识恢复该声明。较新的事实等待下一次声明，不会加入重试。重新运行和多市场检查会在事实被声明前对同一事实去重，以最新值为准。
+
+某个工作区的报告无法加入队列时，其他工作区仍会收到报告，只重试缺失的报告。
+
+系统会持续重试。如果邮件服务器、你的端点、数据库或 Redis 暂时不可用，报告无法发送时，会在 1、5、15 和 30 分钟后重试，然后在 1、2、3 和 4 小时后重试：约十一小时内共九次尝试。每日刷送和截止时间重试也采用相同方式。如果提醒邮件在最后一次尝试后仍失败，实例会报告一个指出该邮件提醒的错误，但绝不显示邮箱地址。刷送或截止时间失败会在首次失败及重试耗尽时报告。渠道的竞品报告会等待自有应用报告，因此长时间故障期间可能较晚送达。
+
+应用下架、失去市场、评分下降、评价激增、[竞品评分跃升](#competitor-rating-jumps)、三项[商店漏斗激增](#store-funnel-spikes)以及行动开启，都会与所报告的更改在同一次数据库写入中记录，因此无论使用哪种模式，重启或连接丢失都不会让更改没有提醒。更改先保存：如果数据库只拒绝提醒，更改会保留，API 记录错误，且不会再次尝试该提醒。使用 `instant` 时，这九类事件通过每 15 秒运行一次的短扫描发出，而不是由采集过程直接发出。如果 Redis 无法访问，它们会等待并在恢复后发出；七天仍无法发送的提醒会被丢弃。`instant` 模式下的其他每个事件都会在运行检测到时立即发送。
+
+没有单独的提醒计划。`CRON_DAILY` 控制处理何时开始，工作负载和重试时长决定报告何时发出。
+
+### 运行延迟时 {#when-the-run-is-late}
+
+商店响应慢不会拖住所有报告，报告也不会在一天只完成一半时发出。每日运行在开始 `ALERT_DEADLINE_HOURS`（默认四小时）后仍在进行时，AsoBeast 会检查每个工作区：
+
+- 如果你的应用及其竞品的所有活跃关键词均已检查，它会生成行动并发送完整报告。
+- 否则暂不发送。报告会在整个运行完成后发出，因此商店响应慢时可能延迟数小时。有关键词检查失败、有关键词超过套餐上限，或完全没有活跃关键词时，报告也会等到运行结束。
+
+评论和类别排名在关键词之后采集。如果它们在截止时间后带来新内容，会在运行结束时的第二份报告中发送。任何内容都不会发送两次。
+
+运行开始 12 小时后仍在进行时，强制截止会向每个工作区发送目前记录的所有提醒，实例会记录第二个错误。强制截止不生成行动，因此其报告绝不会等待行动。行动以及之后检查的所有内容会在运行完成时的第二份报告中发送。任何内容都不会发送两次。强制截止适用于 `ALERT_DEADLINE_HOURS` 大于 0 且小于 12 的情况。设为 `0` 时报告始终等待整个运行；设为 12 或以上时，截止时间本来就已经那么晚。
+
+在截止时间和强制截止时，实例各记录一个错误，点名每个商店剩余的任务。如果你的运行通常超过四小时，请提高 `ALERT_DEADLINE_HOURS`，或设为 `0` 以始终等待整个运行。
+
+## 基础提醒 {#essential-alerts}
+
+新工作区无需打开设置即可获得一个邮件提醒。首次每日运行检查完工作区的一个主要应用后，或在延迟运行的截止时间，且在该运行报告发送前，AsoBeast 会向工作区所有者创建一封包含基础事件的邮件提醒，排名下降阈值为 10，启用[确认下降](#report-drops-only-when-they-hold)，并采用批量报告。因此第一封邮件可能已经包含该次运行的更改。
+
+基础事件包括 `rank.dropped`、`rank.milestone`、`rank.first`、`metadata.changed`、`chart.entered`、`chart.left`、`rating.dropped`、`review.spike`、`review.negative`、`app.delisted` 和 `app.unlisted_market`。`rank.milestone` 覆盖前 10 名、前 3 名和第一名，`metadata.changed` 同时覆盖你自己的商店页面和竞品商店页面。一个提醒覆盖工作区的所有应用。
+
+| 条件 | 不创建时 |
+| --- | --- |
+| 已配置 SMTP | 不创建，下次每日运行会重试 |
+| `WEB_PUBLIC_URL` 为 `https` 地址 | 不创建，下次每日运行会重试 |
+| 工作区从未配置邮件提醒或 webhook | 永远不创建 |
+| 工作区享有相应权限且未被暂停 | 不创建，下次每日运行会重试 |
+| 实例要求验证时，所有者地址已验证 | 不创建，下次每日运行会重试 |
+
+在会验证注册的实例上，提醒会立即确认。自托管实例从不验证账号，因此提醒创建时等待确认，所有者会收到由 AsoBeast 发送的常规确认邮件。Compose 栈默认 `WEB_PUBLIC_URL` 为 `http://localhost:3001`，因此没有公开 `https` 地址的栈不会获得基础提醒。
+
+每个工作区只发生一次。删除、暂停提醒或取消订阅都不会让它恢复；手动创建任意邮件提醒或 webhook 也会使工作区完成该起点设置。在此版本之前已存在的工作区保持原样。只需一次点击即可获得相同起点：**添加邮件提醒**打开时会启用基础规则，排名下降值为 10。
+
+该提醒发送的第一封邮件开头有一句话，且只有第一封有：“你收到这封邮件，是因为 AsoBeast 为新应用开启了基础提醒。请在设置中更改或停止它们。”
+
+## 概览上的提示
+
+提醒不属于引导设置，因为在存在排名位置之前没有任何内容可以变化。当应用已有两次每日采集，而你的工作区仍没有 webhook 和邮件提醒时（启用基础提醒后这种情况很少见），应用概览会显示一张卡片，建议添加一个渠道：已配置 SMTP 时添加邮件提醒，否则添加 webhook。**暂不**会在该浏览器中隐藏卡片，添加任意渠道则会在所有地方隐藏它。
+
+## 查看运行检测到的内容 {#see-what-the-run-detected}
+
+侧边栏中的**提醒**列出每日运行在过去 30 天为你的工作区记录的每个事件，最新在前，并按[你自己的时区](/zh-Hans/concepts/data-model)的日期分组。无论是否设置 webhook 或邮件提醒，它都能工作，因为运行会先记录检测到的内容，再查询订阅。每行显示事件、应用及其市场、一句平实说明以及事件在你时区发生的时间；时区也可在设置中选择，指向时间时会显示完整日期及其与 UTC 的偏移。句子链接到事件发生的位置：排名事件打开关键词表并筛选到该市场中的该关键词，反超事件打开关键词细分，搜索结果进入者打开搜索结果，元数据更改打开变更时间线，负面评价按其星级打开评论，竞品评分跃升打开该竞品的评分图表，行动在行动中心打开，榜单变化打开当天的榜单表。
+
+可按**应用**和**事件类型**筛选列表；应用筛选包含该应用的竞品及其关键词的搜索结果进入者。**搜索提醒**会在已加载事件的句子、应用名称、事件名称和市场名称中查找，因此如需搜索更早内容，请按**加载更多**。筛选条件保存在地址中，因此链接可打开相同视图。
+
+自你上次访问后到达的行会带**新**标记，侧边栏**提醒**上的橙点表示记录了新内容。上次访问时间保存在该浏览器的 Cookie 中，因此其他浏览器或设备各自独立。从未打开过该页面的浏览器会显示圆点，但不会将任何行标记为新。
+
+页面会省略一些事件：
+
+- 新评价，它们属于评论页面，并且只在有渠道订阅时记录。
+- 每周摘要，它是摘要而不是事件。
+- 等待[确认下降](#report-drops-only-when-they-hold)的渠道收到的同一次下降或退出的重复副本，因为它们属于同一次下降。
+- 你已移除应用的事件。
+
+列表显示检测到的内容，而不是已发送的内容。页面上有事件并不意味着已发出电子邮件或 webhook；设置中的发送日志才显示这一点。页面最多回溯 30 天，如果 `RETENTION_ALERT_EVENTS_DAYS` 设置更低，则回溯更短。使用 `ALERT_DELIVERY=instant` 时也会记录事件，因此两种模式下页面都会以同样方式充实。
+
+### 通过 API 和 MCP 读取事件
+
+`GET /alerts/events` 返回同一列表，支持 `appId`、`type`、`since`、`cursor` 和 `limit`，最新在前，并通过 `nextCursor` 分页。请参阅 [AsoBeast API](/zh-Hans/api-reference/introduction)。智能体通过 `alert_events` 工具读取它；请参阅 [MCP 工具参考](/zh-Hans/mcp/tools)。
+
+## 订阅事件 {#subscribe-to-events}
+
+| 事件 | 触发条件 | 阈值设置 |
+| --- | --- | --- |
+| `rank.dropped` | 自有应用排名下降 | 渠道的排名下降值，默认 `ALERT_RANK_DROP_THRESHOLD` |
+| `rank.improved` | 自有应用排名上升 | 渠道的排名下降值，默认 `ALERT_RANK_DROP_THRESHOLD` |
+| `rank.milestone` | 自有应用进入或离开前 10 名、前 3 名或第一名 | 无 |
+| `rank.first` | 自有应用在从未上榜的关键词上获得排名 | 无 |
+| `rank.overtaken` | 已跟踪竞品移动到自有应用上方 | 无 |
+| `review.negative` | 评价评分达到或低于截止值 | `ALERT_REVIEW_SCORE_MAX`，默认 2，范围 1 至 4 |
+| `review.new` | 商店首次返回某条评价 | 每个渠道可选的星级筛选 |
+| `rating.dropped` | 自有应用显示的平均评分比七至十天前低至少十分之一星 | 每个渠道可选阈值，1 至 10 个十分之一星 |
+| `review.spike` | 某一天日期的评价数超过 5 与此前 28 天中位数三倍两者中的较大值 | 无 |
+| `competitor.rating_spike` | 竞品一天内获得的评分数远高于通常水平 | 无 |
+| `app.delisted` | 采集发现商店不再在默认商店地区列出某自有应用或竞品 | 无 |
+| `app.unlisted_market` | 采集发现某个市场商店地区不再列出此前列出的应用 | 无 |
+| `funnel.browse_spike` | 已连接商店控制台的浏览流量远高于通常水平 | 无 |
+| `funnel.install_spike` | “获取”点击或 Google Play 上的新增用户远高于通常水平 | 无 |
+| `funnel.new_market` | 某国家或地区在 90 天内首次显示你的自有应用 | 无 |
+| `action.opened` | 行动开启或重新开启，且优先级不低于最低值。消息会说明这是采取行动前需要检查的建议 | `ALERT_ACTIONS_MIN_PRIORITY`，默认 `high` |
+| `metadata.changed` | 快照与前一快照不同 | 无 |
+| `serp.entrant` | 新应用进入已跟踪关键词前 10 名 | 无 |
+| `chart.entered` | 自有应用进入上次检查时不在的商店榜单 | 无 |
+| `chart.left` | 自有应用离开上次检查时所在的商店榜单 | 无 |
+| `chart.milestone` | 自有应用进入或离开榜单第一名、前 3 名或前 10 名 | 无 |
+| `digest.weekly` | 每周应用组合摘要 | `CRON_DIGEST` |
+
+新事件绝不会自动加入现有订阅，`rating.dropped`、`review.spike`、`competitor.rating_spike`、`app.delisted` 和 `app.unlisted_market` 也不例外。如需选择加入，请在设置中打开该渠道的**编辑规则**，开启规则并保存。webhook 会保留其 URL 和密钥。同一对话框中还有[确认下降](#report-drops-only-when-they-hold)设置。
+
+### 选择规则
+
+添加邮件提醒或 webhook 的对话框，以及渠道的**编辑规则**，会将每个事件列为规则，并按排名、榜单、评价与评分、商店页面、商店控制台和报告分组。每条规则都有开关和一句说明触发条件的话。三条规则开启时可直接填写值：**排名下降**填写关键词必须移动的名次，**评分下降**填写十分之一星数，**新评价**填写星级。**排名上升**沿用排名下降值。
+
+通过 API 时，排名下降值为 `rankDropThreshold`，邮件提醒或 webhook 上为 1 至 200 的整数。`null` 清除该值，省略字段则保持不变。未设置值时，渠道使用 `ALERT_RANK_DROP_THRESHOLD`。低于 `ALERT_RANK_DROP_THRESHOLD` 的值会被接受并按该值计数，但实例绝不会检测更小的变化：检测始终使用 `ALERT_RANK_DROP_THRESHOLD`，渠道值只筛选该渠道接收的内容。设置中的字段也这样说明。
+
+### 选择新评价的星级 {#choose-the-stars-of-new-reviews}
+
+`review.negative` 针对评分达到或低于 `ALERT_REVIEW_SCORE_MAX` 的评价触发，这是整个实例共用的截止值。`review.new` 针对 AsoBeast 首次存储的每条评价触发，每个渠道自行决定需要哪些星级。在**设置**中勾选 webhook 或邮件提醒的**新评价**后，会出现一排五颗星。默认五颗全部勾选，即发送每条评价。取消不需要的星级，例如只需要投诉的渠道可只保留 1 和 2，用于收集好评的渠道可保留 4 和 5。
+
+该筛选属于渠道，仅适用于 `review.new`。通过 API 时，它是 `reviewScores`，邮件提醒或 webhook 上为可选的 1 至 5 星级数组。空数组或省略数组表示所有星级；值会排序并去重，超出 1 至 5 的值返回 `400`。不带 `reviewScores` 的 `PATCH` 会保持其不变。
+
+一个渠道可以同时订阅两个事件。其星级列入 `review.new` 的评价会作为新评价送达一次，不会再作为负面评价送达。未列入的星级如果达到或低于截止值，仍会作为负面评价送达。因此，同时订阅 4、5 星的 `review.new` 和 `review.negative` 会发送好评与投诉，且任何内容都不会重复。
+
+两种发送模式适用相同规则。仅被编辑的评价绝不会触发新评价，导入应用首次读取的评价也不会。即时发送时，每条匹配评价都是一条消息，因此接收所有星级的繁忙应用会产生很多通知；默认的批量发送会将它们合并到每日报告的**新评价**组中。
+
+## 里程碑、首次排名和反超 {#milestones-first-rankings-and-overtakes}
+
+`rank.dropped` 和 `rank.improved` 报告至少 `ALERT_RANK_DROP_THRESHOLD` 个名次的变化。以下三个事件报告变化的意义，无论变化幅度大小。每个事件都将今天的检查与同一应用和关键词的上次检查比较，因此首次检查的关键词不会触发其中任何事件，添加关键词也绝不会淹没渠道。一天未检查后，提醒仍与上次检查比较，其句子以“与……的检查相比”结尾并显示该日期，因此跨两天的变化不会被读成一夜之间的变化。
+
+| 事件 | 规则 |
+| --- | --- |
+| `rank.milestone` | 应用进入或离开前 10 名、前 3 名或第一名。一次移动只报告一个里程碑：从 15 升至 2 只报告进入前 3，不再同时报告进入前 10；从 2 跌至 15 报告离开前 10。 |
+| `rank.first` | 应用今天有排名、上次检查无排名，且此前没有已上榜检查。对于该关键词和该次检查，它替代 `rank.milestone`。 |
+| `rank.overtaken` | 上次检查落后于应用或未上榜的已跟踪竞品现在领先，包括应用已不再上榜的情况。每个竞品一个事件。 |
+
+`rank.dropped` 和 `rank.improved` 仍会同时触发，因此从 14 升至 8 会同时带来 `rank.improved` 和 `rank.milestone`。三者都属于你自己的应用，并到达自有应用报告；`rank.overtaken` 在其中点名竞品。
+
+“从未上榜”会回溯排名位置历史的保留期限 `RETENTION_RANKINGS_DAYS`，默认 365 天。请参阅[保留哪些数据](/zh-Hans/concepts/pipeline#what-is-retained)。
+
+在 10 和 11 之间移动的关键词每次跨越都会触发。默认批量发送模式下，每个事实按关键词和日期去重并合并到每日报告，因此边界附近的频繁波动只占报告中的一行，而不是每次检查一条消息。即时发送会在每次检查跨越边界时立即发送。如果只想接收持续成立的下降，请参阅[仅在下降得到确认时报告](#report-drops-only-when-they-hold)。
+
+## 仅在下降持续成立时报告 {#report-drops-only-when-they-hold}
+
+默认情况下，每次检查都与前一次比较。关键词从 9 滑到 11 一天后又恢复，会触发两次 `rank.milestone`，一次离开前 10，一次返回前 10。在边界附近，这种单日波动会淹没真正持续的下降。
+
+在 webhook 或邮件提醒的添加对话框中，或在**编辑规则**下开启**提醒前确认下降**，该渠道只会在下次检查确认下降后报告。该设置属于单个渠道，因此其他渠道保持当前行为。在设置中，新邮件提醒以及 URL 属于 Discord、Slack、Microsoft Teams、Telegram 或 Google Chat 频道的新 webhook 默认勾选，因为这些渠道由人阅读；JSON webhook 默认不勾选，因为它通常供希望接收每次检查的脚本使用。通过 API 创建且未带该字段的渠道，以及该设置出现前已存在的每个渠道，都会报告每次下降。
+
+| 检查，从旧到新 | 未启用设置 | 启用设置 |
+| --- | --- | --- |
+| 9、11、9 | `rank.milestone` 离开前 10，随后 `rank.milestone` 进入前 10 | 无 |
+| 9、11、12 | 第二次检查时 `rank.milestone` 离开前 10 | 第三次检查时 `rank.milestone` 报告从 9 降至 12、离开前 10 |
+| 9、15、15 | 第二次检查时触发 `rank.dropped` 和 `rank.milestone` | 第三次检查时触发 `rank.dropped` 和 `rank.milestone`，范围从 9 至 15 |
+
+该设置的变化：
+
+- 它涵盖 `rank.dropped`，以及应用离开前 10 名、前 3 名或第一名时的 `rank.milestone`。进入某个层级、`rank.first`、`rank.overtaken` 和其他每个事件仍照常到达。
+- 如果下降后的下一次检查相对于下降开始前的检查仍处于下降状态，则视为确认：对于 `rank.dropped`，至少低 `ALERT_RANK_DROP_THRESHOLD` 个名次或未找到；对于里程碑，仍在该层级之外。具有更高自有排名下降值的渠道，只有整个下降达到该值时才会收到确认下降，因此在实例阈值为 5 时，检查值 9、14 和 20 只会让阈值为 10 的渠道收到一次从 9 降至 20 的下降。提醒显示较早位置为起点、第二次检查为终点，因此持续加深的下降会报告最终位置。
+- 如果关键词恢复，则不发送任何内容。本可撤销下降的提醒也会跳过：匹配的“回到前 10”里程碑及其后的 `rank.improved`。如果 `rank.improved` 最终比下降开始位置高至少 `ALERT_RANK_DROP_THRESHOLD` 个名次，则属于真实好消息，会发送；渠道已获知的下降之后发生恢复，也会发送。
+- 持续下降的关键词只报告一次。检查值 9、11 和 18 会报告从 9 降至 18、离开前 10，不再单独报告 `rank.dropped`，因为第一步小于阈值。下一次报告需要一个新下降，且该下降开始于未确认下降的检查之后。
+- 只有已存储检查才计数。没有检查的一天既不确认也不取消下降，因此暂停后恢复的关键词会按暂停后的首次已存储检查判断。
+- 下降需要两次检查，因此每日检查时，它会比未启用设置时晚一天到达。批量发送中，它位于第二次检查之后的报告中。
+
+已确认提醒带有 `"confirmed": true`。如果 `rank.improved` 或进入层级的 `rank.milestone` 撤销了确认渠道从未听说的下降，则带有 `"undoesDrop": true`；未启用该设置的渠道仍会收到它。其他情况下这两个字段均不存在。
+
+## 榜单变化 {#chart-moves}
+
+`chart.entered`、`chart.left` 和 `chart.milestone` 报告你的自有应用在商店榜单中的位置，而不是搜索中的位置。每个事件都将今天的榜单检查与同一应用、同一榜单类型（免费、付费或畅销）和类别的上次已存储检查比较，无论间隔多久。某个榜单有史以来记录的第一次检查不会触发任何内容，因此导入应用绝不会淹没渠道。
+
+| 事件 | 规则 |
+| --- | --- |
+| `chart.entered` | 应用今天在榜单中，上次检查时不在。 |
+| `chart.left` | 应用上次检查时在榜单中，今天不在。 |
+| `chart.milestone` | 应用进入或离开榜单第一名、前 3 名或前 10 名。一次移动只报告一个里程碑，与 `rank.milestone` 相同。 |
+
+当应用位于商店返回的深度内时，即视为在榜单中：App Store 为 100，Google Play 为 200。以第 7 名进入榜单会触发 `chart.entered` 和 `chart.milestone`，后者因进入前 10 名，每日报告将两者合并为一行。榜单内从 14 升至 8 只触发 `chart.milestone`。
+
+三种情况不触发任何内容。商店未列出任何应用的榜单不会引发事件，因为空响应不能表明应用已离开，下次检查会与该天之前的检查比较。竞品应用不会引发事件，因为竞品报告没有榜单变化，榜单页面已标记它们。更改价格类别或类别的应用也不会触发：它离开的榜单保留最后一次检查，新榜单从第一次检查开始。
+
+批量发送中，事实按应用、榜单和日期去重，自有应用报告中每个应用的卡片会获得一个**榜单变化**组，并链接到榜单页面。即时发送每个事件一条通知，因此一次移动可能发送两条。榜单页面请参阅[查看排行榜](/zh-Hans/guides/top-charts)，应用接受检查的榜单请参阅[跟踪类别排名](/zh-Hans/guides/category-ranks)。
+
+## 评分下降和评价激增 {#rating-drops-and-review-spikes}
+
+两个事件都报告一个自有应用在某一天的事实，读取 AsoBeast 已存储的内容。它们都不会向商店请求任何内容，竞品也不会触发。竞品有自己的事件，见[竞品评分跃升](#competitor-rating-jumps)。
+
+### 评分下降 {#rating-drops}
+
+`rating.dropped` 将每个快照存储的自有应用默认商店页面平均评分，与七至十天前最新快照比较。两个快照都需要至少 20 个评分，因为低于该数量时，一条评价就能让平均值变动超过十分之一。下降按完整的十分之一星计算，因此从 4.64 降至 4.55 为 0.09，不触发；从 4.66 降至 4.55 则为十分之一。提醒与显示下降的快照一同存储，因此即使首次发送失败，每次进一步加深也只触发一次。
+
+提醒会点名下降之前的发布版本。它从较早快照开始向后遍历各版本，最新在前，并点名下降在其之前尚未显现的最新版本。版本日期按商店报告的日期，或 AsoBeast 首次采集到它的日期。如果较早快照之后、该版本之前采集的最后一次评分已经比较早平均值低十分之一，则视为下降在发布前已显现，因为下降开始后发布的版本不是原因。发布前已恢复的短暂下降不计入。因此，评分开始下降后发布的热修复会被跳过，继续考察它之前的版本。如果每次发布前下降都已显现，或应用已回到较早快照显示的版本，则不点名任何版本。[行动中心](/zh-Hans/guides/action-center)的评分下降行动以相同方式回溯版本，但使用自己的 14 天，而不是较早快照以来的七至十天，因此当提醒不点名版本时，行动仍可能点名 12 天前发布的版本。在 App Store 上，评分按国家或地区计算，因此提醒还会列出同期显示平均值下降至少十分之一的其他市场，每个市场两端至少有 20 个评分，且读数距两端各两天以内，最多列出五个下降最深的市场。AsoBeast 只在应用跟踪关键词的市场采集商店页面，因此只在这些市场中出现。Google Play 全球只显示一个评分，只点名版本。[行动中心](/zh-Hans/guides/action-center)的评分下降行动也会在自己的 14 天内以相同方式列出市场。
+
+每个渠道可在设置中通过**评分下降阈值**控件选择所需下降幅度，勾选**评分下降**时会显示该控件。通过 API 时为 `ratingDropTenths`，webhook 或邮件提醒上为 1 至 10 的整数。省略表示 1，即十分之一星；不带该字段的 `PATCH` 保持不变。
+
+下降在七天比较期内会保持可见七天。因此，下降出现当天报告一次，只有继续加深时才再次报告，绝不会在仅仅持续存在的日子里重复报告。加深程度相对于下降所比较的快照衡量：评分部分恢复后又回落到已报告深度不会触发新报告，进一步下降则会再次报告。阈值为 3 个十分之一的渠道会在下降达到 3 个十分之一当天收到提醒，并在其后每天继续加深超过该值时收到。
+
+如果存在未关闭的**调查评价分数下降**行动，提醒链接到该行动，否则链接到评论页面。行动中心的该规则读取评价分数而非显示的平均评分，并保持原状。只判断默认市场。
+
+### 评价激增 {#review-spikes}
+
+当某一日期的评价数超过 `max(5, 3 × median)` 时触发 `review.spike`，中位数取此前 28 天，没有评价的一天计为零。应用首条已存储评价之前的日期不计入，判断任何一天前都需要七天历史。日期使用商店自己的评价日期，即 UTC 的今天和昨天，绝不是评价存储日期，因此回填或应用恢复不会引发激增。
+
+| 应用 | 通常每日评价数 | 首次触发的数量 |
+| --- | --- | --- |
+| 安静的工具应用 | 0 | 6 |
+| 稳定的应用 | 4 | 13 |
+| 繁忙的游戏 | 200 | 601 |
+
+只有同步插入的评价使当天超过阈值时，同步才会引发激增，因此同一天的后续同步绝不会引发两次。激增与这些评价一同存储，所以即使首次尝试失败或 Redis 暂时无法访问，仍会发送；同时运行的两个同步只引发一次。主题在评价存储前读取；无法读取时，提醒发送的 `topTheme` 为空。负载携带 `count`、`median`、`threshold`、`lowShare`（达到或低于 `ALERT_REVIEW_SCORE_MAX` 的占比）、`lowScoreMax` 和 `topTheme`，后者是当天评价中突出的第一个主题。
+
+批量发送中，两者按应用和日期去重，并合并到自有应用报告的**评分下降**和**评价激增**组。即时发送会在发生时分别发送。两者都像任何事件一样出现在发送日志中。
+
+## 竞品评分跃升 {#competitor-rating-jumps}
+
+当已跟踪竞品在一个 UTC 日内获得的评分数远高于通常水平时，触发 `competitor.rating_spike`。跃升通常伴随功能发布、广告推广或新的评分提示，因此请查看竞品那一周更改了什么。提醒不会说明原因。
+
+它使用[竞品自昨日以来](/zh-Hans/guides/competitors#see-what-competitors-did-since-yesterday)卡片的规则，该指南有相关描述，因此两者以相同方式判断一天。你本周添加的竞品尚不会触发，实例必须保存至少 15 天快照。
+
+- 只判断竞品的默认商店地区。
+- 每个竞品每天触发一次提醒，以第一次为准。如果当天后续采集发现更多评分，卡片显示更大的数字，提醒保留第一次的数字。
+- 批量报告在竞品卡片的**评分跃升**下列出它，即使当天没有其他事情也会列出。报告发出后采集到的跃升放入下一份报告。
+- 使用 `ALERT_DELIVERY=instant` 时，每次跃升都是独立消息。
+- 它不属于[基础提醒](#essential-alerts)。请在渠道规则中开启**竞品评分跃升**。
+
+## 商店漏斗激增 {#store-funnel-spikes}
+
+`funnel.browse_spike`、`funnel.install_spike` 和 `funnel.new_market` 告诉你，发现或安装自有应用的人数远高于平常，这往往是获得推荐的最初表现。它们需要[已连接的商店控制台](/zh-Hans/guides/store-funnel#connect-a-store-console)，并使用[激增日期](/zh-Hans/guides/store-funnel#spike-days)中描述的水平和最终日期。AsoBeast 在每次报告同步后判断总量和每个国家或地区，并按事件、应用和日期发送一条提醒。
+
+- 波及多个国家或地区的一次推荐只算一条提醒。如果总量或任一国家或地区在此前七天内已有浏览或安装激增，则保持静默。新国家或地区每次都会提醒。
+- 总量跃升时，句子点名总量；如果恰好一个国家或地区随总量一起跃升，则点名该国家或地区；总量仍保留在 webhook 负载中。提醒还会列出数量最多的五个国家或地区及其通常水平。
+- 连接后的首次同步只设置起点，因此其带来的历史不会引发提醒。更换密钥会重新连接：立即同步并以相同方式重新开始。升级到新增这些提醒的版本时已经连接的控制台也从该处开始，因此升级前商店转化漏斗卡片和排名图表显示的激增日期从未发出提醒。此后，超过两周的日期不再判断。
+- 在 Google Play 上，一天要等到流量来源文件和国家或地区文件都覆盖它后才判断，因此迟到的文件不会掩盖激增。如果 12 天后仍缺少某个文件，则在缺少该文件的情况下判断。
+- 提醒说明数字跃升，不说明原因。如果商店页面在一天前至三天后之间列出了新内容，它会补充相关故事；否则会补充你为该日期提交的推荐提名。
+
+批量发送中，三者等待下一份每日报告，并合并到自有应用报告的**商店漏斗激增**组。
+
+## 应用下架和市场移除 {#delisted-apps-and-unlisted-markets}
+
+`app.delisted` 和 `app.unlisted_market` 在页面采集首次发现商店停止列出应用时通知你。它们在状态开始时触发一次：状态持续期间不重复触发，状态消除时也不触发。应用恢复后再次被移除会再次提醒。
+
+- `app.delisted` 在默认商店地区的采集返回应用不存在时触发，同一响应会记录 `delistedAt`。
+- `app.unlisted_market` 在另一商店地区的采集返回相同结果时触发，但前提是 AsoBeast 此前存储过该应用在该商店地区的页面。从未在某商店地区上架的应用并非在那里被下架，因此在应用从未进入的市场跟踪关键词不会触发。
+
+两者都会为你自己的应用和竞品触发。自有应用的提醒到达自有应用报告的**商店可用性**下，并位于其分组首位；竞品提醒到达竞品报告，与其商店页面更改并列，语气中立，因为竞争对手离开商店对你并非坏消息。市场移除提醒统计该商店地区仍跟踪的关键词数 `trackedKeywords`，因为其每日检查仍在那里运行；对于竞品，则统计它作为其竞品的应用的关键词。
+
+检测不需要订阅：提醒会为每日采集覆盖的每个工作区记录，并发送到列出这些事件的渠道。商店请求自身重试后，单次“未找到”响应就足够。如果商店对仍列出的应用返回这种响应，提醒会触发，下次采集找到应用时会清除通知，且不会再次提醒。该状态还会改变的其他所有内容，请参阅[商店停止列出应用时会发生什么？](/zh-Hans/concepts/pipeline#what-happens-when-the-store-stops-listing-an-app)。发送失败绝不会丢失提醒，因为它与下架事件本身一同存储；请参阅[选择发送模式](#choose-a-delivery-mode)。
+
+## Webhook 发送 {#webhook-delivery}
+
+Webhook 接收 JSON POST 和两个请求头；订阅有密钥时还会有签名请求头。
+
+| 请求头 | 值 |
+| --- | --- |
+| `X-Asobeast-Event` | 事件名称，例如 `alerts.batch` |
+| `X-Asobeast-Signature` | `sha256=<hex>`，对精确请求体计算的 HMAC-SHA256 |
+
+验证签名时，使用你的订阅密钥对原始请求体计算 HMAC-SHA256，并以恒定时间与请求头值比较。应针对收到的字节计算，而不是对重新序列化的对象计算。
+
+### Webhook 可以访问哪些端点
+
+Webhook URL 必须为 `http` 或 `https`，不得内嵌凭据，并且必须解析到公开地址。回环、私有、运营商级 NAT、链路本地和云元数据范围都会被拒绝，包括 IPv4 形式及其 IPv6 映射和 IPv4 兼容形式。保存订阅时，属于拒绝范围的字面地址，以及只能是本地的名称，例如不含点或以 `.local`、`.internal` 结尾的名称，会立即被拒绝。主机名解析出的每个地址都会在连接时于套接字上检查，因此如果主机名在保存时或仅在之后解析到内部地址，发送时会被拒绝并记录为未送达。系统绝不跟随重定向，从而使负载及其签名保持在你注册的来源。
+
+仅在网络内部解析的名称也会以相同方式拒绝，包括 `hooks` 或 `n8n` 等裸主机名、`localhost`，以及任何以 `.local`、`.localhost`、`.internal` 或 `.home.arpa` 结尾的名称。错误会点名主机并说明它解析到此网络内部。
+
+在自托管实例上，将 `WEBHOOK_ALLOW_PRIVATE_TARGETS` 设为 `true` 可发送到你自己的网络。此时 URL 可以使用主机名而不是地址，例如同一 Compose 项目中另一服务的 `http://n8n:5678/webhook/asobeast`；容器以新地址重建后仍可继续工作。在 api 容器内，`localhost` 指容器自身，因此应填写接收方的服务名。URL 中的凭据以及 `http` 和 `https` 以外的协议仍会被拒绝。相关变化请参阅[配置参考](/zh-Hans/configuration/reference)。
+
+单条事件如下所示。
+
+```json
+{
+  "event": "action.opened",
+  "occurredAt": "2026-07-30T03:10:00.000Z",
+  "app": {
+    "id": "cl…",
+    "name": "Habit Tracker",
+    "store": "APP_STORE",
+    "country": "us",
+    "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/…/512x512bb.jpg"
+  },
+  "action": {
+    "id": "cl…",
+    "rule": "keyword.add_uncovered",
+    "category": "metadata",
+    "priority": "high",
+    "impact": 71,
+    "firstSeenAt": "2026-07-30T03:10:00.000Z",
+    "reopened": false,
+    "country": "us"
+  },
+  "keyword": { "id": "cl…", "text": "budget planner" },
+  "evidence": {
+    "rule": "keyword.add_uncovered",
+    "opportunity": 66.5,
+    "volume": 62,
+    "relevance": 80,
+    "indexedFields": ["title", "subtitle", "keywordField"],
+    "uncoveredFields": ["title", "subtitle", "keywordField"],
+    "keywordFieldCharsFree": 18
+  },
+  "link": "https://aso.example.com/actions?action=cl…"
+}
+```
+
+`action.country` 是行动涉及的市场，可能不同于 `app.country` 中的应用默认市场。在此字段出现前存储的事件会省略它，此时请读取 `app.country`。
+
+里程碑和反超如下所示。`rank.first` 携带 `position` 和 `depth`，而不是移动信息。`fromDepth` 和 `toDepth` 是两次检查达到的深度，Google Play 通常约为 30。`resultCount` 字段仅在 0 时有意义，表示商店在该侧搜索中未列出应用：下降携带 `toResultCount`，上升携带 `fromResultCount`，里程碑可同时携带两者，反超不携带，因为两个应用位于同一次搜索中。`rank.dropped`、`rank.improved`、`rank.milestone` 和 `rank.overtaken` 还会携带 `fromDate`，即所比较检查的 UTC 日期，但仅当该检查早于前一天时。已确认提醒绝不携带它。
+
+```json
+{
+  "event": "rank.milestone",
+  "occurredAt": "2026-09-26T03:14:07.000Z",
+  "app": { "id": "cm1a", "name": "My App" },
+  "keyword": { "id": "cm1k", "text": "habit tracker", "store": "APP_STORE", "country": "us" },
+  "tier": 10,
+  "direction": "entered",
+  "from": 14,
+  "to": 8,
+  "fromDepth": 200,
+  "toDepth": 200
+}
+```
+
+```json
+{
+  "event": "rank.overtaken",
+  "occurredAt": "2026-09-26T03:14:07.000Z",
+  "app": { "id": "cm1a", "name": "My App" },
+  "keyword": { "id": "cm1k", "text": "habit tracker", "store": "APP_STORE", "country": "us" },
+  "competitor": { "id": "cm1r", "name": "Rival Focus", "from": 9, "to": 4 },
+  "from": 5,
+  "to": 6,
+  "fromDepth": 200,
+  "toDepth": 200
+}
+```
+
+新评价还携带作者。
+
+```json
+{
+  "event": "review.new",
+  "occurredAt": "2026-10-28T03:12:00.000Z",
+  "app": { "id": "cm1a", "name": "My App" },
+  "review": {
+    "score": 5,
+    "title": "Love it",
+    "text": "Best habit tracker I have used",
+    "author": "Alex",
+    "version": "3.1.0",
+    "reviewedAt": "2026-10-28T01:40:00.000Z"
+  }
+}
+```
+
+评分下降携带两个平均值、两个评分数量和两个日期。`dropTenths` 是以完整十分之一星表示的下降值，`version` 是其间发布的最新版本或 `null`，`release` 是下降之前的发布版本，包含其 `version` 和 `releasedOn` 日期；`markets` 是评分也下降的 App Store 市场，`actionId` 是未关闭的评分下降行动或 `null`。没有可点名内容时省略 `release` 和 `markets`。如果下降开始后又发布了较新版本，`release.version` 与 `version` 不同。
+
+```json
+{
+  "event": "rating.dropped",
+  "occurredAt": "2026-11-03T03:10:00.000Z",
+  "app": { "id": "cm1a", "name": "My App", "store": "APP_STORE", "country": "us" },
+  "country": "us",
+  "from": 4.66,
+  "to": 4.44,
+  "fromCount": 1200,
+  "toCount": 1260,
+  "fromDate": "2026-10-27",
+  "toDate": "2026-11-03",
+  "dropTenths": 2,
+  "version": "2.4",
+  "release": { "version": "2.4", "releasedOn": "2026-10-30" },
+  "markets": [{ "country": "de", "from": 4.6, "to": 4.3, "ratingCount": 320 }],
+  "actionId": null
+}
+```
+
+评价激增携带日期及其判断所依据的数字。
+
+```json
+{
+  "event": "review.spike",
+  "occurredAt": "2026-11-03T05:00:00.000Z",
+  "app": { "id": "cm1a", "name": "My App", "store": "APP_STORE", "country": "us" },
+  "date": "2026-11-02",
+  "count": 34,
+  "median": 4,
+  "threshold": 12,
+  "lowShare": 0.71,
+  "lowScoreMax": 2,
+  "topTheme": { "phrase": "crash on launch", "kind": "complaint", "mentions": 9 }
+}
+```
+
+商店漏斗激增携带日期、跃升时的总量或 `null`，以及发生跃升的国家或地区。`usual` 是此前 28 天的中位数。`evidence` 为 `{ "kind": "story", "title": … }`、`{ "kind": "nomination" }` 或 `null`。
+
+```json
+{
+  "event": "funnel.browse_spike",
+  "occurredAt": "2026-12-03T05:31:00.000Z",
+  "app": { "id": "cm1a", "name": "My App", "store": "APP_STORE", "country": "us" },
+  "date": "2026-11-30",
+  "total": { "value": 18612, "usual": 1658 },
+  "markets": [
+    { "country": "de", "value": 14210, "usual": 310 },
+    { "country": "at", "value": 1904, "usual": 42 }
+  ],
+  "evidence": { "kind": "story", "title": "Apps for a calmer day" }
+}
+```
+
+下架事件点名商店、默认商店地区和采集的 UTC 日期。市场移除事件还会添加市场及在那里跟踪的关键词。
+
+```json
+{
+  "event": "app.delisted",
+  "occurredAt": "2026-11-03T03:10:00.000Z",
+  "app": { "id": "cm1a", "name": "My App", "isCompetitor": false, "store": "APP_STORE", "country": "us" },
+  "store": "APP_STORE",
+  "country": "us",
+  "date": "2026-11-03"
+}
+```
+
+```json
+{
+  "event": "app.unlisted_market",
+  "occurredAt": "2026-11-03T03:10:00.000Z",
+  "app": { "id": "cm1r", "name": "Rival Focus", "isCompetitor": true, "store": "APP_STORE", "country": "us" },
+  "store": "APP_STORE",
+  "country": "us",
+  "market": "de",
+  "date": "2026-11-03",
+  "trackedKeywords": 12
+}
+```
+
+竞品评分跃加点名 UTC 日期、新增评分数和一天通常新增数。`usual` 是较早日期的中位数，因此可能以 0.5 结尾；0 表示竞品通常不会新增评分。
+
+```json
+{
+  "event": "competitor.rating_spike",
+  "occurredAt": "2026-11-03T03:10:00.000Z",
+  "app": { "id": "cm1r", "name": "Rival Focus", "isCompetitor": true, "store": "APP_STORE", "country": "us" },
+  "date": "2026-11-03",
+  "added": 240,
+  "usual": 30
+}
+```
+
+榜单变化携带榜单而不是关键词。`date` 是榜单检查的 UTC 日期，`depth` 是该次检查的深度；应用此前在榜单之外时，`from` 为 `null`。
+
+```json
+{
+  "event": "chart.entered",
+  "occurredAt": "2026-10-28T03:14:07.000Z",
+  "app": { "id": "cm1a", "name": "My App", "store": "APP_STORE", "country": "us" },
+  "chart": { "store": "APP_STORE", "country": "us", "collection": "free", "genre": "6007", "genreName": "Productivity", "device": "iphone" },
+  "date": "2026-10-28",
+  "from": null,
+  "to": 7,
+  "depth": 100
+}
+```
+
+单条事件的每个 `app` 对象还可能携带 `iconUrl`、`store` 和 `country`，在发送提醒时从应用读取。`store` 和 `country` 表示应用的商店及默认商店地区，`iconUrl` 是商店今天显示的图标地址；如果没有任何页面采集记录图标，则为 `null`。忽略未知字段的消费者无需更改。
+
+批量报告将事件包装在按范围划分的信封中。根据顶层 `scope` 分支，其值为 `owned_apps` 或 `competitors`。扁平的 `events` 数组仍保持逐事件结构，并且只包含该范围的事件，因此已处理单条事件的消费者只需增加一个分支，无需重写。
+
+```json
+{
+  "event": "alerts.batch",
+  "scope": "owned_apps",
+  "occurredAt": "2026-07-30T04:12:00.000Z",
+  "window": { "from": "2026-07-29", "to": "2026-07-30" },
+  "totals": { "events": 12, "apps": 2 },
+  "apps": [],
+  "events": []
+}
+```
+
+`apps` 的每个条目将一个自有应用的事实分组到数组中：`rankDrops`、`rankImprovements`、`rankMilestones`、`firstRankings`、`overtakes`、`chartMoves`、`serpEntrants`、`changes`、`negativeReviews`、`newReviews`、`actions` 和 `competitors`。没有发生任何事情，或渠道未列出对应事件时，数组为空。条目及其每个 `competitors` 条目的 `app` 都携带 `id`、`name`、`store`、`country` 和 `iconUrl`。`competitors` 条目包含 `changes`，还可能携带 `availability` 和 `ratingSpikes`，两者仅在有内容时出现。
+
+根据 `event` 分支，忽略你不认识的值和字段。新事件和新字段在主版本内以新增方式出现。
+
+只有设置 `WEB_PUBLIC_URL` 时才存在 `link`。未设置时，链接为 `null`，而不是猜测一个失效的 `localhost`。Compose 栈始终设置它，请参阅[在 TLS 和反向代理后托管](/zh-Hans/security/hosting)。
+
+Discord、Slack、Microsoft Teams、Telegram 和 Google Chat 的 URL 会收到各自格式的报告，而不是 JSON 负载；其他每个 URL，包括 Slack Workflow Builder URL，都会收到上述负载。请参阅[连接聊天工具](/zh-Hans/guides/alert-channels)。
+
+## 电子邮件发送
+
+只有同时设置 `SMTP_HOST` 和 `SMTP_FROM` 后才会启用电子邮件，单独设置其中一个不会启用。
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `SMTP_HOST` | 空 | 启用电子邮件所必需 |
+| `SMTP_FROM` | 空 | 启用电子邮件所必需，例如 `asobeast <alerts@example.com>` |
+| `SMTP_PORT` | 587 | `SMTP_SECURE=true` 时使用 465，否则使用 587 或 25 |
+| `SMTP_SECURE` | `false` | `true` 从一开始就用 TLS 包装连接，这是 465 端口的要求 |
+| `SMTP_USER` | 空 | 无需身份验证的中继请留空 |
+| `SMTP_PASSWORD` | 空 | 与 `SMTP_USER` 配对 |
+
+### 确认收件人 {#confirm-a-recipient}
+
+添加邮件提醒会向收件人发送一封确认邮件，其中点名添加该地址的账号。该提醒在**设置**、**提醒**的**电子邮件**下显示**等待确认**；在收件人打开链接进入的页面并按下**确认电子邮件地址**之前，它不会收到任何内容，连测试邮件也没有。该页面在操作前会询问，因此打开链接的邮件扫描器不会完成确认。
+
+只有当地址是工作区成员已验证的账号邮箱时，收件人才会立即确认。账号邮箱仅在计费和 SMTP 同时启用时验证，因此在自托管实例上，包括所有者在内的每个收件人都需要通过邮箱确认。
+
+确认链接指向 Web 应用，因此需要 `WEB_PUBLIC_URL`。没有它就无法发送确认邮件，收件人会一直显示**等待确认**且收不到任何内容，API 在生产环境启动时会记录警告。如果因此原因或 SMTP 中继拒绝而无法发送确认邮件，**设置**会在你添加收件人时说明，**重新发送确认邮件**可再次尝试。
+
+| 操作 | 对确认状态的影响 |
+| --- | --- |
+| 更改提醒地址 | 新地址必须确认，发送到旧地址的链接失效 |
+| 更改事件，或暂停后恢复 | 无影响 |
+| 取消订阅提醒邮件 | 提醒暂停，其确认状态撤回。该提醒绝不会再次询问该地址，因此在更改地址前，**重新发送确认邮件**会被拒绝 |
+| 在确认邮件中按下**不要再询问此地址** | 与取消订阅相同。提醒显示**已取消订阅**，不再向该地址提出任何询问 |
+| 按下**重新发送确认邮件** | 发出新邮件，之前的链接失效。一个提醒每小时可重发一次 |
+
+确认链接有效期为 7 天，仅适用于发送目标地址以及该提醒最新发送的邮件。升级时，处于活跃状态的提醒视为已确认。已暂停提醒则不算，因为暂停可能意味着取消订阅，因此每个提醒都需要先**重新发送确认邮件**才能再次发送。
+
+三项限制用于防止确认邮件被滥发给陌生人：
+
+| 限制 | 值 |
+| --- | --- |
+| 每个工作区的邮件提醒数 | 25，其中最多 5 个可等待确认 |
+| 发送到一个邮箱的确认邮件 | 所有工作区合计每天 5 封 |
+| 一个工作区发出的确认邮件 | 每天 20 封 |
+
+添加提醒、更改地址、重发确认和发送测试，每个工作区每分钟均限制为 10 次请求。被拒绝的请求返回 `429` 和 `Retry-After` 请求头；两种提醒数量超限则返回 `403`。
+
+收件人限制特意按所有工作区合并计算：无论多少工作区提出请求，都要保护接收邮件的人。它计算的是一个邮箱，而不是一种拼写：能到达同一邮箱的地址共享额度，无论大小写、名称后的 `+tag`、使用重音字符或 `xn--` 形式书写的域名；对于 Gmail，还包括点号和 `googlemail.com`。[每个邮箱一次试用](/zh-Hans/security/authentication#one-trial-per-mailbox)部分列出了每项规则。所有域名都会去掉 plus 标签，因此在将 `+` 视为普通字符的服务商上，`name+a@example.com` 和 `name+b@example.com` 也共享一份额度。邮件仍会发送到你输入的地址，只有计数共享。用尽额度的工作区会将其他工作区向该邮箱发送的确认延迟到下一个 UTC 日。超过自身限制的工作区不会消耗收件人的额度。
+
+### 提醒邮件的外观
+
+每封提醒邮件都使用 AsoBeast 布局：带徽标的页头、事件详情、返回应用的按钮，以及说明收件人为何收到邮件的页脚。按钮会打开应用页面、`action.opened` 对应的行动，或每周摘要的应用组合。即时发送每个事件一封邮件，批量发送则发送每日应用更新和竞品观察。主题以 `[asobeast]` 开头，因此基于此前缀的筛选器仍可继续使用。每封邮件还有纯文本部分。
+
+按钮、徽标、设置链接和取消订阅链接均根据 `WEB_PUBLIC_URL` 构建。未设置时，邮件只显示文本，不显示链接。
+
+每日更新列出每组五个最大排名变化，其他每个部分最多 20 行。较长部分末尾会有链接到列出所有行的页面，例如 `See all 32`（查看全部 32 条）；未设置 `WEB_PUBLIC_URL` 时，则显示省略行数。如果报告长度将超过 Gmail 折叠前显示的范围，HTML 部分会减少每部分行数和每个应用的竞品数，而纯文本部分保留所有行。商店页面更改按 App Store Connect 和 Play Console 使用的名称点名字段；图标更改显示 `Icon changed`，而不是打印图像地址。
+
+每张卡片以应用图标开头，应用名称链接到其在 AsoBeast 中的页面，并显示商店和商店地区，因此竞品卡片形如 `Competitor · App Store · US`。排名变化按关键词、变化和跨越的层级排列。图标更改并排显示旧图标和新图标，纯文本部分显示 `Icon changed`。日期以 UTC 显示为 `24 Oct 2026`，即时提醒还会加上分钟，例如 `24 Oct 2026, 03:10 UTC`。无论你选择什么时区，提醒和摘要邮件都以 UTC 表示时间。
+
+### 报告顺序
+
+每个应用内的排名变化按影响排序：关键词流量乘以排名位置权重变化，权重与可见度分数使用的相同，因此利基关键词上退出前 3 名可能排在热门关键词的小幅上升之前。每个应用列出每组五个最大变化，并在组末显示“以及另外 23 个较小变化”等文字和其余内容链接。JSON webhook 仍携带每个变化并按相同顺序排序，其扁平 `events` 数组保持事实到达的顺序。
+
+每日更新的主题是其中最重要的一句话，例如 `[asobeast] Where Am I? lost 2 top 10 spots in US and 3 more changes`。下架事件排在最前，然后是失去里程碑、排名下降、评分下降、评价激增和负面评价。竞品观察使用自己的主题。
+
+### 取消订阅电子邮件
+
+每封提醒邮件都有一键取消订阅，邮件应用会将其显示为自己的按钮；页脚还有**取消订阅**链接。任一方式都只会暂停该邮件提醒，webhook 和其他邮件提醒继续运行。它还会撤回收件人的确认，因此在**设置**、**提醒**的**电子邮件**下重新开启该提醒时，在更改地址并由新地址确认之前，不会向该地址发送任何内容。链接仅对发送目标地址有效，因此更改提醒地址会使较早邮件中的链接失效。
+
+一键取消订阅请求头要求 `WEB_PUBLIC_URL` 使用 `https`。普通 `http` 只提供页脚链接。发送方相关信息请参阅[电子邮件送达率](/zh-Hans/operations/email-deliverability)。
+
+### 本地试用
+
+运行一个一次性 SMTP 接收服务，无需发送任何内容即可预览所有模板。请参阅[设置开发环境](/zh-Hans/install/local-development#preview-email-templates)。
+
+## 读取发送历史
+
+每个渠道的每次尝试都会记录结果，并显示在设置页面的对应渠道上，因此渠道可以显示成功尝试之前的失败记录。发送日志列出每个渠道的尝试，而[提醒页面](#see-what-the-run-detected)列出事件本身。行保留期限遵循 `RETENTION_DELIVERIES_DAYS`，默认 30 天。
+
+已完成的批量声明遵循 `RETENTION_ALERT_EVENTS_DAYS`，默认也是 30 天。提醒页面读取相同声明，因此该值低于 30 天时会缩短其历史。尚未完成的声明无论如何都会保留，以免卡住的刷送在重试前被清理。
+
+## 故障排查
+
+- **Webhook 端点返回非 2xx 状态。** 发送日志会将该次发送记录为失败并显示状态。修复端点后，使用立即刷送提前声明当前待处理事实。
+- **签名无法验证。** 对原始请求体字节计算 HMAC。重新序列化解析后的 JSON 会改变空白和键顺序，从而改变摘要。
+- **电子邮件始终不发送。** 检查是否同时设置了 `SMTP_HOST` 和 `SMTP_FROM`。只设置其中一个会使电子邮件保持禁用。
+- **中继拒绝发件人。** 许多中继要求信封发件人与获授权域名匹配。将 `SMTP_FROM` 设置为中继接受域名上的地址。
+- **缺少深层链接。** 未设置 `WEB_PUBLIC_URL`，因此 `link` 按设计为 `null`。
+- **邮件不显示按钮或徽标。** 未设置 `WEB_PUBLIC_URL`。请将其设置为公开 Web 源。
+- **邮件应用不显示取消订阅按钮。** 实例未使用 `https`，或中继未使用 DKIM 签名。请参阅[电子邮件送达率](/zh-Hans/operations/email-deliverability)。
+- **收件人不再收到提醒。** 对方已取消订阅，邮件提醒在设置中显示**已取消订阅**。该提醒不会再次要求该地址确认，因此希望恢复提醒的收件人需要作为新邮件提醒添加并确认。
+- **新收件人收不到任何内容。** 提醒显示**等待确认**。请让对方打开确认邮件、检查垃圾邮件文件夹，或按下**重新发送确认邮件**。没有 `WEB_PUBLIC_URL` 时根本无法发送确认邮件。
+- **添加收件人返回 429。** 该收件人的邮箱今天已在任何地址拼写下收到 5 封确认邮件，或工作区已发出 20 封。消息会说明是哪一种，限制在 UTC 午夜重置。
+- **重新发送确认返回 429。** 不到一小时前已向该提醒发送过确认邮件。消息会说明需要等待多久。
+- **没有出现基础提醒。** 请检查是否已配置 SMTP、`WEB_PUBLIC_URL` 是否为 `https` 地址、工作区是否从未配置邮件提醒或 webhook，以及在验证注册的实例上所有者是否已确认注册邮件。请参阅[基础提醒](#essential-alerts)。
+- **第一封邮件没有说明为何收到它。** 只有基础提醒的第一封邮件带有该句话，之后的邮件没有。
+- **报告到达时间不可预测。** 批量模式下，刷送会等待所有子任务结束，包括重试。`CRON_DAILY` 设置开始时间，而不是发送时间。
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="使用行动中心" icon="list-checks" href="/zh-Hans/guides/action-center">
+    `action.opened` 的来源。
+  </Card>
+
+  <Card title="比较应用组合" icon="layers" href="/zh-Hans/guides/portfolio">
+    每周摘要的来源。
+  </Card>
+</CardGroup>
