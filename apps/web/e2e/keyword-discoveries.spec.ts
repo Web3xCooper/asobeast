@@ -704,8 +704,11 @@ test.describe("discovery actions", () => {
       )
     ).focus();
 
+    const stateTabs = states(page);
+    await expect(stateTabs).toHaveAttribute("tabindex", "0");
+
     for (const next of [
-      states(page).getByRole("tab", { name: "All 9" }),
+      stateTabs.getByRole("tab", { name: "All 9" }),
       page.getByRole("switch", { name: "Auto-track ranked" }),
       control(page, "Refresh discoveries"),
       control(page, "Track recommended (9)"),

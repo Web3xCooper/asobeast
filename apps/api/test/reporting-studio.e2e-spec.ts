@@ -6,7 +6,7 @@ import type { ReportConfig } from '@asobeast/shared';
 import { addDays, utcToday } from '../src/analytics/analytics.support';
 import { IsolationMonitor } from '../src/common/tenancy/isolation-monitor.service';
 import { WorkspaceContext } from '../src/common/tenancy/workspace-context';
-import type { Env } from '../src/config/env';
+import { type Env, validateEnv } from '../src/config/env';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { DashboardLayoutService } from '../src/reporting/dashboard-layout.service';
 import { DashboardsService } from '../src/reporting/dashboards.service';
@@ -18,10 +18,9 @@ import { testDb } from './helpers/test-db';
 
 const ids = [`reporting-${randomUUID()}`, `reporting-${randomUUID()}`] as const;
 const context = new WorkspaceContext();
-const config = new ConfigService<Env, true>({
-  DATABASE_URL: process.env.DATABASE_URL,
-  DATABASE_POOL_MAX: 5,
-});
+const config = new ConfigService<Env, true>(
+  validateEnv({ ...process.env, DATABASE_POOL_MAX: 5 }),
+);
 const db = new PrismaService(config, context, new IsolationMonitor());
 const transaction = new StudioTransaction(db, context);
 const dashboards = new DashboardsService(db, transaction);

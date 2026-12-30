@@ -63,6 +63,7 @@ const OWNER_CHECKS: Record<string, string> = {
     ]),
   ),
   Workspace: '(id = app_current_workspace())',
+  WorkspaceBranding: '(id = app_current_workspace())',
   ApiToken: ownedThrough('ApiToken', 'User', 'u', 'userId'),
   AlertDelivery: `(${ownedThrough('AlertDelivery', 'Webhook', 'w', 'webhookId')} OR ${ownedThrough('AlertDelivery', 'EmailAlert', 'e', 'emailAlertId')})`,
 };

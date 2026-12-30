@@ -173,7 +173,7 @@ export function CoverageByField({
             ))}
             {withScreenshotText ? (
               <FieldRow
-                label={translate("screenshotText")}
+                label={translate("coverageByFieldDetails.screenshotText")}
                 covered={screenshotTextCovered(rows)}
                 total={rows.length}
                 weak

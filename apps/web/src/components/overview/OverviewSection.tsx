@@ -1,10 +1,9 @@
 "use client";
 
 import { Suspense, type ReactNode } from "react";
-import { useQueryState } from "nuqs";
+import { useRequestedMarket } from "@/components/app-detail/use-market";
 import type { ErrorLayout } from "@/components/layout/ErrorState";
 import { SectionBoundary } from "@/components/layout/SectionBoundary";
-import { marketParser } from "@/lib/search-params";
 
 interface MarketBoundaryProps {
   title?: string;
@@ -13,7 +12,7 @@ interface MarketBoundaryProps {
 }
 
 function MarketBoundary({ title, layout, children }: MarketBoundaryProps) {
-  const [market] = useQueryState("market", marketParser);
+  const [market] = useRequestedMarket();
   return (
     <SectionBoundary
       title={title}

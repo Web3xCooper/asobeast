@@ -64,10 +64,10 @@ export function InterfaceLanguageSelect({
 
   return (
     <div className="text-label">
-      <label className="flex items-center gap-2">
+      <label className="flex flex-wrap items-center gap-2">
         <span>{t("interfaceLanguage")}</span>
         <select
-          className="rounded-md border bg-background px-2 py-1"
+          className="max-w-full rounded-md border bg-background px-2 py-1"
           value={locale}
           aria-disabled={pending || undefined}
           onChange={(event) => void select(event.currentTarget.value)}

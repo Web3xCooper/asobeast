@@ -1367,9 +1367,7 @@ test.describe("Track keeps focus", () => {
       .getByRole("button", { name: "Track" });
 
   test.beforeEach(({ request }) =>
-    request.post(
-      `http://localhost:4100/__reset/competitors/${APP_GP_DETAIL.id}`,
-    ),
+    request.post(`${MOCK_API_URL}/__reset/competitors/${APP_GP_DETAIL.id}`),
   );
 
   test("Track keeps focus while it adds a competitor", async ({ page }) => {
@@ -1543,10 +1541,9 @@ test.describe("keyword bulk actions keep focus", () => {
     page.getByRole("checkbox", { name: "Select all keywords" });
 
   test.beforeEach(async ({ request }) => {
-    await request.post(
-      `http://localhost:${process.env.MOCK_API_PORT ?? 4100}/__reset/keywords/app-bulk-focus`,
-      { failOnStatusCode: true },
-    );
+    await request.post(`${MOCK_API_URL}/__reset/keywords/app-bulk-focus`, {
+      failOnStatusCode: true,
+    });
   });
 
   test("Pause keeps focus while it runs and hands it to the table", async ({
@@ -1945,6 +1942,7 @@ test("a goal keeps focus while its save runs", async ({ page, context }) => {
   await startedSetup(context, "app-1");
   await seedChecklist(context, "partial");
   await page.goto("/apps/app-1/setup");
+  await page.getByText("Your goal (optional)", { exact: true }).click();
   const research = page
     .getByRole("group", { name: "What would you like to get done?" })
     .getByRole("button", { name: /^Research an idea/ });
@@ -2115,6 +2113,10 @@ test.describe("suggestion ticks keep focus", () => {
     });
     await (await hydrated(menu)).click();
     await page.getByRole("menuitem", { name: "Ideas" }).click();
+    const heading = page.getByRole("heading", {
+      name: "Ideas for “focus timer”",
+    });
+    await expect(heading).toBeFocused();
     const find = page.getByRole("button", { name: "Find ideas" });
 
     await pressFromKeyboard(find);
@@ -2123,9 +2125,7 @@ test.describe("suggestion ticks keep focus", () => {
     held.release();
 
     await expect(find).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { name: "Ideas for “focus timer”" }),
-    ).toBeFocused();
+    await expect(heading).toBeFocused();
     expect(await focusLeftForBody(page)).toBe(false);
   });
 });
@@ -3062,6 +3062,14 @@ test.describe("setup controls keep focus", () => {
       .locator('[data-slot="card"]')
       .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
+  const openStep = async (page: Page, label: "Keywords" | "Countries") => {
+    const button = page
+      .getByRole("navigation", { name: "Setup steps" })
+      .getByRole("button", { name: new RegExp(`^\\d\\. ${label}\\b`) });
+    await (await hydrated(button)).click();
+    await expect(button).toHaveAttribute("aria-current", "step");
+  };
+
   test.beforeEach(({ context }) => startedSetup(context, "app-1"));
 
   test("Track selected keeps focus while it tracks and after the ticks clear", async ({
@@ -3074,6 +3082,7 @@ test.describe("setup controls keep focus", () => {
       (route) => route.fulfill(fulfillJson(201, [])),
     );
     await page.goto("/apps/app-1/setup");
+    await openStep(page, "Keywords");
     const keywords = step(page, "Track keywords");
     await keywords.getByLabel("deep focus").check();
     const track = keywords.getByRole("button", {
@@ -3139,6 +3148,7 @@ test.describe("setup controls keep focus", () => {
       refuse,
     );
     await page.goto("/apps/app-1/setup");
+    await openStep(page, "Countries");
     await page.getByLabel("Austria (AT)").check();
     const add = page.getByRole("button", {
       name: /^Add (countries|1 country and seed 1)$/,

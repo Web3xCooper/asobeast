@@ -59,6 +59,7 @@ const BY_LOCALIZATION = ['appId', 'localization'];
 
 export const EXPORT_TABLE_KEYS: readonly ExportTableKey[] = [
   { name: 'workspace', key: ID },
+  { name: 'workspaceBranding', key: ID },
   { name: 'user', key: ID },
   { name: 'apiToken', key: ID },
   { name: 'workspaceInvite', key: ID },
@@ -89,6 +90,9 @@ export const EXPORT_TABLE_KEYS: readonly ExportTableKey[] = [
   { name: 'actionItem', key: ID },
   { name: 'actionEvent', key: ID },
   { name: 'aiCall', key: ID },
+  { name: 'report', key: ID },
+  { name: 'dashboard', key: ID },
+  { name: 'dashboardWidget', key: ID },
   { name: 'storeConnection', key: ID },
   { name: 'storeReportRequest', key: ID },
   { name: 'storeReportInstance', key: ID, omit: { raw: true } },

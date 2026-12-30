@@ -30,7 +30,7 @@
   "scoreHistory": "评分历史",
   "noChangeIsWaitingOnYouRightNow": "当前无需修改。",
   "theScoreIsNotAvailableYet": "评分暂不可用。",
-  "score": "评分",
+  "score": "评分 <figure>{score}</figure>",
   "featuringReadiness": "商店推荐准备度",
   "provisional": "暂定",
   "asoScore": "ASO 评分",
@@ -47,7 +47,7 @@
   "clipboardBlocked": "浏览器阻止了剪贴板访问",
   "alreadyUpToDate": "已是最新",
   "aiAnalysisPanel": {
-    "analyzed": "已分析"
+    "analyzedWithModel": "已于 <when></when> 使用 {model} 分析"
   },
   "auditBenchmarks": {
     "trackAFewRivalsAnd": "竞品"

@@ -61,7 +61,7 @@ pnpm check:rate-classes && pnpm check:compose-limits && pnpm check:env-documente
 pnpm check:image-defaults && pnpm check:release-versions && pnpm docs:mcp-tools:check
 ```
 
-Then bump the version everywhere Release Please would have. Ten files move together, and `.release-please-manifest.json` must agree with them or `verify-release-state.sh` fails the next Release run. `pnpm check:release-versions` reports any that were missed:
+Then bump the version everywhere Release Please would have. The version in `.release-please-manifest.json` must agree with the package version or `verify-release-state.sh` fails the next Release run. `pnpm check:release-versions` reports any that were missed:
 
 | File | Why |
 | --- | --- |
@@ -72,10 +72,12 @@ Then bump the version everywhere Release Please would have. Ten files move toget
 | `packages/shared/package.json` | Contract package version |
 | `packages/mcp-tools/package.json` | Tool catalog package version |
 | `packages/messages/package.json` | Message catalog package version |
+| `packages/typescript-config/package.json` | TypeScript configuration package version |
 | `docs/api-reference/openapi.json` | `info.version` in the captured document, which the drift check compares against the running API |
-| `docker-compose.pull.yml` | The `ASOBEAST_IMAGE_TAG` default an installation runs when it sets no tag |
 | `server.json` | The version the official MCP Registry lists for the hosted endpoint |
 | `.release-please-manifest.json` | What Release Please believes is released |
+
+Leave the tag in `docker-compose.pull.yml` unchanged when releasing ASO Sage. That file pins the upstream AsoBeast images, which have their own release versions.
 
 Write the `CHANGELOG.md` section by hand in the same shape Release Please produces, then tag the release commit directly. There is no release pull request in this path, so take the commit that carries the version bump rather than looking one up:
 

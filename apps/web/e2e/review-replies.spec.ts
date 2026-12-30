@@ -7,6 +7,7 @@ import {
   errorEnvelope,
   REVIEW_REPLY_DRAFT,
 } from "./fixtures.mts";
+import { hydrated } from "./hydrated.mts";
 import { fulfillJson } from "./plan-helpers.mts";
 import { seedCookies } from "./routes.mts";
 import { STORE_CONNECTION_COOKIE } from "./store-connections.mts";
@@ -332,7 +333,7 @@ test("holds Post, Copy and Mark as replied until {author} is gone", async ({
     "Replace {author} with your own words. Post, Copy and Mark as replied wait until then.",
   );
 
-  await field.fill("Hi {author}");
+  await (await hydrated(field)).fill("Hi {author}");
   await expect(notice).toBeVisible();
   for (const button of held) await expect(button).toBeDisabled();
   await expect(field).toHaveAccessibleDescription(/Replace \{author\}/);
@@ -343,7 +344,8 @@ test("holds Post, Copy and Mark as replied until {author} is gone", async ({
   await expect(notice).toBeVisible();
   for (const button of held) await expect(button).toBeDisabled();
 
-  await field.fill("Hi Jordan");
+  await (await hydrated(field)).fill("Hi Jordan");
+  await expect(field).toHaveValue("Hi Jordan");
   await expect(notice).toBeHidden();
   for (const button of held) await expect(button).toBeEnabled();
 });

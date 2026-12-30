@@ -1,9 +1,7 @@
-import { PRODUCT_NAME } from "@/lib/brand";
 import { graphemesOf } from "@/lib/text-fit";
 import type { CardSizeName } from "./share-card/card-layout";
 
 const MAX_PART_LENGTH = 40;
-const FILENAME_PREFIX = PRODUCT_NAME.toLowerCase();
 
 export function slugPart(value: string): string {
   const slug = value
@@ -38,7 +36,6 @@ export interface ChartImageName {
 export function chartImageFilename(name: ChartImageName): string {
   const app = slugPart(name.appName ?? "") || slugPart(name.appId);
   const parts = [
-    FILENAME_PREFIX,
     name.chart,
     app,
     slugPart(name.keyword ?? ""),
@@ -46,5 +43,5 @@ export function chartImageFilename(name: ChartImageName): string {
     name.to,
     name.size ?? "",
   ].filter((part) => part !== "");
-  return `${parts.join("-")}.png`;
+  return `asosage-${parts.join("-")}.png`;
 }

@@ -17,12 +17,14 @@ import {
 } from "@/components/ui/dialog";
 import { appDetailOptions, appsOptions } from "@/lib/queries";
 import { appRouteFrom } from "@/lib/app-sections";
+import { useHydrated } from "@/lib/use-hydrated";
 import { BusinessRefresh } from "./BusinessRefresh";
 import { FreeImportButton } from "./FreeImport";
 
 function AppPicker({ currentId }: { currentId?: string }) {
   const t = useTranslations("apptweak");
   const id = useId();
+  const hydrated = useHydrated();
   const apps = useQuery(appsOptions);
   const [selected, setSelected] = useState(currentId ?? "");
   const missingCurrent =
@@ -42,13 +44,17 @@ function AppPicker({ currentId }: { currentId?: string }) {
     list.find((app) => app.id === currentId) ??
     list[0];
 
-  if (!apps.data) {
+  // The sidebar may fill the shared apps query before this streamed subtree
+  // hydrates. Keep the first client render identical to the server loading state.
+  if (!hydrated || !apps.data) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-dense text-muted-foreground">
-          <span>{t(apps.isError ? "appLoadFailed" : "loadingApps")}</span>
+          <span>
+            {t(hydrated && apps.isError ? "appLoadFailed" : "loadingApps")}
+          </span>
         </p>
-        {apps.isError ? (
+        {hydrated && apps.isError ? (
           <Button
             type="button"
             variant="outline"
@@ -142,9 +148,14 @@ export function GlobalAppTweak() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="max-lg:size-7 max-lg:p-0"
+        >
           <RefreshCw aria-hidden />
-          <span>{t("name")}</span>
+          <span className="sr-only lg:not-sr-only">{t("name")}</span>
         </Button>
       </DialogTrigger>
       {open ? (

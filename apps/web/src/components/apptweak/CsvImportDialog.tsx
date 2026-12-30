@@ -263,9 +263,16 @@ function CsvForm({
   );
 }
 
-export function CsvImportDialog({ appId }: { appId: string }) {
+export function CsvImportDialog({
+  appId,
+  ownerWhileLoading = false,
+}: {
+  appId: string;
+  ownerWhileLoading?: boolean;
+}) {
   const t = useTranslations("apptweak");
-  const { isOwner } = useAuth();
+  const auth = useAuth();
+  const isOwner = auth.isLoading ? ownerWhileLoading : auth.isOwner;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!isOwner) return null;

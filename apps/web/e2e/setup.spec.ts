@@ -8,7 +8,9 @@ import { BUSY_SENTENCE, answerBusy, countPosts } from "./busy-answer.mts";
 import { expect, test } from "./session.mts";
 import { seedSetup, storedSetup } from "./setup-session.mts";
 
-test.describe.configure({ mode: "serial" });
+// These scenarios share mock reset endpoints, so do not run them concurrently.
+// Each scenario has its own setup session and can still run after another fails.
+test.describe.configure({ mode: "default" });
 
 const storedStatus = async (page: Page, appId = "app-1"): Promise<string> =>
   (await storedSetup(page.context(), appId)).status;
@@ -43,9 +45,35 @@ const stepCard = (page: Page, title: string) =>
 const storedSkipped = async (page: Page, appId = "app-1"): Promise<string[]> =>
   (await storedSetup(page.context(), appId)).skipped;
 
-const startSetup = async (page: Page, id: string): Promise<void> => {
+const stepNav = (page: Page) =>
+  page.getByRole("navigation", { name: "Setup steps" });
+const stepButton = (
+  page: Page,
+  step: "Competitors" | "Keywords" | "Countries",
+) =>
+  stepNav(page).getByRole("button", { name: new RegExp(`^\\d\\. ${step}\\b`) });
+const selectStep = async (
+  page: Page,
+  step: Parameters<typeof stepButton>[1],
+) => {
+  const button = stepButton(page, step);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-current", "step");
+};
+const skipStep = (page: Page) =>
+  page.getByRole("button", { name: "Skip this step" });
+const finishSetup = (page: Page) =>
+  page.getByRole("button", { name: "Finish and open app overview" });
+
+const startSetup = async (
+  page: Page,
+  id: string,
+  step?: Parameters<typeof stepButton>[1],
+): Promise<void> => {
   await page.goto(`/apps/${id}/setup`);
-  await page.getByRole("button", { name: "Start this setup" }).click();
+  await expect(stepNav(page)).toBeVisible();
+  await expect.poll(() => storedStatus(page, id)).toBe("in_progress");
+  if (step) await selectStep(page, step);
 };
 
 test("unknown and unavailable apps render route boundaries", async ({
@@ -72,70 +100,54 @@ test("a competitor has no setup and renders the not found page", async ({
   ).toHaveCount(0);
 });
 
-test("a not started app offers to start and never enrols on a visit", async ({
+test("only entering the setup route starts a new app setup", async ({
   page,
 }) => {
-  await page.goto("/apps/app-2/setup");
-
-  await expect(
-    page.getByText("Start setup for this app", { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveText([
-    "Pick competitors",
-    "Track keywords",
-    "Add countries",
-  ]);
+  await page.goto("/apps/app-2");
   expect(await storedStatus(page, "app-2")).toBe("not_started");
-
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "Resume setup" })).toBeHidden();
-
   await startSetup(page, "app-2");
   await expect(
-    page.getByRole("heading", { name: /^Set up Habit Tracker/ }),
+    page.getByRole("heading", { name: "Set up Habit Tracker" }),
   ).toBeVisible();
-  await expect.poll(() => storedStatus(page, "app-2")).toBe("in_progress");
+  await expect(stepNav(page).getByRole("button")).toHaveText([
+    /1\. Competitors/,
+    /2\. Keywords/,
+    /3\. Countries/,
+  ]);
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: /Resume setup/ }).first(),
+  ).toBeVisible();
 });
 
 test("progress written in one tab is read in another", async ({ page }) => {
-  await startSetup(page, "app-1");
-  await page.getByRole("button", { name: "Countries reviewed" }).click();
-  await expect(
-    stepCard(page, "Add countries").getByText("Done", { exact: true }),
-  ).toBeVisible();
-  await expect.poll(() => storedStatus(page)).toBe("in_progress");
+  await startSetup(page, "app-1", "Keywords");
+  await skipStep(page).click();
+  await expect.poll(() => storedSkipped(page)).toEqual(["keywords"]);
 
   const other = await page.context().newPage();
-  await other.goto("/apps/app-1/setup");
-
+  await startSetup(other, "app-1", "Keywords");
   await expect(
-    stepCard(other, "Add countries").getByText("Done", { exact: true }),
+    stepCard(other, "Track keywords").getByText("Skipped", { exact: true }),
   ).toBeVisible();
-  await expect(
-    other.getByRole("button", { name: "Start this setup" }),
-  ).toHaveCount(0);
 });
 
 test("a failed save rolls the step back", async ({ page }) => {
-  await startSetup(page, "app-1");
+  await startSetup(page, "app-1", "Keywords");
   const keywords = stepCard(page, "Track keywords");
-  await expect(
-    keywords.getByRole("button", { name: "Skip this step" }),
-  ).toBeVisible();
+  await expect(skipStep(page)).toBeVisible();
   await page
     .context()
     .addCookies([
       { name: "e2e_setup_fail", value: "1", domain: "localhost", path: "/" },
     ]);
 
-  await keywords.getByRole("button", { name: "Skip this step" }).click();
+  await skipStep(page).click();
 
   await expect(
     page.getByText("The server encountered an unexpected error."),
   ).toBeVisible();
-  await expect(
-    keywords.getByRole("button", { name: "Skip this step" }),
-  ).toBeVisible();
+  await expect(skipStep(page)).toBeVisible();
   await expect(keywords.getByText("Skipped", { exact: true })).toHaveCount(0);
   await page.context().clearCookies({ name: "e2e_setup_fail" });
   expect(await storedSkipped(page)).toEqual([]);
@@ -147,54 +159,39 @@ test("direct setup is resumable and completes after live checks", async ({
   await startSetup(page, "app-1");
 
   await expect(
-    page.getByRole("heading", {
-      name: "Set up Focus Timer · 1 of 3 · next: track keywords",
-    }),
+    page.getByRole("heading", { name: "Set up Focus Timer" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("progressbar", { name: "Setup progress" }),
-  ).toHaveAttribute("aria-valuetext", "1 of 3 steps");
-  await expect(
-    page.getByRole("navigation", { name: "Setup steps" }).getByRole("link"),
-  ).toHaveText(["Pick competitors", "Track keywords", "Add countries"]);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText([
-    "Pick competitors",
-    "Track keywords",
-    "Add countries",
-  ]);
-  await expect(page.getByText("United States (US)")).toBeVisible();
+  await expect(stepButton(page, "Competitors")).toContainText("Done");
+  await selectStep(page, "Competitors");
   await expect(page.getByText("1 tracked: Rival Focus")).toBeVisible();
-  await expect(
-    stepCard(page, "Pick competitors").getByText("Done", { exact: true }),
-  ).toBeVisible();
+
+  await selectStep(page, "Keywords");
   await expect(
     page.getByText("4 of 10 tracked in United States"),
   ).toBeVisible();
-  const complete = page.getByRole("button", { name: "Complete setup" });
+  await selectStep(page, "Countries");
+  const complete = finishSetup(page);
   await expect(complete).toBeDisabled();
-  const hint = page.getByText(/^Finish or skip .+ first\.$/);
-  await expect(hint).toHaveText(
-    "Finish or skip track keywords and add countries first.",
-  );
+  await expect(
+    page.getByText(/To finish, complete or skip: Track keywords/i),
+  ).toBeVisible();
+  await expect(
+    selectedMarkets(page).getByText("United States (US)"),
+  ).toBeVisible();
 
-  const keywords = stepCard(page, "Track keywords");
-  await keywords.getByRole("button", { name: "Skip this step" }).click();
+  await selectStep(page, "Keywords");
+  await skipStep(page).click();
+  await expect(stepButton(page, "Countries")).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect(stepButton(page, "Keywords")).toContainText("Skipped");
+  await selectStep(page, "Keywords");
   await expect(
-    keywords.getByText("Only the phrases from your listing are tracked."),
+    page.getByText("Only the phrases from your listing are tracked."),
   ).toBeVisible();
-  await expect(keywords.getByText("Skipped", { exact: true })).toBeVisible();
-  await expect(complete).toBeDisabled();
-  await page.getByRole("button", { name: "Countries reviewed" }).click();
-  await expect(
-    stepCard(page, "Add countries").getByText("Done", { exact: true }),
-  ).toBeVisible();
+  await selectStep(page, "Countries");
   await expect(complete).toBeEnabled();
-  await expect(
-    page.getByRole("heading", {
-      name: "Set up Focus Timer · 3 of 3 · ready to complete",
-    }),
-  ).toBeVisible();
-  await expect(hint).toHaveCount(0);
 
   await expect(
     page.getByText(
@@ -278,11 +275,10 @@ test("a completion that cannot be saved keeps the checklist open", async ({
   page,
 }) => {
   await startSetup(page, "app-1");
-  await stepCard(page, "Track keywords")
-    .getByRole("button", { name: "Skip this step" })
-    .click();
-  await page.getByRole("button", { name: "Countries reviewed" }).click();
-  const complete = page.getByRole("button", { name: "Complete setup" });
+  await selectStep(page, "Keywords");
+  await skipStep(page).click();
+  await selectStep(page, "Countries");
+  const complete = finishSetup(page);
   await expect(complete).toBeEnabled();
   await expect.poll(() => storedSkipped(page)).toEqual(["keywords"]);
   await page
@@ -291,13 +287,19 @@ test("a completion that cannot be saved keeps the checklist open", async ({
       { name: "e2e_setup_fail", value: "1", domain: "localhost", path: "/" },
     ]);
 
+  const completion = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname.endsWith("/apps/app-1/setup") &&
+      response.request().method() === "PATCH",
+  );
   await complete.click();
+  expect((await completion).status()).toBe(500);
 
   await expect(
     page.getByText("The server encountered an unexpected error."),
   ).toBeVisible();
   await expect(complete).toBeVisible();
-  await expect(page).toHaveURL("/apps/app-1/setup");
+  await expect(page).toHaveURL(/\/apps\/app-1\/setup\?step=countries$/);
   await page.context().clearCookies({ name: "e2e_setup_fail" });
   expect(await storedStatus(page)).toBe("in_progress");
 });
@@ -313,17 +315,15 @@ test("a country whose keyword count fails never blocks completion", async ({
   );
   await startSetup(page, "app-1");
 
-  await stepCard(page, "Track keywords")
-    .getByRole("button", { name: "Skip this step" })
-    .click();
+  await selectStep(page, "Keywords");
+  await skipStep(page).click();
+  await selectStep(page, "Countries");
   await page.getByRole("combobox", { name: "Country to add" }).click();
   await page.getByRole("option", { name: "DE · Germany" }).click();
   await page.getByRole("button", { name: "Add", exact: true }).click();
 
   await expect(selectedMarkets(page).getByText("Germany (DE)")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Complete setup" }),
-  ).toBeEnabled();
+  await expect(finishSetup(page)).toBeEnabled();
 });
 
 test("a skipped step turns done once its target is reached", async ({
@@ -331,10 +331,15 @@ test("a skipped step turns done once its target is reached", async ({
   request,
 }) => {
   await resetCompetitors(request, "app-new");
-  await startSetup(page, "app-new");
+  await startSetup(page, "app-new", "Competitors");
 
   const competitors = stepCard(page, "Pick competitors");
-  await competitors.getByRole("button", { name: "Skip this step" }).click();
+  await skipStep(page).click();
+  await expect(stepButton(page, "Keywords")).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await selectStep(page, "Competitors");
   await expect(competitors.getByText("Skipped", { exact: true })).toBeVisible();
   await competitors
     .getByLabel("Competitor name or App Store URL")
@@ -351,10 +356,15 @@ test("a skipped step turns done once its target is reached", async ({
 });
 
 test("a skipped step names its reason and can be undone", async ({ page }) => {
-  await startSetup(page, "app-2");
+  await startSetup(page, "app-2", "Competitors");
 
   const competitors = stepCard(page, "Pick competitors");
-  await competitors.getByRole("button", { name: "Skip this step" }).click();
+  await skipStep(page).click();
+  await expect(stepButton(page, "Keywords")).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await selectStep(page, "Competitors");
   await expect(
     competitors.getByText(
       "Positions are compared against nobody until a competitor is added.",
@@ -362,9 +372,7 @@ test("a skipped step names its reason and can be undone", async ({ page }) => {
   ).toBeVisible();
   await competitors.getByRole("button", { name: "Undo skip" }).click();
 
-  await expect(
-    competitors.getByRole("button", { name: "Skip this step" }),
-  ).toBeVisible();
+  await expect(skipStep(page)).toBeVisible();
   await expect.poll(() => storedSkipped(page, "app-2")).toEqual([]);
 });
 
@@ -379,7 +387,7 @@ test("a failed live count blocks completion until a retry succeeds", async ({
       path: "/",
     },
   ]);
-  await startSetup(page, "app-1");
+  await startSetup(page, "app-1", "Competitors");
 
   await expect(
     page.getByText("Competitor count is temporarily unavailable."),
@@ -387,12 +395,12 @@ test("a failed live count blocks completion until a retry succeeds", async ({
   await expect(
     page.getByText("Some live counts could not be loaded."),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Complete setup" }),
-  ).toBeDisabled();
+  await selectStep(page, "Countries");
+  await expect(finishSetup(page)).toBeDisabled();
 
   await page.context().clearCookies({ name: "e2e-fail-competitors" });
   await page.getByRole("button", { name: "Retry" }).click();
+  await selectStep(page, "Competitors");
 
   await expect(page.getByText("1 tracked: Rival Focus")).toBeVisible();
   await expect(
@@ -411,7 +419,7 @@ test.describe("picking competitors inside the step", () => {
     request,
   }) => {
     await resetCompetitors(request, "app-2");
-    await startSetup(page, "app-2");
+    await startSetup(page, "app-2", "Competitors");
 
     const competitors = stepCard(page, "Pick competitors");
     await expect(competitors.getByText("No competitor yet")).toBeVisible();
@@ -423,7 +431,7 @@ test.describe("picking competitors inside the step", () => {
     await expect(page.getByText("Added 555000999")).toBeVisible();
     await expect(competitors.getByText("1 tracked: 555000999")).toBeVisible();
     await expect(competitors.getByText("Done", { exact: true })).toBeVisible();
-    await expect(page).toHaveURL("/apps/app-2/setup");
+    await expect(page).toHaveURL("/apps/app-2/setup?step=competitors");
   });
 
   test("suggested competitors are added together", async ({
@@ -431,7 +439,7 @@ test.describe("picking competitors inside the step", () => {
     request,
   }) => {
     await resetCompetitors(request, "app-1");
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Competitors");
 
     const competitors = stepCard(page, "Pick competitors");
     const suggested = competitors.getByRole("list", {
@@ -477,7 +485,7 @@ test.describe("picking competitors inside the step", () => {
       1,
     );
     const adds = countPosts(page, /\/api\/backend\/apps\/app-1\/competitors$/);
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Competitors");
 
     const competitors = stepCard(page, "Pick competitors");
     const deepWork = competitors
@@ -501,7 +509,7 @@ test.describe("picking competitors inside the step", () => {
         url: "http://localhost:3000",
       },
     ]);
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Competitors");
 
     const competitors = stepCard(page, "Pick competitors");
     await expect(competitors.getByRole("alert")).toBeVisible();
@@ -526,7 +534,7 @@ test.describe("picking competitors inside the step", () => {
         url: "http://localhost:3000",
       },
     ]);
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Competitors");
 
     const suggested = stepCard(page, "Pick competitors").getByRole("list", {
       name: "Suggested competitors",
@@ -543,7 +551,7 @@ test.describe("picking competitors inside the step", () => {
         url: "http://localhost:3000",
       },
     ]);
-    await startSetup(page, "app-long");
+    await startSetup(page, "app-long", "Competitors");
 
     await expect(
       stepCard(page, "Pick competitors").getByText(
@@ -564,7 +572,7 @@ test.describe("picking keywords inside the step", () => {
     request,
   }) => {
     await resetKeywords(request, "app-1");
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     const keywords = stepCard(page, "Track keywords");
     await expect(
@@ -609,7 +617,7 @@ test.describe("picking keywords inside the step", () => {
         strategies.push(url.searchParams.get("strategy") ?? "");
       }
     });
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
     const keywords = stepCard(page, "Track keywords");
     await expect(keywords.getByLabel("deep focus")).toBeVisible();
     expect(strategies.filter((strategy) => strategy === "search")).toEqual([]);
@@ -634,7 +642,7 @@ test.describe("picking keywords inside the step", () => {
         path: "/",
       },
     ]);
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     const keywords = stepCard(page, "Track keywords");
     await expect(keywords.getByRole("button", { name: "Retry" })).toBeVisible({
@@ -652,7 +660,7 @@ test.describe("picking keywords inside the step", () => {
     request,
   }) => {
     await resetKeywords(request, "app-new");
-    await startSetup(page, "app-new");
+    await startSetup(page, "app-new", "Keywords");
 
     const keywords = stepCard(page, "Track keywords");
     await expect(
@@ -678,7 +686,7 @@ test("the discovered list says positions are still collected on a new app", asyn
     await new Promise((resolve) => setTimeout(resolve, 3_000));
     await route.continue();
   });
-  await startSetup(page, "app-new");
+  await startSetup(page, "app-new", "Competitors");
 
   await expect(
     page.getByText(
@@ -699,7 +707,7 @@ test.describe("the first discoveries inside the keywords step", () => {
   );
 
   test("shows the five best discoveries with their rank", async ({ page }) => {
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     const results = firstResults(page);
     await expect(
@@ -739,7 +747,7 @@ test.describe("the first discoveries inside the keywords step", () => {
         });
       },
     );
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     const row = firstResults(page)
       .getByRole("listitem")
@@ -766,7 +774,7 @@ test.describe("the first discoveries inside the keywords step", () => {
         path: "/",
       })),
     );
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     const keywords = stepCard(page, "Track keywords");
     await expect(
@@ -794,13 +802,11 @@ test.describe("the first discoveries inside the keywords step", () => {
     const read = page.waitForResponse((response) =>
       response.url().includes("/apps/app-1/keyword-discoveries"),
     );
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
     await read;
 
     const keywords = stepCard(page, "Track keywords");
-    await expect(
-      keywords.getByRole("button", { name: "Skip this step" }),
-    ).toBeVisible();
+    await expect(skipStep(page)).toBeVisible();
     await expect(
       keywords.getByRole("region", {
         name: "Looking for keywords near your listing",
@@ -818,7 +824,7 @@ test.describe("the first discoveries inside the keywords step", () => {
       (route) =>
         failing ? route.fulfill({ status: 500, body: "{}" }) : route.fallback(),
     );
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     const keywords = stepCard(page, "Track keywords");
     await expect(
@@ -836,7 +842,7 @@ test.describe("the first discoveries inside the keywords step", () => {
 
   test("fits a narrow screen", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Keywords");
 
     await expect(firstResults(page)).toBeVisible();
     expect(
@@ -847,27 +853,29 @@ test.describe("the first discoveries inside the keywords step", () => {
   });
 });
 
-test("setup can be dismissed on a narrow dark layout", async ({ page }) => {
+test("setup can be deferred and resumed on a narrow dark layout", async ({
+  page,
+}) => {
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.setViewportSize({ width: 390, height: 844 });
-  await startSetup(page, "app-2");
-
+  await startSetup(page, "app-2", "Countries");
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect(page.getByText("United States (US)")).toBeVisible();
-  await page.getByRole("button", { name: "Dismiss setup" }).click();
   await expect(
-    page.getByText("Setup dismissed", { exact: true }),
+    selectedMarkets(page).getByText("United States (US)"),
   ).toBeVisible();
-  await page.reload();
+  await page.getByRole("link", { name: "Later / Open app overview" }).click();
+  await expect(page).toHaveURL("/apps/app-2");
+  expect(await storedStatus(page, "app-2")).toBe("in_progress");
+  await startSetup(page, "app-2", "Countries");
   await expect(
-    page.getByText("Setup dismissed", { exact: true }),
+    selectedMarkets(page).getByText("United States (US)"),
   ).toBeVisible();
 });
 
 test("an app with no suggested markets keeps the country select", async ({
   page,
 }) => {
-  await startSetup(page, "app-2");
+  await startSetup(page, "app-2", "Countries");
 
   await expect(page.getByText("Add a country", { exact: true })).toBeVisible();
   await expect(
@@ -879,6 +887,7 @@ test("an app with no suggested markets keeps the country select", async ({
 });
 
 const marketCostTip = async (page: Page) => {
+  await selectStep(page, "Countries");
   await stepCard(page, "Add countries")
     .getByRole("button", { name: "About market costs" })
     .first()
@@ -889,7 +898,7 @@ const marketCostTip = async (page: Page) => {
 test("words the keywords step and the cost tip for a google play app", async ({
   page,
 }) => {
-  await startSetup(page, "app-gp");
+  await startSetup(page, "app-gp", "Keywords");
 
   const keywords = stepCard(page, "Track keywords");
   await expect(keywords).toContainText("title and short description");
@@ -903,7 +912,7 @@ test("words the keywords step and the cost tip for a google play app", async ({
 test("keeps the app store wording of the keywords step and the cost tip", async ({
   page,
 }) => {
-  await startSetup(page, "app-1");
+  await startSetup(page, "app-1", "Keywords");
 
   await expect(stepCard(page, "Track keywords")).toContainText(
     "title and subtitle",
@@ -916,7 +925,7 @@ test("keeps the app store wording of the keywords step and the cost tip", async 
 test("suggested markets fit a narrow dark layout", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.setViewportSize({ width: 390, height: 844 });
-  await startSetup(page, "app-1");
+  await startSetup(page, "app-1", "Countries");
 
   await expect(page.getByRole("group", { name: "German" })).toBeVisible();
   expect(
@@ -930,7 +939,7 @@ test.describe("seeding suggested markets", () => {
     request,
   }) => {
     await resetSeed(request, "at");
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Countries");
 
     await page.getByLabel("Austria (AT)").check();
     await page.getByLabel("Japan (JP)").check();
@@ -967,7 +976,7 @@ test.describe("seeding suggested markets", () => {
     page.on("request", (sent) => {
       if (sent.url().includes("/market-seed")) seeds.push(sent.url());
     });
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Countries");
     await expect(
       page.getByLabel("Seed with its listing for Canada"),
     ).toHaveCount(0);
@@ -988,7 +997,7 @@ test.describe("seeding suggested markets", () => {
   test("a market added after an unavailable seed shows no stale outcome", async ({
     page,
   }) => {
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Countries");
 
     await page.getByLabel("Japan (JP)").check();
     await page
@@ -1018,7 +1027,7 @@ test.describe("seeding suggested markets", () => {
         path: "/",
       },
     ]);
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Countries");
 
     await page.getByLabel("France (FR)").check();
     await page
@@ -1038,7 +1047,7 @@ test.describe("seeding suggested markets", () => {
       .addCookies([
         { name: "e2e_seed_room", value: "1", domain: "localhost", path: "/" },
       ]);
-    await startSetup(page, "app-1");
+    await startSetup(page, "app-1", "Countries");
 
     await page.getByLabel("Switzerland (CH)").check();
     await page
@@ -1053,70 +1062,50 @@ test.describe("seeding suggested markets", () => {
   });
 });
 
-test("the steps and the actions stay beside a wide page and stack on a narrow one", async ({
+test("the navigation, active step and actions fit wide and narrow layouts", async ({
   page,
 }) => {
-  await startSetup(page, "app-1");
-  const steps = page.getByRole("navigation", { name: "Setup steps" });
-  const competitors = stepCard(page, "Pick competitors");
-  const complete = page.getByRole("button", { name: "Complete setup" });
-  const edges = async () => ({
-    steps: await steps.boundingBox(),
-    panel: await competitors.boundingBox(),
-    complete: await complete.boundingBox(),
-  });
-
-  const wide = await edges();
-  expect(wide.steps?.x).toBeGreaterThan(
-    (wide.panel?.x ?? 0) + (wide.panel?.width ?? 0),
-  );
-  expect(wide.complete?.x).toBeGreaterThan(
-    (wide.panel?.x ?? 0) + (wide.panel?.width ?? 0),
-  );
-  await expect(steps.getByText("Next", { exact: true })).toBeVisible();
-  await page.mouse.wheel(0, 1200);
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBeGreaterThan(0);
-  await expect(complete).toBeInViewport();
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const narrow = await edges();
-  expect(narrow.steps?.y).toBeLessThan(narrow.panel?.y ?? 0);
-  expect(narrow.complete?.y).toBeGreaterThan(
-    (narrow.panel?.y ?? 0) + (narrow.panel?.height ?? 0),
-  );
-  await expect(steps).toHaveCount(1);
-  await expect(complete).toHaveCount(1);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
+  await startSetup(page, "app-1", "Competitors");
+  const steps = stepNav(page);
+  const panel = stepCard(page, "Pick competitors");
+  const actions = page.getByRole("group", { name: "Setup navigation" });
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(steps.getByRole("button")).toHaveCount(3);
+    await expect(
+      page.getByRole("heading", { level: 3, name: "Track keywords" }),
+    ).toBeHidden();
+    const [navBox, panelBox, actionsBox] = await Promise.all([
+      steps.boundingBox(),
+      panel.boundingBox(),
+      actions.boundingBox(),
+    ]);
+    expect(panelBox!.y).toBeGreaterThanOrEqual(navBox!.y + navBox!.height);
+    expect(actionsBox!.y).toBeGreaterThanOrEqual(
+      panelBox!.y + panelBox!.height,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });
 
-test("a step link moves keyboard focus to its panel", async ({ page }) => {
-  await startSetup(page, "app-1");
-
-  const link = page
-    .getByRole("navigation", { name: "Setup steps" })
-    .getByRole("link", { name: "Add countries" });
-  await link.focus();
+test("a step button moves keyboard focus to its panel", async ({ page }) => {
+  await startSetup(page, "app-1", "Competitors");
+  const button = stepButton(page, "Countries");
+  await button.focus();
   await page.keyboard.press("Enter");
-
-  await expect(page).toHaveURL(/#setup-countries$/);
+  await expect(page).toHaveURL(/\?step=countries$/);
+  await expect(button).toHaveAttribute("aria-current", "step");
   await expect(stepCard(page, "Add countries")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    stepCard(page, "Add countries").getByRole("button", {
-      name: "Skip this step",
-    }),
+    selectedMarkets(page).getByRole("link", { name: "Review US keywords" }),
   ).toBeFocused();
 });
 
 test("the home country leads the selected countries", async ({ page }) => {
-  await startSetup(page, "app-1");
+  await startSetup(page, "app-1", "Countries");
   await page.getByRole("combobox", { name: "Country to add" }).click();
   await page.getByRole("option", { name: "DE · Germany" }).click();
   await page.getByRole("button", { name: "Add", exact: true }).click();
@@ -1130,7 +1119,7 @@ test("the home country leads the selected countries", async ({ page }) => {
 test("removing a selected country hands focus to a surviving row", async ({
   page,
 }) => {
-  await startSetup(page, "app-1");
+  await startSetup(page, "app-1", "Countries");
   for (const option of ["DE · Germany", "PL · Poland"]) {
     await page.getByRole("combobox", { name: "Country to add" }).click();
     await page.getByRole("option", { name: option }).click();
@@ -1153,23 +1142,23 @@ test("removing a selected country hands focus to a surviving row", async ({
   ).toBeFocused();
 });
 
-test("starting, dismissing and restarting from the keyboard keeps focus on the page", async ({
+test("restarting a dismissed setup from the keyboard moves focus to the wizard", async ({
   page,
 }) => {
+  await seedSetup(page.context(), "app-1", {
+    status: "dismissed",
+    skipped: [],
+    countriesReviewed: false,
+    selectedMarkets: ["us"],
+  });
   await page.goto("/apps/app-1/setup");
-  const heading = page.getByRole("heading", { name: /^Set up Focus Timer/ });
-
-  await page.getByRole("button", { name: "Start this setup" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(heading).toBeFocused();
-
-  await page.getByRole("button", { name: "Dismiss setup" }).focus();
-  await page.keyboard.press("Enter");
   const restart = page.getByRole("button", { name: "Restart setup" });
-  await expect(restart).toBeFocused();
-
+  await restart.focus();
   await page.keyboard.press("Enter");
-  await expect(heading).toBeFocused();
+  await expect(
+    page.getByRole("heading", { name: "Set up Focus Timer" }),
+  ).toBeFocused();
+  await expect.poll(() => storedStatus(page)).toBe("in_progress");
 });
 
 test("a completed setup whose counts fail says so and retries", async ({

@@ -46,7 +46,7 @@
     "add": "Add",
     "loadingFolders": "Loading folders…",
     "noFoldersYetCreateYourFirstFolderAbove": "No folders yet. Create your first folder above.",
-    "updated": "Updated",
+    "updated": "Updated <when></when>",
     "7d": "7d",
     "collectingTheFirstPositionsVisibilityAppearsWithinTheHour": "Collecting the first positions. Visibility appears within the hour.",
     "collectingTheFirstPositions": "Collecting the first positions.",

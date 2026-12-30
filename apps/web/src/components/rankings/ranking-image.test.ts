@@ -38,7 +38,7 @@ describe("rankingImageSpec", () => {
     });
 
     expect(spec?.filename).toBe(
-      `${PRODUCT_NAME.toLowerCase()}-rankings-focus-timer-2026-10-25-2026-10-28.png`,
+      "asosage-rankings-focus-timer-2026-10-25-2026-10-28.png",
     );
     expect(spec?.caption.title).toBe("Keyword rank positions");
     expect(spec?.caption.subtitle).toBe(
@@ -76,7 +76,7 @@ describe("rankingImageSpec", () => {
     });
 
     expect(spec?.filename).toBe(
-      `${PRODUCT_NAME.toLowerCase()}-position-history-focus-timer-focus-timer-2026-10-25-2026-10-28.png`,
+      "asosage-position-history-focus-timer-focus-timer-2026-10-25-2026-10-28.png",
     );
   });
 

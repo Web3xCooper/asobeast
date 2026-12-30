@@ -12,7 +12,7 @@ function AppPageActions({ appId }: { appId: string }) {
   if (detail === undefined) return null;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 lg:gap-2">
       <RunProgress key={appId} appId={appId} />
       <RefreshAction appId={appId} />
       <RunDailyAction appId={appId} />

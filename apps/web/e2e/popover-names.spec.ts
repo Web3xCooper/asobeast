@@ -143,8 +143,12 @@ const POPOVERS: NamedPopover[] = [
   {
     name: "How ratings by market are read",
     path: "/apps/app-1",
-    open: (page) =>
-      page.getByRole("button", { name: "About ratings by market" }).click(),
+    open: async (page) => {
+      const trigger = page.getByRole("button", {
+        name: "About ratings by market",
+      });
+      await (await hydrated(trigger)).click();
+    },
   },
   {
     name: "Insights",

@@ -1,6 +1,12 @@
 "use client";
 
-import { useDeferredValue } from "react";
+import {
+  createContext,
+  createElement,
+  type ReactNode,
+  useContext,
+  useDeferredValue,
+} from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import type { ListingMarket } from "@asobeast/shared";
@@ -14,6 +20,28 @@ import {
 import { appDetailOptions, listingMarketsOptions } from "@/lib/queries";
 import { localizationParser, marketParser } from "@/lib/search-params";
 import { useCachedQueryData } from "@/lib/use-cached-query-data";
+import { useHydrated } from "@/lib/use-hydrated";
+
+const InitialMarketContext = createContext<string | undefined>(undefined);
+
+export function InitialMarket({
+  requested,
+  children,
+}: {
+  requested: string;
+  children: ReactNode;
+}) {
+  return createElement(InitialMarketContext, { value: requested }, children);
+}
+
+export function useRequestedMarket() {
+  const [requested, setRequested] = useQueryState("market", marketParser);
+  const initial = useContext(InitialMarketContext);
+  const hydrated = useHydrated();
+  // The switcher can update the URL before sibling Suspense boundaries hydrate.
+  // Their first render must still read the market that produced their HTML.
+  return [hydrated ? requested : (initial ?? requested), setRequested] as const;
+}
 
 export interface SelectedMarket {
   market: string;
@@ -27,7 +55,7 @@ export interface SelectedMarket {
 export function useMarket(id: string): SelectedMarket {
   const { data: app } = useSuspenseQuery(appDetailOptions(id));
   const { data: markets } = useSuspenseQuery(listingMarketsOptions(id));
-  const [requested, setRequested] = useQueryState("market", marketParser);
+  const [requested, setRequested] = useRequestedMarket();
   const [, setLocalization] = useQueryState("localization", localizationParser);
   return {
     market: resolveMarket(requested, markets, app.country),
@@ -65,7 +93,7 @@ export interface CachedMarket {
 export function useCachedMarket(id: string): CachedMarket {
   const app = useCachedQueryData(appDetailOptions(id).queryKey);
   const markets = useCachedQueryData(listingMarketsOptions(id).queryKey);
-  const [requested] = useQueryState("market", marketParser);
+  const [requested] = useRequestedMarket();
   if (app === undefined || markets === undefined) {
     return { market: undefined, refreshable: true };
   }

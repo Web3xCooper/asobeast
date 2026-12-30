@@ -54,6 +54,7 @@ export function RefreshAction({ appId }: { appId: string }) {
       <Button
         ref={button}
         variant="outline"
+        className="max-lg:size-7 max-lg:p-0"
         aria-disabled={busy || !refreshable || undefined}
         aria-describedby={refreshable ? undefined : reasonId}
         title={refreshable ? undefined : staleReason(country)}

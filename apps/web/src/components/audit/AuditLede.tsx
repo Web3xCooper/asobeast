@@ -68,8 +68,12 @@ export function AuditLede({ audit }: { audit: AppAuditResult }) {
 
   return (
     <p className={LEDE}>
-      <span>{translate("score")}</span>
-      <span className={FIGURE}>{String(Math.round(audit.overall))}</span>
+      <span>
+        {translate.rich("score", {
+          score: String(Math.round(audit.overall)),
+          figure: (text) => <span className={FIGURE}>{text}</span>,
+        })}
+      </span>
       <Suspense fallback={null}>
         <WeekMove audit={audit} />
       </Suspense>

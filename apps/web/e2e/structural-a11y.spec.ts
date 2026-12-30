@@ -82,7 +82,7 @@ test("/apps/app-1/setup names the panel of every picker tab", async ({
   context,
 }) => {
   await startedSetup(context, "app-1");
-  await page.goto("/apps/app-1/setup");
+  await page.goto("/apps/app-1/setup?step=keywords");
   await expect(
     page.getByRole("tab", { name: "From your listing" }),
   ).toHaveAttribute("aria-selected", "true");

@@ -9,14 +9,53 @@ const openApiPath = join(root, "docs", "api-reference", "openapi.json");
 
 const STORE_MARKERS = ["limiter.consume(", "limiter.spendUnlessUnreached("];
 const STORE_CLASS = "@SpendsStoreCapacity()";
-const HTTP_DECORATOR = /^\s*@(Get|Post|Put|Patch|Delete)\(\s*('([^']*)')?/;
-const CONTROLLER_DECORATOR = /^@Controller\(\s*('([^']*)')?/;
+const HTTP_DECORATOR = /^\s*@(Get|Post|Put|Patch|Delete)\((.*)\)\s*$/;
+const CONTROLLER_DECORATOR = /^@Controller\((.*)\)\s*$/;
+const STRING_CONSTANT = /^(?:export )?const (\w+) =\s*'([^']*)';/gm;
+
+function stringConstants(source) {
+  return Array.from(source.matchAll(STRING_CONSTANT), ([, name, path]) => [
+    name,
+    path,
+  ]);
+}
+
+// Read route declarations from source so CI can check them before building.
+const contractSource = (name) =>
+  readFileSync(
+    join(root, "packages", "shared", "src", "contracts", name),
+    "utf8",
+  );
+
+const bulkRoutes = /export const ADMIN_APP_BULK_ROUTES = \{([^}]+)\}/.exec(
+  contractSource("support.ts"),
+)?.[1];
+const sharedConstants = [
+  ...stringConstants(contractSource("workspace-branding.ts")),
+  ...Array.from(
+    (bulkRoutes ?? "").matchAll(/^\s+(\w+): '([^']*)',/gm),
+    ([, name, path]) => [`ADMIN_APP_BULK_ROUTES.${name}`, path],
+  ),
+  ...stringConstants(
+    readFileSync(join(controllerRoot, "auth", "admin-access.ts"), "utf8"),
+  ),
+];
+
+function decoratorPath(argument, constants, file, line) {
+  const value = argument.trim();
+  if (value === "") return "";
+  const literal = /^'([^']*)'$/.exec(value);
+  if (literal) return literal[1];
+  const sliced = /^(\w+)\.slice\(1\)$/.exec(value);
+  const path = constants.get(sliced ? sliced[1] : value);
+  if (path === undefined) {
+    throw new Error(`${file}:${line}: unsupported route path ${value}`);
+  }
+  return sliced ? path.slice(1) : path;
+}
 
 const APPTWEAK_DECORATOR = /^\s*@RouteFor\('([^']+)'\)/;
-const apptweakContract = readFileSync(
-  join(root, "packages", "shared", "src", "contracts", "apptweak-routes.ts"),
-  "utf8",
-);
+const apptweakContract = contractSource("apptweak-routes.ts");
 const apptweakRoot = /^const ROOT = '([^']+)'/m.exec(apptweakContract)?.[1];
 const apptweakRoutes = new Map(
   Array.from(
@@ -54,7 +93,9 @@ function decoratorStart(lines, httpLine) {
 }
 
 function scan(file) {
-  const lines = readFileSync(file, "utf8").split("\n");
+  const source = readFileSync(file, "utf8");
+  const lines = source.split("\n");
+  const constants = new Map([...sharedConstants, ...stringConstants(source)]);
   const routes = [];
   const leaks = [];
   let base = "";
@@ -62,12 +103,14 @@ function scan(file) {
 
   lines.forEach((line, index) => {
     const controller = CONTROLLER_DECORATOR.exec(line);
-    if (controller) base = controller[2] ?? "";
+    const pathOf = (argument) =>
+      decoratorPath(argument, constants, file, index + 1);
+    if (controller) base = pathOf(controller[1]);
 
     const http = HTTP_DECORATOR.exec(line);
     const named = APPTWEAK_DECORATOR.exec(line);
     const route = http
-      ? [http[1], apiPath(base, http[3] ?? "")]
+      ? [http[1], apiPath(base, pathOf(http[2]))]
       : named && apptweakRoutes.get(named[1]);
     if (route) {
       current = {
@@ -127,7 +170,7 @@ if (leaks.length > 0) {
 }
 
 if (unclassified.length > 0) {
-  console.error("These documented endpoints carry no rate class:");
+  console.error("These documented endpoints did not match a scanned route:");
   for (const operation of unclassified) console.error(`  ${operation}`);
 }
 

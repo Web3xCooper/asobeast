@@ -12,6 +12,7 @@ export const SIGNED_IN_ROUTES = [
   ["action-center", "/actions"],
   ["alerts", "/alerts"],
   ["reviews", "/reviews"],
+  ["reporting", "/reporting"],
   ["top-charts", "/charts"],
   ["keyword-inspector", "/inspect"],
   ["settings", "/settings"],
@@ -76,6 +77,8 @@ export const SIGNED_OUT_ROUTES = [
   ["verify", "/verify", {}],
   ["unsubscribe", "/unsubscribe", {}],
   ["confirm-alert", "/confirm-alert", {}],
+  ["privacy", "/privacy", {}],
+  ["terms", "/terms", {}],
 ] as const satisfies ReadonlyArray<
   readonly [string, string, Readonly<Record<string, string>>]
 >;

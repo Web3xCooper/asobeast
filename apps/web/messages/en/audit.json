@@ -30,7 +30,7 @@
   "scoreHistory": "Score history",
   "noChangeIsWaitingOnYouRightNow": "No change is waiting on you right now.",
   "theScoreIsNotAvailableYet": "The score is not available yet.",
-  "score": "Score",
+  "score": "Score <figure>{score}</figure>",
   "featuringReadiness": "Featuring readiness",
   "provisional": "Provisional",
   "asoScore": "ASO score",
@@ -47,7 +47,7 @@
   "clipboardBlocked": "Your browser blocked the clipboard",
   "alreadyUpToDate": "Already up to date",
   "aiAnalysisPanel": {
-    "analyzed": "Analyzed"
+    "analyzedWithModel": "Analyzed <when></when> with {model}"
   },
   "auditBenchmarks": {
     "trackAFewRivalsAnd": "Track a few rivals and the audit compares your listing with theirs."

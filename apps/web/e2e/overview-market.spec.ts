@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { settled } from "./page-errors.mts";
+import { holdRequest } from "./held-request.mts";
+import { collectPageErrors, settled } from "./page-errors.mts";
 import { expect, test } from "./session.mts";
 
 const SWITCHER = "Market";
@@ -114,27 +115,27 @@ for (const [device, slowdown] of [
   test(`keeps the numbers on screen while the next market loads on ${device}`, async ({
     page,
   }) => {
-    let release = () => {};
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await page.route(/\/apps\/app-1\/summary\?country=pl$/, async (route) => {
-      await held;
-      await route.continue();
-    });
+    const summary = /\/api\/backend\/apps\/app-1\/summary\?country=pl$/;
+    const held = await holdRequest(page, summary, "GET");
+    const errors = collectPageErrors(page);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
     await page.goto("/apps/app-1");
 
-    await pickMarket(page, POLAND);
-
-    await expect(page.getByRole("combobox", { name: SWITCHER })).toHaveText(
-      POLAND,
-    );
-    await expect(chartOf(page)).toBeVisible();
-    await expect(tile(page, "Visibility")).toContainText("62");
-    release();
+    const requested = page.waitForRequest(summary);
+    try {
+      await Promise.all([requested, pickMarket(page, POLAND)]);
+      await expect(page.getByRole("combobox", { name: SWITCHER })).toHaveText(
+        POLAND,
+      );
+      await expect(chartOf(page)).toBeVisible();
+      await expect(tile(page, "Visibility")).toContainText("62");
+    } finally {
+      held.release();
+    }
     await expect(chartOf(page, "PL")).toBeVisible();
+    await expect(tile(page, "Visibility")).toContainText("19");
+    expect(errors).toEqual([]);
   });
 }
 

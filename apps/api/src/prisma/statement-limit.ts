@@ -63,7 +63,9 @@ export class StatementLimit {
       return this.inRequest(transactionTimeoutMs);
     }
     const { backgroundMs } = this.limits;
-    return backgroundMs === 0 ? undefined : { statementMs: backgroundMs };
+    return Number.isFinite(backgroundMs) && backgroundMs > 0
+      ? { statementMs: backgroundMs }
+      : undefined;
   }
 
   private inRequest(transactionTimeoutMs?: number): StatementBound | undefined {

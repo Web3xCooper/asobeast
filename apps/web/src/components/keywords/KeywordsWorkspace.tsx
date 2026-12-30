@@ -30,12 +30,14 @@ export function KeywordsWorkspace({
   store,
   keywordFields,
   discoveries,
+  ownerWhileLoading,
 }: {
   id: string;
   homeCountry: string;
   store: Store;
   keywordFields: boolean;
   discoveries: boolean;
+  ownerWhileLoading: boolean;
 }) {
   const translate = useTranslations("keywords");
   const [country] = useQueryState("country", countryParser);
@@ -74,7 +76,12 @@ export function KeywordsWorkspace({
         </Suspense>
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           <Suspense fallback={null}>
-            <BusinessRefresh id={id} surface="keywords" empty />
+            <BusinessRefresh
+              id={id}
+              surface="keywords"
+              empty
+              ownerWhileLoading={ownerWhileLoading}
+            />
           </Suspense>
           {discovered ? null : <KeywordViewSwitch />}
           <ImportKeywordsDialog appId={id} store={store} country={market}>

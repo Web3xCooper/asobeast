@@ -418,6 +418,81 @@ describe('Workspace deletion (e2e)', () => {
     await prisma.alertRelay.create({
       data: { alertEventId: alertEvent.id, workspaceId },
     });
+    const dashboard = await prisma.dashboard.create({
+      data: { workspaceId, name: 'Deletion dashboard', createdById: user.id },
+    });
+    const report = await prisma.report.create({
+      data: {
+        workspaceId,
+        name: 'Deletion report',
+        chartType: 'line',
+        configJson: {},
+        createdById: user.id,
+      },
+    });
+    await prisma.dashboardWidget.create({
+      data: {
+        workspaceId,
+        dashboardId: dashboard.id,
+        reportId: report.id,
+        layoutJson: { x: 0, y: 0, w: 4, h: 3 },
+      },
+    });
+    await prisma.workspaceBranding.create({
+      data: { id: workspaceId, name: 'Deletion branding' },
+    });
+
+    const connection = await prisma.externalDataConnection.create({
+      data: {
+        workspaceId,
+        credentialFingerprint: `fingerprint-${workspaceId}`,
+        credentialCiphertext: 'unused-test-ciphertext',
+        verifiedAt: new Date(),
+      },
+    });
+    await prisma.externalDataBudget.create({
+      data: { workspaceId, activeConnectionId: connection.id },
+    });
+    const externalSnapshot = await prisma.externalDataSnapshot.create({
+      data: {
+        workspaceId,
+        connectionId: connection.id,
+        appId: owned.id,
+        store: Store.APP_STORE,
+        country: 'us',
+        language: 'en',
+        device: 'iphone',
+        keyword: KEYWORD_TEXT,
+        metric: 'rank',
+        endpoint: 'keyword_rankings',
+        cacheKey: 'deletion-rank',
+        scopeKey: 'deletion-rank',
+        expiresAt: new Date(Date.now() + 86_400_000),
+        value: { position: 1 },
+      },
+    });
+    await prisma.externalDataOverride.create({
+      data: {
+        workspaceId,
+        connectionId: connection.id,
+        scopeKey: externalSnapshot.scopeKey,
+        snapshotId: externalSnapshot.id,
+        adoptedByUserId: user.id,
+      },
+    });
+    await prisma.externalDataUsage.create({
+      data: {
+        workspaceId,
+        connectionId: connection.id,
+        credentialVersion: connection.credentialVersion,
+        actorUserId: user.id,
+        appIds: [owned.id],
+        snapshotIds: [externalSnapshot.id],
+        kind: 'request',
+        status: 'completed',
+        endpoint: 'keyword_rankings',
+      },
+    });
     await prisma.chartFollow.create({
       data: {
         workspaceId,
@@ -514,6 +589,15 @@ describe('Workspace deletion (e2e)', () => {
       alertDelivery,
       alertEvent,
       alertRelay,
+      dashboard,
+      dashboardWidget,
+      report,
+      workspaceBranding,
+      externalDataBudget,
+      externalDataConnection,
+      externalDataOverride,
+      externalDataSnapshot,
+      externalDataUsage,
     ] = await Promise.all([
       prisma.workspace.count({ where: { id: WORKSPACE } }),
       prisma.user.count({ where: { id: target.userId } }),
@@ -564,6 +648,17 @@ describe('Workspace deletion (e2e)', () => {
       prisma.alertRelay.count({
         where: { alertEventId: target.alertEventId },
       }),
+      prisma.dashboard.count({ where: { workspaceId: WORKSPACE } }),
+      prisma.dashboardWidget.count({ where: { workspaceId: WORKSPACE } }),
+      prisma.report.count({ where: { workspaceId: WORKSPACE } }),
+      prisma.workspaceBranding.count({ where: { id: WORKSPACE } }),
+      prisma.externalDataBudget.count({ where: { workspaceId: WORKSPACE } }),
+      prisma.externalDataConnection.count({
+        where: { workspaceId: WORKSPACE },
+      }),
+      prisma.externalDataOverride.count({ where: { workspaceId: WORKSPACE } }),
+      prisma.externalDataSnapshot.count({ where: { workspaceId: WORKSPACE } }),
+      prisma.externalDataUsage.count({ where: { workspaceId: WORKSPACE } }),
     ]);
 
     return {
@@ -610,6 +705,15 @@ describe('Workspace deletion (e2e)', () => {
       AlertDelivery: alertDelivery,
       AlertEvent: alertEvent,
       AlertRelay: alertRelay,
+      Dashboard: dashboard,
+      DashboardWidget: dashboardWidget,
+      Report: report,
+      WorkspaceBranding: workspaceBranding,
+      ExternalDataBudget: externalDataBudget,
+      ExternalDataConnection: externalDataConnection,
+      ExternalDataOverride: externalDataOverride,
+      ExternalDataSnapshot: externalDataSnapshot,
+      ExternalDataUsage: externalDataUsage,
     };
   }
 

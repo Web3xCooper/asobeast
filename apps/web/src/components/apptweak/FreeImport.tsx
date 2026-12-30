@@ -9,15 +9,23 @@ import { Button } from "@/components/ui/button";
 import { appTweakConnectionOptions } from "@/lib/queries";
 import { ImportDialog } from "./ImportDialog";
 
-export function FreeImportButton({ label }: { label?: string }) {
+export function FreeImportButton({
+  label,
+  ownerWhileLoading = false,
+}: {
+  label?: string;
+  ownerWhileLoading?: boolean;
+}) {
   const t = useTranslations("apptweak");
-  const { isOwner } = useAuth();
+  const auth = useAuth();
+  const isOwner = auth.isLoading ? ownerWhileLoading : auth.isOwner;
   const connection = useQuery({
     ...appTweakConnectionOptions,
     enabled: isOwner,
   });
   if (!isOwner) return null;
   if (
+    !auth.isLoading &&
     connection.data?.available &&
     connection.data.connection?.status === "active"
   ) {

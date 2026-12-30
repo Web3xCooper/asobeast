@@ -26,6 +26,8 @@ export const TENANT_TABLES = [
   'CategoryRank',
   'ChangeEvent',
   'ChartFollow',
+  'Dashboard',
+  'DashboardWidget',
   'EmailAlert',
   ...EXTERNAL_DATA_TABLES,
   'FeaturingSync',
@@ -35,6 +37,7 @@ export const TENANT_TABLES = [
   'KeywordInspection',
   'KeywordRanking',
   'ListingTarget',
+  'Report',
   'Review',
   'ReviewReply',
   'ReviewReplyTemplate',
@@ -50,6 +53,7 @@ export const TENANT_TABLES = [
   'User',
   'Webhook',
   'Workspace',
+  'WorkspaceBranding',
   'WorkspaceInvite',
 ] as const;
 

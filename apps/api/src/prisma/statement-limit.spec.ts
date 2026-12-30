@@ -62,6 +62,10 @@ describe('StatementLimit.inScope', () => {
     expect(inRequest(() => limit.inScope())).toBeDefined();
   });
 
+  it.each([NaN, Infinity])('ignores an invalid background limit (%s)', (ms) => {
+    expect(limitOf(LIMIT_MS, ms).inScope()).toBeUndefined();
+  });
+
   it('gives the transaction room to roll back after the statement is stopped', () => {
     expect(inRequest(() => limitOf().inScope())).toEqual({
       statementMs: 20_000,

@@ -3,17 +3,19 @@ import { join } from 'path';
 import { Prisma, PrismaClient, Store } from '@prisma/client';
 import { addDays, utcToday } from '../src/analytics/days';
 import { DEFAULT_WORKSPACE_ID } from '../src/common/tenancy/default-workspace';
-import { latestPositions, positionKey } from '../src/keywords/keyword-gaps';
+import {
+  latestPositions,
+  positionKey,
+  type LatestCheck,
+} from '../src/keywords/keyword-gaps';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { testDb } from './helpers/test-db';
 
 type Check = [daysAgo: number, position: number | null];
 type History = Record<string, Check[]>;
 
-interface OlderCheck {
-  keywordId: string;
-  position: number | null;
-}
+const positionsOf = (checks: ReadonlyMap<string, LatestCheck>) =>
+  Object.fromEntries([...checks].map(([key, check]) => [key, check.position]));
 
 const RECENT: Check[] = [
   [0, 5],
@@ -135,22 +137,23 @@ describe('latestPositions (e2e)', () => {
     appIds: string[],
     keywordIds: string[],
   ) => {
-    const rows = await prisma.$queryRaw<
-      { appId: string; keywordId: string; position: number | null }[]
-    >`
-      SELECT DISTINCT ON ("appId", "keywordId") "appId", "keywordId", "position"
+    const rows = await prisma.$queryRaw<(LatestCheck & { appId: string })[]>`
+      SELECT DISTINCT ON ("appId", "keywordId") "appId", "keywordId", "position", "date"
       FROM "KeywordRanking"
       WHERE "appId" IN (${Prisma.join(appIds)})
         AND "keywordId" IN (${Prisma.join(keywordIds)})
       ORDER BY "appId", "keywordId", "date" DESC`;
     return new Map(
-      rows.map((row) => [positionKey(row.appId, row.keywordId), row.position]),
+      rows.map(({ appId, ...check }) => [
+        positionKey(appId, check.keywordId),
+        check,
+      ]),
     );
   };
 
   const readLatest = async (appIds: string[], keywordIds: string[]) => {
     const recentRows: number[] = [];
-    const lookBacks: OlderCheck[][] = [];
+    const lookBacks: LatestCheck[][] = [];
     const counted = prisma.$extends({
       query: {
         keywordRanking: {
@@ -161,7 +164,7 @@ describe('latestPositions (e2e)', () => {
           },
         },
         async $queryRaw({ args, query }) {
-          const rows = (await query(args)) as OlderCheck[];
+          const rows = (await query(args)) as LatestCheck[];
           lookBacks.push(rows);
           return rows;
         },
@@ -181,8 +184,14 @@ describe('latestPositions (e2e)', () => {
 
     const { latest } = await readLatest(appIds, KEYWORDS);
 
-    expect(latest).toEqual(await newestOfWholeHistory(appIds, KEYWORDS));
-    expect(Object.fromEntries(latest)).toEqual({
+    const checks = new Map(
+      [...latest].map(([key, { keywordId, position, date }]) => [
+        key,
+        { keywordId, position, date },
+      ]),
+    );
+    expect(checks).toEqual(await newestOfWholeHistory(appIds, KEYWORDS));
+    expect(positionsOf(latest)).toEqual({
       'own:recent': 5,
       'own:recent miss': null,
       'own:window edge': 7,
@@ -205,12 +214,7 @@ describe('latestPositions (e2e)', () => {
       ['recent'],
     );
 
-    expect(latest).toEqual(
-      new Map([
-        ['own:recent', 5],
-        ['rival:recent', 5],
-      ]),
-    );
+    expect(positionsOf(latest)).toEqual({ 'own:recent': 5, 'rival:recent': 5 });
     expect(recentRows).toEqual([4]);
     expect(lookBacks).toEqual([]);
   });
@@ -226,14 +230,22 @@ describe('latestPositions (e2e)', () => {
       ['recent', 'just outside'],
     );
 
-    expect(Object.fromEntries(latest)).toEqual({
+    expect(positionsOf(latest)).toEqual({
       'own:recent': 5,
       'own:just outside': 8,
       'rival:recent': 5,
       'rival:just outside': 2,
     });
     expect(recentRows).toEqual([5]);
-    expect(lookBacks).toEqual([[{ keywordId: 'just outside', position: 8 }]]);
+    expect(lookBacks).toEqual([
+      [
+        {
+          keywordId: 'just outside',
+          position: 8,
+          date: addDays(utcToday(), -15),
+        },
+      ],
+    ]);
   });
 
   it('looks back once for every app with a gap', async () => {
@@ -249,10 +261,20 @@ describe('latestPositions (e2e)', () => {
 
     expect(recentRows).toEqual([0]);
     expect(lookBacks).toEqual([
-      [{ keywordId: 'just outside', position: 8 }],
       [
-        { keywordId: 'old miss', position: null },
-        { keywordId: 'recent', position: 21 },
+        {
+          keywordId: 'just outside',
+          position: 8,
+          date: addDays(utcToday(), -15),
+        },
+      ],
+      [
+        {
+          keywordId: 'old miss',
+          position: null,
+          date: addDays(utcToday(), -90),
+        },
+        { keywordId: 'recent', position: 21, date: addDays(utcToday(), -90) },
       ],
     ]);
   });
@@ -274,8 +296,11 @@ describe('latestPositions (e2e)', () => {
       ['recent', 'recent miss', 'old miss'],
     );
 
-    expect(lookBacks).toEqual([[{ keywordId: 'old miss', position: 7 }], []]);
-    expect(Object.fromEntries(latest)).toEqual({
+    expect(lookBacks).toEqual([
+      [{ keywordId: 'old miss', position: 7, date: addDays(utcToday(), -20) }],
+      [],
+    ]);
+    expect(positionsOf(latest)).toEqual({
       'own:recent': 7,
       'own:recent miss': 7,
       'own:old miss': 7,
@@ -287,7 +312,7 @@ describe('latestPositions (e2e)', () => {
 
     const { latest } = await readLatest(['rival'], ['just outside']);
 
-    expect(Object.fromEntries(latest)).toEqual({ 'rival:just outside': 10 });
+    expect(positionsOf(latest)).toEqual({ 'rival:just outside': 10 });
   });
 
   it('reads nothing without a keyword or without an app', async () => {

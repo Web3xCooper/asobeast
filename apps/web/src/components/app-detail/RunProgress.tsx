@@ -65,10 +65,10 @@ export function RunProgress({ appId }: { appId: string }) {
             variant="ghost"
             size="sm"
             aria-label={label}
-            className="gap-1.5"
+            className="gap-1.5 max-lg:size-7 max-lg:p-0"
           >
             <StateIcon state={data.state} />
-            <span aria-hidden className="numeric hidden sm:inline">
+            <span aria-hidden className="numeric hidden lg:inline">
               {text}
             </span>
           </Button>

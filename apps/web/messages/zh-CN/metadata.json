@@ -72,7 +72,7 @@
   "liveListing": "当前商店页面",
   "listingFields": "商店页面字段",
   "listingMode": "商店页面模式",
-  "all": "全部",
+  "all": "全部 ",
   "workLeftOnThisListing": "此商店页面的待优化事项",
   "notSearchedByTheStore": "商店搜索不索引此字段",
   "whatEachStoreSearches": "各商店搜索索引的字段",
@@ -224,6 +224,7 @@
     "savedTheKeywordField": "已保存{name}的关键词字段"
   },
   "coverageByFieldDetails": {
+    "screenshotText": "截图文字",
     "moreInTheTable": "表格中还有 {value1} 个",
     "moreInTheTable266": "表格中还有 {value1} 个",
     "of": " / {value1}"

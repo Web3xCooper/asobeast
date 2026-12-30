@@ -36,8 +36,7 @@ import {
   useFocusWhenQueued,
   useRunTransitions,
 } from "./use-analysis-run";
-import { PhraseText } from "@/components/layout/LocalTime";
-import { momentPart } from "@/lib/moment-phrase";
+import { LocalTime } from "@/components/layout/LocalTime";
 
 const STATE_MARK = "inline-flex items-center gap-1.5 text-caption";
 
@@ -106,17 +105,15 @@ function AnalysisIntro({
   audit: AppAuditResult;
 }) {
   const translate = useTranslations("audit");
+  const creative = audit.creative;
   return (
     <div className="flex max-w-[70ch] flex-col gap-1">
       <p className="text-dense text-muted-foreground">
-        {state === "current" && audit.creative ? (
-          <PhraseText
-            phrase={[
-              translate("aiAnalysisPanel.analyzed"),
-              momentPart(audit.creative.analyzedAt),
-              ` with ${audit.creative.model}`,
-            ]}
-          />
+        {state === "current" && creative ? (
+          translate.rich("aiAnalysisPanel.analyzedWithModel", {
+            when: () => <LocalTime value={creative.analyzedAt} />,
+            model: creative.model,
+          })
         ) : (
           <span>{ANALYSIS_COPY[state]}</span>
         )}

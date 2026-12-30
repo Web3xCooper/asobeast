@@ -15,7 +15,10 @@ test("a scheduled deletion is announced on every app page", async ({
   for (const path of ["/", "/settings"]) {
     await page.goto(path);
 
-    const banner = page.getByRole("main").getByRole("alert");
+    const banner = page
+      .getByRole("main")
+      .getByRole("alert")
+      .filter({ hasText: "This workspace is scheduled for deletion" });
     await expect(banner).toContainText(
       "This workspace is scheduled for deletion",
     );
@@ -40,7 +43,10 @@ test("the owner schedules deletion behind a typed confirmation and cancels it", 
   await dialog.getByLabel("Type DELETE to confirm").fill("DELETE");
   await confirm.click();
 
-  const banner = page.getByRole("main").getByRole("alert");
+  const banner = page
+    .getByRole("main")
+    .getByRole("alert")
+    .filter({ hasText: "This workspace is scheduled for deletion" });
   await expect(banner).toContainText(
     "This workspace is scheduled for deletion",
   );

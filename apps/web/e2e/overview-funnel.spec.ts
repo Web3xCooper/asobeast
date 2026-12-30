@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { APP_RIVAL_ID } from "./fixtures.mts";
+import { hydrated } from "./hydrated.mts";
 import { settled } from "./page-errors.mts";
 import { expect, test } from "./session.mts";
 import {
@@ -260,9 +261,10 @@ test("shows no store funnel on a competitor's overview", async ({ page }) => {
 test("explains where the numbers come from", async ({ page }) => {
   await page.goto("/apps/app-1");
 
-  await card(page, "Store funnel · All markets")
-    .getByRole("button", { name: "About the store funnel" })
-    .click();
+  const trigger = card(page, "Store funnel · All markets").getByRole("button", {
+    name: "About the store funnel",
+  });
+  await (await hydrated(trigger)).click();
 
   const help = page.getByRole("dialog", { name: "Store funnel" });
   await expect(help).toContainText("App Store Discovery and Engagement report");

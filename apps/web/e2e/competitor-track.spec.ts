@@ -199,7 +199,7 @@ test("the discovery panel names the store its rows come from", async ({
   await expect(
     page
       .getByRole("region", { name: "Apps you don’t track yet" })
-      .getByText("Google Play", { exact: true }),
+      .getByText(/^Google Play results over \d+ days$/),
   ).toBeVisible();
 
   await page.goto(`/apps/${APP_1_DE_DETAIL.id}/competitors`);
@@ -210,7 +210,7 @@ test("the discovery panel names the store its rows come from", async ({
   await expect(
     page
       .getByRole("region", { name: "Apps you don’t track yet" })
-      .getByText("App Store", { exact: true }),
+      .getByText(/^App Store results over \d+ days$/),
   ).toBeVisible();
 });
 

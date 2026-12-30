@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GenerateNowButton } from "./GenerateNowButton";
 import { NumberedSteps } from "./NumberedSteps";
-import { PhraseText } from "@/components/layout/LocalTime";
-import { momentPart } from "@/lib/moment-phrase";
+import { LocalTime } from "@/components/layout/LocalTime";
 
 const HOW_THE_QUEUE_IS_MADE = [
   `After each daily run, ${ACTION_RULES.length} fixed rules read your rankings, listing, reviews and store funnel.`,
@@ -60,15 +59,9 @@ export function ActionEmptyState({
     <EmptyState
       className="py-8"
       title={translate("nothingToDoRightNow")}
-      body={
-        <PhraseText
-          phrase={[
-            translate("actionEmptyStateLastGenerated"),
-            momentPart(generatedAt),
-            ".",
-          ]}
-        />
-      }
+      body={translate.rich("actionEmptyStateLastGenerated", {
+        when: () => <LocalTime value={generatedAt} />,
+      })}
       action={<GenerateNowButton generatedAt={generatedAt} />}
     />
   );

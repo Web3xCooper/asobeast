@@ -67,9 +67,11 @@ test("evidence is reachable by keyboard and shows the stored numbers", async ({
   page,
 }) => {
   await page.goto("/actions");
-  const headline = page
-    .locator(card("act-uncovered"))
-    .getByRole("link", { name: ACT_UNCOVERED_TITLE });
+  const headline = await hydrated(
+    page
+      .locator(card("act-uncovered"))
+      .getByRole("link", { name: ACT_UNCOVERED_TITLE }),
+  );
 
   await headline.focus();
   await headline.press("Enter");
@@ -324,7 +326,9 @@ test.describe("generating the queue on demand", () => {
     await page.getByRole("button", { name: "Generate now" }).click();
 
     await expect(page.getByText("Nothing to do right now")).toBeVisible();
-    await expect(page.getByText(/^Last generated /)).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Queue" }).getByText(/^Last generated /),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Generate now" }),
     ).toBeEnabled();
@@ -342,7 +346,9 @@ test.describe("generating the queue on demand", () => {
     await page.goto("/actions");
 
     await expect(page.getByText("Nothing to do right now")).toBeVisible();
-    const lastGenerated = page.getByText(/^Last generated /).locator("..");
+    const lastGenerated = page
+      .getByRole("region", { name: "Queue" })
+      .getByText(/^Last generated /);
     const before = await lastGenerated.textContent();
     await page.getByRole("button", { name: "Generate now" }).click();
 

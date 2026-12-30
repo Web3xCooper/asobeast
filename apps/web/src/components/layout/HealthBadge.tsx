@@ -116,7 +116,7 @@ function ApiStatus() {
       <TooltipTrigger asChild>
         <span className="inline-flex items-center gap-1.5">
           {state.mark}
-          <span className="sr-only sm:not-sr-only">{state.label}</span>
+          <span className="sr-only lg:not-sr-only">{state.label}</span>
         </span>
       </TooltipTrigger>
       <TooltipContent>{state.detail}</TooltipContent>

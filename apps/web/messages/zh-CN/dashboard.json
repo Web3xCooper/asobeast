@@ -46,7 +46,7 @@
     "add": "添加",
     "loadingFolders": "正在加载文件夹…",
     "noFoldersYetCreateYourFirstFolderAbove": "暂无文件夹。请在上方创建第一个文件夹。",
-    "updated": "更新时间",
+    "updated": "更新于 <when></when>",
     "7d": "7 天",
     "collectingTheFirstPositionsVisibilityAppearsWithinTheHour": "正在采集首批排名。可见度将在一小时内显示。",
     "collectingTheFirstPositions": "正在采集首批排名。",

@@ -50,6 +50,7 @@ export function RunDailyAction({ appId }: { appId: string }) {
   return (
     <Button
       variant="outline"
+      className="max-lg:size-7 max-lg:p-0"
       aria-disabled={busy || undefined}
       onClick={() => {
         if (!busy) runOnce();

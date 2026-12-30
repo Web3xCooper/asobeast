@@ -5,6 +5,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import type { AppDetail } from "@asobeast/shared";
+import { InitialMarket } from "@/components/app-detail/use-market";
 import { TOP_ACTION_LIMIT } from "@/lib/action-filters";
 import { OVERVIEW_SECTION } from "@/components/overview/overview-sections";
 import { KNOWN_SECTIONS } from "@/components/layout/known-sections";
@@ -165,7 +166,9 @@ export default async function AppOverviewPage({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <OverviewPage app={app} collapsed={collapsed} />
+      <InitialMarket requested={requested}>
+        <OverviewPage app={app} collapsed={collapsed} />
+      </InitialMarket>
     </HydrationBoundary>
   );
 }

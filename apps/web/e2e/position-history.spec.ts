@@ -105,7 +105,7 @@ test("E-PH-15 the tooltip reads the position, the movement and the listing chang
   await openHistory(page, "focus timer");
 
   const tooltip = await tooltipOn(page, "focus timer", 1);
-  await expect(tooltip).toContainText(/Position\s*5/);
+  await expect(tooltip).toContainText(/Native\s*5(?!\d)/);
   await expect(tooltip).toContainText(`No change since ${day(2)}`);
   await expect(tooltip).toContainText("Title and Description changed");
 });

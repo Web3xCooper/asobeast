@@ -9,6 +9,9 @@ import { seedChecklist } from "./workspace-checklist.mts";
 const SETUP_PATH = "/apps/app-1/setup";
 const QUESTION = "What would you like to get done?";
 
+const openGoals = (page: Page) =>
+  page.getByText("Your goal (optional)", { exact: true }).click();
+
 const goals = (page: Page) => page.getByRole("group", { name: QUESTION });
 const goal = (page: Page, label: string) =>
   goals(page).getByRole("button", { name: new RegExp(`^${label}`) });
@@ -30,6 +33,7 @@ async function openSetup(page: Page, context: BrowserContext) {
   await startedSetup(context, "app-1");
   await seedChecklist(context, "partial");
   await page.goto(SETUP_PATH);
+  await openGoals(page);
   await hydrated(goal(page, "Improve my rankings"));
 }
 
@@ -165,6 +169,7 @@ test("a failed goal read offers a retry on the setup page", async ({
     },
   ]);
   await page.goto(SETUP_PATH);
+  await openGoals(page);
 
   await expect(
     page.getByRole("alert").filter({ hasText: "Could not load your goal." }),
@@ -181,6 +186,7 @@ for (const status of ["completed", "dismissed"] as const) {
     await seedSetup(context, "app-1", { status });
     await seedChecklist(context, "partial");
     await page.goto(SETUP_PATH);
+    await openGoals(page);
 
     await expect(page.getByRole("heading", { name: QUESTION })).toBeVisible();
     await expect(goals(page).getByRole("button")).toHaveCount(3);
@@ -206,6 +212,7 @@ test("settings shares the goal with the setup page and the popover", async ({
   );
 
   await page.goto(SETUP_PATH);
+  await openGoals(page);
   await expect(goal(page, "Improve my rankings")).toHaveAttribute(
     "aria-pressed",
     "true",

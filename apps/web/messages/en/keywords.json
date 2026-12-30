@@ -132,6 +132,7 @@
     "noTagsOrNoteYet": "No tags or note yet.",
     "editTagsAndNote": "Edit tags and note",
     "keywordIn": "Keyword in",
+    "keywordPlacement": "Keyword in <field>{label}</field>",
     "outlier": "Outlier",
     "you": "You",
     "competitor": "Competitor",

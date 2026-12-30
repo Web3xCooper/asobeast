@@ -362,7 +362,7 @@ test.describe("while the api is slow", () => {
       .get("/apps/app-2")
       .then((response) => response.text());
     expect(html).toContain(PRINT_REPORT);
-    expect(html).not.toContain(headline);
+    expect(html).not.toContain(`>${headline}</h2>`);
 
     await page.goto("/apps/app-2");
     await expect(
@@ -388,5 +388,5 @@ test("the first run card is in the html the server sent while its status is slow
     .get("/apps/app-2")
     .then((response) => response.text());
 
-  expect(html).toContain(firstRunHeadline(FIRST_RUN_UNSCHEDULED));
+  expect(html).toContain(`>${firstRunHeadline(FIRST_RUN_UNSCHEDULED)}</h2>`);
 });

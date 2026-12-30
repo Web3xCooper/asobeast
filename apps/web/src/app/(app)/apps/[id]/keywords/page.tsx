@@ -25,6 +25,8 @@ import {
   keywordsTabParser,
 } from "@/lib/search-params";
 
+import { viewerWhenAnswered } from "@/lib/viewer";
+
 type PageSearchParams = Record<string, string | string[] | undefined>;
 
 function onDiscoveredTab(id: string, searchParams: PageSearchParams): string {
@@ -64,7 +66,8 @@ export default async function KeywordsPage({
     redirect(onDiscoveredTab(id, sp));
   }
 
-  await Promise.all([
+  const [signedInUser] = await Promise.all([
+    viewerWhenAnswered(),
     queryClient.prefetchQuery(keywordCountriesOptions(id)),
     queryClient.prefetchQuery(keywordsOptions(id, market)),
     isAppStore && combinationsOpen
@@ -92,6 +95,7 @@ export default async function KeywordsPage({
             store={app.store}
             keywordFields={keywordFields}
             discoveries={discoveries}
+            ownerWhileLoading={signedInUser?.role === "owner"}
           />
         </CollapsedSectionsProvider>
       </div>

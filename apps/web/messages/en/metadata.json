@@ -72,7 +72,7 @@
   "liveListing": "Live listing",
   "listingFields": "Listing fields",
   "listingMode": "Listing mode",
-  "all": "All",
+  "all": "All ",
   "workLeftOnThisListing": "Work left on this listing",
   "notSearchedByTheStore": "Not searched by the store",
   "whatEachStoreSearches": "What each store searches",
@@ -224,6 +224,7 @@
     "savedTheKeywordField": "Saved the {name} keyword field"
   },
   "coverageByFieldDetails": {
+    "screenshotText": "Screenshot text",
     "moreInTheTable": "{value1} more in the table",
     "moreInTheTable266": "{value1} more in the table",
     "of": " of {value1}"

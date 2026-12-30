@@ -40,6 +40,8 @@ export function SnapshotFacts({ id }: { id: string }) {
       ? fact(
           "snapshot",
           t.rich(country === undefined ? "snapshot" : "snapshotMarket", {
+            label: (text) => <span>{text}</span>,
+            marketLabel: (text) => <span>{text}</span>,
             when: () => <LocalTime value={snapshot.capturedAt} form="date" />,
             market:
               country === undefined

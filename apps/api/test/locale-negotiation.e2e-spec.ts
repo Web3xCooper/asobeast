@@ -119,7 +119,7 @@ describe('Locale negotiation (e2e)', () => {
   it('keeps English for a locale nobody released', async () => {
     const response = await session
       .get(EVENTS)
-      .set(LOCALE_HEADER, 'zh-CN')
+      .set(LOCALE_HEADER, 'fr-FR')
       .expect(200);
 
     expectPlainEnglish(response);

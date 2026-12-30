@@ -31,7 +31,9 @@ const requestedWidth = (page: Page, name: string) =>
   strip(page)
     .getByRole("img", { name, exact: true })
     .evaluate((node: HTMLImageElement) =>
-      Number(new URL(node.currentSrc).searchParams.get("w")),
+      node.currentSrc
+        ? Number(new URL(node.currentSrc).searchParams.get("w"))
+        : 0,
     );
 
 const boxOf = async (page: Page, name: string) => {

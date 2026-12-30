@@ -17,8 +17,10 @@ export function KeywordInLine({
   const { label, note } = keywordInLabel(entry, store);
   return (
     <p className="text-caption text-muted-foreground">
-      <span>{translate("keywordIn")}</span>
-      <span className="text-foreground">{label}</span>
+      {translate.rich("keywordPlacement", {
+        label,
+        field: (text) => <span className="text-foreground">{text}</span>,
+      })}
       {note === null ? null : <span>{`, ${note}`}</span>}
       {isOutlier(entry, role) ? (
         <Badge variant="outline" className="ml-2 align-middle">

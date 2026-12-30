@@ -11,6 +11,7 @@ import {
   KEYWORD_CLASS_SOURCES,
   KEYWORD_IMPORT_REASONS,
   isKeywordClass,
+  isKeywordTagAction,
   KEYWORD_IMPORT_STATUSES,
   keywordLabel,
   type KeywordImportSummary,
@@ -55,6 +56,16 @@ describe('the keyword bulk change contract', () => {
     expect(new Set(KEYWORD_BULK_ACTIONS).size).toBe(
       KEYWORD_BULK_ACTIONS.length,
     );
+  });
+});
+
+describe('isKeywordTagAction', () => {
+  it.each(['tag', 'untag'])('accepts %s', (action) => {
+    expect(isKeywordTagAction(action)).toBe(true);
+  });
+
+  it.each(['pause', 'TAG', null])('rejects %s', (action) => {
+    expect(isKeywordTagAction(action)).toBe(false);
   });
 });
 

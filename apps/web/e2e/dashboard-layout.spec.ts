@@ -69,6 +69,7 @@ test("the dashboard outline reads in visual order on a phone", async ({
   await page.goto("/");
   await expect(mainHeadings(page)).toHaveText([
     "Dashboard",
+    "AppTweak",
     "By app",
     "Keyword movers",
     "Do next",
@@ -204,6 +205,13 @@ test("the apps heading stays put when the insights stream in", async ({
 
   const actions = cardOf(page, "Do next");
   const heading = page.getByRole("heading", { name: "Apps", level: 2 });
+  // Wait for the independent AppTweak controls before measuring the insights stream.
+  await expect(
+    page.getByRole("region", { name: "AppTweak" }).getByRole("button", {
+      name: "CSV import",
+    }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   await expect(
     page.getByRole("heading", { name: "Do next", level: 2 }),
   ).toBeVisible();

@@ -328,10 +328,22 @@ test.describe("the localizations header and fields note from the first paint", (
     return response.text();
   };
 
+  const serverImportButtons = async (page: Page) =>
+    page.evaluate(
+      (html) => {
+        const document = new DOMParser().parseFromString(html, "text/html");
+        return Array.from(document.querySelectorAll("button")).filter(
+          (button) =>
+            button.textContent?.trim() === "Import from App Store Connect",
+        ).length;
+      },
+      await serverHtml(page),
+    );
+
   test("holds the owner's import control in the localizations header", async ({
     page,
   }) => {
-    expect(await serverHtml(page)).toContain("Import from App Store Connect");
+    expect(await serverImportButtons(page)).toBe(1);
   });
 
   test("dates the snapshot of the viewed market", async ({ page }) => {
@@ -343,9 +355,7 @@ test.describe("the localizations header and fields note from the first paint", (
     context,
   }) => {
     await seedViewer(context, "member");
-    expect(await serverHtml(page)).not.toContain(
-      "Import from App Store Connect",
-    );
+    expect(await serverImportButtons(page)).toBe(0);
 
     await page.goto("/apps/app-1/metadata?market=pl&localization=pl");
     const section = page.getByRole("region", { name: SECTION });

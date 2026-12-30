@@ -773,7 +773,7 @@ test.describe("tracked apps in the admin area", () => {
       "Added",
     ]) {
       await expect(
-        table.getByRole("columnheader", { name: header }),
+        table.getByRole("columnheader", { name: header, exact: true }),
       ).toBeVisible();
     }
     await expect(table).toContainText("Untitled app");

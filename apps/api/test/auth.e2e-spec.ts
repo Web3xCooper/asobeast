@@ -347,7 +347,7 @@ describe('Auth (enabled, self-hosted)', () => {
     expect((byToken.body as AuthUser).locale).toBe('en-XA');
   });
 
-  describe('time preferences', () => {
+  describe('preferences', () => {
     const patch = (cookie: string, body: object) =>
       request(app.getHttpServer())
         .patch('/auth/me/preferences')
@@ -365,7 +365,7 @@ describe('Auth (enabled, self-hosted)', () => {
     const stored = () =>
       prisma.user.findUniqueOrThrow({
         where: { email: 'owner@example.com' },
-        select: { timeZone: true, clockFormat: true },
+        select: { timeZone: true, clockFormat: true, locale: true },
       });
 
     it('starts on automatic for a new account', async () => {
@@ -435,6 +435,23 @@ describe('Auth (enabled, self-hosted)', () => {
       });
     });
 
+    it('stores a released interface language alongside time preferences', async () => {
+      const cookie = await registerOwner();
+      await patch(cookie, { timeZone: 'UTC' }).expect(200);
+
+      const answer = await patch(cookie, { locale: 'zh-CN' }).expect(200);
+
+      expect(answer.body as AuthUser).toMatchObject({
+        locale: 'zh-CN',
+        timeZone: 'UTC',
+      });
+      expect(await me(cookie)).toMatchObject({ locale: 'zh-CN' });
+      await expect(stored()).resolves.toMatchObject({
+        locale: 'zh-CN',
+        timeZone: 'UTC',
+      });
+    });
+
     it('answers the unchanged account to an empty request', async () => {
       const cookie = await registerOwner();
       await patch(cookie, { timeZone: 'UTC' }).expect(200);
@@ -452,7 +469,7 @@ describe('Auth (enabled, self-hosted)', () => {
       ['an overlong zone', { timeZone: `Europe/${'x'.repeat(58)}` }],
       ['a clock without its unit', { clockFormat: '24' }],
       ['an engine hour cycle', { clockFormat: 'h23' }],
-      ['the interface language', { locale: 'en' }],
+      ['an unreleased interface language', { locale: 'fr-FR' }],
       ['a key the route does not know', { theme: 'dark' }],
     ])('refuses %s and stores nothing', async (_case, body) => {
       const cookie = await registerOwner();
@@ -462,6 +479,7 @@ describe('Auth (enabled, self-hosted)', () => {
       await expect(stored()).resolves.toEqual({
         timeZone: null,
         clockFormat: null,
+        locale: null,
       });
     });
 
@@ -563,7 +581,7 @@ describe('Auth (enabled, self-hosted)', () => {
   it.each<[string, Record<string, string>]>([
     ['nobody asks for one', {}],
     ['only the browser names one', { 'Accept-Language': 'zh-CN,zh;q=0.9' }],
-    ['the one asked for is not released', { [LOCALE_HEADER]: 'zh-CN' }],
+    ['the one asked for is not released', { [LOCALE_HEADER]: 'fr-FR' }],
     [
       'a script with a token asks for one',
       { [LOCALE_HEADER]: 'en-XA', Authorization: 'Bearer asob_script' },

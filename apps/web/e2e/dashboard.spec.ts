@@ -847,17 +847,17 @@ test("the open actions tile says so when no action set has been generated", asyn
   await expect(actions).toContainText("Not generated yet");
 });
 
-const middleOf = async (target: Locator): Promise<number> => {
-  const box = await target.boundingBox();
-  if (box === null) throw new Error("The element has no layout box");
-  return box.y + box.height / 2;
-};
-
 const trendOffset = async (value: Locator): Promise<number> => {
   const parts = value.locator(":scope > span > span");
-  return Math.abs(
-    (await middleOf(parts.first())) - (await middleOf(parts.last())),
-  );
+  await expect(parts).toHaveCount(2);
+  return parts.evaluateAll((elements) => {
+    const [figure, trend] = elements.map((element) => {
+      const { y, width, height } = element.getBoundingClientRect();
+      if (!width || !height) throw new Error("The element has no layout box");
+      return y + height / 2;
+    });
+    return Math.abs(figure - trend);
+  });
 };
 
 test("the top 10 trend sits level with its figure", async ({ page }) => {

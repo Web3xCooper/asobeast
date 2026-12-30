@@ -93,7 +93,13 @@ function SerpResults({
       {facts.newerNoApps ? (
         <SerpNewerNoApps checkedOn={facts.newerNoApps} shownOn={date} />
       ) : null}
-      <SerpSummary facts={facts} comparedTo={comparedTo} store={viewer.store} />
+      {/* Replace text nodes that browser translation may have wrapped. */}
+      <SerpSummary
+        key={date}
+        facts={facts}
+        comparedTo={comparedTo}
+        store={viewer.store}
+      />
       {topTen.length > 0 ? (
         <SerpList
           heading={translateStoreAnalysis("rankings.figureTop10")}

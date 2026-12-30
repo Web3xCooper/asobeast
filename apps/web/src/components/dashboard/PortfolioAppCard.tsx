@@ -34,8 +34,9 @@ export function AppStats({ app }: { app: PortfolioApp }) {
         )}
       </span>
       <span>
-        <span>{translate("updated")}</span>
-        <LocalTime value={app.lastCapturedAt} form="date" />
+        {translate.rich("updated", {
+          when: () => <LocalTime value={app.lastCapturedAt} form="date" />,
+        })}
       </span>
     </div>
   );

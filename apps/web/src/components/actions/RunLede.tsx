@@ -60,8 +60,9 @@ export function RunFacts({ appId }: { appId?: string }) {
     <span data-slot="action-status">
       {summary.generatedAt ? (
         <span>
-          <span>{translate("generated")}</span>
-          <LocalTime value={summary.generatedAt} />
+          {translate.rich("generated", {
+            when: () => <LocalTime value={summary.generatedAt} />,
+          })}
         </span>
       ) : (
         <span>{translate("notGeneratedYet")}</span>

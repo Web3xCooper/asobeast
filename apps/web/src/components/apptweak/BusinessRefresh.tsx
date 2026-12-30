@@ -61,11 +61,13 @@ export function BusinessRefresh({
   surface,
   empty,
   showSaved,
+  ownerWhileLoading,
 }: {
   id: string;
   surface: "overview" | "competitors" | "keywords";
   empty?: boolean;
   showSaved?: boolean;
+  ownerWhileLoading?: boolean;
 }) {
   const app = useQuery(appDetailOptions(id));
   const { market } = useCachedMarket(id);
@@ -107,6 +109,7 @@ export function BusinessRefresh({
       competitors={surface === "competitors" ? app.data.competitors : []}
       empty={empty}
       showSaved={showSaved}
+      ownerWhileLoading={ownerWhileLoading}
     />
   );
 }
@@ -118,6 +121,7 @@ function BusinessScope({
   competitors,
   empty,
   showSaved,
+  ownerWhileLoading,
 }: {
   appId: string;
   store: Store;
@@ -125,6 +129,7 @@ function BusinessScope({
   competitors: readonly CompetitorItem[];
   empty?: boolean;
   showSaved?: boolean;
+  ownerWhileLoading?: boolean;
 }) {
   const t = useTranslations("apptweak");
   const connection = useQuery(appTweakConnectionOptions);
@@ -183,8 +188,8 @@ function BusinessScope({
   return empty ? (
     <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
       <RefreshButton scopes={scopes} store={store} country={country} />
-      <FreeImportButton />
-      <CsvImportDialog appId={appId} />
+      <FreeImportButton ownerWhileLoading={ownerWhileLoading} />
+      <CsvImportDialog appId={appId} ownerWhileLoading={ownerWhileLoading} />
     </div>
   ) : (
     <div className="space-y-3">

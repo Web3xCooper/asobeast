@@ -41,6 +41,7 @@ test("importing an app posts to the api and shows the new app", async ({
   await expect(
     page.getByRole("heading", { name: /^Set up Imported App/ }),
   ).toBeVisible();
+  await page.getByRole("button", { name: /3\. Countries/ }).click();
   await expect(page.getByText("United States (US)")).toBeVisible();
 
   await page.goto("/");
@@ -873,21 +874,28 @@ test("an import always opens the setup of the imported app and keeps its progres
   await importFocusTimer(page);
 
   await expect(page).toHaveURL("/apps/app-new/setup");
-  await page.getByRole("button", { name: "Countries reviewed" }).click();
+  await page.getByRole("button", { name: /3\. Countries/ }).click();
+  await page.getByRole("combobox", { name: "Country to add" }).click();
+  await page.getByRole("option", { name: "DE · Germany" }).click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect
     .poll(
       async () =>
-        (await storedSetup(page.context(), "app-new")).countriesReviewed,
+        (await storedSetup(page.context(), "app-new")).selectedMarkets,
     )
-    .toBe(true);
+    .toEqual(["de", "us"]);
 
   await page.goto("/");
   await importFocusTimer(page);
 
   await expect(page).toHaveURL("/apps/app-new/setup");
   await expect(
-    page.getByRole("heading", { name: /^Set up Imported App · 1 of 3/ }),
+    page.getByRole("heading", { name: "Set up Imported App" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: /3\. Countries/ }).click();
+  await expect(
+    page.getByRole("list", { name: "Selected countries" }),
+  ).toContainText("Germany (DE)");
 });
 
 test("a first import replaces the first run screen without a reload", async ({

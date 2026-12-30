@@ -92,8 +92,7 @@ export function ActionRowMenu({
                 onUpdate({ status: "SNOOZED", snoozedUntil: snoozeUntil(days) })
               }
             >
-              {translate("snooze")}
-              {translate("snoozeDaysDays", { days: String(days) })}
+              {translate("snoozeForDays", { days: String(days) })}
             </DropdownMenuItem>
           ))
         )}
