@@ -16,7 +16,7 @@ const archive = (page: Page) =>
 async function openArchive(page: Page) {
   const details = page
     .locator("details")
-    .filter({ has: archive(page) })
+    .filter({ has: page.locator('ol[aria-label="Upstream releases"]') })
     .first();
   if (
     !(await details.evaluate((element) => (element as HTMLDetailsElement).open))
@@ -332,7 +332,7 @@ test.describe("the what's new releases", () => {
 
     await change.click();
     await expect(change).toHaveAttribute("aria-expanded", "true");
-    await expect(row).toContainText("Tell ASO Sage what you want");
+    await expect(row).toContainText("Tell AsoBeast what you want");
   });
 
   test("shows every change of a group on request", async ({ page }) => {
