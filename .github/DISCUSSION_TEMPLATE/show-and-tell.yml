@@ -1,12 +1,12 @@
 body:
   - type: markdown
     attributes:
-      value: Share something you built with asobeast, such as an MCP workflow, a dashboard on the API, a deployment recipe or a write-up.
+      value: Share something you built with ASO Sage, such as an MCP workflow, a dashboard on the API, a deployment recipe or a write-up.
   - type: textarea
     id: what
     attributes:
       label: What you built
-      description: What it does and which part of asobeast it uses.
+      description: What it does and which part of ASO Sage it uses.
     validations:
       required: true
   - type: input

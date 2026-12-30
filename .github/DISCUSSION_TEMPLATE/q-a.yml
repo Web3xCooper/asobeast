@@ -3,7 +3,7 @@ body:
     attributes:
       value: |
         Search [earlier questions](https://github.com/Web3xCooper/ASOSage/discussions/categories/q-a) and the [troubleshooting guide](https://docs.asosage.com/operations/troubleshooting) first, because most deployment questions already have an answer there.
-        If asobeast behaves differently than the [documentation](https://docs.asosage.com) says, that is a bug, so [open an issue](https://github.com/Web3xCooper/ASOSage/issues/new/choose) instead.
+        If ASO Sage behaves differently than the [documentation](https://docs.asosage.com) says, that is a bug, so [open an issue](https://github.com/Web3xCooper/ASOSage/issues/new/choose) instead.
         Discussions are public, so never post an account email, an invoice or billing details here.
   - type: dropdown
     id: area
@@ -22,7 +22,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: asobeast version
+      label: ASO Sage version
       description: The version at the bottom of the sidebar, or the image tag you run.
       placeholder: 1.15.0
     validations:

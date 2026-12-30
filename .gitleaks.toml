@@ -2,3 +2,243 @@ title = "ASO Sage secret scanning"
 
 [extend]
 useDefault = true
+
+# Each exception requires a built-in rule, an exact file and an exact fixture value.
+
+[[allowlists]]
+targetRules = ["curl-auth-header"]
+condition = "AND"
+paths = [
+  '''^docs/legal/data-retention\.mdx$''',
+  '''^docs/zh-Hans/legal/data-retention\.mdx$''',
+]
+regexes = [
+  '''^asob_your_token$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/README\.md$''',
+]
+regexes = [
+  '''^abc123def456$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/ai/openai\.client\.spec\.ts$''',
+]
+regexes = [
+  '''^gsk_live_0123456789abcdef$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/auth/admin-access\.spec\.ts$''',
+  '''^apps/api/src/common/all-exceptions\.filter\.spec\.ts$''',
+]
+regexes = [
+  '''^asob_0123456789abcdef$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/auth/emails/invitation-email\.spec\.tsx$''',
+  '''^apps/api/src/auth/emails/recovery-email\.spec\.tsx$''',
+  '''^apps/api/src/auth/emails/verification-email\.spec\.tsx$''',
+  '''^apps/api/src/mail/call-to-action\.spec\.tsx$''',
+  '''^apps/api/src/mail/previews/invitation\.tsx$''',
+  '''^apps/api/src/mail/previews/recovery\.tsx$''',
+  '''^apps/api/src/mail/previews/verification\.tsx$''',
+  '''^apps/api/test/actions\.e2e-spec\.ts$''',
+  '''^apps/api/test/audit\.e2e-spec\.ts$''',
+  '''^apps/api/test/change-impact\.e2e-spec\.ts$''',
+  '''^apps/api/test/funnel-spike-alert\.e2e-spec\.ts$''',
+  '''^apps/api/test/isolation/fixture\.ts$''',
+  '''^apps/api/test/keywords\.e2e-spec\.ts$''',
+  '''^apps/api/test/store-funnel\.e2e-spec\.ts$''',
+  '''^apps/api/test/workspace-deletion\.e2e-spec\.ts$''',
+  '''^apps/web/src/lib/store-connection-copy\.test\.ts$''',
+]
+regexes = [
+  '''^0123456789abcdef$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/log-redaction\.spec\.ts$''',
+]
+regexes = [
+  '''^MIGHAgEAMBMGByqGSM49AgEGCCqG$''',
+  '''^asob_0123456789abcdef0123456789abcdef$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/log-redaction\.spec\.ts$''',
+  '''^apps/api/src/common/logging/logged-lines\.fixture\.ts$''',
+  '''^apps/api/src/common/logging/logger-options\.spec\.ts$''',
+  '''^apps/api/src/observability/error-event\.spec\.ts$''',
+  '''^apps/api/src/observability/error-reporting\.spec\.ts$''',
+]
+regexes = [
+  '''^0123456789abcdef0123456789abcdef$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/logger-options\.spec\.ts$''',
+]
+regexes = [
+  '''^asob_9f2c1a7b4e6d8c0a$''',
+  '''^hUvkXqhz7DN47i7KZ5KzkF-cXu_Sh49XWB2Dyapx-r0$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/logger-options\.spec\.ts$''',
+  '''^apps/api/test/upgrade/verify-boot\.sh$''',
+]
+regexes = [
+  '''^asob_0123456789abcdef0123456789abcdef0123456789abcdef$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/test/bench/dataset/personas\.ts$''',
+]
+regexes = [
+  '''^e1e246282e386fa418841c923e72c25bfa5b08404023facfd1df8c8b1910421d$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/test/play-sign-in\.e2e-spec\.ts$''',
+]
+regexes = [
+  '''^ya29\.publisher$''',
+  '''^ya29\.signed-in$''',
+  '''^ya29\.signed-in-publisher$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/web/e2e/store-connections\.mts$''',
+]
+regexes = [
+  '''^0d5e7a91c2f34b68$''',
+  '''^3f9a2c7d41be0e85$''',
+  '''^7c1e09ab53fd2468$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/web/src/lib/store-connection-copy\.test\.ts$''',
+]
+regexes = [
+  '''^a1b2c3d4e5f6$''',
+]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^apps/web/e2e/store-connections\.spec\.ts$''',
+]
+regexes = [
+  '''^MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg1CFBFvfLhHB\+dVIn$''',
+]
+
+[[allowlists]]
+targetRules = ["jwt"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/log-redaction\.spec\.ts$''',
+]
+regexes = [
+  '''^eyJhbGciOiJFUzI1NiIsImtpZCI6IjJYOVI0SFhGMzQiLCJ0eXAiOiJKV1QifQ\.eyJpc3MiOiI1NzI0NjU0MiIsImV4cCI6MTc5MTM3NTAwMH0\.MEUCIQDabcdefghijklmnop$''',
+]
+
+[[allowlists]]
+targetRules = ["private-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/log-redaction\.spec\.ts$''',
+]
+regexes = [
+  '''^-----BEGIN RSA PRIVATE KEY-----\\nabc\\n-----END RSA PRIVATE KEY-----';\n    const ec =\n      '-----BEGIN EC PRIVATE KEY-----$''',
+]
+
+[[allowlists]]
+targetRules = ["private-key"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/store-connect/store-credentials\.spec\.ts$''',
+]
+regexes = [
+  '''^-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',\n\};\n\nconst PLAY_CREDENTIALS = \{\n  clientEmail: 'reports@focus-123\.iam\.gserviceaccount\.com',\n  privateKeyId: 'a1b2c3d4e5',\n  privateKey: '-----BEGIN PRIVATE KEY-----$''',
+]
+
+[[allowlists]]
+targetRules = ["private-key"]
+condition = "AND"
+paths = [
+  '''^apps/web/e2e/store-connections\.spec\.ts$''',
+]
+regexes = [
+  '''^-----BEGIN PRIVATE KEY-----",\n  "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg1CFBFvfLhHB\+dVIn",\n  "-----END PRIVATE KEY-----$''',
+]
+
+[[allowlists]]
+targetRules = ["stripe-access-token"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/billing/stripe\.client\.spec\.ts$''',
+]
+regexes = [
+  '''^sk_test_placeholder$''',
+]
+
+[[allowlists]]
+targetRules = ["stripe-access-token"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/common/logging/log-redaction\.spec\.ts$''',
+]
+regexes = [
+  '''^sk_live_EXAMPLENOTREAL$''',
+]
+
+[[allowlists]]
+targetRules = ["stripe-access-token"]
+condition = "AND"
+paths = [
+  '''^apps/api/src/support/support-audit\.service\.spec\.ts$''',
+]
+regexes = [
+  '''^sk_live_abcdefgh12345678$''',
+]

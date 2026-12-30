@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/1c420950-d5bf-4c5d-9c58-2d65a3e1e0a1
     <a href="https://docs.asosage.com/api-reference/introduction">API</a> ·
     <a href="https://github.com/Web3xCooper/ASOSage/releases">Releases</a> ·
     <a href="https://docs.asosage.com/support">Support</a> ·
-    <a href="mailto:{{EMAIL_repurhhb}}">Support email</a>
+    <a href="mailto:mailto:support@asosage.com">Support email</a>
   </p>
 </div>
 
@@ -58,8 +58,6 @@ Each [change to your listing](https://docs.asosage.com/guides/listing-changes) s
 
 The [Action Center](https://docs.asosage.com/guides/action-center) runs seventeen rules over your history and ranks what to fix next, each action with the numbers behind it.
 
-<img src="docs/images/readme/action-center.gif" alt="The Action Center in ASO Sage puts one fix first: add flag quiz to your metadata, with four steps and an impact of 56" width="100%" />
-
 ### Try a fix before you ship it
 
 [Draft the next title, subtitle and keyword field](https://docs.asosage.com/guides/metadata-workbench#draft-a-listing) and see which tracked keywords the draft would cover.
@@ -69,8 +67,6 @@ The [Action Center](https://docs.asosage.com/guides/action-center) runs seventee
 ### Ask Claude, over MCP
 
 [Connect Claude, Cursor or VS Code](https://docs.asosage.com/mcp/setup) and ask about your own rankings in plain words.
-
-<img src="docs/images/readme/mcp.gif" alt="Asked which keywords are closest to the top 10 on the App Store, the assistant calls ASO Sage and answers world geography 15, geography game 16 and capitals quiz 18" width="100%" />
 
 ## Quick start
 

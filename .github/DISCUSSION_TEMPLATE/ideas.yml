@@ -16,7 +16,7 @@ body:
     id: idea
     attributes:
       label: Idea
-      description: What asobeast could do about it. A rough sketch is enough.
+      description: What ASO Sage could do about it. A rough sketch is enough.
     validations:
       required: true
   - type: textarea
