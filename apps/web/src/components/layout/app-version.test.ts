@@ -63,6 +63,9 @@ describe("sourceCodeUrl", () => {
     expect(sourceCodeUrl("0.0.2")).toBe(
       "https://github.com/Web3xCooper/ASOSage/tree/v0.0.2",
     );
+    expect(sourceCodeUrl("0.0.3")).toBe(
+      "https://github.com/Web3xCooper/ASOSage/tree/v0.0.3",
+    );
   });
 
   it("defaults to the packaged source tag when build metadata is absent", () => {

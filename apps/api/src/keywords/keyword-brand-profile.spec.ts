@@ -7,89 +7,76 @@ import {
 } from './keyword-brand-profile';
 import { brandProfileOf } from './keyword-class';
 
-const prismaWith = (row: unknown, raw: object | null = null) => {
-  const findFirst = jest.fn().mockResolvedValue(row);
+const prismaWith = (competitors: unknown[], raw: object | null = null) => {
+  const findMany = jest.fn().mockResolvedValue(competitors);
   const queryRaw = jest
     .fn()
     .mockResolvedValue(raw === null ? [] : [{ appId: 'app1', raw }]);
   return {
     prisma: {
-      app: { findFirst },
+      app: { findMany },
       $queryRaw: queryRaw,
     } as unknown as PrismaService,
-    findFirst,
+    findMany,
     queryRaw,
   };
 };
 
 describe('loadBrandProfile', () => {
-  const stored = {
-    name: 'Forest: Stay Focused',
-    storeAppId: '1234',
-    competitors: [{ name: 'Todoist - To-Do List' }, { name: null }],
-  };
+  const app = { id: 'app1', name: 'Forest: Stay Focused', storeAppId: '1234' };
+  const competitors = [
+    { name: 'Todoist - To-Do List', storeAppId: 'rival-1' },
+    { name: null, storeAppId: 'rival-2' },
+  ];
   const raw = { developer: 'Seekrtech Inc.' };
 
-  it('reads the app name, the newest home listing and the competitor names once each', async () => {
-    const { prisma, findFirst, queryRaw } = prismaWith(stored, raw);
-    await loadBrandProfile(prisma, { id: 'app1', store: Store.APP_STORE });
+  it('reads the newest home listing and the competitor names once each', async () => {
+    const { prisma, findMany, queryRaw } = prismaWith(competitors, raw);
+    await loadBrandProfile(prisma, { ...app, store: Store.APP_STORE });
     expect(queryRaw).toHaveBeenCalledTimes(1);
-    expect(findFirst).toHaveBeenCalledTimes(1);
-    expect(findFirst).toHaveBeenCalledWith({
-      where: { id: 'app1' },
-      select: {
-        name: true,
-        storeAppId: true,
-        competitors: {
-          where: { isCompetitor: true },
-          orderBy: { createdAt: 'asc' },
-          select: { name: true },
-        },
-      },
+    expect(findMany).toHaveBeenCalledTimes(1);
+    expect(findMany).toHaveBeenCalledWith({
+      where: { primaryAppId: 'app1', isCompetitor: true },
+      orderBy: { createdAt: 'asc' },
+      select: { name: true, storeAppId: true },
     });
   });
 
   it.each([Store.APP_STORE, Store.GOOGLE_PLAY])(
     'builds the profile with the developer of a %s payload',
     async (store) => {
-      const { prisma } = prismaWith(stored, raw);
+      const { prisma } = prismaWith(competitors, raw);
       await expect(
-        loadBrandProfile(prisma, { id: 'app1', store }),
-      ).resolves.toEqual(
-        brandProfileOf({
+        loadBrandProfile(prisma, { ...app, store }),
+      ).resolves.toEqual({
+        profile: brandProfileOf({
           title: 'Forest: Stay Focused',
           developer: 'Seekrtech Inc.',
           storeAppId: '1234',
           competitorTitles: ['Todoist - To-Do List', null],
         }),
-      );
+        competitors,
+      });
     },
   );
 
   it('answers no own name for an app without a name or a listing', async () => {
-    const { prisma } = prismaWith({
-      name: null,
-      competitors: [],
-    });
+    const { prisma } = prismaWith([]);
     await expect(
-      loadBrandProfile(prisma, { id: 'app1', store: Store.APP_STORE }),
+      loadBrandProfile(prisma, {
+        id: 'app1',
+        name: null,
+        storeAppId: '1234',
+        store: Store.APP_STORE,
+      }),
     ).resolves.toEqual({
-      own: [],
+      profile: {
+        own: [],
+        competitors: [],
+        categories: [],
+        identity: { appIds: ['1234'], developerWords: [] },
+      },
       competitors: [],
-      categories: [],
-      identity: { appIds: [], developerWords: [] },
-    });
-  });
-
-  it('answers an empty profile when the app is gone', async () => {
-    const { prisma } = prismaWith(null);
-    await expect(
-      loadBrandProfile(prisma, { id: 'app1', store: Store.APP_STORE }),
-    ).resolves.toEqual({
-      own: [],
-      competitors: [],
-      categories: [],
-      identity: { appIds: [], developerWords: [] },
     });
   });
 });

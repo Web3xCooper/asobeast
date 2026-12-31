@@ -9,6 +9,7 @@ import { judgeKeywordCoverage } from '../metadata/keyword-coverage-judge';
 import { fieldPhrases } from '../metadata/listing-surfaces';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  type BrandAppIdentity,
   keywordClassifier,
   loadBrandProfile,
   marketProfiles,
@@ -32,16 +33,31 @@ const marketTitlesOf = (
     ]),
   );
 
+interface ListingFacts extends AppFacts {
+  brandCompetitors?: readonly { storeAppId: string }[];
+}
+
 export async function listingFacts(
   prisma: PrismaService,
   app: Pick<KeywordApp, 'id' | 'country' | 'defaultLocalization' | 'store'>,
   markets: readonly string[] = [],
-  options: { coverage?: boolean; marks?: boolean; brand?: boolean } = {},
-): Promise<AppFacts> {
-  const [listings, stored, profile] = await Promise.all([
+  options: {
+    coverage?: boolean;
+    marks?: boolean;
+    brand?: BrandAppIdentity;
+  } = {},
+): Promise<ListingFacts> {
+  const [listings, stored, brand] = await Promise.all([
     latestListingTexts(prisma, app.id, app.country, [app.country, ...markets]),
     storedKeywordFields(prisma, app.id),
-    options.brand ? loadBrandProfile(prisma, app) : null,
+    options.brand
+      ? loadBrandProfile(prisma, {
+          id: app.id,
+          store: app.store,
+          name: options.brand.name,
+          storeAppId: options.brand.storeAppId,
+        })
+      : null,
   ]);
   const home = listings.get(app.country);
   const marketTexts = new Map(
@@ -55,24 +71,21 @@ export async function listingFacts(
     (options.coverage || options.marks || options.brand)
       ? await latestLocalizedTexts(prisma, app, [...listings.keys()])
       : new Map<string, LocalizedTexts[]>();
-  const profileOf =
-    profile &&
-    marketProfiles(profile, {
+  const facts: ListingFacts = {
+    snapshotText,
+    marketTexts,
+    inKeywordField: indexKeywordFields(app, stored),
+  };
+  if (brand) {
+    const profileOf = marketProfiles(brand.profile, {
       snapshotText,
       marketTexts,
       marketTitles: marketTitlesOf(listings, localized),
     });
-  const facts: AppFacts = {
-    snapshotText,
-    marketTexts,
-    inKeywordField: indexKeywordFields(app, stored),
-    ...(profileOf
-      ? {
-          classOf: keywordClassifier(profileOf),
-          ownIdentityOf: (country: string) => profileOf(country).identity,
-        }
-      : {}),
-  };
+    facts.classOf = keywordClassifier(profileOf);
+    facts.ownIdentityOf = (country) => profileOf(country).identity;
+    facts.brandCompetitors = brand.competitors;
+  }
   if (!options.coverage && !options.marks) {
     return facts;
   }

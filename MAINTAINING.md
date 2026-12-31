@@ -29,6 +29,8 @@ Open work for a Claude Code cloud session with the **Agent task** template; the 
 - A `community` pull request labelled `unclaimed` or `waiting for author` and idle for 14 days gets `stale`, and closes 7 days later. Drafts and pull requests waiting on a maintainer are never closed this way.
 - Close pull requests opened in bulk or by an unattended agent.
 
+On a public repository GitHub blocks `pull_request_target` unless an Actions event policy allows it, and a blocked run ends in `startup_failure` before any job is created. Settings > Actions > Policies holds the repository policy named `Allow Issue claims workflow events`, scoped to `.github/workflows/issue-claims.yml` and allowing `issue_comment`, `schedule`, `workflow_dispatch` and `pull_request_target`. If the workflow moves, update the policy's path scope to the new file name. The workflow never checks out or executes pull request code, so its elevated token only reads issues and pull requests and manages their assignments, labels, comments and stale state.
+
 ## Releases
 
 Release Please opens the release pull request, and merging it ships the release. Container images are built only from a published release, never from `main`. If the pipeline wedges, follow `docs/operations/release-recovery.mdx`. To correct a changelog line after a merge, add a `BEGIN_COMMIT_OVERRIDE` block to the merged pull request description, as the Release Please README describes. A What's New entry for a version newer than the running one stays hidden until that release; to correct a published entry, edit it in a new pull request.

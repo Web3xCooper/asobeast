@@ -5,20 +5,17 @@ export async function snapshotSources(
   available = true,
 ) {
   const budget = await tx.externalDataBudget.findFirst({
-    select: {
-      activeConnectionId: true,
-      activeConnection: { select: { status: true } },
-      csvConnectionId: true,
-    },
+    select: { activeConnectionId: true, csvConnectionId: true },
   });
   const ids: string[] = [];
-  if (
-    available &&
-    budget?.activeConnectionId &&
-    budget.activeConnection &&
-    budget.activeConnection.status !== 'disconnected'
-  )
-    ids.push(budget.activeConnectionId);
+  if (available && budget?.activeConnectionId) {
+    const active = await tx.externalDataConnection.findFirst({
+      where: { id: budget.activeConnectionId },
+      select: { status: true },
+    });
+    if (active && active.status !== 'disconnected')
+      ids.push(budget.activeConnectionId);
+  }
   if (budget?.csvConnectionId) ids.push(budget.csvConnectionId);
   return ids;
 }

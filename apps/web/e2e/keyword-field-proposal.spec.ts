@@ -14,7 +14,7 @@ const METADATA = `/apps/${APP}/metadata`;
 const US = "English (U.S.)";
 const UK = "English (U.K.)";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const proposal = (fieldLocale: string, fieldAdd: string) =>
   `${METADATA}?fieldLocale=${fieldLocale}&fieldAdd=${fieldAdd}#app-localizations`;

@@ -16,7 +16,7 @@ const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const REPLIES_PAGE = `/apps/${APP_REPLIES_ID}/reviews`;
 const GP_PAGE = `/apps/${APP_GP_DETAIL.id}/reviews`;
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   for (const id of [APP_REPLIES_ID, APP_GP_DETAIL.id]) {

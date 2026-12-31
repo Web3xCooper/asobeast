@@ -4,6 +4,7 @@ import {
   SIMPLIFIED_CHINESE_LOCALE,
   type AppTweakConnectionState,
   type AppTweakFetchEstimateResponse,
+  type AppTweakFetchResponse,
   type AppTweakFusedValue,
 } from "@asobeast/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ import {
 import { refreshTargets } from "./refresh-targets";
 import { FusedValue } from "./FusedValue";
 import { RefreshButton } from "./RefreshButton";
+import { RefreshDetails } from "./RefreshDetails";
 import {
   confirmation,
   disabledReason,
@@ -106,6 +108,72 @@ const button = (
     country="us"
   />
 );
+
+const completed: AppTweakFetchResponse = {
+  refreshId: "refresh",
+  status: "completed",
+  estimatedCredits: "1",
+  reservedCredits: "0",
+  actualCredits: "1",
+  cacheHitCount: 0,
+  snapshotIds: ["snapshot"],
+  errorCode: null,
+  freshSnapshotCount: 1,
+  requests: [
+    {
+      id: "request",
+      endpoint: "keyword_metrics",
+      status: "completed",
+      cacheHit: false,
+      actualCredits: "1",
+      startedAt: "2026-12-28T00:00:00Z",
+      settledAt: "2026-12-28T00:00:01Z",
+      errorCode: null,
+      upstream: null,
+      unknownCostReason: null,
+    },
+  ],
+};
+
+it("shows the three outcomes of a completed refresh", () => {
+  const html = render(<RefreshDetails run={completed} />);
+  expect(html).toContain("已发起 AppTweak 请求：1 次");
+  expect(html).toContain("已保存新快照：1 条");
+  expect(html).toContain("实际积分");
+});
+
+it("shows an actionable reason, code and optional sanitized diagnostics", () => {
+  const html = render(
+    <RefreshDetails
+      run={{
+        ...completed,
+        status: "failed",
+        actualCredits: "0",
+        errorCode: "CREDENTIAL_REJECTED",
+        freshSnapshotCount: 0,
+        requests: [
+          {
+            ...completed.requests![0],
+            status: "failed",
+            actualCredits: "0",
+            errorCode: "CREDENTIAL_REJECTED",
+            upstream: {
+              status: 401,
+              type: "UnknownTokenError",
+              code: null,
+              message: null,
+            },
+          },
+        ],
+      }}
+    />,
+  );
+  expect(html).toContain(chinese.CREDENTIAL_REJECTED);
+  expect(html).toContain("CREDENTIAL_REJECTED");
+  expect(html).toContain("AppTweak HTTP 状态：401");
+  expect(html).toContain("UnknownTokenError");
+  expect(html).toContain("本次刷新未保存新快照。");
+});
 
 describe("AppTweak manual refresh", () => {
   it("keeps the non-connected control clickable and does not open a quote", () => {

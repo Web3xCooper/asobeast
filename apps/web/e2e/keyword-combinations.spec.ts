@@ -10,7 +10,7 @@ import { seedViewer } from "./viewer.mts";
 const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const COMBOS_PAGE = `/apps/${APP_COMBOS_DETAIL.id}/keywords?tab=discovered`;
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   for (const id of [APP_COMBOS_DETAIL.id, APP_GP_DETAIL.id]) {

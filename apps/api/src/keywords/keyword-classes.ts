@@ -1,6 +1,7 @@
 import type { KeywordClass } from '@asobeast/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { readScoreSignals, serpLeadersOf } from '../scoring/score-signals';
+import type { BrandAppIdentity } from './keyword-brand-profile';
 import { withTrackedRivalNames } from './keyword-class';
 import { AppFacts, classFacts } from './keywords.mapper';
 import { KeywordApp } from './keywords.support';
@@ -10,7 +11,8 @@ import { withNewestMetrics } from './newest-metrics';
 type ClassApp = Pick<
   KeywordApp,
   'id' | 'country' | 'defaultLocalization' | 'store'
->;
+> &
+  BrandAppIdentity;
 
 export type KeywordClasses = ReadonlyMap<string, KeywordClass | undefined>;
 
@@ -76,7 +78,7 @@ export async function trackedKeywordClasses(
 ): Promise<KeywordClasses> {
   const rows = await classRows(prisma, app.id, country);
   const facts = await listingFacts(prisma, app, marketsOf(rows), {
-    brand: true,
+    brand: app,
   });
   return classesOf(rows, facts);
 }
@@ -87,7 +89,7 @@ export async function trackedListingVerdicts(
 ): Promise<ListingVerdicts> {
   const rows = await classRows(prisma, app.id, undefined);
   const facts = await listingFacts(prisma, app, marketsOf(rows), {
-    brand: true,
+    brand: app,
     coverage: true,
   });
   return {

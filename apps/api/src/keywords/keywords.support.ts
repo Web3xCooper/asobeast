@@ -72,10 +72,10 @@ const KEYWORD_APP_SELECT = {
 export async function ensureApp(
   prisma: PrismaService,
   appId: string,
-): Promise<KeywordApp> {
+): Promise<KeywordApp & { name: string | null }> {
   const app = await prisma.app.findFirst({
     where: { id: appId },
-    select: KEYWORD_APP_SELECT,
+    select: { ...KEYWORD_APP_SELECT, name: true },
   });
   if (!app) {
     throw new NotFoundException(`App ${appId} not found`);
@@ -87,10 +87,14 @@ export async function ensurePrimaryApp(
   prisma: PrismaService,
   appId: string,
   refusal: string,
-): Promise<KeywordApp> {
+): Promise<KeywordApp & { autoTrackRanked: boolean }> {
   const app = await prisma.app.findFirst({
     where: { id: appId },
-    select: { ...KEYWORD_APP_SELECT, isCompetitor: true },
+    select: {
+      ...KEYWORD_APP_SELECT,
+      isCompetitor: true,
+      autoTrackRanked: true,
+    },
   });
   if (!app) {
     throw new NotFoundException(`App ${appId} not found`);

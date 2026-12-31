@@ -3,6 +3,35 @@
 All notable changes to asobeast are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.0.3](https://github.com/Web3xCooper/ASOSage/compare/v0.0.2...v0.0.3) (2026-12-31)
+
+### Features
+
+* **web:** link the Terms of Service and Privacy Policy from the sign in page ([#21](https://github.com/Web3xCooper/ASOSage/pull/21))
+
+### Bug Fixes
+
+* **api:** show the result, failure reason and charge of every AppTweak manual refresh, and retain uncertain charges for reconciliation ([#18](https://github.com/Web3xCooper/ASOSage/pull/18))
+
+### Performance
+
+* **api:** reduce database reads for keyword comparison, keyword discovery and rankings ([#27](https://github.com/Web3xCooper/ASOSage/pull/27))
+* **api:** repair scheduled benchmark regressions and calibrate audit branding analysis budgets ([#25](https://github.com/Web3xCooper/ASOSage/pull/25), [#26](https://github.com/Web3xCooper/ASOSage/pull/26))
+
+### Dependencies
+
+* **deps:** update 34 production dependencies and the Stripe API version ([#3](https://github.com/Web3xCooper/ASOSage/pull/3))
+* **deps:** upgrade helmet to 9 ([#23](https://github.com/Web3xCooper/ASOSage/pull/23))
+* **deps:** upgrade nodemailer to 11 and remain compatible with legacy email addresses containing hidden characters ([#28](https://github.com/Web3xCooper/ASOSage/pull/28))
+* **deps:** upgrade intl-messageformat to 13 ([#29](https://github.com/Web3xCooper/ASOSage/pull/29))
+* **deps:** upgrade react-grid-layout to 3 and react-resizable to 5 ([#22](https://github.com/Web3xCooper/ASOSage/pull/22))
+
+### Continuous Integration
+
+* **repo:** collect CI failures in parallel, add the local preflight check and document the issue claim policy ([#7](https://github.com/Web3xCooper/ASOSage/pull/7), [#17](https://github.com/Web3xCooper/ASOSage/pull/17))
+* **repo:** allow 20 minutes for web end to end jobs ([#20](https://github.com/Web3xCooper/ASOSage/pull/20))
+* **ci:** update GitHub Actions major versions ([#2](https://github.com/Web3xCooper/ASOSage/pull/2))
+
 ## [0.0.2](https://github.com/Web3xCooper/ASOSage/compare/v0.0.1...v0.0.2) (2026-12-30)
 
 ### Bug Fixes

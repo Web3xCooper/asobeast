@@ -237,7 +237,7 @@ for (const theme of THEMES) {
 }
 
 test.describe("on the locale lab", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   test.beforeEach(async ({ page }) => {
     await seedLocalizations(page.request, LOCALES_APP);

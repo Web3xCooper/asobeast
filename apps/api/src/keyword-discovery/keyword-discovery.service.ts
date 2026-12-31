@@ -60,18 +60,14 @@ export class KeywordDiscoveryService {
     includeAppTweak = false,
   ): Promise<KeywordDiscoveryList> {
     const app = await ensurePrimaryApp(this.prisma, appId, COMPETITOR_REFUSAL);
-    const [settings, unranked, checks, suggestions] = await Promise.all([
-      this.prisma.app.findFirst({
-        where: { id: appId },
-        select: { autoTrackRanked: true },
-      }),
+    const [unranked, checks, suggestions] = await Promise.all([
       this.openItems(app, query.country),
       this.checks(app, now),
       includeAppTweak
         ? appTweakSuggestions(this.prisma, app, query.country, now)
         : null,
     ]);
-    const autoTrackRanked = settings?.autoTrackRanked ?? false;
+    const autoTrackRanked = app.autoTrackRanked;
     const { items, counts } = rankDiscoveries(unranked);
     return {
       items: items.filter(inState(query.state)).slice(0, query.limit),
@@ -170,22 +166,15 @@ export class KeywordDiscoveryService {
     keywords: readonly { text: string; country: string }[],
   ): Promise<Map<string, Map<string, number>>> {
     if (store !== Store.APP_STORE) return new Map();
-    const countries = [...new Set(keywords.map(({ country }) => country))];
-    return new Map(
-      await Promise.all(
-        countries.map(
-          async (country) =>
-            [
-              country,
-              await this.popularity.listedTraffic(
-                country,
-                keywords
-                  .filter((keyword) => keyword.country === country)
-                  .map(({ text }) => text),
-              ),
-            ] as const,
-        ),
-      ),
+    const textsByCountry = new Map<string, string[]>();
+    for (const { country, text } of keywords) {
+      const texts = textsByCountry.get(country) ?? [];
+      texts.push(text);
+      textsByCountry.set(country, texts);
+    }
+    return this.popularity.listedTrafficByCountry(
+      [...textsByCountry.keys()],
+      (country) => textsByCountry.get(country) ?? [],
     );
   }
 

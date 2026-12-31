@@ -1,7 +1,7 @@
 import { PLACED_COOKIE } from "./actions-fixtures.mts";
 import { expect, test } from "./session.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const card = (id: string) => `[id='action-${id}']`;

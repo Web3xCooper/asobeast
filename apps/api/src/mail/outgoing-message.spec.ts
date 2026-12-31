@@ -43,6 +43,54 @@ describe('outgoingMessage', () => {
     expect(message).toContain('Content-Type: text/html');
   });
 
+  it.each([
+    ['local part', 'own\u200ber@example.com', '"own\u200ber"@example.com'],
+    ['domain', 'owner@exa\u200bmple.com', 'owner@example.com'],
+  ])(
+    'keeps the recipient in the header and envelope for an invisible character in its %s',
+    async (_place, address, envelopeAddress) => {
+      const message = outgoingMessage('ASO Sage <alerts@mail.example.com>', {
+        to: address,
+        subject: 'Reset your ASO Sage password',
+        text: 'Choose a new password',
+        html: '<p>Choose a new password</p>',
+      });
+
+      const info = await createTransport({
+        streamTransport: true,
+        buffer: true,
+      }).sendMail(message);
+      const rawMessage = Buffer.isBuffer(info.message)
+        ? info.message.toString()
+        : '';
+      const headers = headerBlock(rawMessage);
+      expect(info.envelope.from).toBe('alerts@mail.example.com');
+      expect(info.envelope.to).toEqual([envelopeAddress]);
+      expect(headers).toMatch(/^To: /m);
+      expect(headers).toContain(envelopeAddress);
+    },
+  );
+
+  it('keeps a domain joiner that changes its IDNA meaning', async () => {
+    const address = 'person@دور\u200cبین.example';
+    const message = outgoingMessage('ASO Sage <alerts@mail.example.com>', {
+      to: address,
+      subject: 'Reset your ASO Sage password',
+      text: 'Choose a new password',
+      html: '<p>Choose a new password</p>',
+    });
+
+    const info = await createTransport({
+      streamTransport: true,
+      buffer: true,
+    }).sendMail(message);
+    const rawMessage = Buffer.isBuffer(info.message)
+      ? info.message.toString()
+      : '';
+    expect(info.envelope.to).toEqual([address]);
+    expect(headerBlock(rawMessage)).toContain(`To: ${address}`);
+  });
+
   it('adds caller headers but never drops the automated mail marker', async () => {
     const headers = headerBlock(
       await raw({

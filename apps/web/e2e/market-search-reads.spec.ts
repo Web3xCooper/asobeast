@@ -28,7 +28,7 @@ const card = (page: Page, market: string) =>
   page.getByRole("region", { name: `What ${market} search reads` });
 
 test.describe("on the read lab", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   test.beforeEach(async ({ page }) => {
     await seedLocalizations(page.request, APP, READS_SEED);

@@ -26,7 +26,7 @@ const DRAFT_TEXT =
 const PLAY_NO_WITHDRAW =
   "Google Play offers no way to remove a reply through its API. Edit it here and post again, or remove it in Play Console.";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   for (const id of [APP_POSTING_ID, APP_GP_POSTING_ID]) {

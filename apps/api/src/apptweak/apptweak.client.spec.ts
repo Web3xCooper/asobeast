@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { AppTweakClient, type PaidQuery } from './apptweak.client';
 import { marketOf } from './provider-market';
 import { parseBalance } from './credits';
@@ -60,7 +61,7 @@ it('does not follow a redirect or expose the response token', async () => {
     }),
   );
   await expect(client.free(secret, 'balance')).resolves.toMatchObject({
-    error: 'APPTWEAK_UPSTREAM_FAILED',
+    error: 'APPTWEAK_UPSTREAM_REDIRECT',
     charge: null,
   });
   expect(http).toHaveBeenCalledTimes(1);
@@ -113,7 +114,8 @@ it.each([
   [403, 'EstimatesNotInPlanError', 'APPTWEAK_PLAN_UNAVAILABLE', 0],
   [403, 'UserNotAuthForRessourceError', 'APPTWEAK_ACCESS_DENIED', 0],
   [422, 'AppNotAvailableError', 'APP_NOT_AVAILABLE', 1],
-  [500, 'Unexpected', 'APPTWEAK_UPSTREAM_FAILED', null],
+  [422, 'ValidationError', 'APPTWEAK_INVALID_PARAMETERS', 0],
+  [500, 'Unexpected', 'APPTWEAK_UPSTREAM_SERVER_ERROR', 1],
   [504, 'Unexpected', 'APPTWEAK_UPSTREAM_TIMEOUT', null],
 ])(
   'normalizes %s with safe error %s and correct charge semantics',
@@ -130,10 +132,97 @@ it.each([
     );
     const result = await client.paid(secret, query);
     expect(result.error).toBe(error);
+    expect(result.upstream).toMatchObject({ status, type });
     expect(result.charge?.cost.toNumber() ?? null).toBe(cost);
     expect(JSON.stringify(result)).not.toContain(secret);
   },
 );
+
+it('recognizes a nested unavailable-app error behind a top-level error', async () => {
+  const { http, client } = wire();
+  http.mockResolvedValueOnce(
+    Response.json(
+      {
+        error: { type: 'UnexpectedError' },
+        result: { error: 'AppNotAvailableError' },
+      },
+      { status: 422 },
+    ),
+  );
+  await expect(client.paid(secret, query)).resolves.toMatchObject({
+    error: 'APP_NOT_AVAILABLE',
+    charge: { cost: new Prisma.Decimal(1) },
+  });
+});
+
+it('retains safe provider details but suppresses sensitive messages and fields', async () => {
+  const { http, client } = wire();
+  http.mockResolvedValueOnce(
+    Response.json(
+      {
+        error: {
+          type: 'ValidationError',
+          code: 'bad-market',
+          message: 'Unsupported country',
+        },
+      },
+      { status: 422 },
+    ),
+  );
+  await expect(client.paid(secret, query)).resolves.toMatchObject({
+    error: 'APPTWEAK_INVALID_PARAMETERS',
+    upstream: {
+      status: 422,
+      type: 'ValidationError',
+      code: 'bad-market',
+      message: 'Unsupported country',
+    },
+    chargeParsed: false,
+  });
+  http.mockResolvedValueOnce(
+    Response.json(
+      {
+        error: {
+          type: secret,
+          code: secret,
+          message: `Authorization: ${secret}\nOther header: private`,
+        },
+      },
+      { status: 401 },
+    ),
+  );
+  await expect(client.paid(secret, query)).resolves.toMatchObject({
+    error: 'CREDENTIAL_REJECTED',
+    upstream: { status: 401, type: null, code: null, message: null },
+  });
+});
+
+it('distinguishes transport timeout, unreadable results, and missing charge', async () => {
+  const { http, client } = wire();
+  http.mockImplementationOnce((_url, options) => {
+    expect(options?.signal?.aborted).toBe(true);
+    return Promise.reject(new DOMException('timed out', 'TimeoutError'));
+  });
+  jest.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(AbortSignal.abort());
+  await expect(client.paid(secret, query)).resolves.toMatchObject({
+    error: 'APPTWEAK_UPSTREAM_TIMEOUT',
+    charge: null,
+    unknownCostReason: 'no_response',
+  });
+  http.mockResolvedValueOnce(new Response('<html>unexpected</html>'));
+  await expect(client.paid(secret, query)).resolves.toMatchObject({
+    error: 'APPTWEAK_INVALID_RESPONSE',
+    upstream: { status: 200 },
+    unknownCostReason: 'unreadable_response',
+  });
+  http.mockResolvedValueOnce(Response.json({ result: {} }));
+  await expect(client.paid(secret, query)).resolves.toMatchObject({
+    result: {},
+    error: null,
+    charge: null,
+    unknownCostReason: 'missing_charge',
+  });
+});
 
 it('accounts for the documented unavailable-app charge without metadata', async () => {
   const { http, client } = wire();

@@ -19,12 +19,11 @@ function reader() {
   ]);
   const findBudget = jest.fn(() => {
     const account = accounts.get(context.require('budget'));
-    return account
-      ? {
-          activeConnectionId: account.connection,
-          activeConnection: { status: account.status },
-        }
-      : null;
+    return account ? { activeConnectionId: account.connection } : null;
+  });
+  const findConnection = jest.fn(() => {
+    const account = accounts.get(context.require('connection'));
+    return account ? { status: account.status } : null;
   });
   const findSnapshots = jest.fn(
     ({ where }: { where: Prisma.ExternalDataSnapshotWhereInput }) => {
@@ -39,6 +38,7 @@ function reader() {
   );
   const tx = {
     externalDataBudget: { findFirst: findBudget },
+    externalDataConnection: { findFirst: findConnection },
     externalDataSnapshot: { findMany: findSnapshots },
   };
   const withTransaction = jest.fn((run: (client: typeof tx) => unknown) =>

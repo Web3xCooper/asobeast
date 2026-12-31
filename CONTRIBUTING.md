@@ -56,6 +56,14 @@ If `pnpm install` stops with `ERR_PNPM_IGNORED_BUILDS`, a new dependency wants a
 
 Coverage floors are a ratchet. Raise a floor in the pull request that raised the coverage. Lower one only with a written reason in the description: deleting well-covered code counts, awkward tests do not.
 
+## Local CI preflight
+
+With Docker running, run `pnpm ci:local --changed` before routine pushes. Run `pnpm ci:local --full` before releasing. Refresh `origin/main` before using `--changed`. The command compares the current worktree with the merge base, including staged, unstaged, and untracked files. It always runs `checks`, selects API or browser shards for changes in those apps, and runs both sets for shared code or root configuration changes.
+
+GitHub and the local preflight share four API shards, five Chromium shards, and separate jobs for the Action Center and WebKit projects.
+
+The preflight uses the Playwright Linux image and shard definitions from CI. Each API and browser job starts a private PostgreSQL and Redis pair and publishes no host ports. Up to three jobs run at a time by default. Set `CI_LOCAL_JOBS=1` on a machine with fewer resources. The terminal prints each job's results and the path to its logs and JSON reports. Any failed job makes the command exit with a nonzero status. The preflight covers `checks` and the API and browser matrices. GitHub Actions also runs the deployment and operational drills.
+
 ## Review and QA before merge
 
 Run three passes, in this order, once the code and its tests are finished. They are written for Claude Code. With other tools, run the equivalent and say so under **How it was checked**.

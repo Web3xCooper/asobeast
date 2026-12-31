@@ -159,8 +159,13 @@ function fixtureStore(workspace: WorkspaceContext) {
   const budgets: ExternalDataBudget[] = [];
   const connections: ExternalDataConnection[] = [];
   const usage: ExternalDataUsage[] = [];
-  const snapshots: { id: string; workspaceId: string; connectionId: string }[] =
-    [];
+  const snapshots: {
+    id: string;
+    workspaceId: string;
+    connectionId: string;
+    fetchedAt: Date;
+    expiresAt: Date;
+  }[] = [];
   const cached = new Map<string, Map<string, string>>();
   const locks = new Map<string, Promise<void>>();
   let seq = 0;
@@ -253,6 +258,8 @@ function fixtureStore(workspace: WorkspaceContext) {
         ),
     },
     externalDataConnection: {
+      findFirst: async ({ where }: { where: Where }) =>
+        Promise.resolve(visible(connections, where)[0] ?? null),
       create: async ({ data }: { data: Partial<ExternalDataConnection> }) => {
         await Promise.resolve();
         const row = {
@@ -315,7 +322,7 @@ function fixtureStore(workspace: WorkspaceContext) {
           'reservedCredits',
           'actualCredits',
         ] as const)
-          if (typeof data[name] === 'number')
+          if (typeof data[name] === 'number' || typeof data[name] === 'string')
             data[name] = new Prisma.Decimal(data[name]);
         return Promise.resolve(updates(usage, { ...options, data }));
       },
@@ -345,7 +352,13 @@ function fixtureStore(workspace: WorkspaceContext) {
       createManyAndReturn: async ({
         data,
       }: {
-        data: { workspaceId: string; connectionId: string; cacheKey: string }[];
+        data: {
+          workspaceId: string;
+          connectionId: string;
+          cacheKey: string;
+          fetchedAt: Date;
+          expiresAt: Date;
+        }[];
       }) =>
         Promise.resolve(
           data.map(({ cacheKey, ...row }) => {
@@ -437,19 +450,16 @@ export function engine() {
         ),
     ),
   } as unknown as FetchPlanner;
+  const executor = new PaidCallExecutor(budgets, connections, client, jobs);
   const service = new AppTweakFetchService(
     store.prisma,
     budgets,
     connections,
     planner,
     jobs,
+    executor,
   );
-  const worker = new AppTweakWorker(
-    ws,
-    budgets,
-    planner,
-    new PaidCallExecutor(budgets, connections, client, jobs),
-  );
+  const worker = new AppTweakWorker(ws, budgets, planner, executor);
   const inWorkspace = <T>(work: () => Promise<T>, id = 'workspace-a') =>
     ws.run(id, work);
   const connect = async (id = 'workspace-a') =>
@@ -480,6 +490,7 @@ export function engine() {
     } as Parameters<AppTweakWorker['process']>[0]);
   return {
     ...store,
+    connectionRows: store.connections,
     budgets,
     connections,
     service,

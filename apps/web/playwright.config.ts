@@ -18,6 +18,7 @@ const ACTION_STATE_SPECS = [
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  maxFailures: 0,
   projects: [
     {
       name: "app",
@@ -35,7 +36,10 @@ export default defineConfig({
     ...ACTION_STATE_SPECS.map((name, index) => ({
       name,
       testMatch: `**/${name}.spec.ts`,
-      dependencies: ACTION_STATE_SPECS.slice(Math.max(0, index - 1), index),
+      dependencies: process.env.CI
+        ? []
+        : ACTION_STATE_SPECS.slice(Math.max(0, index - 1), index),
+      workers: 1,
     })),
   ],
   retries: process.env.CI ? 2 : 0,

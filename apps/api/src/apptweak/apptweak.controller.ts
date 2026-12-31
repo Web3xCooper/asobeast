@@ -253,6 +253,14 @@ export class AppTweakController {
     return this.fetches.refresh(params.refreshId);
   }
 
+  @RouteFor('recheck')
+  recheck(
+    @Param() params: RefreshParamDto,
+    @CurrentUser() user: AccountUser,
+  ): Reply<'recheck'> {
+    return this.fetches.recheck(params.refreshId, user.id);
+  }
+
   @RouteFor('usage')
   usage(@Query() query: UsageDto): Reply<'usage'> {
     return this.usages.list(query);

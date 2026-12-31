@@ -8,7 +8,9 @@ const DAY_MS = 86_400_000;
 
 const setup = (week: Date | null = WEEK) => {
   const findFirst = jest.fn().mockResolvedValue(week ? { week } : null);
-  const findMany = jest.fn().mockResolvedValue([]);
+  const findMany = jest
+    .fn<Promise<unknown[]>, [unknown]>()
+    .mockResolvedValue([]);
   const popularity = new DiscoveryPopularity({
     searchTermPopularity: { findFirst, findMany },
   } as unknown as PrismaService);
@@ -78,9 +80,9 @@ describe('DiscoveryPopularity', () => {
     it("answers each listed term's highest popularity on the traffic scale", async () => {
       const { popularity, findMany } = setup();
       findMany.mockResolvedValue([
-        { term: 'habit tracker', popularity: 40 },
-        { term: 'habit tracker', popularity: 52 },
-        { term: 'mood journal', popularity: 18 },
+        { country: 'us', term: 'habit tracker', popularity: 40 },
+        { country: 'us', term: 'habit tracker', popularity: 52 },
+        { country: 'us', term: 'mood journal', popularity: 18 },
       ]);
 
       const traffic = await popularity.listedTraffic('us', [
@@ -95,12 +97,54 @@ describe('DiscoveryPopularity', () => {
       ]);
       expect(findMany).toHaveBeenCalledWith({
         where: {
-          country: 'us',
-          week: WEEK,
-          term: { in: ['habit tracker', 'mood journal', 'unlisted'] },
+          OR: [
+            {
+              country: 'us',
+              week: WEEK,
+              term: { in: ['habit tracker', 'mood journal', 'unlisted'] },
+            },
+          ],
         },
-        select: { term: true, popularity: true },
+        select: { country: true, term: true, popularity: true },
       });
+    });
+
+    it('reads the terms of every requested country in one query', async () => {
+      const { popularity, findFirst, findMany } = setup();
+      findMany.mockResolvedValue([
+        { country: 'us', term: 'habit tracker', popularity: 52 },
+        { country: 'de', term: 'habit tracker', popularity: 30 },
+      ]);
+
+      const traffic = await popularity.listedTrafficByCountry(
+        ['us', 'de'],
+        () => ['habit tracker'],
+      );
+
+      expect(traffic.get('us')?.get('habit tracker')).toBe(5.2);
+      expect(traffic.get('de')?.get('habit tracker')).toBe(3);
+      expect(findFirst).toHaveBeenCalledTimes(2);
+      expect(findMany).toHaveBeenCalledTimes(1);
+    });
+
+    it('splits an oversized term list into bounded queries', async () => {
+      const { popularity, findMany } = setup();
+      const texts = Array.from(
+        { length: 10_001 },
+        (_, index) => `term ${index}`,
+      );
+
+      await popularity.listedTraffic('us', texts);
+
+      expect(findMany).toHaveBeenCalledTimes(2);
+      const first = findMany.mock.calls[0][0] as {
+        where: { OR: { term: { in: string[] } }[] };
+      };
+      const second = findMany.mock.calls[1][0] as {
+        where: { OR: { term: { in: string[] } }[] };
+      };
+      expect(first.where.OR[0].term.in).toHaveLength(10_000);
+      expect(second.where.OR[0].term.in).toHaveLength(1);
     });
 
     it('makes no query for no texts', async () => {

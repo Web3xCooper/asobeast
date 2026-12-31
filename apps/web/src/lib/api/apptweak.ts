@@ -62,6 +62,7 @@ export const appTweakApi = {
   estimate: (body: Field<"estimate", "body">) => call("estimate", { body }),
   fetch: (body: Field<"fetch", "body">) => call("fetch", { body }),
   refresh: (refreshId: string) => call("refresh", { params: { refreshId } }),
+  recheck: (refreshId: string) => call("recheck", { params: { refreshId } }),
   usage: (query: Field<"usage", "query">) => call("usage", { query }),
   savedData: (query: Field<"savedData", "query">) =>
     call("savedData", { query }),

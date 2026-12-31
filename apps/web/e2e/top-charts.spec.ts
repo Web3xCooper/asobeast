@@ -751,7 +751,8 @@ test("a spent allowance is shown", async ({ page, context }) => {
   await expect(page.getByText(/Chart capture limit reached/)).toBeVisible();
 });
 
-test.describe.serial("chart follows", () => {
+test.describe("chart follows", () => {
+  test.describe.configure({ mode: "default" });
   const follows = async (request: APIRequestContext) =>
     (await (await request.get(`${MOCK_API}/__chart-follows`)).json()) as Array<
       Record<string, string>

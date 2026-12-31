@@ -9,6 +9,11 @@ import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { ApiError, login } from "@/lib/api";
 import { saysRegistrationClosed, signedInDestination } from "@/lib/auth-routes";
+import {
+  NEW_TAB_LINK,
+  PRIVACY_POLICY_URL,
+  TERMS_OF_SERVICE_URL,
+} from "@/lib/legal";
 import { useSingleFlight } from "@/lib/single-flight";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -120,6 +125,22 @@ export function LoginForm() {
           </Button>
         </form>
       </AuthPanel>
+      <p className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-caption">
+        <Link
+          href={TERMS_OF_SERVICE_URL}
+          {...NEW_TAB_LINK}
+          className={INLINE_LINK}
+        >
+          <span>{t("termsOfService")}</span>
+        </Link>
+        <Link
+          href={PRIVACY_POLICY_URL}
+          {...NEW_TAB_LINK}
+          className={INLINE_LINK}
+        >
+          <span>{t("privacyPolicy")}</span>
+        </Link>
+      </p>
     </AuthCard>
   );
 }

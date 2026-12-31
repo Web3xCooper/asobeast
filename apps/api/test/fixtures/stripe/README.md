@@ -1,6 +1,6 @@
 # Stripe webhook fixtures
 
-Full event envelopes for API version `2026-11-18.endive`, the version
+Full event envelopes for API version `2026-12-16.endive`, the version
 `apps/api/src/billing/stripe.client.ts` pins. Each file is one complete
 `Stripe.Event` envelope in the shape the endpoint receives, so the e2e suite
 exercises the same nesting the live integration does, including `data.object`
@@ -56,6 +56,9 @@ with no subscription parent, and `payment_method_options` set where the envelope
 has `null`. The envelopes moved to the new version without other edits, so
 fields endive added, such as `status_details` on subscriptions and invoices, are
 not in them; recapture before a handler reads one.
+
+On 2026-12-30 the Stripe SDK update moved the pin to `2026-12-16.endive` and the
+envelope version labels followed without another sandbox pass.
 
 ## Capturing
 

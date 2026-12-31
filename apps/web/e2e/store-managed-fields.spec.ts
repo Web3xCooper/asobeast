@@ -9,7 +9,7 @@ const SECTION = "App Store localizations";
 const MANAGED_METADATA = `/apps/${APP_MANAGED_LOCALES_ID}/metadata`;
 const UNLISTED_METADATA = `/apps/${APP_UNLISTED_MANAGED_ID}/metadata`;
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test("imports the keyword field read only when App Store Connect manages it", async ({
   page,

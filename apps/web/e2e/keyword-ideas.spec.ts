@@ -32,7 +32,7 @@ const STATUS: SpiderStatus = {
   ].map((text) => ({ text, priority: null, probes: 1 })),
 };
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   for (const app of [APP, APP_TICKS_RIVAL_ID]) {

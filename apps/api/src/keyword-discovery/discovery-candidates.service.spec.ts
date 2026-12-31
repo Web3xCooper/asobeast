@@ -85,7 +85,10 @@ const setup = (fixture: Fixture = {}) => {
         Promise.resolve(
           args.where.genre
             ? (fixture.genreTerms ?? [])
-            : (fixture.listed ?? []),
+            : (fixture.listed ?? []).map((row) => ({
+                ...row,
+                country: 'us',
+              })),
         ),
       ),
     },

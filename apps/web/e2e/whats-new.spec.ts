@@ -88,7 +88,7 @@ test.describe("the what's new page", () => {
         (previous[2] ?? 0) - (current[2] ?? 0);
       expect(order).toBeGreaterThan(0);
     });
-    expect(names).toEqual([version, "0.0.1"]);
+    expect(names).toEqual([version, "0.0.2", "0.0.1"]);
 
     await openArchive(page);
     await expect(archive(page)).toHaveCount(1);

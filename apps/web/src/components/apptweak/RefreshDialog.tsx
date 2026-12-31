@@ -14,11 +14,13 @@ import { InlineQueryError } from "@/components/layout/InlineQueryError";
 import { appTweakApi } from "@/lib/api/apptweak";
 import {
   appTweakEstimateOptions,
+  appTweakRefreshKey,
   appTweakRefreshOptions,
   appTweakRunning,
   invalidateAppTweak,
 } from "@/lib/queries";
 import { EstimateDetails } from "./EstimateDetails";
+import { RefreshDetails } from "./RefreshDetails";
 import { RefreshOptions, type RefreshSelection } from "./RefreshOptions";
 import { refreshTargets } from "./refresh-targets";
 import type { RefreshScope } from "./RefreshButton";
@@ -40,16 +42,42 @@ function RefreshProgress({
   const status = useQuery(appTweakRefreshOptions(run));
   const latest = status.data;
   const pending = appTweakRunning(latest);
+  const canRecheck =
+    !pending &&
+    (latest.status === "reconciliation_required" ||
+      latest.actualCredits === null);
+  const lock = useRef(false);
+  const close = useRef<HTMLButtonElement>(null);
+  const recheck = useMutation({
+    mutationFn: appTweakApi.recheck,
+    retry: false,
+    onSuccess: (result) => {
+      if (
+        result.status !== "reconciliation_required" &&
+        result.actualCredits !== null
+      )
+        close.current?.focus();
+      client.setQueryData(appTweakRefreshKey(result.refreshId), result);
+      invalidateAppTweak(
+        client,
+        scopes.map((scope) => scope.appId),
+      );
+    },
+    onSettled: () => {
+      lock.current = false;
+    },
+  });
+  const busy = recheck.isPending || (pending && !status.isError);
   const applied = useRef(false);
   useEffect(() => {
-    onRunning(pending && !status.isError);
+    onRunning(busy);
     if (pending || applied.current) return;
     applied.current = true;
     invalidateAppTweak(
       client,
       scopes.map((scope) => scope.appId),
     );
-  }, [client, latest, onRunning, pending, scopes, status.isError]);
+  }, [busy, client, onRunning, pending, scopes]);
   return (
     <div className="space-y-2" aria-live="polite">
       <p>
@@ -72,27 +100,40 @@ function RefreshProgress({
           }}
         />
       ) : null}
-      {latest.actualCredits !== null ? (
-        <p>
-          <span>{t("actualCost")}</span>
-          {": "}
-          <span>{latest.actualCredits}</span>
-        </p>
-      ) : null}
-      {latest.errorCode ? (
+      <RefreshDetails run={latest} />
+      {recheck.isError && (
         <p role="alert">
-          <span>{t(latest.errorCode)}</span>
+          <span>{t("refreshRecheckError")}</span>
         </p>
-      ) : null}
-      <Button
-        variant="outline"
-        aria-disabled={pending && !status.isError}
-        onClick={() => {
-          if (!pending || status.isError) onClose();
-        }}
-      >
-        <span>{t("close")}</span>
-      </Button>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          ref={close}
+          aria-disabled={busy}
+          onClick={() => {
+            if (!busy && !lock.current) onClose();
+          }}
+        >
+          <span>{t("close")}</span>
+        </Button>
+        {canRecheck && (
+          <Button
+            variant="outline"
+            aria-disabled={busy || !canRecheck}
+            onClick={() => {
+              if (!canRecheck || busy || lock.current) return;
+              lock.current = true;
+              onRunning(true);
+              recheck.mutate(latest.refreshId);
+            }}
+          >
+            <span>
+              {t(recheck.isPending ? "refreshRechecking" : "refreshRecheck")}
+            </span>
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

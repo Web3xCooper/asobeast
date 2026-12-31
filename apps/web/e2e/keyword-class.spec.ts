@@ -65,7 +65,7 @@ test.describe("the keyword type badge", () => {
 });
 
 test.describe("the keyword type menu", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
   const LAB = "/apps/app-class/keywords";

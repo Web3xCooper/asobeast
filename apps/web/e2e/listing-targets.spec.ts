@@ -13,7 +13,7 @@ import {
 } from "./listing-targets.mts";
 import { expect, test } from "./session.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const DRAFT = `/apps/${APP_TARGETS_ID}/metadata?mode=draft`;
 

@@ -5,7 +5,7 @@ import { VIEWER_ZONE_COOKIE } from "../src/lib/viewer-zone";
 import { expect, test } from "./session.mts";
 import { seedCookies } from "./routes.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const card = (id: string) => `[id='action-${id}']`;

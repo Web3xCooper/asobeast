@@ -419,6 +419,8 @@ describe('Newest home snapshots (e2e)', () => {
       loadBrandProfile(app.get(PrismaService), {
         id: 'many',
         store: Store.APP_STORE,
+        name: 'many',
+        storeAppId: 'newest-many',
       }),
     );
 

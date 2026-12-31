@@ -34,6 +34,11 @@ export async function lockBudget(
 }
 export const MAX_QUEUE_AGE_MS = 10 * 60_000;
 export const MAX_RUN_AGE_MS = 10 * 60_000;
+export const RECONCILIATION_HOLD_MS = 24 * 60 * 60_000;
+
+export function holdCutoff(now: Date): Date {
+  return new Date(+now - RECONCILIATION_HOLD_MS);
+}
 
 export interface BudgetState {
   budget: ExternalDataBudget | null;
@@ -189,28 +194,33 @@ export async function meterOf(
     kind: 'refresh' as const,
     id: except ? { not: except } : undefined,
   };
-  const [today, monthly, held, freeToday, freeMonth] = await Promise.all([
-    tx.externalDataUsage.aggregate({
-      where: { ...parent, reservedAt: { gte: day } },
-      _sum: { actualCredits: true },
-    }),
-    tx.externalDataUsage.aggregate({
-      where: { ...parent, reservedAt: { gte: month } },
-      _sum: { actualCredits: true },
-    }),
-    tx.externalDataUsage.aggregate({
-      where: { ...parent, reservedCredits: { gt: 0 } },
-      _sum: { reservedCredits: true },
-    }),
-    tx.externalDataUsage.aggregate({
-      where: { kind: 'request', refreshId: null, createdAt: { gte: day } },
-      _sum: { actualCredits: true },
-    }),
-    tx.externalDataUsage.aggregate({
-      where: { kind: 'request', refreshId: null, createdAt: { gte: month } },
-      _sum: { actualCredits: true },
-    }),
-  ]);
+  const today = await tx.externalDataUsage.aggregate({
+    where: { ...parent, reservedAt: { gte: day } },
+    _sum: { actualCredits: true },
+  });
+  const monthly = await tx.externalDataUsage.aggregate({
+    where: { ...parent, reservedAt: { gte: month } },
+    _sum: { actualCredits: true },
+  });
+  const held = await tx.externalDataUsage.aggregate({
+    where: {
+      ...parent,
+      reservedCredits: { gt: 0 },
+      OR: [
+        { status: { not: 'reconciliation_required' } },
+        { reservedAt: { gt: holdCutoff(now) } },
+      ],
+    },
+    _sum: { reservedCredits: true },
+  });
+  const freeToday = await tx.externalDataUsage.aggregate({
+    where: { kind: 'request', refreshId: null, createdAt: { gte: day } },
+    _sum: { actualCredits: true },
+  });
+  const freeMonth = await tx.externalDataUsage.aggregate({
+    where: { kind: 'request', refreshId: null, createdAt: { gte: month } },
+    _sum: { actualCredits: true },
+  });
   return {
     todayUsed: (today._sum.actualCredits ?? ZERO).plus(
       freeToday._sum.actualCredits ?? ZERO,

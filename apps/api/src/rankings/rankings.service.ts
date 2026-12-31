@@ -289,8 +289,6 @@ export class RankingsService {
     query: RankingHistoryQueryDto,
     includeAppTweak = false,
   ): Promise<RankingSeries> {
-    await this.ensureApp(appId);
-
     const to = query.to ? new Date(query.to) : utcToday();
     const from = query.from
       ? new Date(query.from)
@@ -329,6 +327,8 @@ export class RankingsService {
         },
       },
     });
+
+    if (tracked.length === 0) await this.ensureApp(appId);
 
     const filters = [
       ...new Set(tracked.map(({ keyword }) => keyword.store)),

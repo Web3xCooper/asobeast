@@ -1,5 +1,6 @@
 import type { SendMailOptions } from 'nodemailer/lib/mailer';
 import type { EmailContent } from './render-email';
+import { repairedRecipient } from './smtp-envelope';
 
 export interface OutgoingMail extends EmailContent {
   to: string;
@@ -18,9 +19,11 @@ export function outgoingMessage(
   from: SendMailOptions['from'],
   mail: OutgoingMail,
 ): SendMailOptions {
+  const repaired = repairedRecipient(from, mail.to);
   return {
     from,
-    to: mail.to,
+    to: repaired?.to ?? mail.to,
+    ...(repaired ? { envelope: repaired.envelope } : {}),
     subject: mail.subject,
     text: mail.text,
     html: mail.html,

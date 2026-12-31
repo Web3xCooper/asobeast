@@ -18,6 +18,21 @@ env:
   TURBO_CACHE: ${{ github.ref == 'refs/heads/main' && 'local:rw,remote:rw' || 'local:rw,remote:r' }}
 
 jobs:
+  test-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      api: ${{ steps.matrix.outputs.api }}
+      api-total: ${{ steps.matrix.outputs.api-total }}
+      web: ${{ steps.matrix.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: matrix
+        run: |
+          jq -r '"api=\(.api | tojson)", "api-total=\(.api.shard | length)", "web=\(.web | tojson)"' scripts/ci-matrix.json >> "$GITHUB_OUTPUT"
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -29,20 +44,7 @@ jobs:
       - uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         with:
           server-port: 0
-      - run: pnpm turbo run lint build test:cov
-      - run: pnpm check:rate-classes
-      - run: pnpm check:compose-limits
-      - run: pnpm check:compose-env
-      - run: pnpm check:compose-mounts
-      - run: pnpm check:compose-web-origin
-      - run: pnpm check:compose-redis
-      - run: pnpm check:compose-postgres
-      - run: pnpm check:issue-claims
-      - run: pnpm check:env-documented
-      - run: pnpm check:image-defaults
-      - run: pnpm check:playwright-image
-      - run: pnpm check:release-versions
-      - run: pnpm docs:mcp-tools:check
+      - run: bash scripts/ci-checks.sh
       - name: Summarize coverage
         if: always()
         run: |
@@ -53,19 +55,19 @@ jobs:
             jq -r '.total | to_entries[] | select(.key != "branchesTrue") | "- \(.key): \(.value.pct)%"' "${summary}" >> "$GITHUB_STEP_SUMMARY"
           done
       - name: Report release state
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           MODE: warn
         run: .github/scripts/verify-release-state.sh
 
   e2e-shard:
+    needs: test-matrix
     name: e2e shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+      matrix: ${{ fromJSON(needs.test-matrix.outputs.api) }}
     services:
       postgres:
         image: postgres:18-alpine
@@ -98,7 +100,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm --filter api run db:deploy
-      - run: pnpm --filter api test:e2e --shard=${{ matrix.shard }}/4
+      - run: pnpm --filter api test:e2e --bail=0 --shard=${{ matrix.shard }}/${{ needs.test-matrix.outputs.api-total }}
 
   e2e:
     needs: e2e-shard
@@ -399,30 +401,16 @@ jobs:
         run: docker compose -f docker-compose.dev.yml down -v
 
   web-e2e-suite:
+    needs: test-matrix
     name: web-e2e ${{ matrix.suite }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - suite: app-1
-            projects: --project=app --shard=1/5
-          - suite: app-2
-            projects: --project=app --shard=2/5
-          - suite: app-3
-            projects: --project=app --shard=3/5
-          - suite: app-4
-            projects: --project=app --shard=4/5
-          - suite: app-5
-            projects: --project=app --shard=5/5
-          - suite: states
-            projects: --project=actions-double-click
-          - suite: webkit
-            projects: --project=webkit
+      matrix: ${{ fromJSON(needs.test-matrix.outputs.web) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -431,7 +419,13 @@ jobs:
         with:
           store-cache: "false"
       - run: pnpm run build:packages
-      - run: pnpm --filter web test:e2e ${{ matrix.projects }}
+      - name: Run browser tests
+        env:
+          PROJECTS: ${{ matrix.projects }}
+        shell: bash
+        run: |
+          read -ra projects <<< "$PROJECTS"
+          pnpm --filter web test:e2e "${projects[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

@@ -15,7 +15,7 @@ import {
 const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const LIST_URL = `${MOCK_API_URL}/apps/${DISCOVERY_SEAM_APP}/keyword-discoveries`;
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ page }) => {
   await page.request.post(

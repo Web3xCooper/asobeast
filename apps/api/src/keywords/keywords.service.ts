@@ -105,12 +105,13 @@ export class KeywordsService {
     );
     const keywordIds = rows.map((row) => row.keywordId);
     const today = utcDayOf(new Date());
+    const needsCompetitors = options.competitorFacts || options.topApps;
     const [
       facts,
       serpDays,
       hold,
       acquisitions,
-      competitors,
+      competitorsWithoutBrands,
       topAppRows,
       fusion,
     ] = await Promise.all([
@@ -121,7 +122,7 @@ export class KeywordsService {
         {
           coverage: options.coverageFacts,
           marks: options.listingMarks,
-          brand: options.brandFacts,
+          brand: options.brandFacts ? app : undefined,
         },
       ),
       loadSerpDays(this.prisma, keywordIds),
@@ -135,7 +136,7 @@ export class KeywordsService {
             rows.map((row) => row.keyword.text),
           )
         : null,
-      options.competitorFacts || options.topApps
+      needsCompetitors && !options.brandFacts
         ? this.competitorStoreAppIds(appId)
         : null,
       options.topApps ? loadTopAppRows(this.prisma, keywordIds, today) : null,
@@ -147,6 +148,10 @@ export class KeywordsService {
           )
         : null,
     ]);
+    const competitors = needsCompetitors
+      ? (competitorsWithoutBrands ??
+        new Set(facts.brandCompetitors?.map(({ storeAppId }) => storeAppId)))
+      : null;
     const volatility = volatilities(serpDays);
     const rivals =
       options.competitorFacts && competitors
@@ -226,32 +231,41 @@ export class KeywordsService {
     includeAppTweak = false,
     useEffectiveValues = false,
   ): Promise<KeywordComparison> {
-    const app = await ensureApp(this.prisma, appId);
-
-    const competitors = await this.prisma.app.findMany({
-      where: { primaryAppId: appId },
-      select: { id: true, name: true },
-      orderBy: { createdAt: 'asc' },
-    });
-
-    const tracked = await this.prisma.trackedKeyword.findMany({
-      where: { appId, active: true },
-      orderBy: { createdAt: 'asc' },
-      select: {
-        keywordId: true,
-        keyword: {
-          select: {
-            text: true,
-            country: true,
-            metrics: {
-              orderBy: { date: 'desc' },
-              take: 1,
-              select: { traffic: true, difficulty: true, date: true },
+    const [family, tracked] = await Promise.all([
+      this.prisma.app.findMany({
+        where: { OR: [{ id: appId }, { primaryAppId: appId }] },
+        select: {
+          id: true,
+          name: true,
+          store: true,
+          primaryAppId: true,
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.trackedKeyword.findMany({
+        where: { appId, active: true },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          keywordId: true,
+          keyword: {
+            select: {
+              text: true,
+              country: true,
+              metrics: {
+                orderBy: { date: 'desc' },
+                take: 1,
+                select: { traffic: true, difficulty: true, date: true },
+              },
             },
           },
         },
-      },
-    });
+      }),
+    ]);
+    const app = family.find((row) => row.id === appId);
+    if (!app) throw new NotFoundException(`App ${appId} not found`);
+    const competitors = family
+      .filter((row) => row.primaryAppId === appId)
+      .map(({ id, name }) => ({ id, name }));
 
     const appIds = [appId, ...competitors.map((competitor) => competitor.id)];
     const [latest, fusion] = await Promise.all([

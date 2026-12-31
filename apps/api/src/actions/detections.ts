@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { ActionRule } from '@asobeast/shared';
 import { ActionContext } from './action-context';
 import { actionFingerprint } from './action-fingerprint';
@@ -27,11 +28,22 @@ export const wasEvaluated = (
   appId: string,
 ): boolean => evaluated.get(rule)?.has(appId) ?? false;
 
-export function runDetectors(
+type RuleErrorHandler = (
+  rule: ActionRule,
+  error: unknown,
+  appId: string,
+) => void;
+
+interface DetectorResult {
+  detections: DetectedAction[];
+  evaluated: EvaluatedRules;
+}
+
+function* detectorRounds(
   context: ActionContext,
   now: Date,
-  onRuleError: (rule: ActionRule, error: unknown, appId: string) => void,
-): { detections: DetectedAction[]; evaluated: EvaluatedRules } {
+  onRuleError: RuleErrorHandler,
+): Generator<void, DetectorResult> {
   const detections: DetectedAction[] = [];
   const evaluated = new Map<ActionRule, Set<string>>();
 
@@ -50,8 +62,34 @@ export function runDetectors(
       }
     }
     evaluated.set(detector.rule, appIds);
+    yield;
   }
   return { detections, evaluated };
+}
+
+export function runDetectors(
+  context: ActionContext,
+  now: Date,
+  onRuleError: RuleErrorHandler,
+): DetectorResult {
+  const rounds = detectorRounds(context, now, onRuleError);
+  let round = rounds.next();
+  while (!round.done) round = rounds.next();
+  return round.value;
+}
+
+export async function runBackgroundDetectors(
+  context: ActionContext,
+  now: Date,
+  onRuleError: RuleErrorHandler,
+): Promise<DetectorResult> {
+  const rounds = detectorRounds(context, now, onRuleError);
+  let round = rounds.next();
+  while (!round.done) {
+    await setImmediate();
+    round = rounds.next();
+  }
+  return round.value;
 }
 
 export function scoreDetection(detection: DetectedAction): ScoredDetection {

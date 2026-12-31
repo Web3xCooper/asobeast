@@ -641,7 +641,7 @@ test("sends nothing for an untouched draft of a localization without targets", a
 });
 
 test.describe("the keyword field hand off", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   const DRAFT_PAGE = `/apps/${APP_DRAFT_LOCALES_ID}/metadata?mode=draft`;
   const fieldEditor = (page: Page) =>

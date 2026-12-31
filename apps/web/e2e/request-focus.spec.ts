@@ -478,7 +478,7 @@ test.describe("store connection controls keep focus", () => {
 });
 
 test.describe("the keyword field import controls keep focus", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
   const localizations = (page: Page) =>
     page.getByRole("region", { name: "App Store localizations" });
   const metadata = `/apps/${APP_IMPORT_FOCUS_ID}/metadata`;
@@ -1531,7 +1531,7 @@ test("keyword import keeps focus on its button from one part to the next", async
 });
 
 test.describe("keyword bulk actions keep focus", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   const BULK = /\/api\/backend\/apps\/app-bulk-focus\/keywords\/bulk$/;
   const KEYWORDS = "/apps/app-bulk-focus/keywords";
@@ -1954,7 +1954,7 @@ test("a goal keeps focus while its save runs", async ({ page, context }) => {
 });
 
 test.describe("keyword discovery controls keep focus", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   const discovered = (state = "") =>
     `/apps/${DISCOVERY_FOCUS_APP}/keywords?tab=discovered${state}`;

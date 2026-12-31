@@ -12,6 +12,19 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"],
+            "timeout": 180,
+            "statusMessage": "Running changed-package checks"
+          }
+        ]
+      }
     ]
   },
   "permissions": {
@@ -21,6 +34,28 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)"
+    ],
+    "deny": [
+      "Bash(pnpm ci:local)",
+      "Bash(pnpm ci:local --changed)",
+      "Bash(pnpm ci:local --changed*)",
+      "Bash(pnpm ci:local --changed:*)",
+      "Bash(pnpm run ci:local)",
+      "Bash(pnpm run ci:local --changed)",
+      "Bash(pnpm run ci:local --changed*)",
+      "Bash(pnpm run ci:local --changed:*)",
+      "Bash(docker compose * ci*)",
+      "Bash(docker compose * ci:*)",
+      "Bash(git push --force)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(gh pr merge)",
+      "Bash(gh pr merge*)",
+      "Edit(.claude/hooks/**)",
+      "Edit(.claude/settings*.json)",
+      "Edit(scripts/check.sh)"
     ]
   }
 }

@@ -20,7 +20,7 @@ import {
   SEEDED_SHORT_DESCRIPTION_DAY,
 } from "./keyword-inspection-fixtures.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const MOCK_API = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 

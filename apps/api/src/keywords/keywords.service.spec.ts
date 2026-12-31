@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { utcDayOf } from '@asobeast/shared';
 import { Store } from '@prisma/client';
@@ -543,7 +544,20 @@ describe('KeywordsService.compare', () => {
   const buildPrisma = () => ({
     app: {
       findFirst: jest.fn().mockResolvedValue({ id: 'app1' }),
-      findMany: jest.fn().mockResolvedValue([{ id: 'rival', name: 'Rival' }]),
+      findMany: jest.fn().mockResolvedValue([
+        {
+          id: 'app1',
+          name: 'Own',
+          store: 'APP_STORE',
+          primaryAppId: null,
+        },
+        {
+          id: 'rival',
+          name: 'Rival',
+          store: 'APP_STORE',
+          primaryAppId: 'app1',
+        },
+      ]),
     },
     trackedKeyword: {
       findMany: jest.fn().mockResolvedValue([
@@ -600,6 +614,16 @@ describe('KeywordsService.compare', () => {
     expect(result.rows[0].keywordId).toBe('kwGap');
   });
 
+  it('answers 404 when the app itself was not read with its competitors', async () => {
+    const prisma = buildPrisma();
+    prisma.app.findMany.mockResolvedValue([]);
+    const service = buildService(prisma);
+
+    await expect(service.compare('missing', false)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
   it('filters private gaps by the fused rank without placing it in native export fields', async () => {
     const prisma = buildPrisma();
     prisma.keywordRanking.findMany.mockResolvedValue([]);
@@ -614,8 +638,10 @@ describe('KeywordsService.compare', () => {
       externalDataBudget: {
         findFirst: jest.fn().mockResolvedValue({
           activeConnectionId: 'active',
-          activeConnection: { status: 'active' },
         }),
+      },
+      externalDataConnection: {
+        findFirst: jest.fn().mockResolvedValue({ status: 'active' }),
       },
       externalDataSnapshot: {
         findMany: jest
@@ -881,17 +907,22 @@ describe('KeywordsService.listTracked competitors in the top 10', () => {
         store: Store.APP_STORE,
         country: 'us',
         storeAppId: 'store1',
+        name: 'Focus',
       }),
-      findMany: jest
-        .fn()
-        .mockResolvedValue(competitors.map((storeAppId) => ({ storeAppId }))),
+      findMany: jest.fn().mockResolvedValue(
+        competitors.map((storeAppId) => ({
+          storeAppId,
+          name: storeAppId === 'c1' ? 'Todoist - To-Do List' : 'Daily Tasks',
+        })),
+      ),
     },
+    appLocalization: { findMany: jest.fn().mockResolvedValue([]) },
     appSnapshot: { findFirst: jest.fn().mockResolvedValue(null) },
     trackedKeyword: {
       findMany: jest
         .fn()
         .mockResolvedValue([
-          trackedRow('kwFresh', 'habit tracker'),
+          trackedRow('kwFresh', 'todoist'),
           trackedRow('kwStale', 'daily planner'),
           trackedRow('kwUnchecked', 'sleep timer'),
         ]),
@@ -926,6 +957,23 @@ describe('KeywordsService.listTracked competitors in the top 10', () => {
     expect(
       items.find((item) => item.keywordId === 'kwFresh')?.competitorsInTop10,
     ).toBe(2);
+  });
+
+  it('shares the competitor read between brand facts and the top 10 count', async () => {
+    const prisma = buildPrisma(['c1', 'c2']);
+    const items = await buildService(prisma).listTracked(
+      'app1',
+      undefined,
+      undefined,
+      { brandFacts: true, competitorFacts: true },
+    );
+
+    expect(items.find((item) => item.keywordId === 'kwFresh')).toMatchObject({
+      keywordClass: 'competitorBrand',
+      competitorsInTop10: 2,
+    });
+    expect(prisma.app.findFirst).toHaveBeenCalledTimes(1);
+    expect(prisma.app.findMany).toHaveBeenCalledTimes(1);
   });
 
   it('answers null for a keyword with no snapshot or an old one', async () => {
@@ -1270,12 +1318,9 @@ describe('KeywordsService keyword class', () => {
     store: Store.APP_STORE,
     country: 'us',
     storeAppId: 's',
-  };
-  const brandRow = {
     name: 'Forest: Stay Focused',
-    snapshots: [{ raw: { developer: 'Seekrtech Inc.' } }],
-    competitors: [{ name: 'Todoist - To-Do List' }],
   };
+  const competitors = [{ name: 'Todoist - To-Do List', storeAppId: 'rival' }];
   const tracked = (keywordId: string, text: string) => ({
     keywordId,
     source: 'MANUAL',
@@ -1298,9 +1343,8 @@ describe('KeywordsService keyword class', () => {
       keywordField: { findMany: jest.fn().mockResolvedValue([]) },
       $queryRaw: rawReads({ metrics }),
       app: {
-        findFirst: jest.fn(({ select }: { select: { name?: boolean } }) =>
-          Promise.resolve(select.name ? brandRow : homeApp),
-        ),
+        findFirst: jest.fn().mockResolvedValue(homeApp),
+        findMany: jest.fn().mockResolvedValue(competitors),
       },
       appSnapshot: {
         findFirst: jest.fn().mockResolvedValue(null),
@@ -1343,9 +1387,7 @@ describe('KeywordsService keyword class', () => {
     );
 
   const brandQueries = (prisma: ReturnType<typeof buildPrisma>) =>
-    (
-      prisma.app.findFirst.mock.calls as [{ select: { name?: boolean } }][]
-    ).filter(([args]) => args.select.name).length;
+    prisma.app.findMany.mock.calls.length;
 
   it('answers the class of every keyword when the list asks for it', async () => {
     const prisma = buildPrisma();

@@ -21,7 +21,7 @@ const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const KEYWORDS = "/apps/app-1/keywords";
 const DISCOVERED = `${KEYWORDS}?tab=discovered`;
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   for (const id of ["app-1", APP_GP_DETAIL.id, DISCOVERY_PAGED_APP]) {

@@ -1,4 +1,5 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
+import { Logger } from '@nestjs/common';
 import { DelayedError, type Job } from 'bullmq';
 import { AppTweakError } from './errors';
 import {
@@ -18,6 +19,8 @@ import { WorkspaceContext } from '../common/tenancy/workspace-context';
 
 @Processor(APPTWEAK_QUEUE, { concurrency: 1, maxStalledCount: 0 })
 export class AppTweakWorker extends WorkerHost {
+  private readonly logger = new Logger(AppTweakWorker.name);
+
   constructor(
     private readonly workspace: WorkspaceContext,
     private readonly budgets: BudgetStore,
@@ -50,16 +53,14 @@ export class AppTweakWorker extends WorkerHost {
           const stop = await this.paid.run(row, call, index, request.id);
           if (stop) throw new AppTweakError(stop);
         }
-        await this.budgets.locked((tx) => settleRefresh(tx, row.id, null));
+        await this.finish(row.id, null);
       } catch (error) {
         const code =
           error instanceof AppTweakError
             ? error.code
-            : 'APPTWEAK_UPSTREAM_FAILED';
-        await this.budgets.locked((tx) =>
-          settleRefresh(tx, row.id, code, true),
-        );
-        if (!(error instanceof AppTweakError)) throw error;
+            : 'APPTWEAK_REFRESH_INTERRUPTED';
+        await this.finish(row.id, code);
+        if (!(error instanceof AppTweakError)) throw new AppTweakError(code);
       }
     });
   }
@@ -76,6 +77,21 @@ export class AppTweakWorker extends WorkerHost {
         }),
       )
       .catch(() => undefined);
+  }
+
+  private async finish(
+    refreshId: string,
+    code: Parameters<typeof settleRefresh>[2],
+  ): Promise<void> {
+    const result = await this.budgets.locked((tx) =>
+      settleRefresh(tx, refreshId, code, code !== null),
+    );
+    if (result)
+      this.logger.log({
+        event: 'apptweak.refresh.settled',
+        refreshId,
+        ...result,
+      });
   }
 
   private claim(id: string, connectionId: string) {

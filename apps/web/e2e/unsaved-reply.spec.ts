@@ -12,7 +12,7 @@ const PLAY_REVIEW = `/apps/${APP_GP_TYPING_ID}/reviews?reply=gp-rev-2`;
 const MINE = "We are adding a dark theme.";
 const THEIRS = "Dark mode ships next week.";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   for (const id of [APP_TYPING_ID, APP_GP_TYPING_ID]) {

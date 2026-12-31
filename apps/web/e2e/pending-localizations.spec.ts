@@ -40,7 +40,7 @@ const noteIn = (page: Page) =>
     .getByRole("status")
     .filter({ hasText: NOTE });
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.afterEach(({ request }) =>
   seedLocalizations(request, APP_PENDING_LOCALES_ID),

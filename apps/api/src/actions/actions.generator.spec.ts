@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -300,6 +301,37 @@ describe('ActionsGenerator', () => {
       suppressedByCap: 0,
     });
     expect(prisma.withTransaction).not.toHaveBeenCalled();
+  });
+
+  it('serves a queued request between background rules', async () => {
+    const order: string[] = [];
+    let request: Promise<void> | undefined;
+    useDetectors([
+      {
+        rule: 'keyword.add_uncovered',
+        detect: () => {
+          request = setImmediate().then(() => {
+            order.push('request');
+          });
+          return [];
+        },
+      },
+      {
+        rule: 'keyword.defend',
+        detect: () => {
+          order.push('next rule');
+          return [];
+        },
+      },
+    ]);
+
+    await generatorFor(appContext(), buildPrisma()).generateForWorkspace(
+      budget,
+      NOW,
+    );
+    await request;
+
+    expect(order).toEqual(['request', 'next rule']);
   });
 
   it('creates a stored action with its category, version and priority', async () => {

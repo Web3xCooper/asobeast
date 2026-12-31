@@ -1,7 +1,7 @@
 import { expect, test } from "./session.mts";
 import { hydrated } from "./hydrated.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const card = (id: string) => `[id='action-${id}']`;
 const ROWS = "#queue li[id^='action-']";

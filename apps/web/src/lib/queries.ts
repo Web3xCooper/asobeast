@@ -1956,9 +1956,11 @@ export const appTweakEstimateOptions = (
 export function appTweakRunning(run: AppTweakFetchResponse): boolean {
   return run.status === "queued" || run.status === "running";
 }
+export const appTweakRefreshKey = (id: string) =>
+  [...appTweakRoot, "refresh", id] as const;
 export const appTweakRefreshOptions = (run: AppTweakFetchResponse) =>
   queryOptions({
-    queryKey: [...appTweakRoot, "refresh", run.refreshId],
+    queryKey: appTweakRefreshKey(run.refreshId),
     queryFn: () => appTweakApi.refresh(run.refreshId),
     initialData: run,
     retry: false,

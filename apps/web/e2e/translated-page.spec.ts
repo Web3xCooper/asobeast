@@ -283,7 +283,7 @@ test("a translated reviews page opens each of its filters", async ({
 const PLAIN_LIST = "focus timer\ndeep work\n";
 
 test.describe("a translated import dialog", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   test.beforeEach(async ({ request }) => {
     await resetImportKeywords(request);

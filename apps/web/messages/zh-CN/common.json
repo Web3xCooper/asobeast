@@ -13,6 +13,8 @@
   "yesterday": "昨天",
   "interfaceLanguage": "界面语言",
   "signIn": "登录",
+  "termsOfService": "服务条款",
+  "privacyPolicy": "隐私政策",
   "createAccount": "创建账号",
   "registrationClosed": "此站点已关闭注册，请联系站点所有者开通账号。",
   "signInFailed": "登录失败，请重试。",

@@ -224,7 +224,7 @@ test("shows the keyword field card of the viewed localization", async ({
 });
 
 test.describe("suggested markets in the localization matrix", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
   const LOCALES = APP_SUGGESTED_LOCALES_ID;
   const matrixOf = (page: Page) =>
     page.getByRole("region", { name: SECTION }).getByRole("table", {

@@ -36,11 +36,15 @@ import {
 } from './fetch-plan';
 import { FetchPlanner } from './fetch-planner.service';
 import { PRICE_VERSION } from './pricing';
+import { PaidCallExecutor } from './paid-call.service';
 import { AppTweakQueue } from './queue';
 import {
   asJson,
-  refreshView,
+  detailedRefresh,
+  loadRefresh,
+  releaseExpiredHolds,
   releaseAbandoned,
+  reconciliationPlan,
   savedPlan,
   writeChildren,
 } from './refresh-ledger';
@@ -55,6 +59,7 @@ export class AppTweakFetchService {
     private readonly connections: AppTweakConnectionService,
     private readonly planner: FetchPlanner,
     private readonly queue: AppTweakQueue,
+    private readonly paid: PaidCallExecutor,
   ) {}
 
   async estimate(
@@ -235,15 +240,38 @@ export class AppTweakFetchService {
     );
     await this.queue.remove(expiredIds);
     if (enqueue) return this.enqueue(row);
-    return refreshView(row);
+    return this.refresh(row.id);
   }
 
-  async refresh(id: string): Promise<AppTweakFetchResponse> {
-    const row = await this.prisma.externalDataUsage.findFirst({
-      where: { id, kind: 'refresh', confirmedAt: { not: null } },
+  refresh(id: string): Promise<AppTweakFetchResponse> {
+    return this.prisma.withTransaction((tx) => detailedRefresh(tx, id));
+  }
+
+  async recheck(id: string, actor: string): Promise<AppTweakFetchResponse> {
+    const { row, requests } = await this.budgets.locked(async (tx) => {
+      const refresh = await loadRefresh(tx, id);
+      if (refresh.row.status === 'reconciliation_required')
+        await releaseExpiredHolds(tx, new Date(), id);
+      return refresh;
     });
-    if (!row) throw new AppTweakError('REFRESH_NOT_FOUND');
-    return refreshView(row);
+    if (row.status !== 'reconciliation_required') return this.refresh(id);
+    const plan = reconciliationPlan(row).plan;
+    await this.paid.reconcile(row, plan, requests);
+    const result = await this.refresh(id);
+    if (result.status !== 'reconciliation_required') return result;
+    const balanceCheck = await this.connections
+      .freshBalance(
+        {
+          id: row.connectionId,
+          credentialVersion: row.credentialVersion,
+        },
+        actor,
+      )
+      .then(
+        () => 'refreshed' as const,
+        () => 'unavailable' as const,
+      );
+    return { ...(await this.refresh(id)), balanceCheck };
   }
 
   private async admitted(

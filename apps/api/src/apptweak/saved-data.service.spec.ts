@@ -40,15 +40,13 @@ function fixture() {
     Promise.resolve([snapshot, { ...snapshot, id: 'snapshot-b' }]),
   );
   const budget = jest.fn(
-    async (): Promise<{
-      activeConnection: { id: string; status: string } | null;
-      activeConnectionId?: string;
-      csvConnectionId?: string;
-    }> =>
-      Promise.resolve({
-        activeConnection: { id: 'connection-a', status: 'active' },
-        activeConnectionId: 'connection-a',
-      }),
+    (): Promise<{
+      activeConnectionId?: string | null;
+      csvConnectionId?: string | null;
+    }> => Promise.resolve({ activeConnectionId: 'connection-a' }),
+  );
+  const connection = jest.fn(() =>
+    Promise.resolve({ id: 'connection-a', status: 'active' }),
   );
   const findSnapshot = jest.fn((): Promise<ExternalDataSnapshot | null> =>
     Promise.resolve(snapshot),
@@ -68,6 +66,7 @@ function fixture() {
     app: { findFirst: app },
     $queryRaw: result,
     externalDataBudget: { findFirst: budget },
+    externalDataConnection: { findFirst: connection },
     externalDataSnapshot: { findFirst: findSnapshot },
     externalDataOverride: {
       findFirst: findOverride,
@@ -129,7 +128,7 @@ it('pages scoped results and does not query snapshots after detach or with an in
       where: { id: 'foreign', connectionId: 'connection-a' },
     }),
   );
-  f.budget.mockResolvedValueOnce({ activeConnection: null });
+  f.budget.mockResolvedValueOnce({ activeConnectionId: null });
   await expect(f.service.read({ appId: 'app-a' })).resolves.toEqual({
     items: [],
     nextCursor: null,

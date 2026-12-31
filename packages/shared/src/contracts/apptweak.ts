@@ -290,6 +290,29 @@ export const APPTWEAK_REFRESH_STATUSES = [
 ] as const;
 export type AppTweakRefreshStatus = (typeof APPTWEAK_REFRESH_STATUSES)[number];
 
+export interface AppTweakUpstreamDetail {
+  status: number;
+  type: string | null;
+  code: string | null;
+  message: string | null;
+}
+
+export type AppTweakUnknownCostReason =
+  'missing_charge' | 'unreadable_response' | 'no_response';
+
+export interface AppTweakRefreshRequestDetail {
+  id: string;
+  endpoint: AppTweakEndpoint;
+  status: AppTweakUsageEntry['status'];
+  cacheHit: boolean;
+  startedAt: string | null;
+  settledAt: string | null;
+  actualCredits: AppTweakCredits | null;
+  errorCode: AppTweakErrorCode | null;
+  upstream: AppTweakUpstreamDetail | null;
+  unknownCostReason: AppTweakUnknownCostReason | null;
+}
+
 export interface AppTweakFetchResponse {
   refreshId: string;
   status: AppTweakRefreshStatus;
@@ -299,6 +322,10 @@ export interface AppTweakFetchResponse {
   cacheHitCount: number;
   snapshotIds: string[];
   errorCode: AppTweakErrorCode | null;
+  requests?: AppTweakRefreshRequestDetail[];
+  freshSnapshotCount?: number;
+  lastSyncedAt?: string | null;
+  balanceCheck?: 'refreshed' | 'unavailable';
 }
 
 export interface AppTweakUsageQuery {

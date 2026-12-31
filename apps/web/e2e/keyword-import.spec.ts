@@ -12,7 +12,7 @@ import {
 import { seedViewer } from "./viewer.mts";
 import { showKeywordColumns } from "./keyword-controls.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   await resetImportKeywords(request);

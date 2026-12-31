@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { APP_BULK_BAR_ID, APP_BULK_KEYWORDS } from "./fixtures.mts";
 import { expect, test } from "./session.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 const BAR = `/apps/${APP_BULK_BAR_ID}/keywords`;

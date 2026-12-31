@@ -70,6 +70,19 @@ describe("AppTweak API", () => {
     expect(fetcher.mock.calls[2]?.[1]?.method).toBe("GET");
   });
 
+  it("rechecks a refresh by encoded ID without submitting a new paid request", async () => {
+    const fetcher = mockFetch(done);
+    await expect(appTweakApi.recheck(queued.refreshId)).resolves.toEqual(done);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]?.[0]).toMatch(
+      /\/fetch\/refresh%20%2F%201\/recheck$/,
+    );
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({
+      method: "POST",
+      body: undefined,
+    });
+  });
+
   it("does not read a synchronous terminal task or refresh a completed query on mount", async () => {
     const fetcher = mockFetch(done);
     const client = new QueryClient();

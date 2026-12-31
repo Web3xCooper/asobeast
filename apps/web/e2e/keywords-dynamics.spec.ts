@@ -10,7 +10,7 @@ import {
 import { seedCookies } from "./routes.mts";
 import { chooseKeywordMarket } from "./keyword-controls.mts";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const MOCK_API_URL = `http://localhost:${process.env.MOCK_API_PORT ?? 4100}`;
 

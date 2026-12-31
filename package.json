@@ -1,6 +1,6 @@
 {
   "name": "asobeast",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
@@ -22,6 +22,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:cov": "turbo run test:cov",
+    "ci:local": "node scripts/ci-local.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:rate-classes": "node .github/scripts/verify-rate-classes.mjs",

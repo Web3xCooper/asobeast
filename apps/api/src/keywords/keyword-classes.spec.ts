@@ -24,6 +24,8 @@ const APP = {
   country: 'mx',
   defaultLocalization: null,
   store: Store.APP_STORE,
+  name: 'Santander',
+  storeAppId: 'app1-store',
 };
 
 const prismaWith = (keywordClass: string | null) =>

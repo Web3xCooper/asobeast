@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { ExternalDataUsage, Prisma } from '@prisma/client';
+import type { Prisma, ExternalDataUsage } from '@prisma/client';
 import type { AppTweakErrorCode } from '@asobeast/shared';
 import { OWNER_ROLE } from '../auth/workspace-roles';
 import { AppTweakClient, type ProviderReply } from './apptweak.client';
@@ -18,21 +18,27 @@ import {
   assertConnection,
 } from './connection.service';
 import { balanceView, budgetBlocks, windows, ZERO } from './credits';
-import { AppTweakError, errorCode } from './errors';
+import { AppTweakError } from './errors';
 import type { PaidCall } from './fetch-plan';
 import { AppTweakQueue } from './queue';
-import { childData, summarizeRefresh } from './refresh-ledger';
+import { asJson, childData } from './refresh-ledger';
+import { prepareReceipt, receiptOf, type PaidReceipt } from './paid-receipt';
+import { record } from './provider-shapes';
 import {
-  snapshotsOf,
-  storeSnapshots,
-  type SnapshotValue,
-} from './snapshot-values';
+  responseTime,
+  restoreSnapshots,
+  settlementData,
+  summarizeRecovery,
+  unchangedSettlement,
+} from './receipt-settlement';
 
 const RETRIES = 2;
 const MAX_RETRY_WAIT_MS = 5_000;
 
 @Injectable()
 export class PaidCallExecutor {
+  private readonly logger = new Logger(PaidCallExecutor.name);
+
   constructor(
     private readonly budgets: BudgetStore,
     private readonly connections: AppTweakConnectionService,
@@ -48,25 +54,36 @@ export class PaidCallExecutor {
   ): Promise<AppTweakErrorCode | null> {
     let id = requestId;
     for (let attempt = 0; attempt <= RETRIES; attempt++) {
+      const started = Date.now();
       const reply = await this.send(parent, call, id);
+      const receipt = prepareReceipt(call, reply);
       const wait = Math.max(
         reply.retryAfterMs,
         300 * 2 ** attempt + Math.random() * 200,
       );
-      const retry =
-        reply.error === 'APPTWEAK_RATE_LIMITED' &&
-        reply.charge?.cost.isZero() === true &&
-        attempt < RETRIES &&
-        wait <= MAX_RETRY_WAIT_MS;
-      const outcome = await this.record(parent, call, id, reply, retry);
+      const retry = shouldRetry(reply, attempt, wait);
+      await this.saveReceipt(parent.id, id, receipt);
+      const outcome = await this.applyReceipt(parent, call, id, retry);
+      this.logger.log({
+        event: 'apptweak.request.settled',
+        refreshId: parent.id,
+        requestId: id,
+        index,
+        attempt,
+        endpoint: call.query.endpoint,
+        upstreamStatus: receipt.upstream?.status ?? null,
+        upstreamType: receipt.upstream?.type ?? null,
+        upstreamCode: receipt.upstream?.code ?? null,
+        chargeParsed: reply.chargeParsed ?? null,
+        cost: receipt.charge?.cost ?? null,
+        snapshotCount: outcome.snapshotCount,
+        durationMs: Date.now() - started,
+        code: outcome.stop ?? receipt.error,
+        status: outcome.status,
+      });
       await this.queue.remove(outcome.cancelledIds);
-      if (!retry || outcome.stop !== 'APPTWEAK_RATE_LIMITED') {
-        if (!reply.charge)
-          await this.connections
-            .freshBalance(refOf(parent), parent.actorUserId)
-            .catch(() => undefined);
+      if (!retry || outcome.stop !== 'APPTWEAK_RATE_LIMITED')
         return outcome.stop;
-      }
       await delay(wait);
       id = await this.budgets.locked(async (tx) => {
         await this.active(tx, parent, call);
@@ -128,6 +145,7 @@ export class PaidCallExecutor {
             errorCode: error.code,
             actualCredits: ZERO,
             reservedCredits: ZERO,
+            startedAt: null,
             settledAt: new Date(),
           },
         });
@@ -192,19 +210,51 @@ export class PaidCallExecutor {
     return row;
   }
 
-  private async record(
+  async reconcile(
+    parent: ExternalDataUsage,
+    plan: { calls: PaidCall[] },
+    requests: ExternalDataUsage[],
+  ): Promise<void> {
+    for (const request of requests) {
+      if (request.status !== 'reconciliation_required') continue;
+      const index = record(request.parameters).index;
+      const call = typeof index === 'number' ? plan.calls[index] : undefined;
+      const receipt = receiptOf(request.parameters);
+      if (!call || !receipt || (!receipt.charge && request.snapshotIds.length))
+        continue;
+      const result = await this.applyReceipt(parent, call, request.id, false);
+      await this.queue.remove(result.cancelledIds);
+    }
+  }
+
+  private saveReceipt(refreshId: string, id: string, receipt: PaidReceipt) {
+    return this.budgets.locked(async (tx) => {
+      const request = await tx.externalDataUsage.findFirst({
+        where: {
+          id,
+          refreshId,
+          status: { in: ['running', 'reconciliation_required'] },
+        },
+      });
+      if (!request || receiptOf(request.parameters)) return;
+      await tx.externalDataUsage.updateMany({
+        where: { id, refreshId },
+        data: {
+          parameters: asJson({
+            ...record(request.parameters),
+            paidReceipt: receipt,
+          }),
+        },
+      });
+    });
+  }
+
+  private async applyReceipt(
     parent: ExternalDataUsage,
     call: PaidCall,
     requestId: string,
-    reply: ProviderReply,
     retry: boolean,
   ) {
-    const drift = Boolean(
-      reply.charge &&
-      (reply.charge.cost.gt(call.credits) ||
-        (!reply.error && !reply.charge.cost.eq(call.credits))),
-    );
-    const outcome = parseOutcome(call, reply, drift);
     return this.budgets.locked(async (tx, workspaceId) => {
       const now = new Date();
       const request = await tx.externalDataUsage.findFirst({
@@ -214,100 +264,126 @@ export class PaidCallExecutor {
           status: { in: ['running', 'reconciliation_required'] },
         },
       });
-      if (!request)
-        return { stop: 'ESTIMATE_CHANGED' as const, cancelledIds: [] };
+      const previous = receiptOf(request?.parameters);
+      if (!request || !previous || unchangedSettlement(request, previous))
+        return {
+          stop: 'ESTIMATE_CHANGED' as const,
+          cancelledIds: [],
+          status: request?.status ?? null,
+          snapshotCount: 0,
+        };
+      const { charge, drift, error } = previous;
+      const observedAt = responseTime(previous, request, now);
       const { budget, connection } = await stateOf(tx);
       const active =
         connection?.id === parent.connectionId &&
         connection.credentialVersion === parent.credentialVersion;
-      const snapshotIds =
-        active && !drift
-          ? await storeSnapshots(tx, outcome.snapshots, {
-              workspaceId,
-              connectionId: parent.connectionId,
-              call,
-              now,
-              settings: settingsOf(budget),
-            })
-          : [];
-      await tx.externalDataUsage.updateMany({
-        where: { id: requestId },
-        data: {
-          status: !reply.charge
-            ? 'reconciliation_required'
-            : outcome.error
-              ? 'failed'
-              : 'completed',
-          errorCode: outcome.error,
-          actualCredits: reply.charge?.cost,
-          reservedCredits: reply.charge ? ZERO : request.reservedCredits,
-          chargeType: reply.charge?.type,
-          snapshotIds,
-          settledAt: now,
-          durationMs: request.startedAt ? +now - +request.startedAt : null,
-        },
+      const saved = await restoreSnapshots(tx, {
+        active,
+        drift,
+        request,
+        receipt: previous,
+        workspaceId,
+        connectionId: parent.connectionId,
+        call,
+        observedAt,
+        settings: settingsOf(budget),
       });
-      if (request.status === 'reconciliation_required' && reply.charge) {
-        const refresh = await tx.externalDataUsage.findFirst({
-          where: { id: parent.id, status: 'reconciliation_required' },
-        });
-        if (refresh)
-          await summarizeRefresh(
-            tx,
-            refresh,
-            now,
-            outcome.error ?? errorCode(refresh.errorCode),
-          );
-      }
-      if (drift) {
-        await tx.externalDataBudget.updateMany({
-          data: { paidCallsPaused: true },
-        });
-        return {
-          stop: 'CREDIT_COST_CHANGED' as const,
-          cancelledIds: await cancelPending(tx, 'CREDIT_COST_CHANGED'),
-        };
-      }
-      if (active && outcome.error === 'CREDENTIAL_REJECTED') {
+      const snapshotIds = [...request.snapshotIds, ...saved];
+      const status = !charge
+        ? 'reconciliation_required'
+        : error
+          ? 'failed'
+          : 'completed';
+      await tx.externalDataUsage.updateMany({
+        where: { id: requestId, refreshId: parent.id },
+        data: settlementData(request, previous, snapshotIds, now),
+      });
+      await summarizeRecovery(tx, {
+        parent,
+        request,
+        receipt: previous,
+        savedCount: saved.length,
+        now,
+      });
+      if (active && saved.length)
         await tx.externalDataConnection.updateMany({
-          where: { id: parent.connectionId },
-          data: { status: 'rejected', lastErrorCode: outcome.error },
+          where: {
+            id: parent.connectionId,
+            OR: [{ lastSyncedAt: null }, { lastSyncedAt: { lt: observedAt } }],
+          },
+          data: { lastSyncedAt: observedAt },
         });
-        return {
-          stop: outcome.error,
-          cancelledIds: await cancelPending(tx, outcome.error),
-        };
-      }
-      if (active && snapshotIds.length)
-        await tx.externalDataConnection.updateMany({
-          where: { id: parent.connectionId },
-          data: { lastSyncedAt: now },
-        });
-      if (!active)
-        return { stop: 'CONNECTION_CHANGED' as const, cancelledIds: [] };
-      return {
-        stop:
-          retry || outcome.error !== 'APP_NOT_AVAILABLE' ? outcome.error : null,
-        cancelledIds: [],
-      };
+      return this.outcome(
+        tx,
+        { status, snapshotCount: snapshotIds.length },
+        {
+          active,
+          drift,
+          error,
+          retry,
+          connectionId: parent.connectionId,
+        },
+      );
     });
+  }
+
+  private async outcome(
+    tx: Prisma.TransactionClient,
+    final: { status: string; snapshotCount: number },
+    decision: {
+      active: boolean;
+      drift: boolean;
+      error: AppTweakErrorCode | null;
+      retry: boolean;
+      connectionId: string;
+    },
+  ) {
+    const { active, drift, error, retry, connectionId } = decision;
+    if (drift) {
+      await tx.externalDataBudget.updateMany({
+        data: { paidCallsPaused: true },
+      });
+      return {
+        ...final,
+        stop: 'CREDIT_COST_CHANGED' as const,
+        cancelledIds: await cancelPending(tx, 'CREDIT_COST_CHANGED'),
+      };
+    }
+    if (active && error === 'CREDENTIAL_REJECTED') {
+      await tx.externalDataConnection.updateMany({
+        where: { id: connectionId },
+        data: { status: 'rejected', lastErrorCode: error },
+      });
+      return {
+        ...final,
+        stop: error,
+        cancelledIds: await cancelPending(tx, error),
+      };
+    }
+    return {
+      ...final,
+      stop: !active
+        ? ('CONNECTION_CHANGED' as const)
+        : retry || error !== 'APP_NOT_AVAILABLE'
+          ? error
+          : null,
+      cancelledIds: [],
+    };
   }
 }
 
-function parseOutcome(
-  call: PaidCall,
+function shouldRetry(
   reply: ProviderReply,
-  drift: boolean,
-): { error: AppTweakErrorCode | null; snapshots: SnapshotValue[] } {
-  if (drift) return { error: 'CREDIT_COST_CHANGED', snapshots: [] };
-  if (reply.error || !reply.charge)
-    return { error: reply.error ?? 'APPTWEAK_UPSTREAM_FAILED', snapshots: [] };
-  try {
-    return { error: null, snapshots: snapshotsOf(call, reply.result) };
-  } catch (error) {
-    if (!(error instanceof AppTweakError)) throw error;
-    return { error: error.code, snapshots: [] };
-  }
+  attempt: number,
+  wait: number,
+): boolean {
+  return (
+    reply.error === 'APPTWEAK_RATE_LIMITED' &&
+    reply.charge?.cost.isZero() === true &&
+    attempt < RETRIES &&
+    wait <= MAX_RETRY_WAIT_MS
+  );
 }
 
 function refOf(parent: ExternalDataUsage) {

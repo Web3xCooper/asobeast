@@ -13,6 +13,8 @@
   "yesterday": "Yesterday",
   "interfaceLanguage": "Interface language",
   "signIn": "Sign in",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
   "createAccount": "Create account",
   "registrationClosed": "Registration is closed on this deployment. Ask the owner for an account.",
   "signInFailed": "Could not sign in. Try again.",

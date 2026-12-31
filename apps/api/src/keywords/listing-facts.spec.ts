@@ -115,12 +115,7 @@ describe('listingFacts', () => {
   it('reads the localized title of the keyword market as a name of the app', async () => {
     const prisma = {
       ...buildPrisma(),
-      app: {
-        findFirst: jest.fn().mockResolvedValue({
-          name: 'talabat: Food & Grocery',
-          competitors: [],
-        }),
-      },
+      app: { findMany: jest.fn().mockResolvedValue([]) },
       $queryRaw: jest.fn().mockResolvedValue([]),
     };
     prisma.appSnapshot.findFirst.mockResolvedValue(
@@ -135,7 +130,7 @@ describe('listingFacts', () => {
       prisma as unknown as PrismaService,
       { id: 'app3', country: 'kw', store: Store.APP_STORE },
       ['kw'],
-      { brand: true },
+      { brand: { name: 'talabat: Food & Grocery', storeAppId: 'app3-store' } },
     );
     const classOf = (text: string) =>
       facts.classOf?.({ text, country: 'kw', flags: [], serpRelevance: null });

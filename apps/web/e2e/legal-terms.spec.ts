@@ -16,6 +16,37 @@ const CONSENT = /By creating an account you agree to the/;
 test.use({ timezoneId: "UTC" });
 
 test.describe("public legal documents", () => {
+  for (const [locale, termsTitle, privacyTitle] of [
+    ["en", "Terms of Service", "Privacy Policy"],
+    [SIMPLIFIED_CHINESE_LOCALE, "服务条款", "隐私政策"],
+  ]) {
+    test(`sign in opens both legal documents in ${locale}`, async ({
+      baseURL,
+      context,
+      page,
+    }) => {
+      await context.addCookies([
+        { name: LOCALE_COOKIE, value: locale, url: baseURL! },
+      ]);
+      await page.goto("/login");
+
+      for (const [title, path] of [
+        [termsTitle, TERMS_OF_SERVICE_URL],
+        [privacyTitle, PRIVACY_POLICY_URL],
+      ]) {
+        const [document] = await Promise.all([
+          page.waitForEvent("popup"),
+          page.getByRole("link", { name: title, exact: true }).click(),
+        ]);
+        await expect(document).toHaveURL(new URL(path, baseURL).href);
+        await expect(
+          document.getByRole("heading", { level: 1, name: title }),
+        ).toBeVisible();
+        await document.close();
+      }
+    });
+  }
+
   for (const [
     path,
     englishTitle,

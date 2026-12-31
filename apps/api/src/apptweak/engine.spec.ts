@@ -4,6 +4,8 @@ import type { AppTweakClient } from './apptweak.client';
 import type { AppTweakFetchRequest } from '@asobeast/shared';
 import { budgetBlocks, ZERO } from './credits';
 import { defaultInput, engine, success, token } from './engine.fixture';
+import { receiptOf } from './paid-receipt';
+import { asJson } from './refresh-ledger';
 import type { RefreshJob } from './queue';
 
 const confirmation = (
@@ -346,6 +348,209 @@ it.each(['APPTWEAK_UPSTREAM_TIMEOUT', 'APPTWEAK_UPSTREAM_FAILED'] as const)(
   },
 );
 
+it('keeps fresh snapshots when AppTweak returns valid data without a charge', async () => {
+  const e = engine();
+  await e.connect();
+  const refresh = await e.inWorkspace(() => e.enqueue());
+  e.paid.mockResolvedValueOnce({ ...success(), charge: null });
+  await e.work();
+  expect(e.snapshots).toHaveLength(1);
+  await e.inWorkspace(() =>
+    expect(e.service.refresh(refresh.refreshId)).resolves.toMatchObject({
+      status: 'reconciliation_required',
+      actualCredits: null,
+      reservedCredits: '1',
+      snapshotIds: [e.snapshots[0].id],
+    }),
+  );
+});
+
+it('rechecks a persisted charged reply across price versions and saves snapshots once', async () => {
+  const e = engine();
+  await e.connect();
+  const row = await e.inWorkspace(() => e.enqueue());
+  jest
+    .spyOn(e.prisma.externalDataSnapshot, 'createManyAndReturn')
+    .mockRejectedValueOnce(new Error('interrupted snapshot write'));
+  await expect(e.work()).rejects.toMatchObject({
+    code: 'APPTWEAK_REFRESH_INTERRUPTED',
+  });
+  expect(e.snapshots).toHaveLength(0);
+  const parent = e.usage.find((item) => item.id === row.refreshId)!;
+  parent.priceVersion = 'previous-price-version';
+  parent.errorCode = 'APPTWEAK_UPSTREAM_TIMEOUT';
+  await e.inWorkspace(async () => {
+    await expect(e.service.refresh(row.refreshId)).resolves.toMatchObject({
+      status: 'reconciliation_required',
+      reservedCredits: '1',
+      actualCredits: null,
+      requests: [{ unknownCostReason: null }],
+    });
+    const results = await Promise.all([
+      e.service.recheck(row.refreshId, 'owner'),
+      e.service.recheck(row.refreshId, 'owner'),
+    ]);
+    for (const result of results)
+      expect(result).toMatchObject({
+        status: 'completed',
+        actualCredits: '1',
+        reservedCredits: '0',
+        freshSnapshotCount: 1,
+        snapshotIds: [e.snapshots[0].id],
+        lastSyncedAt: expect.any(String) as unknown,
+      });
+  });
+  expect(e.paid).toHaveBeenCalledTimes(1);
+  expect(e.snapshots).toHaveLength(1);
+});
+
+it('keeps the original response time when a late receipt restores snapshots', async () => {
+  const e = engine();
+  await e.connect();
+  const row = await e.inWorkspace(() => e.enqueue());
+  jest
+    .spyOn(e.prisma.externalDataSnapshot, 'createManyAndReturn')
+    .mockRejectedValueOnce(new Error('interrupted snapshot write'));
+  await expect(e.work()).rejects.toMatchObject({
+    code: 'APPTWEAK_REFRESH_INTERRUPTED',
+  });
+  const observedAt = new Date('2026-12-30T09:00:00.000Z');
+  const newerSync = new Date('2026-12-30T10:00:00.000Z');
+  await e.inWorkspace(async () => {
+    const child = e.usage.find(
+      (item) => item.refreshId === row.refreshId && item.kind === 'request',
+    )!;
+    const receipt = receiptOf(child.parameters);
+    child.parameters = asJson({
+      ...(child.parameters as Prisma.JsonObject),
+      paidReceipt: {
+        ...receipt!,
+        observedAt: observedAt.toISOString(),
+      },
+    });
+    e.connectionRows[0].lastSyncedAt = newerSync;
+    await e.service.recheck(row.refreshId, 'owner');
+  });
+  expect(e.snapshots).toHaveLength(1);
+  expect(e.snapshots[0].fetchedAt).toEqual(observedAt);
+  expect(e.connectionRows[0].lastSyncedAt).toEqual(newerSync);
+});
+
+it('does not move the parent settlement time on an unchanged recheck', async () => {
+  const e = engine();
+  await e.connect();
+  const row = await e.inWorkspace(() => e.enqueue());
+  e.paid.mockResolvedValueOnce({
+    result: null,
+    charge: null,
+    retryAfterMs: 0,
+    error: 'APPTWEAK_UPSTREAM_TIMEOUT',
+  });
+  await e.work();
+  const parent = e.usage.find((item) => item.id === row.refreshId)!;
+  const settledAt = parent.settledAt;
+  const durationMs = parent.durationMs;
+  expect(settledAt).not.toBeNull();
+  expect(durationMs).not.toBeNull();
+  await new Promise<void>((resolve) => setTimeout(resolve, 20));
+  await e.inWorkspace(() => e.service.recheck(row.refreshId, 'owner'));
+  expect(parent.settledAt).toEqual(settledAt);
+  expect(parent.durationMs).toBe(durationMs);
+});
+
+it('confirms a recorded uncharged refusal without sending a new paid call', async () => {
+  const e = engine();
+  await e.connect();
+  const row = await e.inWorkspace(() => e.enqueue());
+  e.paid.mockResolvedValueOnce({
+    charge: { type: 'free', cost: ZERO },
+    error: 'APPTWEAK_INVALID_PARAMETERS',
+    result: null,
+    retryAfterMs: 0,
+    upstream: {
+      status: 422,
+      type: 'ValidationError',
+      code: null,
+      message: 'Unsupported country',
+    },
+  });
+  const child = e.usage.find((item) => item.refreshId === row.refreshId)!;
+  const update = e.prisma.externalDataUsage.updateMany.bind(
+    e.prisma.externalDataUsage,
+  );
+  const updates = jest
+    .spyOn(e.prisma.externalDataUsage, 'updateMany')
+    .mockImplementation((options) => {
+      if (options.data.status === 'failed') {
+        updates.mockRestore();
+        throw new Error('interrupted settlement');
+      }
+      return update(options);
+    });
+  await expect(e.work()).rejects.toMatchObject({
+    code: 'APPTWEAK_REFRESH_INTERRUPTED',
+  });
+  expect(child.reservedCredits.toString()).toBe('1');
+  await e.inWorkspace(() =>
+    expect(e.service.recheck(row.refreshId, 'owner')).resolves.toMatchObject({
+      status: 'failed',
+      actualCredits: '0',
+      reservedCredits: '0',
+      errorCode: 'APPTWEAK_INVALID_PARAMETERS',
+      requests: [
+        {
+          status: 'failed',
+          actualCredits: '0',
+          upstream: { status: 422, type: 'ValidationError' },
+        },
+      ],
+    }),
+  );
+  expect(e.paid).toHaveBeenCalledTimes(1);
+});
+
+it('expires an unprovable hold without claiming a zero charge or reissuing the request', async () => {
+  const e = engine();
+  await e.connect();
+  const row = await e.inWorkspace(() => e.enqueue());
+  e.paid.mockResolvedValueOnce({ ...success(), charge: null });
+  await e.work();
+  await e.inWorkspace(async () => {
+    await expect(
+      e.service.recheck(row.refreshId, 'owner'),
+    ).resolves.toMatchObject({
+      status: 'reconciliation_required',
+      reservedCredits: '1',
+      actualCredits: null,
+      balanceCheck: 'refreshed',
+      freshSnapshotCount: 1,
+    });
+    const parent = e.usage.find((item) => item.id === row.refreshId)!;
+    parent.reservedAt = new Date(Date.now() - 25 * 60 * 60_000);
+    await expect(e.budgets.read()).resolves.toMatchObject({
+      today: { reservedCredits: '0' },
+    });
+    await expect(
+      e.service.recheck(row.refreshId, 'owner'),
+    ).resolves.toMatchObject({
+      status: 'reconciliation_required',
+      actualCredits: null,
+      reservedCredits: '0',
+      freshSnapshotCount: 1,
+    });
+    expect(parent.reservedCredits.isZero()).toBe(true);
+  });
+  await e.inWorkspace(
+    () =>
+      expect(e.service.recheck(row.refreshId, 'owner')).rejects.toMatchObject({
+        code: 'REFRESH_NOT_FOUND',
+      }),
+    'workspace-b',
+  );
+  expect(e.paid).toHaveBeenCalledTimes(1);
+  expect(e.snapshots).toHaveLength(1);
+});
+
 it('retries a free 429 only after a new admission check and preserves both ledger rows', async () => {
   const e = engine();
   await e.connect();
@@ -558,7 +763,7 @@ it('reconciles a late known reply without losing its snapshot or counting its co
   await running;
   await e.inWorkspace(async () => {
     await expect(e.service.refresh(row.refreshId)).resolves.toMatchObject({
-      status: 'partial',
+      status: 'completed',
       reservedCredits: '0',
       actualCredits: '1',
       snapshotIds: [e.snapshots[0].id],

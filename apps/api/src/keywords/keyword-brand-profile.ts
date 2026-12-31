@@ -11,32 +11,38 @@ import {
 } from './keyword-class';
 import type { KeywordClassOf } from './keywords.mapper';
 
+export interface BrandAppIdentity {
+  name: string | null;
+  storeAppId: string;
+}
+
+interface LoadedBrandProfile {
+  competitors: Array<{ name: string | null; storeAppId: string }>;
+  profile: BrandProfile;
+}
+
 export async function loadBrandProfile(
   prisma: PrismaService,
-  app: { id: string; store: Store },
-): Promise<BrandProfile> {
-  const [row, raws] = await Promise.all([
-    prisma.app.findFirst({
-      where: { id: app.id },
-      select: {
-        name: true,
-        storeAppId: true,
-        competitors: {
-          where: { isCompetitor: true },
-          orderBy: { createdAt: 'asc' },
-          select: { name: true },
-        },
-      },
+  app: { id: string; store: Store } & BrandAppIdentity,
+): Promise<LoadedBrandProfile> {
+  const [competitors, raws] = await Promise.all([
+    prisma.app.findMany({
+      where: { primaryAppId: app.id, isCompetitor: true },
+      orderBy: { createdAt: 'asc' },
+      select: { name: true, storeAppId: true },
     }),
     newestHomeRaws(prisma, [app.id]),
   ]);
-  return brandProfileOf({
-    title: row?.name ?? null,
-    developer: extractRawFacts(app.store, raws.get(app.id) ?? null)
-      .developerName,
-    storeAppId: row?.storeAppId ?? null,
-    competitorTitles: row?.competitors.map((rival) => rival.name) ?? [],
-  });
+  return {
+    competitors,
+    profile: brandProfileOf({
+      title: app.name,
+      developer: extractRawFacts(app.store, raws.get(app.id) ?? null)
+        .developerName,
+      storeAppId: app.storeAppId,
+      competitorTitles: competitors.map((rival) => rival.name),
+    }),
+  };
 }
 
 export type MarketProfileOf = (country: string) => BrandProfile;

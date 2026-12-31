@@ -80,8 +80,11 @@ const build = (fixture: Fixture = {}) => {
       }),
     },
   };
+  const listed = fixture.listed ?? new Map<string, number>();
   const popularity = {
-    listedTraffic: jest.fn().mockResolvedValue(fixture.listed ?? new Map()),
+    listedTrafficByCountry: jest.fn((countries: string[]) =>
+      Promise.resolve(new Map(countries.map((country) => [country, listed]))),
+    ),
   };
   const config = {
     get: jest.fn(() => fixture.cron ?? '30 7 * * 1'),
@@ -162,9 +165,10 @@ describe('KeywordDiscoveryService.list', () => {
       listed: new Map([['time blocking', 7]]),
     });
     const { items } = await service.list('app1', ALL, NOW);
-    expect(popularity.listedTraffic).toHaveBeenCalledWith('us', [
-      'time blocking',
-    ]);
+    expect(popularity.listedTrafficByCountry).toHaveBeenCalledWith(
+      ['us'],
+      expect.any(Function),
+    );
     expect(items[0]).toMatchObject({
       traffic: 7,
       difficulty: null,
@@ -178,7 +182,7 @@ describe('KeywordDiscoveryService.list', () => {
       rows: [row('time blocking')],
     });
     const { items } = await service.list('app1', ALL, NOW);
-    expect(popularity.listedTraffic).not.toHaveBeenCalled();
+    expect(popularity.listedTrafficByCountry).not.toHaveBeenCalled();
     expect(items[0]?.traffic).toBeNull();
   });
 

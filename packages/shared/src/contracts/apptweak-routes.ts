@@ -61,6 +61,12 @@ export const APPTWEAK_ERROR_STATUS = {
   ACCOUNT_BALANCE_TOO_LOW: 429,
   APPTWEAK_RATE_LIMITED: 429,
   APPTWEAK_UPSTREAM_FAILED: 502,
+  APPTWEAK_UPSTREAM_SERVER_ERROR: 502,
+  APPTWEAK_UPSTREAM_REDIRECT: 502,
+  APPTWEAK_INVALID_RESPONSE: 502,
+  APPTWEAK_INVALID_PARAMETERS: 422,
+  APPTWEAK_CHARGE_UNKNOWN: 502,
+  APPTWEAK_REFRESH_INTERRUPTED: 502,
   APPTWEAK_UPSTREAM_TIMEOUT: 504,
 } as const;
 
@@ -222,6 +228,13 @@ export const APPTWEAK_ROUTES = {
     successStatus: 200,
     errors: ['REFRESH_NOT_FOUND'],
   },
+  recheck: {
+    method: 'POST',
+    path: `${ROOT}/fetch/:refreshId/recheck`,
+    access: 'owner_session',
+    successStatus: 200,
+    errors: ['REFRESH_NOT_FOUND'],
+  },
   usage: {
     method: 'GET',
     path: `${ROOT}/usage`,
@@ -281,6 +294,7 @@ export interface AppTweakRouteContracts {
   };
   fetch: { body: AppTweakFetchRequest; response: AppTweakFetchResponse };
   refresh: { params: { refreshId: string }; response: AppTweakFetchResponse };
+  recheck: { params: { refreshId: string }; response: AppTweakFetchResponse };
   usage: { query: AppTweakUsageQuery; response: AppTweakUsageResponse };
   savedData: {
     query: AppTweakSavedDataQuery;

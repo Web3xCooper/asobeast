@@ -13,7 +13,7 @@ const APP = APP_TICKS_DETAIL.id;
 const DISCOVERED = `/apps/${APP}/keywords?tab=discovered`;
 const TRACK_REQUEST = new RegExp(`/api/backend/apps/${APP}/keywords$`);
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 test.beforeEach(async ({ request }) => {
   await request.post(`${MOCK_API_URL}/__reset/keywords/${APP}`, {
